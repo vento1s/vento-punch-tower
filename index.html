@@ -1399,7 +1399,7 @@ function digHit(s,side,charged,power,alt){
 function digItem(s){const it=s.dig&&s.dig.item;if(!it||it.got||s.digX==null)return;
   const dep=s.hp<=0?digH(s):digDepth(s);if(dep<it.dy-3||(it.k!=='gem'&&Math.abs(s.digX-it.x)>9))return; /* v154: a GEM is always his once he digs that deep, wherever he digs (other items still need digging right under them) */
   it.got=true;const wx=it.x,wy=-s.n*FH+10-it.dy;
-  bagAdd(it.k==='gem'?'gem_'+it.g:it.k); /* v151: a copy goes in the bag - sell it in the shop for gold (the item still works in the game) */
+  if(it.k!=='gem')bagAdd(it.k); /* v151: a copy goes in the bag - sell it in the shop for gold (the item still works in the game) */
   for(let i=0;i<22;i++){const a=Math.random()*Math.PI*2,sp=40+Math.random()*90;parts.push({x:wx,y:wy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.4+Math.random()*.4,col:i%3?'#ffd400':'#ffffff',s:i%4?1:2,g:120});}
   rings.push({x:wx,y:wy,life:.4,max:.4,big:true,col:'#ffd400'});
   if(false){powerLv++;pop(clamp(wx,WALL+40,W-WALL-40),wy-8,['','DOUBLE PUNCH!','SHOCK WAVE!','FIRE FIST!'][powerLv],PW_COL[powerLv],2); /* v124: three steps, like a shmup */
@@ -1410,12 +1410,7 @@ function digItem(s){const it=s.dig&&s.dig.item;if(!it||it.got||s.digX==null)retu
     if(u){pop(clamp(wx,WALL+40,W-WALL-40),wy-16,'NEW SKIN!','#ff8ad8',2);pop(clamp(wx,WALL+40,W-WALL-40),wy+2,SKIN_KO[u.c]+': '+u.s.ko,'#ffffff',1);flashO=.4;flashCol='#ff8ad8';
       if(AC){const a=AC.currentTime;[523,659,784,1047,1319,1568].forEach((f,i)=>tone(a+i*.07,.14,f,f,'square',.07));}}
     else{addTime(3*tMul());pop(clamp(wx,WALL+40,W-WALL-40),wy-8,'TREASURE! +TIME','#ff8ad8',2);}}
-  else if(it.k==='gem'){const g=it.g,I=GEM_INFO[g],px=clamp(wx,WALL+44,W-WALL-44); /* GEM TEST: a skill for the rest of the run */
-    if(g){gems[g]=GEM_AMMO[g];gemsEver[g]=1;lastGemAt=pl.level;gemGotK=g;gemSlotT=1.5;
-      gemBanner={k:g,t0:now()};flashO=.45; /* v149: a big card says what the gem just gave him (drawGemBanner) */flashCol=g==='black'?'#000000':I.c;vibe([30,20,60]);shake=Math.max(shake,g==='black'?8:3);
-      for(let i=0;i<24;i++){const a=Math.random()*Math.PI*2,sp=40+Math.random()*90;parts.push({x:wx,y:wy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.7,col:i%2?I.c:'#ffffff',s:2,g:80});}
-      if(AC){const a=AC.currentTime;(g==='black'?[262,330,392,523,659,784,1047]:[1047,1319,1568,2093]).forEach((f,i)=>tone(a+i*.07,.16,f,f,g==='black'?'sawtooth':'triangle',.08));}
-      if(g!=='black'&&GEM_ORDER.slice(0,3).every(k=>gemsEver[k])&&!gemsEver.black)setTimeout(()=>{if(mode==='play')pop(W/2,pl.feet-70,'BLACK GEM AWAKENS...','#c8c8e0',1);},900);}}
+  else if(it.k==='gem'){gainGem(it.g,wx,wy);}
   else if(it.k==='coins'){const c=40+Math.floor(Math.random()*41);runGold+=c;goldBank+=c;saveGold();sfx.coin(); /* v138 GOLD POUCH: gold kept on this phone for the shop */
     pop(clamp(wx,WALL+44,W-WALL-44),wy-12,'GOLD +'+c,'#ffd400',2);
     if(AC){const a=AC.currentTime;for(let i=0;i<6;i++)tone(a+i*.05,.08,1760+i*90,1760+i*90,'square',.05);}
@@ -1446,14 +1441,26 @@ function fireworks(s,wx,wy){ensureSlabs(s.n+16);let n2=s.n+1;while(slabs[n2]&&sa
   pop(clamp(wx,WALL+44,W-WALL-44),wy-12,'FIREWORKS!','#ff7af0',2);if(c)pop(popX(40),pl.feet-30,c+' FLOORS CRACKED','#ffd400',1);
   shake=Math.max(shake,4);if(AC){const a=AC.currentTime;noise(a,.25,2400,1,.25,'bandpass',600);[0,.12,.24].forEach(d=>noise(a+.2+d,.12,3000,.8,.2,'highpass'));}}
 let glassTold=false,glassHintT=0,gemSlotT=0,gemGotK=null,gemPlaceT=0;
-function placeGem(){if(mode!=='play'||kingT>0)return;const g=nextGem();if(!g)return;const due=Math.max(GEM_FIRST,lastGemAt+GEM_EVERY),n0=tgtN();if(n0<due-30)return; /* v150: one owed every ~18 floors */
-  for(let n=n0;n<n0+40;n++){const s=slabs[n];if(!s||s.broken||!s.dig||!s.dig.item)continue;if(s.dig.item.k==='gem'&&!s.dig.item.got)return;} /* one is already waiting */
-  for(let n=Math.max(n0+1,due);n<n0+40;n++){const s=slabs[n];if(!s||s.broken||s.type!=='thick'||!s.dig||s.dig.h<36||s.hp<s.max||s.digX!=null||(s.holes&&s.holes.length))continue;
-    const it=s.dig.item;s.dig.item={k:'gem',g,x:it?it.x:Math.round(WALL+14+Math.random()*(IN-28)),dy:it?it.dy:Math.round(10+Math.random()*10),got:false};return;}
-  if(n0>=due+12)for(let n=n0+6;n<n0+14;n++){const s=slabs[n]; /* no earth came in time: turn a plain floor up ahead (off screen) into one */
-    if(!s||s.broken||!['brick','stone'].includes(s.type)||(slabs[n-1]&&slabs[n-1].type==='thick')||(slabs[n+1]&&slabs[n+1].type==='thick'))continue;
-    s.type='thick';s.dig={run:1,idx:0,h:36,n0:n,item:{k:'gem',g,x:Math.round(WALL+14+Math.random()*(IN-28)),dy:Math.round(10+Math.random()*10),got:false}};
-    s.hp=s.max=Math.max(6,Math.round(DIG_HP*(.8+.2*D.hp)));s.digX=null;s.holes=null;return;}}
+/* the gem is his: a full belt of rounds, the big card, sparks and a chime */
+function gainGem(g,wx,wy){const I=GEM_INFO[g];bagAdd('gem_'+g);
+    if(g){gems[g]=GEM_AMMO[g];gemsEver[g]=1;lastGemAt=pl.level;gemGotK=g;gemSlotT=1.5;
+      gemBanner={k:g,t0:now()};flashO=.45; /* v149: a big card says what the gem just gave him (drawGemBanner) */flashCol=g==='black'?'#000000':I.c;vibe([30,20,60]);shake=Math.max(shake,g==='black'?8:3);
+      for(let i=0;i<24;i++){const a=Math.random()*Math.PI*2,sp=40+Math.random()*90;parts.push({x:wx,y:wy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.7,col:i%2?I.c:'#ffffff',s:2,g:80});}
+      if(AC){const a=AC.currentTime;(g==='black'?[262,330,392,523,659,784,1047]:[1047,1319,1568,2093]).forEach((f,i)=>tone(a+i*.07,.16,f,f,g==='black'?'sawtooth':'triangle',.08));}
+      if(g!=='black'&&GEM_ORDER.slice(0,3).every(k=>gemsEver[k])&&!gemsEver.black)setTimeout(()=>{if(mode==='play')pop(W/2,pl.feet-70,'BLACK GEM AWAKENS...','#c8c8e0',1);},900);}}
+/* v155 GEMS IN THE BLOCKS: the next gem sits embedded in the underside of a plain floor ahead, glinting faintly away from the weak point.
+   Punch right under it (like a Mario block): each blow chips the floor away round it, a few more and it pops out to him */
+const GEM_HITS=5,GEM_HIT_R=6;
+function placeGem(){if(mode!=='play'||kingT>0)return;const g=nextGem();if(!g)return;const due=Math.max(GEM_FIRST,lastGemAt+GEM_EVERY),n0=tgtN();if(n0<due-30)return;
+  for(let n=n0;n<n0+40;n++){const s=slabs[n];if(s&&!s.broken&&s.gem&&!s.gem.got)return;} /* one is already waiting */
+  for(let n=Math.max(n0+3,due);n<n0+40;n++){const s=slabs[n];if(!s||s.broken||!['brick','stone','gold'].includes(s.type)||s.gem)continue;
+    let x,k=0;do{x=Math.round(WALL+12+Math.random()*(IN-24));}while(Math.abs(x-s.wx)<22&&++k<30);
+    s.gem={g,x,hp:GEM_HITS,max:GEM_HITS,got:false};return;}}
+function gemChip(s){const G=s.gem,I=GEM_INFO[G.g],y=-s.n*FH+9;G.hp--;G.hitT=now();
+  for(let i=0;i<7;i++){const a=-Math.PI/2+(Math.random()-.5)*2.6,sp=50+Math.random()*80;parts.push({x:G.x+(Math.random()-.5)*6,y,vx:Math.cos(a)*sp,vy:-Math.abs(Math.sin(a)*sp)*.3+40,life:.45,col:i%3?'#8a7a6a':'#c8b8a0',s:i%2?2:1,g:300});}
+  for(let i=0;i<3;i++)parts.push({x:G.x,y:y+2,vx:(Math.random()-.5)*60,vy:-20-Math.random()*40,life:.35,col:G.g==='black'?'#c8c8e0':I.c,s:1,g:120});
+  if(AC){const a=AC.currentTime;tone(a,.07,1800+(G.max-G.hp)*260,1400,'square',.05);noise(a,.05,2600,1,.12,'highpass');}
+  if(G.hp<=0){G.got=true;pop(G.x,y+14,'POP!','#ffffff',1);gainGem(G.g,G.x,y);}}
 function useGlass(){if(glassN<=0||mode!=='play'||timeUp)return false;glassN--; /* v138: time, and the lava stops and drops back a little */
   lavaY+=GLASS_PUSH;addTime(GLASS_T);lavaHold=Math.max(lavaHold,GLASS_HOLD);glassHintT=0;
   pop(W/2,pl.feet-50,'TIME STOP!','#7af0ff',2);pop(W/2,pl.feet-36,'+'+GLASS_T.toFixed(1)+'s','#7af0ff',1);flashO=.4;flashCol='#7af0ff';vibe(40);
@@ -1550,6 +1557,7 @@ function hit(side,power,echo){
   if(s.type==='thick'){if(!echo)digHit(s,side,charged,power,alt);return;} /* v133: a double punch's echo doesn't dig */
   /* v70: digging (v123: in SHOW TIME too - earth always has to be dug, so its item can't be skipped) */
   const fx=fistX(side),fy=-tgtN()*FH+10;
+  if(s.gem&&!s.gem.got&&kingT<=0&&Math.abs(pl.x-s.gem.x)<=GEM_HIT_R)gemChip(s); /* v155: right under the gem */
   // weak point = the boxer's body lined up under it, hit with alternating hands
   const onWeak=s.wT>=1&&Math.abs(pl.x-s.wx)<=wkW(s)/2+1;
   /* every punch off the weak point knocks a cell out of the 12-cell gauge, every weak hit wins one back; empty = the combo shatters */
@@ -1618,6 +1626,7 @@ function debris(s){const y=-s.n*FH;const c=slabCol(s);
   for(let i=0;i<34;i++)parts.push({x:WALL+Math.random()*IN,y:y+Math.random()*10,vx:(Math.random()-.5)*160,vy:-60-Math.random()*120,life:.7+Math.random()*.6,col:[c[0],c[1],c[2]][i%3],s:Math.random()<.4?2:1,g:420});
   for(let i=0;i<10;i++)parts.push({x:WALL+Math.random()*IN,y:y+5,vx:(Math.random()-.5)*40,vy:-10-Math.random()*20,life:.6,col:'rgba(220,210,230,.5)',s:3,g:-20});}
 function breakSlab(s){
+  if(s.gem&&!s.gem.got){s.gem.got=true;if(s.gem.hp<s.gem.max)gainGem(s.gem.g,s.gem.x,-s.n*FH+9);else pop(s.gem.x,-s.n*FH+20,'GEM LOST','#a597b8',1);}
   s.broken=true;s.hp=0;debris(s);sfx.brk(s.type,plain(s)?matOf(s.n):null);vibe(30);learn('tap');if(s.type==='vibranium')learn('vib'); /* first floor / first vibranium broken: those tips retire */
   shake=Math.max(shake,4.5);hitstop=Math.max(hitstop,.085);
   {const clean=weakStreak>=4,t=(T_BREAK+(clean||s.type==='thick'?T_CLEAN:0))*tMul()+(s.type==='boss'?T_BOSS:0);if(s.type==='boss')lavaHold=Math.max(lavaHold,BOSS_REST);
@@ -2357,6 +2366,17 @@ const WEAK_CRACKS=[
   {z:[0,0,1,1,0,-1,-1,-1,0,0],b:[[-1,4,1],[1,2,-1],[1,8,-1]]},
   {z:[-1,0,1,0,-1,0,1,0,-1,0],b:[[-1,3,-1],[1,6,1]]},
   {z:[0,1,1,1,0,-1,-1,0,0,1],b:[[-1,7,-1],[1,3,1]]}];
+/* v155: the embedded gem - a faint glint in the underside; each chip opens a darker pocket round it and shows more of the stone */
+function drawSlabGem(s,sy){const G=s.gem,I=GEM_INFO[G.g],k=1-G.hp/G.max,x=G.x,K='#0d0a08',hit=G.hitT&&now()-G.hitT<.12;
+  const ph=Math.round(3+k*6),pw=Math.round(5+k*6),by=sy+10;
+  if(k>0){R(x-(pw>>1),by-ph,pw,ph,'#1a120e');R(x-(pw>>1)-1,by-ph+1,1,ph-1,'#3a2a20');R(x+(pw>>1),by-ph+1,1,ph-1,'#3a2a20');}
+  const Wd=[1,3,5,3,1],gy=by-7,c=G.g==='black'?'#3a3a4a':I.c;
+  ctx.globalAlpha=k>0?.55+.45*k:.36+.14*Math.sin(gt*4+s.n);
+  Wd.forEach((w,i)=>R(x-(w>>1),gy+i,w,1,i<2?c:I.d));if(k>0)R(x-1,gy+1,1,1,'#ffffff');
+  ctx.globalAlpha=1;
+  const tw=(gt*1.6+s.n*.37)%1; /* a twinkle now and then: you have to look for it */
+  if(tw<.14||k>0&&tw<.4){const a=k>0?1:1-Math.abs(tw-.07)/.07;ctx.globalAlpha=Math.max(0,a);R(x+2,gy-2,1,3,'#ffffff');R(x+1,gy-1,3,1,'#ffffff');ctx.globalAlpha=1;}
+  if(hit){ctx.globalAlpha=.6;R(x-4,by-ph-2,9,ph+3,'#ffffff');ctx.globalAlpha=1;}}
 function drawWeak(s,sy){
   const e=s.wT<1?(1-Math.pow(1-s.wT,3)):1;
   const cx=s.wFrom!=null&&s.wT<1?s.wFrom+(s.wx-s.wFrom)*e:s.wx;
@@ -2536,6 +2556,7 @@ function drawSlab(s){
     if(tcut>cut)R(x0+cut,sy-4,tcut-cut,2,'#fff3c0'); // trailing chunk
     R(x0,sy-4,cut,2,col);                            // remaining HP
     if(cut>0&&cut<IN){ctx.globalAlpha=.7;R(x0+cut-1,sy,1,10,'#ffffff');ctx.globalAlpha=1;}}
+  if(s.gem&&!s.gem.got)drawSlabGem(s,sy);
   if(s.n<=tgtN()+2)drawWeak(s,sy);
   if(typeof kingT==='number'&&kingT>0)weakMarquee(s,sy);
 }
