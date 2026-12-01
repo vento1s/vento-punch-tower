@@ -1397,7 +1397,7 @@ function digHit(s,side,charged,power,alt){
     pop(W/2,pl.feet-36,'BREAKTHROUGH!','#ffd400',1);}}
 /* v78 the buried KING orb: dig a shaft through it and it's yours - one more KING level (one cell of the gauge) */
 function digItem(s){const it=s.dig&&s.dig.item;if(!it||it.got||s.digX==null)return;
-  const dep=s.hp<=0?digH(s):digDepth(s);if(dep<it.dy-3||Math.abs(s.digX-it.x)>9)return;
+  const dep=s.hp<=0?digH(s):digDepth(s);if(dep<it.dy-3||(it.k!=='gem'&&Math.abs(s.digX-it.x)>9))return; /* v154: a GEM is always his once he digs that deep, wherever he digs (other items still need digging right under them) */
   it.got=true;const wx=it.x,wy=-s.n*FH+10-it.dy;
   bagAdd(it.k==='gem'?'gem_'+it.g:it.k); /* v151: a copy goes in the bag - sell it in the shop for gold (the item still works in the game) */
   for(let i=0;i<22;i++){const a=Math.random()*Math.PI*2,sp=40+Math.random()*90;parts.push({x:wx,y:wy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.4+Math.random()*.4,col:i%3?'#ffd400':'#ffffff',s:i%4?1:2,g:120});}
