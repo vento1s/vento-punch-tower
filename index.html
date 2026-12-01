@@ -1480,7 +1480,7 @@ function useGlass(){if(glassN<=0||mode!=='play'||timeUp)return false;glassN--;de
   for(let i=0;i<24;i++)parts.push({x:WALL+Math.random()*IN,y:lavaY-camY>0?lavaY:pl.feet+40,vx:(Math.random()-.5)*40,vy:-40-Math.random()*60,life:.7,col:i%2?'#7af0ff':'#ffffff',s:2,g:-20});
   if(AC){const a=AC.currentTime;tone(a,.4,1568,392,'triangle',.08);tone(a+.05,.35,2093,523,'sine',.05);}
   return true;}
-function ensureSlabs(upTo){while(slabs.length<=upTo){const s=makeSlab(slabs.length);if(kingT>0&&s.n<=showCapN+2)unEarth(s);slabs.push(s);}} /* v134: no earth made for the floors a SHOW TIME can still reach */
+function ensureSlabs(upTo){upTo=Math.min(upTo,slabs.length+120);while(slabs.length<=upTo){const s=makeSlab(slabs.length);if(kingT>0&&s.n<=showCapN+2)unEarth(s);slabs.push(s);}} /* v134: no earth made for the floors a SHOW TIME can still reach */
 /* v124: no earth during SHOW TIME - any earth ahead turns to plain brick (its buried item goes with it) */
 const SHOW_CAP=[12,16,20,26,32,40]; /* v131: most floors one SHOW TIME can climb, by level */
 let showCapN=1e9;
@@ -1858,7 +1858,7 @@ function updateSuper(dt){
   // flaming corkscrew trail + blazing fist
   fire(pl.x,pl.feet-6,6,10,70);
   fire(pl.x+(((T*14)|0)%2?3:-3),pl.feet-30,4,7,-30);
-  while(sup.next<=sup.dest&&pl.feet-30<=-sup.next*FH+10){superBreak(slabs[sup.next],sup.next-sup.start+1);sup.next++;}
+  for(let g9=0;g9<200&&sup&&sup.next<=sup.dest&&pl.feet-30<=-sup.next*FH+10;g9++){superBreak(slabs[sup.next],sup.next-sup.start+1);sup.next++;}
   if(k>=1&&!sup.peak){sup.peak=true;
     const n=sup.dest-sup.start+1;
     sfx.superEnd();shake=10;flashO=.85;flashCol='#ffe9a8';zoom=RM?0:.12;impactX=pl.x;impactY=pl.feet-30;
@@ -1968,7 +1968,7 @@ stage.addEventListener('pointermove',e=>{const h=holds.get(e.pointerId);if(!h||h
   if(!h.drag&&Math.abs(x-h.x0)>=(h.t>=HOLD_T?DRAG_START_WALK:DRAG_START)){h.drag=true;h.lx=h.x0;}   // past the threshold it's a drag, not a tap/hold
   if(h.drag){let d=x-h.lx;
     if(!h.stepped){pl.tx=clamp(pl.tx+Math.sign(d||x-h.x0)*DRAG_MOVE,XMIN,XMAX);h.stepped=true;h.lx=x;}  // first step right away
-    else while(Math.abs(d)>=DRAG_STEP){const sg=Math.sign(d);pl.tx=clamp(pl.tx+sg*DRAG_MOVE,XMIN,XMAX);h.lx+=sg*DRAG_STEP;d=x-h.lx;}}});
+    else for(let g9=0;g9<40&&Math.abs(d)>=DRAG_STEP;g9++){const sg=Math.sign(d);pl.tx=clamp(pl.tx+sg*DRAG_MOVE,XMIN,XMAX);h.lx+=sg*DRAG_STEP;d=x-h.lx;}}});
 stage.addEventListener('pointerup',e=>release(e.pointerId));
 /* v160: a finger that left without its pointerup (notification shade, system swipe) must not leave a hold stuck forever */
 addEventListener('touchend',e=>{if(e.touches&&e.touches.length===0&&holds.size){for(const id of [...holds.keys()])release(id);holds.clear();}},{passive:true});
@@ -3542,7 +3542,11 @@ function render(){
 
 let last=performance.now();
 let diagFps=0,diagWorst=0,diagN=0,diagT0=0; /* v130: frame rate on the test address's DIAG panel */
-function loop(ts){const dt=Math.min(.05,(ts-last)/1000);{const ms=ts-last;if(ms>diagWorst&&ms<2000)diagWorst=Math.round(ms);diagN++;if(ts-diagT0>=1000){diagFps=diagN;diagN=0;diagT0=ts;}}last=ts;try{update(dt);}catch(e){noteErr('U',e);}ctx.save();let rOk=false;try{render();rOk=true;}catch(e){noteErr('R',e);}if(rOk)ctx.restore();else ctxReset();try{stallWatch(dt);if(errShow)drawErr();}catch(e){}requestAnimationFrame(loop);} /* v99: a bug in one frame must never stop the game; v142-gem: update and drawing caught apart, so a broken update can't freeze the picture */
+let loopId=0;
+let loopTs=-1;
+function loop(ts){if(ts===loopTs)return;loopTs=ts; /* a second chain in the same frame dies here */
+  loopId=requestAnimationFrame(loop); /* v161: the next frame is booked FIRST - nothing in this frame can break the chain */
+  const dt=Math.min(.05,(ts-last)/1000);{const ms=ts-last;if(ms>diagWorst&&ms<2000)diagWorst=Math.round(ms);diagN++;if(ts-diagT0>=1000){diagFps=diagN;diagN=0;diagT0=ts;}}last=ts;try{update(dt);}catch(e){noteErr('U',e);}ctx.save();let rOk=false;try{render();rOk=true;}catch(e){noteErr('R',e);}if(rOk)ctx.restore();else ctxReset();try{stallWatch(dt);if(errShow)drawErr();}catch(e){}} /* v99: a bug in one frame must never stop the game; v142-gem: update and drawing caught apart, so a broken update can't freeze the picture */
 /* v142-gem: a frame error is kept (this phone) and printed in small red at the bottom of the screen - a screenshot of it says exactly where it broke */
 let errShow=null,errCount=0;try{errShow=JSON.parse(localStorage.getItem('punchtower.lasterr')||'null');if(errShow)errShow.old=1;}catch(e){}
 /* v156 STALL WATCH: playing, nothing on screen asking for a tap, yet the game clock hasn't moved for 1.5s = stuck.
@@ -3553,13 +3557,14 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-');}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v160 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v161 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
   const taps=frzT.filter(x=>x>frzSince&&x>t-3).length;
   if(t-frzSince>2.5&&taps>=6&&t-frzLast>6){frzLast=t;frzShow('NOMOVE');}}
-setInterval(()=>{if(!document.hidden&&performance.now()-rafAt>1500&&(mode==='play'||mode==='super')){rafAt=performance.now();frzShow('NORAF');requestAnimationFrame(loop);}},500);
+setInterval(()=>{if(!document.hidden&&performance.now()-rafAt>1500&&(mode==='play'||mode==='super')){rafAt=performance.now();try{frzShow('NORAF');}catch(e){}cancelAnimationFrame(loopId);loopId=requestAnimationFrame(loop);}},500);
+for(const ev of ['focus','pageshow'])addEventListener(ev,()=>{cancelAnimationFrame(loopId);loopId=requestAnimationFrame(loop);});
 function stallWatch(dt){rafAt=performance.now();try{frzWatch();}catch(e){}if(!(mode==='play'||mode==='super')||newCard||!ov.hidden||!started){stallT=0;stallGt=gt;return;}
   if(Math.abs(gt-stallGt)>.02){stallT=0;stallGt=gt;return;}stallT+=dt;
   if(stallT>1.5){stallT=0;noteErr('S',new Error('stall ts='+(+timeScale).toFixed(2)+' ks='+(+kingSlowT).toFixed(2)+' aim='+(aimG?(+aimG.slow||0).toFixed(2):'-')+' hs='+(+hitstop).toFixed(2)+' kT='+(+kingT).toFixed(2)+' bothT='+(+bothT).toFixed(2)));
@@ -3576,7 +3581,7 @@ function drawErr(){if(!errShow||errShow.old)return; /* an old one stays in stora
   const lines=[(errShow.old?'LAST ':'')+'ERR '+errShow.w+' x'+errShow.n+' '+errShow.lv+'F '+errShow.mode+' kT'+errShow.kT+' '+errShow.gems,errShow.m,...(errShow.st.match(/.{1,46}/g)||[]).slice(0,3)];
   ctx.globalAlpha=.85;R(0,H-8-lines.length*7,W,lines.length*7+4,'#000000');ctx.globalAlpha=1;
   ctx.font='6px monospace';ctx.fillStyle='#ff5a5a';ctx.textBaseline='top';lines.forEach((l,i)=>ctx.fillText(l,2,H-6-lines.length*7+i*7));}
-requestAnimationFrame(loop);
+loopId=requestAnimationFrame(loop);
 
 /* ===================== v104 TUTORIAL: the first run teaches by doing, with no lava and nothing to lose =====================
    1 WALK   hold a fist -> he walks that way, to the red mark under a ceiling hatch
