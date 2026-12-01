@@ -1919,7 +1919,7 @@ function dash0(dirSide){
 }
 let landQ=[],offStreak=0,comboBreak=null;const OFF_BREAK=12;
 let offShow=OFF_BREAK,offLostAt=-9; /* combo guard gauge under the count: offShow eases back up after a weak hit, drops at once on a miss */
-function press(id,side){if(holds.has(id))return;
+function press(id,side){frzTap();if(holds.has(id))return;
   if(mode==='tut'){tutPress(id,side);return;}
   if(mode==='count'&&countT<.5){if(landQ.length<3)landQ.push(side);return;} /* pressed just before the landing: kept, punched the moment he lands */
   if(landing())landEnd=true; /* a press snaps him out of the landing pose: never eaten */
@@ -1970,6 +1970,8 @@ stage.addEventListener('pointermove',e=>{const h=holds.get(e.pointerId);if(!h||h
     if(!h.stepped){pl.tx=clamp(pl.tx+Math.sign(d||x-h.x0)*DRAG_MOVE,XMIN,XMAX);h.stepped=true;h.lx=x;}  // first step right away
     else while(Math.abs(d)>=DRAG_STEP){const sg=Math.sign(d);pl.tx=clamp(pl.tx+sg*DRAG_MOVE,XMIN,XMAX);h.lx+=sg*DRAG_STEP;d=x-h.lx;}}});
 stage.addEventListener('pointerup',e=>release(e.pointerId));
+/* v160: a finger that left without its pointerup (notification shade, system swipe) must not leave a hold stuck forever */
+addEventListener('touchend',e=>{if(e.touches&&e.touches.length===0&&holds.size){for(const id of [...holds.keys()])release(id);holds.clear();}},{passive:true});
 stage.addEventListener('pointercancel',e=>{holds.delete(e.pointerId);cardHolds.delete(e.pointerId);});
 stage.addEventListener('contextmenu',e=>e.preventDefault());
 const LKEYS=['arrowleft','f','a'],RKEYS=['arrowright','j','d'];
@@ -3546,7 +3548,19 @@ let errShow=null,errCount=0;try{errShow=JSON.parse(localStorage.getItem('punchto
 /* v156 STALL WATCH: playing, nothing on screen asking for a tap, yet the game clock hasn't moved for 1.5s = stuck.
    It writes what the slow-downs were doing (red line at the bottom, kept on the phone) and lets the game go again */
 let stallT=0,stallGt=0;
-function stallWatch(dt){if(mode!=='play'||newCard||!ov.hidden||!started){stallT=0;stallGt=gt;return;}
+/* v160 FREEZE BLACK BOX: tapping hard but the run doesn't move = record the whole state on a DOM line (seen even if the canvas is stuck) */
+let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
+function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
+function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-');}
+function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
+  el.textContent='FREEZE '+why+' v160 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
+  const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
+  if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
+  const taps=frzT.filter(x=>x>frzSince&&x>t-3).length;
+  if(t-frzSince>2.5&&taps>=6&&t-frzLast>6){frzLast=t;frzShow('NOMOVE');}}
+setInterval(()=>{if(!document.hidden&&performance.now()-rafAt>1500&&(mode==='play'||mode==='super')){rafAt=performance.now();frzShow('NORAF');requestAnimationFrame(loop);}},500);
+function stallWatch(dt){rafAt=performance.now();try{frzWatch();}catch(e){}if(!(mode==='play'||mode==='super')||newCard||!ov.hidden||!started){stallT=0;stallGt=gt;return;}
   if(Math.abs(gt-stallGt)>.02){stallT=0;stallGt=gt;return;}stallT+=dt;
   if(stallT>1.5){stallT=0;noteErr('S',new Error('stall ts='+(+timeScale).toFixed(2)+' ks='+(+kingSlowT).toFixed(2)+' aim='+(aimG?(+aimG.slow||0).toFixed(2):'-')+' hs='+(+hitstop).toFixed(2)+' kT='+(+kingT).toFixed(2)+' bothT='+(+bothT).toFixed(2)));
     timeScale=1;kingSlowT=0;if(aimG)aimG.slow=0;hitstop=0;}}
