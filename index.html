@@ -3522,9 +3522,16 @@ function render(){
 
 let last=performance.now();
 let diagFps=0,diagWorst=0,diagN=0,diagT0=0; /* v130: frame rate on the test address's DIAG panel */
-function loop(ts){const dt=Math.min(.05,(ts-last)/1000);{const ms=ts-last;if(ms>diagWorst&&ms<2000)diagWorst=Math.round(ms);diagN++;if(ts-diagT0>=1000){diagFps=diagN;diagN=0;diagT0=ts;}}last=ts;try{update(dt);}catch(e){noteErr('U',e);}try{render();if(errShow)drawErr();}catch(e){noteErr('R',e);}requestAnimationFrame(loop);} /* v99: a bug in one frame must never stop the game; v142-gem: update and drawing caught apart, so a broken update can't freeze the picture */
+function loop(ts){const dt=Math.min(.05,(ts-last)/1000);{const ms=ts-last;if(ms>diagWorst&&ms<2000)diagWorst=Math.round(ms);diagN++;if(ts-diagT0>=1000){diagFps=diagN;diagN=0;diagT0=ts;}}last=ts;try{update(dt);}catch(e){noteErr('U',e);}try{render();}catch(e){noteErr('R',e);}try{stallWatch(dt);if(errShow)drawErr();}catch(e){}requestAnimationFrame(loop);} /* v99: a bug in one frame must never stop the game; v142-gem: update and drawing caught apart, so a broken update can't freeze the picture */
 /* v142-gem: a frame error is kept (this phone) and printed in small red at the bottom of the screen - a screenshot of it says exactly where it broke */
 let errShow=null,errCount=0;try{errShow=JSON.parse(localStorage.getItem('punchtower.lasterr')||'null');if(errShow)errShow.old=1;}catch(e){}
+/* v156 STALL WATCH: playing, nothing on screen asking for a tap, yet the game clock hasn't moved for 1.5s = stuck.
+   It writes what the slow-downs were doing (red line at the bottom, kept on the phone) and lets the game go again */
+let stallT=0,stallGt=0;
+function stallWatch(dt){if(mode!=='play'||newCard||!ov.hidden||!started){stallT=0;stallGt=gt;return;}
+  if(Math.abs(gt-stallGt)>.02){stallT=0;stallGt=gt;return;}stallT+=dt;
+  if(stallT>1.5){stallT=0;noteErr('S',new Error('stall ts='+(+timeScale).toFixed(2)+' ks='+(+kingSlowT).toFixed(2)+' aim='+(aimG?(+aimG.slow||0).toFixed(2):'-')+' hs='+(+hitstop).toFixed(2)+' kT='+(+kingT).toFixed(2)+' bothT='+(+bothT).toFixed(2)));
+    timeScale=1;kingSlowT=0;if(aimG)aimG.slow=0;hitstop=0;}}
 function noteErr(w,e){errCount++;console.error(e);if(errShow&&!errShow.old&&errCount>1){errShow.n=errCount;return;}
   const st=String(e&&e.stack||e).split('\n').slice(0,3).map(s=>s.trim().replace(/https?:\/\/[^ )]+\//g,'')).join(' < ');
   errShow={w,m:String(e&&e.message||e).slice(0,80),st:st.slice(0,220),lv:pl&&pl.level,mode,kT:+(kingT||0).toFixed(2),gems:Object.keys(gems||{}).join(','),n:1,at:new Date().toISOString().slice(5,16)};
@@ -5316,7 +5323,14 @@ function drawBattle(){const b=bt;if(!b||b.state!=='run'||!b.opp||!(mode==='play'
 /* the battle readouts sit on top of everything (combo numbers, flashes): the other one's floor in a box at the right under TIME,
    and the 5-second CATCH UP countdown as a big band across the middle */
 /* v149: the gem card - slides in mid-screen when a gem is picked up: the gem big, its name, the skill it gives (pixel + Korean line) */
-function drawGemBanner(){if(!gemBanner)return;const age=now()-gemBanner.t0;if(age>GEM_BAN_T||mode==='dead'){gemBanner=null;return;}
+let gemDescEl=null;
+function gemDescDOM(txt,lx,ly,lw,alpha){if(!gemDescEl){gemDescEl=document.createElement('div');gemDescEl.style.cssText='position:absolute;z-index:4;pointer-events:none;white-space:nowrap;color:#fff;font-family:PunchTowerKR,sans-serif;text-shadow:1px 1px 0 #0d0a08;-webkit-font-smoothing:none;font-smooth:never';document.body.appendChild(gemDescEl);}
+  if(!txt){gemDescEl.style.display='none';return;}
+  const r=cv.getBoundingClientRect(),sc=r.width/W;gemDescEl.style.display='block';gemDescEl.textContent=txt;
+  let fs=12*Math.max(1,Math.floor(9*sc/12));gemDescEl.style.fontSize=fs+'px';
+  while(fs>12&&gemDescEl.offsetWidth>lw*sc){fs-=12;gemDescEl.style.fontSize=fs+'px';}
+  gemDescEl.style.left=Math.round(r.left+window.scrollX+lx*sc)+'px';gemDescEl.style.top=Math.round(r.top+window.scrollY+ly*sc)+'px';gemDescEl.style.opacity=alpha;}
+function drawGemBanner(){if(!gemBanner){if(gemDescEl&&gemDescEl.style.display!=='none')gemDescDOM(null);return;}const age=now()-gemBanner.t0;if(age>GEM_BAN_T||mode!=='play'&&mode!=='super'){gemBanner=null;gemDescDOM(null);return;}
   const k=gemBanner.k,I=k==='shoes'?{c:'#3a8aff',d:'#1a3a9a',en:'SPEED SHOES',fx:'SPEED UP!'}:GEM_INFO[k],K='#0d0a08',blk=k==='black',edge=blk?'#c8c8e0':I.c;
   const inK=Math.min(1,age/.18),outK=age>GEM_BAN_T-.35?(GEM_BAN_T-age)/.35:1,ease=1-Math.pow(1-inK,3);
   const bw=W-12,bh=66,bx=6+Math.round((1-ease)*-W),by=Math.round(H*.26);
@@ -5332,8 +5346,7 @@ function drawGemBanner(){if(!gemBanner)return;const age=now()-gemBanner.t0;if(ag
     }if(((age*8)|0)%2){R(cx+12,cy-13,1,3,'#ffffff');R(cx+11,cy-12,3,1,'#ffffff');}}
   const tx=bx+42,shine=age<.5&&((age*12)|0)%2,fx=I.fx.replace('!','');
   text(I.en+' GET!',tx,by+8,1,edge,'l',K);text(k==='shoes'?'UNTIL LAVA':GEM_AMMO[k]+' PUNCHES',tx,by+17,1,'#ffd400','l',K);
-  ctx.font='9px PunchTowerKR,sans-serif';ctx.textAlign='left';ctx.textBaseline='top';const d=GEM_DESC[k];if(ctx.measureText(d).width>bx+bw-4-tx)ctx.font='7px PunchTowerKR,sans-serif';
-  ctx.fillStyle=K;ctx.fillText(d,tx+1,by+28);ctx.fillStyle='#ffffff';ctx.fillText(d,tx,by+27);
+  gemDescDOM(GEM_DESC[k],tx,by+26,bx+bw-4-tx,Math.max(0,outK)); /* v156: the Korean line is real text over the canvas (Galmuri at its own pixel size) - canvas text on this tiny canvas came out blurry */
   text(fx,bx+bw/2,by+46,tw(fx,2)<=bw-6?2:1,shine?'#ffffff':'#ffd400','c',K); /* the skill, big, across the card */
   ctx.globalAlpha=1;}
 function drawBattleHUD(){const b=bt;if(!b||b.state!=='run'||!b.opp||!(mode==='play'||mode==='super'||mode==='count'))return;const o=b.opp,K='#0d0a08',dead=b.oppDead;
