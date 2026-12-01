@@ -141,6 +141,15 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
 .shopit .sst.pr{background:#5a3a00;color:var(--gold)}.shopit .sst.pr.no{opacity:.45}
 .shopit .sst.buy{background:var(--gold);color:var(--ink);animation:pushBlink .5s steps(1) infinite}
 .shopit.shake{animation:shopShake .3s}
+.dextabs button{font-size:11px;padding:7px 2px 6px}
+.dexlist{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow:auto;text-align:left}
+.dexrow{display:flex;align-items:center;gap:10px;padding:7px 8px;background:#140d1c;border:2px solid #2a1d38;opacity:.72}
+.dexrow.got{opacity:1;border-color:#3a2a4a}
+.dexrow b{display:block;font-family:var(--f-display);font-weight:400;font-size:14px;color:#fff}
+.dexrow b em{font-style:normal;color:#9aff7a;font-size:12px}
+.dexrow span{display:block;font-size:12px;line-height:1.45;color:var(--gi,#c9c2d6)}
+.dxic{width:48px;height:32px;flex:none;image-rendering:pixelated;image-rendering:crisp-edges}
+.dxdemo{width:72px;height:38px;flex:none;image-rendering:pixelated;image-rendering:crisp-edges;background:#0d0a08}
 .shoptabs button{font-size:12px}
 .selllist{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto}
 .sellrow{display:flex;align-items:center;gap:8px;padding:5px 8px;background:#140d1c;border:2px solid #3a2a4a;font-family:var(--f-display);font-size:13px;color:#fff}
@@ -1134,6 +1143,9 @@ const GEM_INFO={red:{c:'#ff3a5a',d:'#a01030',en:'RED GEM',fx:'DOUBLE PUNCH!',ko:
   black:{c:'#3a3a4a',d:'#12121a',en:'BLACK GEM',fx:'TRIPLE DAMAGE!',ko:'데미지 3배'}};
 /* v150 GEM AMMO (Metal Slug style): a gem works for a number of punches, then it's spent. Picking the same colour again refills it */
 const GEM_AMMO={red:200,blue:150,yellow:150,purple:100,black:60},GEM_FIRST=12,GEM_EVERY=18,BLACK_FROM=85;
+/* v158 DEX (주먹왕 김주먹 도감): what he has met or done at least once, kept on this phone */
+let dex={};try{dex=JSON.parse(localStorage.getItem('punchtower.dex')||'{}')||{};}catch(e){dex={};}
+function dexSee(k){if(dex[k])return;dex[k]=1;try{localStorage.setItem('punchtower.dex',JSON.stringify(dex));}catch(e){}}
 let gemSeen=false; /* v157: first time a gem block is on screen in a run, a little pointer so it isn't missed */
 let gems={},gemsEver={},lastGemAt=0,shoesOn=false; /* v151 SPEED SHOES (earth item): fast feet until the lava touches him */const hasGem=k=>(gems[k]||0)>0,gemCount=()=>GEM_ORDER.filter(hasGem).length;
 const GEM_SPD=1.6,GEM_WEAK=1.5,GEM_DMG=3;
@@ -1400,7 +1412,7 @@ function digHit(s,side,charged,power,alt){
 function digItem(s){const it=s.dig&&s.dig.item;if(!it||it.got||s.digX==null)return;
   const dep=s.hp<=0?digH(s):digDepth(s);if(dep<it.dy-3||(it.k!=='gem'&&Math.abs(s.digX-it.x)>9))return; /* v154: a GEM is always his once he digs that deep, wherever he digs (other items still need digging right under them) */
   it.got=true;const wx=it.x,wy=-s.n*FH+10-it.dy;
-  if(it.k!=='gem')bagAdd(it.k); /* v151: a copy goes in the bag - sell it in the shop for gold (the item still works in the game) */
+  if(it.k!=='gem')bagAdd(it.k);dexSee('i_'+it.k); /* v151: a copy goes in the bag - sell it in the shop for gold (the item still works in the game) */
   for(let i=0;i<22;i++){const a=Math.random()*Math.PI*2,sp=40+Math.random()*90;parts.push({x:wx,y:wy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.4+Math.random()*.4,col:i%3?'#ffd400':'#ffffff',s:i%4?1:2,g:120});}
   rings.push({x:wx,y:wy,life:.4,max:.4,big:true,col:'#ffd400'});
   if(false){powerLv++;pop(clamp(wx,WALL+40,W-WALL-40),wy-8,['','DOUBLE PUNCH!','SHOCK WAVE!','FIRE FIST!'][powerLv],PW_COL[powerLv],2); /* v124: three steps, like a shmup */
@@ -1443,7 +1455,7 @@ function fireworks(s,wx,wy){ensureSlabs(s.n+16);let n2=s.n+1;while(slabs[n2]&&sa
   shake=Math.max(shake,4);if(AC){const a=AC.currentTime;noise(a,.25,2400,1,.25,'bandpass',600);[0,.12,.24].forEach(d=>noise(a+.2+d,.12,3000,.8,.2,'highpass'));}}
 let glassTold=false,glassHintT=0,gemSlotT=0,gemGotK=null,gemPlaceT=0;
 /* the gem is his: a full belt of rounds, the big card, sparks and a chime */
-function gainGem(g,wx,wy){const I=GEM_INFO[g];bagAdd('gem_'+g);
+function gainGem(g,wx,wy){const I=GEM_INFO[g];dexSee('g_'+g);dexSee('a_gemdig');bagAdd('gem_'+g);
     if(g){gems[g]=GEM_AMMO[g];gemsEver[g]=1;lastGemAt=pl.level;gemGotK=g;gemSlotT=1.5;
       gemBanner={k:g,t0:now()};flashO=.45; /* v149: a big card says what the gem just gave him (drawGemBanner) */flashCol=g==='black'?'#000000':I.c;vibe([30,20,60]);shake=Math.max(shake,g==='black'?8:3);
       for(let i=0;i<24;i++){const a=Math.random()*Math.PI*2,sp=40+Math.random()*90;parts.push({x:wx,y:wy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.7,col:i%2?I.c:'#ffffff',s:2,g:80});}
@@ -1462,7 +1474,7 @@ function gemChip(s){const G=s.gem,I=GEM_INFO[G.g],y=-s.n*FH+9;G.hp--;G.hitT=now(
   for(let i=0;i<3;i++)parts.push({x:G.x,y:y+2,vx:(Math.random()-.5)*60,vy:-20-Math.random()*40,life:.35,col:G.g==='black'?'#c8c8e0':I.c,s:1,g:120});
   if(AC){const a=AC.currentTime;tone(a,.07,1800+(G.max-G.hp)*260,1400,'square',.05);noise(a,.05,2600,1,.12,'highpass');}
   if(G.hp<=0){G.got=true;pop(G.x,y+14,'POP!','#ffffff',1);gainGem(G.g,G.x,y);}}
-function useGlass(){if(glassN<=0||mode!=='play'||timeUp)return false;glassN--; /* v138: time, and the lava stops and drops back a little */
+function useGlass(){if(glassN<=0||mode!=='play'||timeUp)return false;glassN--;dexSee('a_glass'); /* v138: time, and the lava stops and drops back a little */
   lavaY+=GLASS_PUSH;addTime(GLASS_T);lavaHold=Math.max(lavaHold,GLASS_HOLD);glassHintT=0;
   pop(W/2,pl.feet-50,'TIME STOP!','#7af0ff',2);pop(W/2,pl.feet-36,'+'+GLASS_T.toFixed(1)+'s','#7af0ff',1);flashO=.4;flashCol='#7af0ff';vibe(40);
   for(let i=0;i<24;i++)parts.push({x:WALL+Math.random()*IN,y:lavaY-camY>0?lavaY:pl.feet+40,vx:(Math.random()-.5)*40,vy:-40-Math.random()*60,life:.7,col:i%2?'#7af0ff':'#ffffff',s:2,g:-20});
@@ -1542,6 +1554,7 @@ function hit(side,power,echo){
   if(mode!=='play'||kingSlowT>0)return;
   power=power||0;const charged=power>0;
   if(!echo&&s0ok())gemSpend();
+  if(!echo){dexSee('punch');if(charged)dexSee('ki');}
   if(!echo&&!charged&&hasGem('red')&&kingT<=0)setTimeout(()=>hit(side,0,true),ECHO_MS); /* v131: not in SHOW TIME - double + MAX climbed 100 floors */ /* v88 DOUBLE PUNCH: a second blow right behind it */
   if(echo){echoFX[side]=1;ghosts.push({x:pl.x+(side?3:-3),life:.16});}
   const t=now();
@@ -1620,13 +1633,15 @@ function hit(side,power,echo){
       sfx.ting();for(let i=0;i<4;i++)parts.push({x:fx,y:fy,vx:(Math.random()-.5)*120,vy:-20-Math.random()*60,life:.25,col:i%2?'#ffffff':'#b7a8ff',s:1,g:300});
       if(Math.random()<.35)pop(popX(36),fy-2,'WEAK ONLY','#b7a8ff',1);}
     shake=Math.max(shake,dmg===0?.8:1.6);hitstop=Math.max(hitstop,.028);vibe(7);}
-  if(weak&&weakCount%25===0){fever=5;sfx.fever();pop(popX(56),pl.feet-30,'FEVER!!','#ff7af0',2);}
+  if(weak)dexSee('weak');
+  if(weak&&weakCount%25===0){fever=5;dexSee('fever');sfx.fever();pop(popX(56),pl.feet-30,'FEVER!!','#ff7af0',2);}
   if(s.hp<=0)breakSlab(s);
 }
 function debris(s){const y=-s.n*FH;const c=slabCol(s);
   for(let i=0;i<34;i++)parts.push({x:WALL+Math.random()*IN,y:y+Math.random()*10,vx:(Math.random()-.5)*160,vy:-60-Math.random()*120,life:.7+Math.random()*.6,col:[c[0],c[1],c[2]][i%3],s:Math.random()<.4?2:1,g:420});
   for(let i=0;i<10;i++)parts.push({x:WALL+Math.random()*IN,y:y+5,vx:(Math.random()-.5)*40,vy:-10-Math.random()*20,life:.6,col:'rgba(220,210,230,.5)',s:3,g:-20});}
 function breakSlab(s){
+  dexSee('b_'+s.type);if(s.gem)dexSee('a_gemdig');
   if(s.gem&&!s.gem.got){s.gem.got=true;if(s.gem.hp<s.gem.max)gainGem(s.gem.g,s.gem.x,-s.n*FH+9);else pop(s.gem.x,-s.n*FH+20,'GEM LOST','#a597b8',1);}
   s.broken=true;s.hp=0;debris(s);sfx.brk(s.type,plain(s)?matOf(s.n):null);vibe(30);learn('tap');if(s.type==='vibranium')learn('vib'); /* first floor / first vibranium broken: those tips retire */
   shake=Math.max(shake,4.5);hitstop=Math.max(hitstop,.085);
@@ -1679,7 +1694,7 @@ function doSuper(pre,cutinShown){
 // SHOW TIME opens with a title card: 'SHOW TIME' slides in from the left, blinks in the middle, shoots off
 // to the right - and only then does the clock start (punches wait for it)
 const SHOW_IN=.25,SHOW_BLINK=.55,SHOW_OUT=.2,SHOW_INTRO=SHOW_IN+SHOW_BLINK+SHOW_OUT;
-function startKingTime(lv,pw,cutinShown){
+function startKingTime(lv,pw,cutinShown){dexSee('king');
   showIntro=SHOW_INTRO;showLv=lv;kingTmax=KL_KT[lv-1];kingPw=pw;lavaHold=Math.max(lavaHold,(kingTmax+.6)*kingHoldMul());beginShow(); // clock runs from the first frame; the title card flies over the action
   sfx.superLaunch();vibe([40,30,80]); // (no cut-in here: the SHOW TIME title card is the announcement)flashO=Math.max(flashO,.5);flashCol='#ffe9a8';shake=Math.max(shake,8);
   for(let i=0;i<40;i++){const a=Math.random()*Math.PI*2,sp=60+Math.random()*140,l=.5+Math.random()*.4;
@@ -1863,6 +1878,7 @@ function updateSuper(dt){
 // shorter; the third one is the end. A short spell of immunity follows each bounce.
 const BURN_LIVES=2,BURN_SAFE=1.3,DIE_CHAR=.55; // 3rd touch: white-hot, burnt black for DIE_CHAR seconds, then he drops into the lava
 function lavaBurn(){
+  dexSee('lava');
   if(shoesOn){shoesOn=false;pop(W/2,pl.feet-34,'SHOES BURNT','#3a8aff',1);} /* v151: the lava takes the speed shoes */
   if(shieldN>0&&!timeUp){shieldN--;burnT=BURN_SAFE; /* v137 SHIELD CHARM: it shatters instead - no burn, no lost clothes, no POWER DOWN */
     pop(W/2,pl.feet-46,'OINTMENT!','#9aff7a',2);pop(W/2,pl.feet-32,'NO BURN','#ffffff',1);vibe([30,20,30]);shake=6;flashO=.45;flashCol='#9aff7a';
@@ -1893,7 +1909,8 @@ const BTN_L=44,BTN_R=W-44,BOTH_HOLD=1.2,KING_SYNC=.3; // hold both sides this lo
 // dash: while walking (holding one side), tap the other side to burst forward in the walking direction
 const NUDGE=2.5; // px per punch toward the punching hand (alternate to stay put)
 const DASH=16,DASH_CD=.22,DASH_T=.12;
-function dash(dirSide){
+function dash(dirSide){dexSee('dash');dash0(dirSide);}
+function dash0(dirSide){
   if(dashCD>0)return;learn('dash');gotSkill('dash');
   dashCD=DASH_CD;dashT=DASH_T;const d=dirSide?1:-1;
   pl.tx=clamp(pl.x+d*DASH*(shoesOn?1.4:1),XMIN,XMAX);
@@ -5127,7 +5144,7 @@ function showTitle(){menuMusic();showOverlay(`
     <button class="btn primary" id="go" data-act="go"><i aria-hidden="true">▶</i>시작</button>
     <div class="dsel" role="group" aria-label="난이도"><button class="darr" type="button" data-act="dprev" aria-label="쉬운 난이도">◀</button><b id="dname" aria-live="polite"></b><button class="darr" type="button" data-act="dnext" aria-label="어려운 난이도">▶</button></div>
     <div class="stat best" id="bestline"></div>
-    <div class="icons"><button class="ico" type="button" data-act="rank">${pxIcon('rank')}<span>랭킹</span></button><button class="ico" type="button" data-act="howto">${pxIcon('howto')}<span>힌트</span></button><button class="ico" type="button" data-act="settings">${pxIcon('set')}<span>설정</span></button></div>
+    <div class="icons"><button class="ico" type="button" data-act="rank">${pxIcon('rank')}<span>랭킹</span></button><button class="ico" type="button" data-act="howto">${pxIcon('howto')}<span>도감</span></button><button class="ico" type="button" data-act="settings">${pxIcon('set')}<span>설정</span></button></div>
     <div class="chiprow"><button class="instchip" type="button" data-act="shop">🛒 샵 <b style="color:var(--gold)">💰${num(goldBank)}</b>${bagCount()?` <b style="color:#7af0ff">🎒${bagCount()}</b>`:''}</button><button class="instchip" type="button" data-act="battle">⚔ 친구와 배틀</button></div>
     <button class="instchip" type="button" data-act="install"${canInstall()?'':' hidden'}>앱으로 설치하기</button>
   </div>
@@ -5184,25 +5201,71 @@ const HINT_BOOK=[
   {k:'vib',tab:'블록',tag:'BLOCK',nm:VIB_CARD[0],sub:VIB_CARD[1]+'\n금은 용암을 내리고\nTNT는 위층까지 터져요',demo:'',tips:[]},
   {k:'time',tab:'용암',tag:'TIME',nm:'용암보다 빨리!',sub:'TIME은 용암이 닿기까지 남은 시간\n블록을 깨면 시간이 늘어나요\n용암에 세 번 닿으면 끝!',demo:'',tips:[]}];
 let howRAF=0;
-function showHowto(){menuMusic();showOverlay(`
-  <div class="eyebrow">HINT BOOK</div>
-  <h2 class="big">힌트 모음</h2>
-  <div class="hsel" role="tablist">${HINT_BOOK.map((h,i)=>`<button type="button" role="tab" data-h="${i}" aria-selected="${i===0}">${h.tab}</button>`).join('')}</div>
-  <div class="hcard" id="hcard"><em></em><b></b><i></i><canvas class="demo" width="120" height="64" aria-hidden="true"></canvas><div class="htips"></div></div>
-  <div class="hint">PC: ← → 펀치 · 꾹 = 걷기 · 걷다가 SPACE = 대시 · ↑ / 양쪽 같이 꾹 = SHOW TIME</div>
-  <div class="ezbtns one"><button class="ezb go" type="button" data-act="back">돌아가기</button></div>
-  ${TUT_SEALED?'':'<div class="ezbtns one"><button class="ezb" type="button" data-act="tut">튜토리얼 다시 하기</button></div>'}
-  <button class="ghost" type="button" data-act="rehint">게임 중 힌트 처음부터 다시 받기</button>
-  ${CREDIT}`,{back:()=>{cancelAnimationFrame(howRAF);showTitle();},tut:()=>{cancelAnimationFrame(howRAF);startTutorial(()=>showTitle());},
-    rehint:()=>{learned={alt:0,walk:0,dash:0,king:0,ki:0,tap:0,vib:0,aim:0,got:{}};runOpen={};saveLearned();hintsOn=true;try{localStorage.setItem('punchtower.hints','on');}catch(e){}
+/* v158 주먹왕 김주먹 도감: every move, block, item and gem with what it does; the ones he has met are marked */
+const DEX_CATS=[['act','액션'],['block','블록'],['item','아이템'],['gem','보석'],['lava','용암']];
+const DEX=[
+ {c:'act',k:'punch',nm:'펀치 (왼손·오른손)',d:'화면 아래 두 주먹을 누르면 펀치. 왼손 오른손 번갈아 쳐야 약점 보너스가 들어가요.',ic:{demo:'tap'}},
+ {c:'act',k:'weak',nm:'약점 공략',d:'블록의 빨간 표적 밑에서 번갈아 치면 큰 데미지. 가운데일수록 PERFECT!',ic:{demo:'tap'}},
+ {c:'act',k:'walk',nm:'걷기',d:'주먹을 꾹 누르고 있으면 그쪽으로 걸어가요. 약점 밑으로 이동할 때.',ic:{demo:'walk'}},
+ {c:'act',k:'dash',nm:'대시',d:'걷는 중에 반대쪽 주먹을 탭! 순식간에 멀리 이동해요.',ic:{demo:'dash'}},
+ {c:'act',k:'ki',nm:'기 펀치',d:'꾹 눌러 걷다가 손을 떼면 모은 힘으로 한 방!',ic:{demo:'walk'}},
+ {c:'act',k:'fever',nm:'FEVER',d:'약점을 25번 맞힐 때마다 5초 동안 데미지 2배, 용암도 느려져요.',ic:{txt:'x2',col:'#ff7af0'}},
+ {c:'act',k:'king',nm:'SHOW TIME',d:'KING 게이지가 차면 양쪽을 같이 꾹, 그다음 연타! 여러 층을 한 번에 뚫어요.',ic:{demo:'king'}},
+ {c:'act',k:'b_thick',nm:'흙벽 파기',d:'흙벽 밑에서 치면 구멍이 파여요. 아이템 바로 밑에서 파야 먹을 수 있어요.',ic:{block:'thick'}},
+ {c:'act',k:'a_gemdig',nm:'보석 캐기',d:'반짝이는 블록 밑에 서서 5번 치면 보석이 톡 빠져나와요.',ic:{gem:'red'}},
+ {c:'act',k:'a_glass',nm:'모래시계 쓰기',d:'화면 가운데서 아래로 쭉 쓸어내리면 시간 +3초, 용암이 잠깐 멈춰요.',ic:{item:'glass'}},
+ {c:'block',k:'b_brick',nm:'벽돌',d:'기본 블록. 위로 갈수록 단단해져요.',ic:{block:'brick'}},
+ {c:'block',k:'b_stone',nm:'돌',d:'벽돌보다 1.6배 단단해요.',ic:{block:'stone'}},
+ {c:'block',k:'b_gold',nm:'금 블록',d:'깨면 용암이 아래로 내려가요.',ic:{block:'gold'}},
+ {c:'block',k:'b_tnt',nm:'TNT',d:'깨면 위층까지 같이 터져요.',ic:{block:'tnt'}},
+ {c:'block',k:'b_vibranium',nm:'비브라늄',d:'약점으로만 깨져요. 검정 보석이 있으면 아무 데나 깨져요.',ic:{block:'vibranium'}},
+ {c:'block',k:'b_boss',nm:'보스 관문',d:'10층마다 나오는 아주 단단한 문. 깨면 잠깐 쉴 수 있어요.',ic:{block:'boss'}},
+ {c:'item',k:'i_coins',nm:'금화 주머니',d:'금화 40~80개. 샵에서 스킨을 살 수 있어요.',ic:{item:'coins'}},
+ {c:'item',k:'i_shoes',nm:'스피드 신발',d:'용암에 닿기 전까지 걷기·대시가 빨라져요.',ic:{sneaker:1}},
+ {c:'item',k:'i_shield',nm:'화상 연고',d:'용암에 한 번 닿아도 화상을 입지 않아요.',ic:{item:'shield'}},
+ {c:'item',k:'i_glass',nm:'모래시계',d:'최대 3개 보관. 아래로 쓸어서 써요.',ic:{item:'glass'}},
+ {c:'item',k:'i_magnet',nm:'자석',d:'10초 동안 약점이 넓어지고 내 쪽으로 끌려와요.',ic:{item:'magnet'}},
+ {c:'item',k:'i_fire',nm:'폭죽',d:'위 3층에 금이 쫙 가서 몇 대만 쳐도 깨져요.',ic:{item:'fire'}},
+ {c:'item',k:'i_king',nm:'KING 구슬',d:'KING 게이지가 한 칸 올라가요.',ic:{king:1}},
+ {c:'item',k:'i_skin',nm:'보물상자',d:'아주 가끔. 열면 새 스킨이 나와요.',ic:{chest:1}},
+ {c:'gem',k:'g_red',nm:'빨간 보석',d:'더블 펀치: 한 번에 두 번 들어가요. 펀치 200번.',ic:{gem:'red'}},
+ {c:'gem',k:'g_yellow',nm:'노란 보석',d:'약점이 1.5배 넓어져요. 펀치 150번.',ic:{gem:'yellow'}},
+ {c:'gem',k:'g_purple',nm:'보라 보석',d:'칠 때마다 윗층에도 데미지. 펀치 100번.',ic:{gem:'purple'}},
+ {c:'gem',k:'g_black',nm:'검은 보석',d:'모든 데미지 3배. 세 색을 다 모은 뒤 85층부터. 펀치 60번.',ic:{gem:'black'}},
+ {c:'lava',k:'lava',nm:'용암',d:'아래서 계속 차올라요. TIME 0이 되면 발에 닿아요. 세 번 닿으면 끝!',ic:{lava:1}},
+ {c:'lava',k:'time',nm:'TIME',d:'용암이 닿기까지 남은 시간. 블록을 깨고 약점을 맞히면 늘어나요.',ic:{txt:'9.0',col:'#7af0ff'}}];
+const dexHas=e=>!!(dex[e.k]||(e.k==='walk'&&learned.got.walk)||(e.k==='dash'&&learned.got.dash)||(e.k==='king'&&learned.got.king)||e.k==='time');
+let dexCat='act',dexRAF=0;
+function dexIcon(ic){const c=document.createElement('canvas');c.width=24;c.height=16;const sv=ctx;ctx=c.getContext('2d');
+  try{if(ic.item)drawDigItem({k:ic.item},12,8,0);else if(ic.gem)drawDigItem({k:'gem',g:ic.gem},12,8,0);else if(ic.sneaker)drawSneaker(7,4,1);
+    else if(ic.king){R(8,4,8,8,'#0d0a08');R(9,5,6,6,'#ffd400');R(10,6,2,2,'#ffffff');}
+    else if(ic.chest){R(6,4,12,9,'#0d0a08');R(7,5,10,7,'#c86aa8');R(7,7,10,1,'#ffd400');R(11,6,2,3,'#ffd400');}
+    else if(ic.lava){for(let x=0;x<24;x++){const y=7+Math.round(Math.sin(x*.7)*1.2);R(x,y,1,16-y,'#ff4a10');R(x,y,1,1,'#ffd04a');}}
+    else if(ic.block){const B={brick:['#b0483a','#7a2a20'],stone:['#8a8a96','#5a5a66'],gold:['#ffd400','#b08a00'],tnt:['#d8341a','#7a1008'],vibranium:['#6a5ab0','#3a2a70'],boss:['#4a4a5a','#22222c'],thick:['#8a5a2a','#5a3818']}[ic.block];
+      R(2,3,20,10,'#0d0a08');R(3,4,18,8,B[0]);R(3,8,18,1,B[1]);R(9,4,1,4,B[1]);R(15,8,1,4,B[1]);R(3,4,18,1,'rgba(255,255,255,.35)');
+      if(ic.block==='tnt'){R(8,6,8,3,'#ffffff');}if(ic.block==='boss'){R(5,6,2,2,'#c4bccd');R(17,6,2,2,'#c4bccd');R(5,9,2,2,'#c4bccd');R(17,9,2,2,'#c4bccd');}}
+    else if(ic.txt){text(ic.txt,12,5,1,ic.col,'c','#0d0a08');}}catch(e){}finally{ctx=sv;}
+  c.className='dxic';return c;}
+function showHowto(){menuMusic();cancelAnimationFrame(dexRAF);
+  const seen=DEX.filter(dexHas).length,list=DEX.filter(e=>e.c===dexCat);
+  showOverlay(`<div class="ezr setp dexp"><div class="ezhead">주먹왕 김주먹 도감</div>
+    <p class="ddesc" style="margin:0 0 8px">만난 것 <b style="color:var(--gold)">${seen}</b> / ${DEX.length}</p>
+    <div class="shoptabs dextabs">${DEX_CATS.map(([k,n])=>`<button type="button" class="${k===dexCat?'on':''}" data-act="cat_${k}">${n} ${DEX.filter(e=>e.c===k&&dexHas(e)).length}/${DEX.filter(e=>e.c===k).length}</button>`).join('')}</div>
+    <div class="dexlist">${list.map(e=>`<div class="dexrow${dexHas(e)?' got':''}"><i class="dxslot" data-k="${e.k}"></i><div><b>${esc(e.nm)}${dexHas(e)?' <em>✓</em>':''}</b><span>${esc(e.d)}</span></div></div>`).join('')}</div>
+    <div class="hint">PC: ← → 펀치 · 꾹 = 걷기 · 걷다가 SPACE = 대시 · ↑ / 양쪽 같이 꾹 = SHOW TIME · ↓ = 모래시계</div></div>
+    <div class="ezbtns one"><button class="ezb go" type="button" data-act="back">돌아가기</button></div>
+    <button class="ghost" type="button" data-act="rehint">게임 중 힌트 처음부터 다시 받기</button>${CREDIT}`,
+    {back:()=>{cancelAnimationFrame(dexRAF);showTitle();},
+     ...Object.fromEntries(DEX_CATS.map(([k])=>['cat_'+k,()=>{dexCat=k;sfx.select();showHowto();}])),
+     rehint:()=>{learned={alt:0,walk:0,dash:0,king:0,ki:0,tap:0,vib:0,aim:0,got:{}};runOpen={};saveLearned();hintsOn=true;try{localStorage.setItem('punchtower.hints','on');}catch(e){}
       sfx.select();const b=ov.querySelector('[data-act="rehint"]');if(b){b.textContent='다음 판부터 처음부터 다시 배워요!';b.disabled=true;}}});
-  const card=ov.querySelector('#hcard'),cv=card.querySelector('canvas'),g2=cv.getContext('2d'),tabs=[...ov.querySelectorAll('.hsel button')];
-  const pick=i=>{const h=HINT_BOOK[i];tabs.forEach((b,n)=>b.setAttribute('aria-selected',n===i));
-    card.querySelector('em').textContent=h.tag;card.querySelector('b').textContent=h.nm;card.querySelector('i').textContent=h.sub;
-    card.querySelector('.htips').innerHTML=h.tips.map(t=>`<span>${esc(t)}</span>`).join('');
-    cancelAnimationFrame(howRAF);cv.hidden=!h.demo;if(!h.demo)return;const t0=performance.now();
-    const loop=()=>{if(!cv.isConnected)return;const kg=dg,kk=demoK;dg=g2;demoK=h.demo;try{drawDemo((performance.now()-t0)/1000%DEMO_LEN[h.demo]);}finally{dg=kg;demoK=kk;}howRAF=requestAnimationFrame(loop);};loop();};
-  tabs.forEach((b,i)=>b.addEventListener('click',()=>{initAudio();sfx.select();pick(i);}));pick(0);}
+  const demos=[];
+  ov.querySelectorAll('.dxslot').forEach(el=>{const e=DEX.find(x=>x.k===el.dataset.k);
+    if(e.ic.demo){const c=document.createElement('canvas');c.width=120;c.height=64;c.className='dxdemo';el.replaceWith(c);demos.push([c,c.getContext('2d'),e.ic.demo]);}
+    else el.replaceWith(dexIcon(e.ic));});
+  if(demos.length){const t0=performance.now();const loop=()=>{if(!ov.isConnected||!demos[0][0].isConnected)return;
+    for(const [c,g2,d] of demos){const kg=dg,kk=demoK;dg=g2;demoK=d;try{drawDemo((performance.now()-t0)/1000%DEMO_LEN[d]);}catch(e){}finally{dg=kg;demoK=kk;}}
+    dexRAF=requestAnimationFrame(loop);};loop();}}
 function showRanking(){menuMusic();showOverlay(`
   <div id="board" class="boardwrap"></div>
   ${SCORE_RULE}
