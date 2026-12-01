@@ -2167,7 +2167,7 @@ function drawScenery(){
   const camR=camY,gl=GROUND-camR,camV=GROUND_V-(179+HX+(gl-179-HX)/ZS); // virtual camera for the sky side
   for(let sy=-8;sy<H+8;sy+=2){const f=-(camR+sy)/FH;R(-8,sy,W+16,2,f<SURF?dirtCol(f):skyCol(-(camV+sy)/FH));}
   if(gl>-8){
-    ctx.save();ctx.beginPath();ctx.rect(-8,-8,W+16,Math.min(H+16,gl+8));ctx.clip();
+    ctx.save();ctx.beginPath();ctx.rect(-8,-8,W+16,Math.min(H+16,gl+8));ctx.clip();try{
     camY=camV;sceneG=GROUND_V;
     const fc=fAt(H/2);
     if(fc>34)drawSpace(fc);
@@ -2175,8 +2175,8 @@ function drawScenery(){
     if(fc>14&&fc<42){ctx.globalAlpha=clamp01((fc-15)/5);drawMountains();ctx.globalAlpha=clamp01((fc-28)/3);drawCloudSea(fc);ctx.globalAlpha=1;}
     if(fc>10&&fc<44)drawClouds();
     if(fc>11&&fc<34)drawBirds();
-    camY=camR;sceneG=GROUND;
-    ctx.restore();
+    }finally{camY=camR;sceneG=GROUND;
+    ctx.restore();}
     drawSurface(gl);
   }
   if(gl<H+8)drawUnder(gl);
@@ -3540,7 +3540,7 @@ function render(){
 
 let last=performance.now();
 let diagFps=0,diagWorst=0,diagN=0,diagT0=0; /* v130: frame rate on the test address's DIAG panel */
-function loop(ts){const dt=Math.min(.05,(ts-last)/1000);{const ms=ts-last;if(ms>diagWorst&&ms<2000)diagWorst=Math.round(ms);diagN++;if(ts-diagT0>=1000){diagFps=diagN;diagN=0;diagT0=ts;}}last=ts;try{update(dt);}catch(e){noteErr('U',e);}try{render();}catch(e){noteErr('R',e);}try{stallWatch(dt);if(errShow)drawErr();}catch(e){}requestAnimationFrame(loop);} /* v99: a bug in one frame must never stop the game; v142-gem: update and drawing caught apart, so a broken update can't freeze the picture */
+function loop(ts){const dt=Math.min(.05,(ts-last)/1000);{const ms=ts-last;if(ms>diagWorst&&ms<2000)diagWorst=Math.round(ms);diagN++;if(ts-diagT0>=1000){diagFps=diagN;diagN=0;diagT0=ts;}}last=ts;try{update(dt);}catch(e){noteErr('U',e);}ctx.save();let rOk=false;try{render();rOk=true;}catch(e){noteErr('R',e);}if(rOk)ctx.restore();else ctxReset();try{stallWatch(dt);if(errShow)drawErr();}catch(e){}requestAnimationFrame(loop);} /* v99: a bug in one frame must never stop the game; v142-gem: update and drawing caught apart, so a broken update can't freeze the picture */
 /* v142-gem: a frame error is kept (this phone) and printed in small red at the bottom of the screen - a screenshot of it says exactly where it broke */
 let errShow=null,errCount=0;try{errShow=JSON.parse(localStorage.getItem('punchtower.lasterr')||'null');if(errShow)errShow.old=1;}catch(e){}
 /* v156 STALL WATCH: playing, nothing on screen asking for a tap, yet the game clock hasn't moved for 1.5s = stuck.
@@ -3550,6 +3550,10 @@ function stallWatch(dt){if(mode!=='play'||newCard||!ov.hidden||!started){stallT=
   if(Math.abs(gt-stallGt)>.02){stallT=0;stallGt=gt;return;}stallT+=dt;
   if(stallT>1.5){stallT=0;noteErr('S',new Error('stall ts='+(+timeScale).toFixed(2)+' ks='+(+kingSlowT).toFixed(2)+' aim='+(aimG?(+aimG.slow||0).toFixed(2):'-')+' hs='+(+hitstop).toFixed(2)+' kT='+(+kingT).toFixed(2)+' bothT='+(+bothT).toFixed(2)));
     timeScale=1;kingSlowT=0;if(aimG)aimG.slow=0;hitstop=0;}}
+/* v159: a draw that broke halfway left its clip()/save() behind, so every later frame was clipped to a sliver and the picture froze
+   while sound and input went on. After any draw error the canvas state is wiped back to clean. */
+function ctxReset(){ctx=cv.getContext('2d');if(ctx.reset)ctx.reset();else{for(let i=0;i<80;i++)ctx.restore();ctx.setTransform(1,0,0,1,0,0);}
+  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}
 function noteErr(w,e){errCount++;console.error(e);if(errShow&&!errShow.old&&errCount>1){errShow.n=errCount;return;}
   const st=String(e&&e.stack||e).split('\n').slice(0,3).map(s=>s.trim().replace(/https?:\/\/[^ )]+\//g,'')).join(' < ');
   errShow={w,m:String(e&&e.message||e).slice(0,80),st:st.slice(0,220),lv:pl&&pl.level,mode,kT:+(kingT||0).toFixed(2),gems:Object.keys(gems||{}).join(','),n:1,at:new Date().toISOString().slice(5,16)};
