@@ -150,7 +150,7 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
 .dexrow span{display:block;font-size:12px;line-height:1.45;color:var(--gi,#c9c2d6)}
 .dxic{width:48px;height:32px;flex:none;image-rendering:pixelated;image-rendering:crisp-edges}
 .dxdemo{width:72px;height:38px;flex:none;image-rendering:pixelated;image-rendering:crisp-edges;background:#0d0a08}
-.shoptabs button{font-size:11px}
+.shoptabs button{font-size:11px;white-space:nowrap;letter-spacing:-.5px;padding-left:2px;padding-right:2px}
 .selllist{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto}
 .sellrow{display:flex;align-items:center;gap:8px;padding:5px 8px;background:#140d1c;border:2px solid #3a2a4a;font-family:var(--f-display);font-size:13px;color:#fff}
 .sellrow span{flex:1;text-align:left}.sellrow span b{color:#7af0ff;font-weight:400}
@@ -3022,18 +3022,22 @@ const FIST_SP=[["............................................", "...............
 /* v128 SKINS: very rare finds buried in the earth - an outfit, a look (hair + headband), gloves. Kept on this device, picked in settings */
 const SKINS={
  outfit:[{id:'w',ko:'흰 도복'},{id:'k',ko:'검은 도복',g:'#2e2e3a',G:'#1a1a24',b:'#e8344a'},{id:'b',ko:'파란 도복',g:'#3a6ad8',G:'#2a4a9a'},{id:'r',ko:'빨간 도복',g:'#e8344a',G:'#a01828',b:'#1e1a24'},{id:'y',ko:'황금 도복',g:'#ffd400',G:'#d8a800',b:'#8a5a0c'}],
- char:[{id:'d',ko:'기본 김주먹'},{id:'blond',ko:'금발 펑크',k:'#ffd84a',r:'#3a8aff'},{id:'silver',ko:'은발 고수',k:'#d8d8e8',r:'#1e1a24'},{id:'mint',ko:'민트 머리',k:'#5af0c8',r:'#e8344a'},{id:'fire',ko:'불꽃 머리',k:'#c8341a',r:'#ffffff'}],
+ char:[{id:'d',ko:'기본 머리'},{id:'blond',ko:'금발 펑크',k:'#ffd84a',r:'#3a8aff'},{id:'silver',ko:'은발 고수',k:'#d8d8e8',r:'#1e1a24'},{id:'mint',ko:'민트 머리',k:'#5af0c8',r:'#e8344a'},{id:'fire',ko:'불꽃 머리',k:'#c8341a',r:'#ffffff'}],
  glove:[{id:'n',ko:'맨주먹'},{id:'red',ko:'빨간 글러브',gl:{r:'#e3262e',R:'#ff6a6a',q:'#a8141e',Q:'#6a0a12',W:'#ffd8d8'}},
    {id:'gold',ko:'황금 글러브',gl:{r:'#ffc61a',R:'#fff07a',q:'#c8900a',Q:'#7a5206',W:'#fffbe0'}},{id:'cyber',ko:'사이버 글러브',gl:{r:'#2aa8ff',R:'#8ae4ff',q:'#1a6ab8',Q:'#0a3a6a',W:'#e8fbff'}},
    {id:'ice',ko:'얼음 글러브',gl:{r:'#bfefff',R:'#ffffff',q:'#7cc4e4',Q:'#3a7aa8',W:'#ffffff'}}],
  /* v170 PARACHUTE: looks only - he floats down swaying instead of dropping like a rock (same timing, no effect on play) */
- para:[{id:'nopara',ko:'없음'},{id:'para',ko:'빨간 낙하산',pc:['#e8344a','#ffffff']},{id:'para_sky',ko:'하늘 낙하산',pc:['#3a8aff','#e8fbff']},{id:'para_rb',ko:'무지개 낙하산',pc:['#e8344a','#ff9a1a','#ffd400','#3ac85a','#3a8aff','#b04aff']}]};
+ para:[{id:'nopara',ko:'없음'},{id:'para',ko:'낙하산',pc:['#e8344a','#ffffff']}]};
 /* v149 SKIN SHOP prices (gold from the earth's gold pouches) */
-const SKIN_PRICE={k:300,b:300,r:400,y:1200,blond:400,mint:400,silver:600,fire:800,red:400,ice:600,cyber:800,gold:1200,para:500,para_sky:600,para_rb:1000};
-const SKIN_KO={outfit:'옷',char:'캐릭터',glove:'글러브',para:'낙하산'};
+const SKIN_PRICE={k:300,b:300,r:400,y:1200,blond:400,mint:400,silver:600,fire:800,red:400,ice:600,cyber:800,gold:1200,para:500};
+const SKIN_KO={outfit:'옷',char:'헤어스타일',acc:'액세서리',glove:'글러브',para:'낙하산'};
+/* v171 the shop has three shelves: 옷 / 헤어스타일 / 액세서리 (gloves + the parachute). Each item still belongs to its own slot */
+const SHELF={outfit:()=>SKINS.outfit.map(s=>['outfit',s]),char:()=>SKINS.char.map(s=>['char',s]),acc:()=>SKINS.glove.map(s=>['glove',s]).concat([['para',SKINS.para[1]]])};
 let skins={got:{outfit:['w'],char:['d'],glove:['n']},on:{outfit:'w',char:'d',glove:'n'}};
 try{const v=JSON.parse(localStorage.getItem('punchtower.skins')||'null');if(v&&v.got&&v.on)skins=v;}catch(e){}
 if(!skins.got.para)skins.got.para=['nopara'];if(!skins.on.para)skins.on.para='nopara';
+if(skins.got.para.some(x=>x==='para_sky'||x==='para_rb')){skins.got.para=['nopara','para'];if(skins.on.para!=='nopara')skins.on.para='para';}
+if(!SKINS.para.some(s=>s.id===skins.on.para))skins.on.para='nopara';
 const saveSkins=()=>{try{localStorage.setItem('punchtower.skins',JSON.stringify(skins));}catch(e){}};
 const skinOf=c=>SKINS[c].find(s=>s.id===skins.on[c])||SKINS[c][0];
 function applySkin(pal,fev){const o=skinOf('outfit'),ch=skinOf('char');if(o.g&&!fev){pal.g=o.g;pal.G=o.G;}if(o.b)pal.b=o.b;if(ch.k)pal.k=ch.k;if(ch.r){pal.r=ch.r;pal.u=ch.r;}return pal;}
@@ -3613,7 +3617,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v170 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v171 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -5529,7 +5533,7 @@ function skinPreview(c,id,scale){ /* a little canvas: the boxer in that outfit/l
       if(o&&o.g){pal.g=o.g;pal.G=o.G;}if(o&&o.b)pal.b=o.b;if(ch&&ch.k)pal.k=ch.k;if(ch&&ch.r){pal.r=ch.r;pal.u=ch.r;}
       sprite(BODY,1,1,pal,false);}finally{ctx=sv;}}
   cvs.style.cssText=`width:${cvs.width*S}px;height:${cvs.height*S}px;image-rendering:pixelated;image-rendering:crisp-edges`;return cvs;}
-function shopTabs(cats){return `<div class="shoptabs">${cats.map(c=>`<button type="button" class="${c===shopCat?'on':''}" data-act="cat_${c}">${c==='sell'?'🎒 팔기 '+bagCount():SKIN_KO[c]+' '+SKINS[c].filter(s=>skins.got[c].includes(s.id)).length+'/'+SKINS[c].length}</button>`).join('')}</div>`;}
+function shopTabs(cats){return `<div class="shoptabs">${cats.map(c=>{if(c==='sell')return `<button type="button" class="${c===shopCat?'on':''}" data-act="cat_${c}">🎒 팔기 ${bagCount()}</button>`;const L=SHELF[c]().filter(([k,s])=>s.id!=='nopara');return `<button type="button" class="${c===shopCat?'on':''}" data-act="cat_${c}">${SKIN_KO[c]} ${L.filter(([k,s])=>skins.got[k].includes(s.id)).length}/${L.length}</button>`;}).join('')}</div>`;}
 /* the SELL tab: what's in the bag, its price, sell one or the lot */
 function showSell(cats){const keys=Object.keys(BAG_PRICE).filter(k=>bag[k]>0);
   const rows=keys.length?keys.map(k=>`<div class="sellrow"><i class="bicon" data-k="${k}"></i><span>${BAG_KO[k]} <b>×${bag[k]}</b></span><em>💰${BAG_PRICE[k]}</em><button type="button" class="sst" data-act="s1_${k}">1개</button><button type="button" class="sst pr" data-act="sa_${k}">전부</button></div>`).join('')
@@ -5548,10 +5552,11 @@ function showSell(cats){const keys=Object.keys(BAG_PRICE).filter(k=>bag[k]>0);
     c.style.cssText='width:32px;height:32px;image-rendering:pixelated;image-rendering:crisp-edges';el.replaceWith(c);});
   function sell(k,n){n=Math.min(n,bag[k]||0);if(!n)return;bag[k]-=n;sold(n*BAG_PRICE[k]);}
   function sold(g){if(!g)return;goldBank+=g;saveGold();saveBag();sfx.coin();if(AC){const a=AC.currentTime;for(let i=0;i<5;i++)tone(a+i*.05,.08,1760+i*120,1760+i*120,'square',.05);}showShop();}}
-function showShop(){menuMusic();const cats=['outfit','char','glove','para','sell'];if(shopCat==='sell'){showSell(cats);return;}
-  const items=SKINS[shopCat].map(s=>{const own=skins.got[shopCat].includes(s.id),on=skins.on[shopCat]===s.id,pr=SKIN_PRICE[s.id]||0,ask=shopArm===shopCat+':'+s.id;
+function showShop(){menuMusic();const cats=['outfit','char','acc','sell'];if(!SHELF[shopCat]&&shopCat!=='sell')shopCat='acc';if(shopCat==='sell'){showSell(cats);return;}
+  const list=SHELF[shopCat](),key=(c,s)=>c+':'+s.id;
+  const items=list.map(([c,s])=>{const own=skins.got[c].includes(s.id),on=skins.on[c]===s.id,pr=SKIN_PRICE[s.id]||0,ask=shopArm===key(c,s);
     const st=on?'<b class="sst on">장착중</b>':own?'<b class="sst">장착</b>':ask?'<b class="sst buy">구입?</b>':`<b class="sst pr${goldBank<pr?' no':''}">💰${num(pr)}</b>`;
-    return `<button class="shopit${on?' on':''}" type="button" data-act="it_${s.id}"><i class="sprev" data-c="${shopCat}" data-id="${s.id}"></i><span>${esc(s.ko)}</span>${st}</button>`;}).join('');
+    return `<button class="shopit${on?' on':''}" type="button" data-act="it_${c}_${s.id}"><i class="sprev" data-c="${c}" data-id="${s.id}"></i><span>${esc(s.ko)}</span>${st}</button>`;}).join('');
   showOverlay(`<div class="ezr setp shop"><div class="ezhead">SKIN SHOP</div>
     <div class="shoptop"><i id="shopme"></i><div><div class="shopgold">💰 ${num(goldBank)}</div><p class="ddesc" style="margin:2px 0 0;font-size:11px">흙벽 속 금화 주머니로 모아요</p></div></div>
     ${shopTabs(cats)}
@@ -5559,10 +5564,10 @@ function showShop(){menuMusic();const cats=['outfit','char','glove','para','sell
     <div class="ezbtns one"><button class="ezb go" type="button" data-act="back">돌아가기</button></div>${CREDIT}`,
     {back:()=>{shopArm=null;showTitle();},
      ...Object.fromEntries(cats.map(c=>['cat_'+c,()=>{shopCat=c;shopArm=null;sfx.select();showShop();}])),
-     ...Object.fromEntries(SKINS[shopCat].map(s=>['it_'+s.id,()=>{const c=shopCat,own=skins.got[c].includes(s.id),pr=SKIN_PRICE[s.id]||0;
-       if(own){skins.on[c]=s.id;saveSkins();shopArm=null;sfx.select();showShop();return;}
-       if(goldBank<pr){shopArm=null;sfx.same();const b=ov.querySelector(`[data-act="it_${s.id}"]`);if(b){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');}return;}
-       if(shopArm!==c+':'+s.id){shopArm=c+':'+s.id;sfx.select();showShop();return;} /* first tap asks, second tap buys */
+     ...Object.fromEntries(list.map(([c,s])=>['it_'+c+'_'+s.id,()=>{const own=skins.got[c].includes(s.id),pr=SKIN_PRICE[s.id]||0;
+       if(own){skins.on[c]=(c==='para'&&skins.on.para===s.id)?'nopara':s.id; /* the parachute switches on and off */saveSkins();shopArm=null;sfx.select();showShop();return;}
+       if(goldBank<pr){shopArm=null;sfx.same();const b=ov.querySelector(`[data-act="it_${c}_${s.id}"]`);if(b){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');}return;}
+       if(shopArm!==key(c,s)){shopArm=key(c,s);sfx.select();showShop();return;} /* first tap asks, second tap buys */
        goldBank-=pr;saveGold();skins.got[c].push(s.id);skins.on[c]=s.id;saveSkins();shopArm=null;sfx.coin();
        if(AC){const a=AC.currentTime;[1047,1319,1568,2093].forEach((f,i)=>tone(a+i*.07,.14,f,f,'square',.07));}showShop();}]))});
   ov.querySelectorAll('.sprev').forEach(el=>el.replaceWith(skinPreview(el.dataset.c,el.dataset.id,3)));
