@@ -734,7 +734,7 @@ function initAudio(){
 /* v162 VOICE LIMIT: SHOW TIME / FEVER mashing with many fingers made thousands of sound nodes a second. On a phone the audio thread
    can't keep up and the page's own thread waits on it - the screen freezes while the sound plays on. Now at most SFX_MAX sounds
    ring at once and only SFX_BURST new ones start in any 50ms; the rest are simply skipped (nobody hears them under the others). */
-const SFX_MAX=28,SFX_BURST=6;let sfxLive=0,sfxWin=0,sfxWinN=0;
+let hitSndAt=0;const SFX_MAX=90,SFX_BURST=40; /* v164: roomy again - a punch is many layers and they must all play (v162 cut the tail off every hit) */let sfxLive=0,sfxWin=0,sfxWinN=0;
 let sfxLast=0;function sfxOk(){const n=performance.now();if(n-sfxWin>50){sfxWin=n;sfxWinN=0;}if(sfxLive>=SFX_MAX&&n-sfxLast>1500)sfxLive=0;/* a lost 'ended' can't mute the game */sfxLast=n;if(sfxLive>=SFX_MAX||sfxWinN>=SFX_BURST)return false;sfxWinN++;sfxLive++;return true;}
 const sfxEnd=()=>{sfxLive=Math.max(0,sfxLive-1);};
 function tone(t,dur,f0,f1,type,vol){if(!sfxOk())return;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.onended=sfxEnd;
@@ -745,7 +745,7 @@ function noise(t,dur,freq,q,vol,type,f1){if(!sfxOk())return;const s=AC.createBuf
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+dur);s.connect(f);f.connect(g);g.connect(master);
   s.start(t,Math.random()*.5);s.stop(t+dur+.03);}
 const sfx={
-  hit(combo,crit,type,mat){if(!AC)return;const t=AC.currentTime,c=Math.min(combo,80);
+  hit(combo,crit,type,mat){if(!AC)return;{const n=performance.now();if(n-hitSndAt<30)return;hitSndAt=n;} /* v164: a many-finger mash plays whole punches, at most ~33 a second */const t=AC.currentTime,c=Math.min(combo,80);
     const MH={dirt:()=>noise(t,.06,380,.8,.4,'lowpass',200),gravel:()=>{noise(t,.03,4200,2,.3);noise(t+.02,.03,3000,2,.2);},  /* each material answers the punch in its own voice */
       paving:()=>tone(t,.035,900,860,'triangle',.07),asphalt:()=>noise(t,.05,800,1,.4,'lowpass',300),rock:()=>tone(t,.07,120,55,'sine',.45),
       ice:()=>tone(t,.06,2400+Math.random()*900,2300,'triangle',.06),cloud:()=>noise(t,.08,900,.6,.25,'lowpass',300),
@@ -1054,7 +1054,7 @@ function kingGrowl(on){
     [o1,o2,sr,lfo].forEach(n=>n.start(t));growl={g,nodes:[o1,o2,sr,lfo]};
   }catch(e){growl=null;}
 }
-let vibAt=0;function vibe(ms){const n=performance.now();if(n-vibAt<90)return;vibAt=n;try{navigator.vibrate&&navigator.vibrate(ms);}catch(e){}} /* v162: no vibration flood from a many-finger mash */
+let vibAt=0;function vibe(ms){const n=performance.now();if(n-vibAt<50)return;vibAt=n;try{navigator.vibrate&&navigator.vibrate(ms);}catch(e){}} /* v162: no vibration flood from a many-finger mash */
 
 
 /* ---------- world data ---------- */
@@ -3550,8 +3550,18 @@ let last=performance.now();
 let diagFps=0,diagWorst=0,diagN=0,diagT0=0; /* v130: frame rate on the test address's DIAG panel */
 let loopId=0;
 let loopTs=-1;
+let rafReal=performance.now(),fbOn=false;
 function loop(ts){if(ts===loopTs)return;loopTs=ts; /* a second chain in the same frame dies here */
   loopId=requestAnimationFrame(loop); /* v161: the next frame is booked FIRST - nothing in this frame can break the chain */
+  rafReal=performance.now();step(ts);}
+/* v164: the FREEZE line said NORAF - the phone simply stopped calling requestAnimationFrame while the page kept running
+   (touches, timers, sound). If no frame has come for .25s, a plain timer drives the game at 60fps until the frames come back. */
+function fbTick(){if(!fbOn)return;if(document.hidden||performance.now()-rafReal<120){fbOn=false;return;}
+  try{step(performance.now());}catch(e){}if(++fbK%30===0){try{cancelAnimationFrame(loopId);loopId=requestAnimationFrame(loop);}catch(e){}}setTimeout(fbTick,16);}
+let fbK=0;
+setInterval(()=>{if(!fbOn&&!document.hidden&&performance.now()-rafReal>250){fbOn=true;fbN++;fbTick();try{cancelAnimationFrame(loopId);loopId=requestAnimationFrame(loop);}catch(e){}}},100);
+let fbN=0;
+function step(ts){if(ts<=last)return;
   const dt=Math.min(.05,(ts-last)/1000);{const ms=ts-last;if(ms>diagWorst&&ms<2000)diagWorst=Math.round(ms);diagN++;if(ts-diagT0>=1000){diagFps=diagN;diagN=0;diagT0=ts;}}last=ts;try{update(dt);}catch(e){noteErr('U',e);}ctx.save();let rOk=false;try{render();rOk=true;}catch(e){noteErr('R',e);}if(rOk)ctx.restore();else ctxReset();try{stallWatch(dt);if(errShow)drawErr();}catch(e){}} /* v99: a bug in one frame must never stop the game; v142-gem: update and drawing caught apart, so a broken update can't freeze the picture */
 /* v142-gem: a frame error is kept (this phone) and printed in small red at the bottom of the screen - a screenshot of it says exactly where it broke */
 let errShow=null,errCount=0;try{errShow=JSON.parse(localStorage.getItem('punchtower.lasterr')||'null');if(errShow)errShow.old=1;}catch(e){}
@@ -3561,9 +3571,9 @@ let stallT=0,stallGt=0;
 /* v160 FREEZE BLACK BOX: tapping hard but the run doesn't move = record the whole state on a DOM line (seen even if the canvas is stuck) */
 let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
-function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-');}
+function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v163 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v164 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
