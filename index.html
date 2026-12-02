@@ -731,10 +731,16 @@ function initAudio(){
     if(AC.state!=='running')AC.resume();
   }catch(e){AC=null;}
 }
-function tone(t,dur,f0,f1,type,vol){const o=AC.createOscillator(),g=AC.createGain();o.type=type;
+/* v162 VOICE LIMIT: SHOW TIME / FEVER mashing with many fingers made thousands of sound nodes a second. On a phone the audio thread
+   can't keep up and the page's own thread waits on it - the screen freezes while the sound plays on. Now at most SFX_MAX sounds
+   ring at once and only SFX_BURST new ones start in any 50ms; the rest are simply skipped (nobody hears them under the others). */
+const SFX_MAX=28,SFX_BURST=6;let sfxLive=0,sfxWin=0,sfxWinN=0;
+let sfxLast=0;function sfxOk(){const n=performance.now();if(n-sfxWin>50){sfxWin=n;sfxWinN=0;}if(sfxLive>=SFX_MAX&&n-sfxLast>1500)sfxLive=0;/* a lost 'ended' can't mute the game */sfxLast=n;if(sfxLive>=SFX_MAX||sfxWinN>=SFX_BURST)return false;sfxWinN++;sfxLive++;return true;}
+const sfxEnd=()=>{sfxLive=Math.max(0,sfxLive-1);};
+function tone(t,dur,f0,f1,type,vol){if(!sfxOk())return;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.onended=sfxEnd;
   o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+dur);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.03);}
-function noise(t,dur,freq,q,vol,type,f1){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();
+function noise(t,dur,freq,q,vol,type,f1){if(!sfxOk())return;const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.onended=sfxEnd;
   s.buffer=nbuf;f.type=type||'bandpass';f.frequency.setValueAtTime(freq,t);if(f1)f.frequency.exponentialRampToValueAtTime(f1,t+dur);f.Q.value=q;
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+dur);s.connect(f);f.connect(g);g.connect(master);
   s.start(t,Math.random()*.5);s.stop(t+dur+.03);}
@@ -1048,7 +1054,7 @@ function kingGrowl(on){
     [o1,o2,sr,lfo].forEach(n=>n.start(t));growl={g,nodes:[o1,o2,sr,lfo]};
   }catch(e){growl=null;}
 }
-function vibe(ms){try{navigator.vibrate&&navigator.vibrate(ms);}catch(e){}}
+let vibAt=0;function vibe(ms){const n=performance.now();if(n-vibAt<90)return;vibAt=n;try{navigator.vibrate&&navigator.vibrate(ms);}catch(e){}} /* v162: no vibration flood from a many-finger mash */
 
 
 /* ---------- world data ---------- */
@@ -3557,7 +3563,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-');}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v161 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v162 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
