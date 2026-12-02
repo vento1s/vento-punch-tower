@@ -2612,7 +2612,7 @@ const CROUCH=["..kkkk..",".kkkkkk.",".rrrrrr.",".ssssss.",".sesses.",".kssssk.",
 const RISE=["........ss.",".......SssS",".......ssss","..kkkk..ss.",".kkkkkk.ss.",".rrrrrr.ss.",".ssssss.gg.",".sesses.gg.",".kssssk.gg.","..kkkk.gg..",".gggggggg..","sgGGggggg..","s.bbbbbb...","..gggggg...","..gg.gggg..","..dd...dd.."];
 function drawSuperPlayer(){
   const T=sup.t,px=Math.round(pl.x)-4;
-  const pal={k:'#2a1a14',r:'#e8344a',s:'#f2b68a',S:'#c88a60',e:'#1a1020',g:'#f4efe8',G:'#c4bccd',b:'#1e1a24',d:'#3a2a24'};
+  const pal=skinPal({k:'#2a1a14',r:'#e8344a',s:'#f2b68a',S:'#c88a60',e:'#1a1020',g:'#f4efe8',G:'#c4bccd',b:'#1e1a24',d:'#3a2a24'},'sup');
   if(T<.45){
     const top=Math.round(pl.feet-13-camY);
     // pulsing flame outline
@@ -2688,14 +2688,14 @@ function drawPlayer(){
   const slv=burns>=2?pal.s:pal.g; /* no top left: bare arms */
   const tail=((gt*10)|0)%2;const lean=pl.tx-pl.x>1?-1:pl.tx-pl.x<-1?1:0;
   R(px+7,top+2,1,1,pal.r);R(px+8+lean,top+3-tail,1,1,pal.r);R(px+9+lean,top+3,1,1,pal.r);
-  const gl=skinOf('glove').arm,bf=kingLevel>=6&&mode==='play',fs=bf?'#8ac8ff':gl?gl.s:pal.s,fS=bf?'#2a6ad8':gl?gl.L:pal.S; // MAX: blue burning fists
+  const gl=gloveOn(),bf=kingLevel>=6&&mode==='play',fs=bf?'#8ac8ff':gl?gl.r:pal.s,fS=bf?'#2a6ad8':gl?gl.q:pal.S,cuf=gl&&!bf?'#f4efe8':null; // MAX: blue burning fists
   const flame=(x,y)=>{if(!bf)return;for(let i=0;i<4;i++){const k=Math.random();R(x+((Math.random()*4)|0)-1,y-1-((Math.random()*5)|0),1,1,BLUEPAL(k));}};
-  const up=(side)=>{const ax=side?px+7:px-1;R(ax,top+4,2,4,slv);R(ax,top-6,2,10,pal.s);R(side?ax:ax-1,top-9,3,3,fs);R(side?ax+2:ax-1,top-9,1,1,fS);flame(side?ax:ax-1,top-9);};
+  const up=(side)=>{const ax=side?px+7:px-1;R(ax,top+4,2,4,slv);R(ax,top-6,2,10,pal.s);if(cuf)R(ax,top-6,2,1,cuf);R(side?ax:ax-1,top-9,3,3,fs);R(side?ax+2:ax-1,top-9,1,1,fS);flame(side?ax:ax-1,top-9);};
   const guard=(side)=>{const ax=side?px+7:px-1;R(ax,top+7,2,3,slv);R(ax,top+10,2,2,fs);flame(ax,top+10);};
   const reachTop=Math.round(-tgtN()*FH-camY+10); // underside of the floor being punched
   const upLong=(side)=>{const ax=side?px+7:px-1,fy=reachTop+1; // rubbery arm all the way up, striped like a spring
     R(ax,top+4,2,4,slv);for(let y=fy+3;y<top-2;y+=2)R(ax,y,2,1,((y>>1)&1)?pal.s:pal.S);
-    R(side?ax:ax-1,fy,3,3,pal.s);R(side?ax+2:ax-1,fy,1,1,pal.S);
+    R(side?ax:ax-1,fy,3,3,fs);R(side?ax+2:ax-1,fy,1,1,fS);if(cuf)R(ax,fy+3,2,1,cuf);
     ctx.globalAlpha=.5;for(let i=0;i<3;i++)R(ax+(side?3:-2),fy+6+i*9+((gt*40)|0)%9,1,4,'#ffffff');ctx.globalAlpha=1;};
   if(mode==='dead'){up(0);up(1);return;}
   if(pl.jt>=0||mode==='clear'){up(0);up(1);}
@@ -3012,9 +3012,9 @@ const FIST_SP=[["............................................", "...............
 const SKINS={
  outfit:[{id:'w',ko:'흰 도복'},{id:'k',ko:'검은 도복',g:'#2e2e3a',G:'#1a1a24',b:'#e8344a'},{id:'b',ko:'파란 도복',g:'#3a6ad8',G:'#2a4a9a'},{id:'r',ko:'빨간 도복',g:'#e8344a',G:'#a01828',b:'#1e1a24'},{id:'y',ko:'황금 도복',g:'#ffd400',G:'#d8a800',b:'#8a5a0c'}],
  char:[{id:'d',ko:'기본 김주먹'},{id:'blond',ko:'금발 펑크',k:'#ffd84a',r:'#3a8aff'},{id:'silver',ko:'은발 고수',k:'#d8d8e8',r:'#1e1a24'},{id:'mint',ko:'민트 머리',k:'#5af0c8',r:'#e8344a'},{id:'fire',ko:'불꽃 머리',k:'#c8341a',r:'#ffffff'}],
- glove:[{id:'n',ko:'맨주먹'},{id:'red',ko:'빨간 글러브',arm:{k:'#5a0a10',n:'#ff8a8a',s:'#e8344a',L:'#8a1020',H:'#ff9a9a',D:'#b02030'}},
-   {id:'gold',ko:'황금 글러브',arm:{k:'#6a4a08',n:'#fff3a0',s:'#ffd400',L:'#a87a10',H:'#fff6c8',D:'#d8a800'}},{id:'cyber',ko:'사이버 글러브',arm:{k:'#0a2a4a',n:'#bff6ff',s:'#3ac8ff',L:'#1a6aa8',H:'#e8fbff',D:'#2a98d8'}},
-   {id:'ice',ko:'얼음 글러브',arm:{k:'#1a3a5a',n:'#ffffff',s:'#c8f4ff',L:'#5aa0d0',H:'#ffffff',D:'#86cce8'}}]};
+ glove:[{id:'n',ko:'맨주먹'},{id:'red',ko:'빨간 글러브',gl:{r:'#e3262e',R:'#ff6a6a',q:'#a8141e',Q:'#6a0a12',W:'#ffd8d8'}},
+   {id:'gold',ko:'황금 글러브',gl:{r:'#ffc61a',R:'#fff07a',q:'#c8900a',Q:'#7a5206',W:'#fffbe0'}},{id:'cyber',ko:'사이버 글러브',gl:{r:'#2aa8ff',R:'#8ae4ff',q:'#1a6ab8',Q:'#0a3a6a',W:'#e8fbff'}},
+   {id:'ice',ko:'얼음 글러브',gl:{r:'#bfefff',R:'#ffffff',q:'#7cc4e4',Q:'#3a7aa8',W:'#ffffff'}}]};
 /* v149 SKIN SHOP prices (gold from the earth's gold pouches) */
 const SKIN_PRICE={k:300,b:300,r:400,y:1200,blond:400,mint:400,silver:600,fire:800,red:400,ice:600,cyber:800,gold:1200};
 const SKIN_KO={outfit:'옷',char:'캐릭터',glove:'글러브'};
@@ -3025,6 +3025,14 @@ const skinOf=c=>SKINS[c].find(s=>s.id===skins.on[c])||SKINS[c][0];
 function applySkin(pal,fev){const o=skinOf('outfit'),ch=skinOf('char');if(o.g&&!fev){pal.g=o.g;pal.G=o.G;}if(o.b)pal.b=o.b;if(ch.k)pal.k=ch.k;if(ch.r){pal.r=ch.r;pal.u=ch.r;}return pal;}
 function unlockSkin(){const locked=[];for(const c in SKINS)for(const s of SKINS[c])if(!s.gem&&!skins.got[c].includes(s.id))locked.push([c,s]);
   if(!locked.length)return null;const [c,s]=locked[(Math.random()*locked.length)|0];skins.got[c].push(s.id);skins.on[c]=s.id;saveSkins();return {c,s};}
+/* v165 BOXING GLOVE: a glove skin is a real padded boxing glove with a white cuff band (drawn at the fists' 2x pixel size), not a dyed fist */
+const GLOVE_HALF=["......kkkkkkkk........", "....kkRRRRRrrrkk......", "...kRRWWRRrrrrrrk.....", "..kRRWWRrrrrrrrrrk....", "..kRWWRrrrrrrrrrrqk...", ".kRRWRrrrrrrrrrrrqk...", ".kRRRrrrrrrrrrrrrqqk..", ".kRRrrrrrrrrrrrrrqqk..", ".kRRrrrrrrrrrrrrqqqk..", ".kRrrrrrrrrrrrrQQqqqk.", ".kRrrrrrrrrrrrQRRrrqk.", ".kRrrrrrrrrrrrQRrrrqk.", ".kRrrrrrrrrrrrQrrrrqk.", ".kRrrrrrrrrrrrQrrrqqk.", "..kRrrrrrrrrrrQrrrqqk.", "..kRrrrrrrrrrqQrrqqk..", "..kRRrrrrrrrqqQqqqqk..", "...kRrrrrrrqqqQqqqk...", "...kRRrrrrqqqqqqqk....", "...kkqqqqqqqqqqqkk....", "...kRrrrrrrrrrrqqk....", "...kGwwwwwwwwwwwGk....", "...kGwwwwwwwwwwwGk....", "...kRrrrrrrrrrrqqk....", "...kQQQQQQQQQQQQQk....", ".....kHHssssssDDDk....", ".....kHHssssssDDDk....", "....kHHHssssssDDDDk...", "....kHHHssssssDDDDk...", "....kHHHssssssDDDDk...", "...kHHHssssssssDDDDk..", "...kHHHssssssssDDDDk..", "...kHHHssssssssDDDDk..", "..kHHHHssssssssDDDDDk.", "..kHHHHssssssssDDDDDk.", "..kHHHHssssssssDDDDDk."];
+const GLOVE_SP=(()=>{const a=[];for(const r of GLOVE_HALF){const d=r.replace(/./g,c=>c+c);a.push(d,d);}return [a,a.map(r=>[...r].reverse().join(''))];})();
+const gloveOn=()=>skinOf('glove').gl||null;
+const fistSP=sd=>gloveOn()?GLOVE_SP[sd]:FIST_SP[sd];
+/* the skin on every drawing of him (falling in, dash button, super): one palette object per skin set, so caches stay small */
+const _skinPal=new Map();
+function skinPal(base,tag){const key=tag+'|'+skins.on.outfit+skins.on.char+skins.on.glove;let p=_skinPal.get(key);if(!p){if(_skinPal.size>40)_skinPal.clear();p=applySkin({...base},false);_skinPal.set(key,p);}return p;}
 const ARM_PAL={k:'#5a1e14',n:'#e8a8a0',s:'#f2a08c',L:'#9e4a3a',H:'#ffc4b2',D:'#c87864',w:'#f4efe8',G:'#c4bccd'};
 const ARM_HOT={k:'#6a2216',n:'#ffd0c8',s:'#ffb8a2',L:'#b4584a',H:'#ffe2d8',D:'#dc8c76',w:'#ffffff',G:'#d6cfe0'};
 // MAX: the fists burn blue
@@ -3048,7 +3056,7 @@ function drawShoe(cx,cy,faceRight,hot){ /* (kept the name: it's the 'dash' butto
   const put=(x0,al,pal)=>{ctx.globalAlpha=al;for(let r=0;r<hh;r++){const row=DASH_FRONT[r];for(let c=0;c<w;c++){const ch=row[c];if(ch!=='.')R(x0+c*sc,top+r*sc,sc,sc,pal[ch]);}}};
   const hx=Math.round(cx+dir*5-w*sc/2),step=hot?8:5,ph=(gt*(hot?14:6))%1;
   for(let i=3;i>=0;i--){const d=(i+ph)*step,al=.45*(1-d/(step*4));if(al>.03)put(Math.round(hx-dir*d),al,DASH_GHOST);} /* afterimages streaming off behind */
-  put(hx+2,.55,DASH_INK);put(hx,1,DASH_PAL);
+  put(hx+2,.55,DASH_INK);put(hx,1,skinPal(DASH_PAL,'dash'));
   ctx.globalAlpha=1;R(faceRight?hx-3:hx+w*sc,top+2*sc,3,sc,'#e8344a');R(faceRight?hx-6:hx+w*sc+3,top+2*sc+((gt*12|0)%2),3,sc-1,'#e8344a'); /* headband tail flying back */
   const back=faceRight?hx-4:hx+w*sc+4;
   for(let i=0;i<3;i++){const len=5+((gt*30+i*5)%8);ctx.globalAlpha=.7;R(faceRight?back-len:back,top+12+i*7,len,1,i===1?'#ffd400':'#ffffff');}
@@ -3094,7 +3102,7 @@ function fistFire(SP,x0,y0,lv,front){
    flickering and flowing upward like heat, white-hot at the skin, cyan, then a soft blue edge */
 const kiField=[];
 setTimeout(()=>{try{kiAura(0,-99,-99,0);kiAura(1,-99,-99,0);}catch(e){}},1500); /* build both fields early, off the first charge */
-function kiAura(sd,x0,y0,ch){const SP=FIST_SP[sd],w=SP[0].length,h=SP.length,M=8;
+function kiAura(sd,x0,y0,ch){const SP=fistSP(sd),w=SP[0].length,h=SP.length,M=8;
   if(!kiField[sd]){const fw=w+M*2,fh=h+M*2,d=new Float32Array(fw*fh).fill(99),pts=[];
     const on=(r,c)=>r>=0&&r<h&&c>=0&&c<w&&SP[r][c]!=='.';
     for(let r=0;r<h;r++)for(let c=0;c<w;c++)if(on(r,c)&&!(on(r-1,c)&&on(r+1,c)&&on(r,c-1)&&on(r,c+1)))pts.push([c+M,r+M]); /* outline pixels only: the nearest skin is always on the outline */
@@ -3109,6 +3117,7 @@ function kiAura(sd,x0,y0,ch){const SP=FIST_SP[sd],w=SP[0].length,h=SP.length,M=8
     if(k<.3){P[o]=230;P[o+1]=253;P[o+2]=255;}else if(k<.65){P[o]=122;P[o+1]=240;P[o+2]=255;}else{P[o]=42;P[o+1]=154;P[o+2]=216;}P[o+3]=a*255;}
   K.g.putImageData(K.img,0,0);ctx.drawImage(K.cv,x0-M,y0-M);}
 const SPR_CACHE=new Map();
+const _glMix=new Map();function gloveMix(pal,gs){let m=_glMix.get(pal);if(!m){m=new Map();_glMix.set(pal,m);}let o=m.get(gs);if(!o){o={...pal,...gs,w:'#f4efe8',G:'#c4bccd',k:pal.k};m.set(gs,o);}return o;}
 function sprCanvas(SP,pal,solid){let m=SPR_CACHE.get(SP);if(!m){m=new Map();SPR_CACHE.set(SP,m);}const key=solid||pal;let c=m.get(key);if(c)return c;
   const w=SP[0].length,h=SP.length;c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
   for(let r=0;r<h;r++){const row=SP[r];for(let q=0;q<w;q++){const ch=row[q];if(ch==='.')continue;g.fillStyle=solid||pal[ch];g.fillRect(q,r,1,1);}}
@@ -3117,7 +3126,7 @@ function drawClassicFists(){
   // which side (if any) is walking: then the other button becomes a dash shoe pointing that way
   let walkSide=-1;for(const h of holds.values())if(!h.used&&!h.drag&&h.t>=HOLD_T&&(mode==='play'||mode==='tut'))walkSide=h.side;
   const sc=1;
-  for(const sd of [0,1]){const SP=FIST_SP[sd],w=SP[0].length;
+  for(const sd of [0,1]){const SP=fistSP(sd),w=SP[0].length;
     let held=false,charge=0;for(const h of holds.values())if(h.side===sd&&!h.used){held=true;charge=Math.max(charge,h.c);}
     if(walkSide>=0&&sd!==walkSide&&!held&&(skillOn('dash')||mode==='tut')){drawShoe(sd?W-FIST_CX:FIST_CX,H-26-GAUGE_ROW,walkSide===1,dashT>0);continue;}
     const hit=tapFX[sd]>.45, up=hit?7:held?3:0;          // a punch jabs the arm upward
@@ -3125,7 +3134,7 @@ function drawClassicFists(){
     const showing=kingT>0&&mode==='play',fireLv=showing?kingShowLv:kingLevel; /* SHOW TIME: keep the fire (or the ice-blue MAX) it was fired with until it ends */
     const maxed=fireLv>=6&&mode==='play';
     let pal=maxed?(hit||held?ARM_BLUE_HOT:ARM_BLUE):hit||held||((superReady||showing)&&fireLv>=1&&mode==='play')?ARM_HOT:ARM_PAL;
-    {const gs=skinOf('glove').arm;if(gs&&!maxed)pal={...pal,...gs};} /* v128 glove skin */
+    {const gs=gloveOn();if(gs)pal=gloveMix(pal,gs);} /* v165 glove skin: the glove keeps its colour, the arm stays an arm */
     if(maxed){ctx.globalAlpha=1;blueFlames(x0+w*sc/2,y0+10,w*sc*.95,22,18);} // flames licking up behind the fist
     const lit=mode==='play'&&fireLv>=1&&fireLv<6&&(showing||(superReady&&kingT<=0));
     if(lit){ctx.globalAlpha=1;fistFire(SP,x0,y0,fireLv,false);} // KING ready: the whole fist burns, bigger every level
@@ -3171,8 +3180,8 @@ function drawLavaFalls(){
 /* the superhero landing: one fist planted on the floor, the other drawn back at the chest, one knee down, head low */
 const LAND=["....kkkk.....","...kkkkkk....","...rrrrrrrr..","...ssssss.r..","...sesses....","....kkkk.....",
   "..gggggggss..",".sgGGgggGss..",".sgggggggS...",".s.bbbbbb....",".s.ggg.gggg..","sss.gg..gggd.","SSS.dd..ggddd"];
-const DROP_PAL={k:'#2a1a14',r:'#e8344a',s:'#f2b68a',S:'#c88a60',e:'#1a1020',g:'#f4efe8',G:'#c4bccd',b:'#1e1a24',d:'#3a2a24',u:'#e8344a'};
-function drawDrop(){
+const DROP_ROOT={k:'#2a1a14',r:'#e8344a',s:'#f2b68a',S:'#c88a60',e:'#1a1020',g:'#f4efe8',G:'#c4bccd',b:'#1e1a24',d:'#3a2a24',u:'#e8344a'};
+function drawDrop(){const DROP_PAL=skinPal(DROP_ROOT,'drop');
   const floorY=pl.feet-camY,px=Math.round(pl.x)-4;
   if(mode==='count'){
     const el=LEAF_T-countT,u=clamp((el-DROP_AT)/(LEAF_T-DROP_AT),0,1),feet=-20+(floorY+20)*(.35*u+.65*u*u), /* already moving as he enters: he shows up on 3, while the lava is still finishing */top=Math.round(feet-14); /* he drops in a beat after the lava starts, and falls much faster */   /* free fall: y = g t^2, slow at the top, fastest at the floor */
@@ -3524,7 +3533,7 @@ function render(){
   drawKingAura(); // the KING level as an aura: in front of the floors, behind the boxer
   drawOrbs();
   drawPlayer();drawBuffs();drawBattle();
-  for(const c of cloth){ctx.globalAlpha=Math.min(1,c.life*2);sprite(c.rows,Math.round(c.x)-4,Math.round(c.y-camY),CLOTH_PAL,((c.life*12)|0)%2===1);}ctx.globalAlpha=1; /* tumbling clothes */
+  for(const c of cloth){ctx.globalAlpha=Math.min(1,c.life*2);sprite(c.rows,Math.round(c.x)-4,Math.round(c.y-camY),skinPal(CLOTH_PAL,'cloth'),((c.life*12)|0)%2===1);}ctx.globalAlpha=1; /* tumbling clothes */
   drawShield();
   for(const p of parts){
     if(p.fire){const k=p.life/p.max;ctx.globalAlpha=1;R(p.x,p.y-camY,k>.5?p.s+1:p.s,k>.5?p.s+1:p.s,FIREPAL(k));continue;}
@@ -3573,7 +3582,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v164 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v165 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -5475,7 +5484,9 @@ function drawBattleHUD(){const b=bt;if(!b||b.state!=='run'||!b.opp||!(mode==='pl
 let shopCat='outfit',shopArm=null;
 function skinPreview(c,id,scale){ /* a little canvas: the boxer in that outfit/look, or the glove as a fist */
   const cvs=document.createElement('canvas'),S=scale||4;
-  if(c==='glove'){const s=SKINS.glove.find(x=>x.id===id),a=Object.assign({},ARM_PAL,s&&s.arm||{});cvs.width=12;cvs.height=12;const g=cvs.getContext('2d');
+  if(c==='glove'&&(SKINS.glove.find(x=>x.id===id)||{}).gl){const s=SKINS.glove.find(x=>x.id===id),a={...ARM_PAL,...s.gl,w:'#f4efe8',G:'#c4bccd',k:'#2a0608'};
+    cvs.width=26;cvs.height=26;const g=cvs.getContext('2d');GLOVE_HALF.slice(0,25).forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.'){g.fillStyle=a[ch]||a.r;g.fillRect(x+2,y,1,1);}}));}
+  else if(c==='glove'){const a=ARM_PAL;cvs.width=12;cvs.height=12;const g=cvs.getContext('2d');
     const F=['..kkkkkk..','.kHHnHHnk.','kHsssssssk','kssLsLsssk','ksssssssDk','kLsssssDDk','.kDDDDDDk.','..kssssk..','..kssssk..','..kkkkkk..'];
     F.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.'){g.fillStyle=a[ch]||a.s;g.fillRect(x+1,y+1,1,1);}}));}
   else{const sv=ctx;cvs.width=10;cvs.height=16;ctx=cvs.getContext('2d');
