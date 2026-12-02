@@ -1467,9 +1467,16 @@ function fireworks(s,wx,wy){ensureSlabs(s.n+16);let n2=s.n+1;while(slabs[n2]&&sa
 let glassTold=false,glassHintT=0,gemSlotT=0,gemGotK=null,gemPlaceT=0;
 /* the gem is his: a full belt of rounds, the big card, sparks and a chime */
 /* v173: from 100F up he is never without the double punch for long - 3 floors without it and a red gem is his */
+/* v174: a gem he passed comes back 2-3 floors up. From 100F, 3 floors without the double punch puts a RED gem in a wall
+   just above the screen (the next one or two to scroll in) - he still has to dig it out */
+function gemAgain(g,lo,hi){ensureSlabs(hi+2);const ok=s=>s&&!s.broken&&!s.gem&&!s.dig&&!s.practice&&!['thick','boss','vibranium'].includes(s.type);
+  for(let n=lo;n<=hi+3;n++){const s=slabs[n];if(!ok(s))continue;let x,k=0;do{x=Math.round(WALL+12+Math.random()*(IN-24));}while(Math.abs(x-s.wx)<22&&++k<30);
+    s.gem={g,x,hp:GEM_HITS,max:GEM_HITS,got:false};return true;}return false;}
 let redRun=0,redLv=0;
 function redKeep(){if(mode!=='play'||pl.level===redLv)return;const up=pl.level>redLv;redLv=pl.level;
-  if(!up||pl.level<100||hasGem('red')){redRun=0;return;}if(++redRun>=3){redRun=0;gainGem('red',pl.x,pl.feet-24);}}
+  if(!up||pl.level<100||hasGem('red')){redRun=0;return;}
+  const n0=tgtN();for(let n=n0;n<n0+14;n++){const s=slabs[n];if(s&&!s.broken&&s.gem&&!s.gem.got&&s.gem.g==='red'){redRun=0;return;}} /* one is already waiting */
+  if(++redRun>=3){const top=Math.max(n0+2,Math.floor((14-camY)/FH)+1); /* first wall above the top of the screen */if(gemAgain('red',top,top+1))redRun=0;}}
 function gainGem(g,wx,wy){const I=GEM_INFO[g];dexSee('g_'+g);dexSee('a_gemdig');bagAdd('gem_'+g);
     if(g){gems[g]=GEM_AMMO[g];gemsEver[g]=1;lastGemAt=pl.level;gemGotK=g;gemSlotT=1.5;
       gemBanner={k:g,t0:now()};flashO=.45; /* v149: a big card says what the gem just gave him (drawGemBanner) */flashCol=g==='black'?'#000000':I.c;vibe([30,20,60]);shake=Math.max(shake,g==='black'?8:3);
@@ -1664,7 +1671,7 @@ function debris(s){const y=-s.n*FH;const c=slabCol(s);
   for(let i=0;i<10;i++)parts.push({x:WALL+Math.random()*IN,y:y+5,vx:(Math.random()-.5)*40,vy:-10-Math.random()*20,life:.6,col:'rgba(220,210,230,.5)',s:3,g:-20});}
 function breakSlab(s){
   dexSee('b_'+s.type);if(s.gem)dexSee('a_gemdig');
-  if(s.gem&&!s.gem.got){s.gem.got=true;if(s.gem.hp<s.gem.max)gainGem(s.gem.g,s.gem.x,-s.n*FH+9);else pop(s.gem.x,-s.n*FH+20,'GEM LOST','#a597b8',1);}
+  if(s.gem&&!s.gem.got){s.gem.got=true;if(s.gem.hp<s.gem.max)gainGem(s.gem.g,s.gem.x,-s.n*FH+9);else{pop(s.gem.x,-s.n*FH+20,'GEM LOST','#a597b8',1);gemAgain(s.gem.g,s.n+2,s.n+3);}}
   s.broken=true;s.hp=0;debris(s);sfx.brk(s.type,plain(s)?matOf(s.n):null);vibe(30);learn('tap');if(s.type==='vibranium')learn('vib'); /* first floor / first vibranium broken: those tips retire */
   shake=Math.max(shake,4.5);hitstop=Math.max(hitstop,.085);
   {const clean=weakStreak>=4,t=(T_BREAK+(clean||s.type==='thick'?T_CLEAN:0))*tMul()+(s.type==='boss'?T_BOSS:0);if(s.type==='boss')lavaHold=Math.max(lavaHold,BOSS_REST);
@@ -3633,7 +3640,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v173 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v174 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
