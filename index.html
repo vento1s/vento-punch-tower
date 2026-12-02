@@ -2395,12 +2395,10 @@ const WEAK_CRACKS=[
 /* v155: the embedded gem - a faint glint in the underside; each chip opens a darker pocket round it and shows more of the stone */
 function drawSlabGem(s,sy){if(!gemSeen&&mode==='play'&&sy>30&&sy<H-60){gemSeen=true;pop(s.gem.x,-s.n*FH+26,'GEM! HIT BELOW','#ffffff',1,true);}const G=s.gem,I=GEM_INFO[G.g],k=1-G.hp/G.max,x=G.x,K='#0d0a08',hit=G.hitT&&now()-G.hitT<.12;
   const ph=Math.round(3+k*6),pw=Math.round(5+k*6),by=sy+10;
-  if(k>0){R(x-(pw>>1),by-ph,pw,ph,'#1a120e');R(x-(pw>>1)-1,by-ph+1,1,ph-1,'#3a2a20');R(x+(pw>>1),by-ph+1,1,ph-1,'#3a2a20');}
   /* v168: like a real gem in the dirt - only a corner peeks out of a crumbly hole, and a sharp star of light flares off it.
      Every hit knocks the crumbs away and shows a little more. */
   const gy=by-8,c=G.g==='black'?'#c8c8e0':I.c,d=G.g==='black'?'#3a3a4a':I.d,cx=x+1,cy=gy+3;
   const inHole=(i,j)=>((i)/6.5)**2+((j)/4.2)**2<=1;                                                     /* an oval hole, not a box */
-  for(let j=-4;j<=4;j++)for(let i=-6;i<=6;i++)if(inHole(i,j))R(cx+i,cy+j,1,1,j<-2?'#1a100a':'#2a1a10');
   {const Wd=[3,5,7,7,5,3,1];Wd.forEach((w,i)=>R(x-(w>>1),gy+i,w,1,i<2?c:d));R(x-1,gy+1,1,1,'#ffffff');R(x+1,gy+2,2,1,'#ffffff');R(x-2,gy+3,1,1,c);}
   const show=.42+.58*k,CR=['#2a1c14','#4a3426','#6a4c36','#3a281c'];                                    /* crumbs heaped over the lower part */
   for(let j=-4;j<=4;j++)for(let i=-6;i<=6;i++){if(!inHole(i,j))continue;const v=(j+4)/8,h=((i*7+j*13+s.n*5)&7)/8,cut=1-v+Math.abs(i)*.035-(i<0?.06:0);
@@ -3594,7 +3592,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v168 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v169 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
