@@ -951,7 +951,11 @@ function bgmStop(){if(!bgm)return;clearInterval(bgm.timer);const g=bgm.g;bgm=nul
 function bgmLabel(){return bgmOn?'음악 끄기':'음악 켜기';}
 function toggleBgm(){bgmOn=!bgmOn;try{localStorage.setItem('punchtower.bgm',bgmOn?'on':'off');}catch(e){}
   if(!bgmOn)bgmStop();else{const w=wantedTrack();if(w)bgmStart(w);}}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)bgmStop();else{const w=wantedTrack();if(w)bgmStart(w);}});
+/* v173: screen off / app in the background = total silence. The whole audio clock is suspended, not just the tune */
+function audioSleep(){bgmStop();try{if(AC&&AC.state==='running')AC.suspend();}catch(e){}}
+function audioWake(){if(document.hidden)return;try{if(AC&&AC.state==='suspended')AC.resume();}catch(e){}const w=wantedTrack();if(w)bgmStart(w);}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)audioSleep();else audioWake();});
+addEventListener('pagehide',audioSleep);addEventListener('freeze',audioSleep);addEventListener('pageshow',()=>{if(!document.hidden)audioWake();});
 addEventListener('keydown',e=>{if(e.key==='m'||e.key==='M'){if(document.activeElement&&document.activeElement.tagName==='INPUT')return;
   toggleBgm();setTog('bgmbtn',bgmOn);}});
 let growl=null;
@@ -1462,6 +1466,10 @@ function fireworks(s,wx,wy){ensureSlabs(s.n+16);let n2=s.n+1;while(slabs[n2]&&sa
   shake=Math.max(shake,4);if(AC){const a=AC.currentTime;noise(a,.25,2400,1,.25,'bandpass',600);[0,.12,.24].forEach(d=>noise(a+.2+d,.12,3000,.8,.2,'highpass'));}}
 let glassTold=false,glassHintT=0,gemSlotT=0,gemGotK=null,gemPlaceT=0;
 /* the gem is his: a full belt of rounds, the big card, sparks and a chime */
+/* v173: from 100F up he is never without the double punch for long - 3 floors without it and a red gem is his */
+let redRun=0,redLv=0;
+function redKeep(){if(mode!=='play'||pl.level===redLv)return;const up=pl.level>redLv;redLv=pl.level;
+  if(!up||pl.level<100||hasGem('red')){redRun=0;return;}if(++redRun>=3){redRun=0;gainGem('red',pl.x,pl.feet-24);}}
 function gainGem(g,wx,wy){const I=GEM_INFO[g];dexSee('g_'+g);dexSee('a_gemdig');bagAdd('gem_'+g);
     if(g){gems[g]=GEM_AMMO[g];gemsEver[g]=1;lastGemAt=pl.level;gemGotK=g;gemSlotT=1.5;
       gemBanner={k:g,t0:now()};flashO=.45; /* v149: a big card says what the gem just gave him (drawGemBanner) */flashCol=g==='black'?'#000000':I.c;vibe([30,20,60]);shake=Math.max(shake,g==='black'?8:3);
@@ -1471,11 +1479,17 @@ function gainGem(g,wx,wy){const I=GEM_INFO[g];dexSee('g_'+g);dexSee('a_gemdig');
 /* v155 GEMS IN THE BLOCKS: the next gem sits embedded in the underside of a plain floor ahead, glinting faintly away from the weak point.
    Punch right under it (like a Mario block): each blow chips the floor away round it, a few more and it pops out to him */
 const GEM_HITS=5,GEM_HIT_R=6;
-function placeGem(){if(mode!=='play'||kingT>0)return;const g=nextGem();if(!g)return;const due=Math.max(GEM_FIRST,lastGemAt+GEM_EVERY),n0=tgtN();if(n0<due-30)return;
-  for(let n=n0;n<n0+40;n++){const s=slabs[n];if(s&&!s.broken&&s.gem&&!s.gem.got)return;} /* one is already waiting */
-  for(let n=Math.max(n0+3,due);n<n0+40;n++){const s=slabs[n];if(!s||s.broken||!['brick','stone','gold'].includes(s.type)||s.gem)continue;
-    let x,k=0;do{x=Math.round(WALL+12+Math.random()*(IN-24));}while(Math.abs(x-s.wx)<22&&++k<30);
-    s.gem={g,x,hp:GEM_HITS,max:GEM_HITS,got:false};return;}}
+/* v173: ONE GEM IN EVERY 10 FLOORS, always (5-9F, 11-19F, 21-29F ...) */
+let gemBands=new Set();
+function placeGem(){if(mode!=='play'||kingT>0)return;const n0=tgtN();
+  for(let b=Math.floor(n0/10);b<=Math.floor((n0+35)/10);b++){if(gemBands.has(b))continue;
+    const lo=Math.max(n0+3,b*10+(b?1:5)),hi=b*10+9;if(lo>hi){gemBands.add(b);continue;} /* that band is already behind him */
+    const g=nextGem();if(!g)return;const ok=s=>s&&!s.broken&&!s.gem&&!s.dig&&!s.practice;
+    let c=[];for(let n=lo;n<=hi;n++){const s=slabs[n];if(ok(s)&&['brick','stone','gold'].includes(s.type))c.push(s);}
+    if(!c.length)for(let n=lo;n<=hi;n++){const s=slabs[n];if(ok(s)&&!['thick','boss','vibranium'].includes(s.type))c.push(s);}
+    if(!c.length){if(slabs.length>hi)gemBands.add(b);continue;} /* nothing fits (or not built yet: try again later) */
+    const s=c[(Math.random()*c.length)|0];let x,k=0;do{x=Math.round(WALL+12+Math.random()*(IN-24));}while(Math.abs(x-s.wx)<22&&++k<30);
+    s.gem={g,x,hp:GEM_HITS,max:GEM_HITS,got:false};gemBands.add(b);}}
 function gemChip(s){const G=s.gem,I=GEM_INFO[G.g],y=-s.n*FH+9;G.hp--;G.hitT=now();
   for(let i=0;i<7;i++){const a=-Math.PI/2+(Math.random()-.5)*2.6,sp=50+Math.random()*80;parts.push({x:G.x+(Math.random()-.5)*6,y,vx:Math.cos(a)*sp,vy:-Math.abs(Math.sin(a)*sp)*.3+40,life:.45,col:i%3?'#8a7a6a':'#c8b8a0',s:i%2?2:1,g:300});}
   for(let i=0;i<3;i++)parts.push({x:G.x,y:y+2,vx:(Math.random()-.5)*60,vy:-20-Math.random()*40,life:.35,col:G.g==='black'?'#c8c8e0':I.c,s:1,g:120});
@@ -1501,7 +1515,7 @@ function newGame(){
   pl={level:0,reach:0,feet:0,from:0,to:0,jt:-1,jd:.15,punchT:0,side:0,sink:0,x:W/2,tx:W/2,weakT:0};
   started=false;endShown=false;lavaY=70;lavaOff=null;lavaSurged=false;combo=0;maxCombo=0;lastTap=-9;lastSide=-1;fever=0;camY=-190-HX;shake=0;hitstop=0;hsLag=0;
   parts=[];pops=[];rings=[];tStart=0;tNow=0;warnT=0;endT=0;tapFX=[0,0];impact=0;impactK=0;zoom=0;weakCount=0;weakStreak=0;
-  altStreak=0;superReady=false;kingLevel=0;maxHits=0;orbs=[];sup=null;hint=null;sameSide=0;offHits=0;superCount=0;flashO=0;holds.clear();bothT=0;comboFX={dx:12,at:-9};hum(-1);ghosts=[];riseT=0;bolts=[];megaLv=-1;dashCD=0;dashT=0;powerLv=0;powAmmo=0;lastPowN=0;gems={};gemsEver={};lastGemAt=0;gemSeen=false;shoesOn=false;gemBanner=null;gemSlotT=0;gemGotK=null;magT=0;shieldN=0;gemPts=0;runGold=0;runBag=0;glassN=0;echoFX=[0,0];kingSlowT=0;timeScale=1;timeLeft=TIME_START;hudSc=0;vsBeat=false;hudScT=0;judge=null;jCount=[0,0,0,0];kingT=0;showIntro=0;confs=[];crowdK=0;tGains=[];gainSum=0;gainT=0;chill=0;timeUp=false;lavaHold=0;burns=0;burnT=0;cloth=[];timeFlash=0;timeBeep=0;lastZone=null;
+  altStreak=0;superReady=false;kingLevel=0;maxHits=0;gemBands=new Set();redRun=0;redLv=0;orbs=[];sup=null;hint=null;sameSide=0;offHits=0;superCount=0;flashO=0;holds.clear();bothT=0;comboFX={dx:12,at:-9};hum(-1);ghosts=[];riseT=0;bolts=[];megaLv=-1;dashCD=0;dashT=0;powerLv=0;powAmmo=0;lastPowN=0;gems={};gemsEver={};lastGemAt=0;gemSeen=false;shoesOn=false;gemBanner=null;gemSlotT=0;gemGotK=null;magT=0;shieldN=0;gemPts=0;runGold=0;runBag=0;glassN=0;echoFX=[0,0];kingSlowT=0;timeScale=1;timeLeft=TIME_START;hudSc=0;vsBeat=false;hudScT=0;judge=null;jCount=[0,0,0,0];kingT=0;showIntro=0;confs=[];crowdK=0;tGains=[];gainSum=0;gainT=0;chill=0;timeUp=false;lavaHold=0;burns=0;burnT=0;cloth=[];timeFlash=0;timeBeep=0;lastZone=null;
 }
 newGame();
 
@@ -1613,6 +1627,7 @@ function hit(side,power,echo){
   // minimum punches per block, so it never goes down in one or two: 6 plain hits, 5 on the weak point,
   // 3 with a ki punch or during KING TIME (big blocks higher up take more anyway)
   {const minHits=kingT>0?2:charged?3:weak?5:6; /* SHOW TIME hits twice as hard, so 2 punches a block */dmg=Math.min(dmg,Math.max(1,Math.floor(s.max/minHits)));}
+  if(kingLevel>=KL_NEED.length&&kingT<=0&&dmg>0)dmg*=2; /* v173: gauge at MAXIMUM = every punch hits double, until he spends it */
   /* the last blow has to land on the weak point: mashing anywhere else wears a block down to 1, never through it */
   if(!onWeak&&kingT<=0&&s.wT>=1&&s.hp-dmg<=0){dmg=Math.max(0,s.hp-1);
     s.lockAt=t;} /* at 1 HP the miss just 'tings' off (WEAK ONLY), see below */
@@ -2093,7 +2108,7 @@ function update(dt){
     if(s.wT<1)s.wT=Math.min(1,s.wT+dt*5);}
   pl.punchT=Math.max(0,pl.punchT-dt);
   if(fever>0)fever=Math.max(0,fever-ldt);
-  gemPlaceT-=ldt;if(gemPlaceT<=0){gemPlaceT=.5;placeGem();}
+  gemPlaceT-=ldt;if(gemPlaceT<=0){gemPlaceT=.5;placeGem();}redKeep();
   if(magT>0){magT=Math.max(0,magT-ldt); /* v137 MAGNET: the weak point drifts toward him */
     const tg=mode==='play'&&kingT<=0?tgt():null;if(tg&&!tg.broken&&tg.type!=='thick'){const hw=wkW(tg)/2,lo=WALL+4+hw,hi=W-WALL-4-hw;tg.wx=clamp(tg.wx+clamp(pl.x-tg.wx,-MAG_PULL*ldt,MAG_PULL*ldt),Math.min(lo,hi),Math.max(lo,hi));}}
   const t=now();
@@ -3618,7 +3633,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v172 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v173 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
