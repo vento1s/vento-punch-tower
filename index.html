@@ -128,7 +128,7 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
 .shop .shoptop{display:flex;align-items:center;gap:14px;justify-content:center;margin:4px 0 8px}
 .shopme{display:flex;align-items:flex-end;gap:8px;padding:6px 10px;background:#140d1c;border:2px solid #3a2a4a}
 .shopgold{font-family:var(--f-display);font-size:26px;color:var(--gold);text-shadow:3px 3px 0 #a33f00;text-align:left}
-.shoptabs{display:flex;gap:6px;justify-content:center;margin:0 0 8px}
+.shoptabs{display:flex;gap:4px;justify-content:center;margin:0 0 8px}
 .shoptabs button{flex:1;font-family:var(--f-display);font-size:13px;padding:7px 4px 6px;background:#1e1428;color:var(--muted);border:2px solid #3a2a4a;cursor:pointer}
 .shoptabs button.on{background:#3a2050;color:#fff;border-color:var(--gold)}
 .shopgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -150,7 +150,7 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
 .dexrow span{display:block;font-size:12px;line-height:1.45;color:var(--gi,#c9c2d6)}
 .dxic{width:48px;height:32px;flex:none;image-rendering:pixelated;image-rendering:crisp-edges}
 .dxdemo{width:72px;height:38px;flex:none;image-rendering:pixelated;image-rendering:crisp-edges;background:#0d0a08}
-.shoptabs button{font-size:12px}
+.shoptabs button{font-size:11px}
 .selllist{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto}
 .sellrow{display:flex;align-items:center;gap:8px;padding:5px 8px;background:#140d1c;border:2px solid #3a2a4a;font-family:var(--f-display);font-size:13px;color:#fff}
 .sellrow span{flex:1;text-align:left}.sellrow span b{color:#7af0ff;font-weight:400}
@@ -2399,7 +2399,8 @@ function drawSlabGem(s,sy){if(!gemSeen&&mode==='play'&&sy>30&&sy<H-60){gemSeen=t
      Every hit knocks the crumbs away and shows a little more. */
   const gy=by-8,c=G.g==='black'?'#c8c8e0':I.c,d=G.g==='black'?'#3a3a4a':I.d,cx=x+1,cy=gy+3;
   const inHole=(i,j)=>((i)/6.5)**2+((j)/4.2)**2<=1;                                                     /* an oval hole, not a box */
-  {const Wd=[3,5,7,7,5,3,1];Wd.forEach((w,i)=>R(x-(w>>1),gy+i,w,1,i<2?c:d));R(x-1,gy+1,1,1,'#ffffff');R(x+1,gy+2,2,1,'#ffffff');R(x-2,gy+3,1,1,c);}
+  {const Wd=[3,5,7,7,5,3,1];R(x-1,gy-1,3,1,K);Wd.forEach((w,i)=>R(x-(w>>1)-1,gy+i,w+2,1,K));R(x,gy+7,1,1,K); /* v170: dark rim - a yellow gem in a gold block was invisible */
+   Wd.forEach((w,i)=>R(x-(w>>1),gy+i,w,1,i<2?c:d));R(x-1,gy+1,1,1,'#ffffff');R(x+1,gy+2,2,1,'#ffffff');R(x-2,gy+3,1,1,c);}
   const show=.42+.58*k,CR=['#2a1c14','#4a3426','#6a4c36','#3a281c'];                                    /* crumbs heaped over the lower part */
   for(let j=-4;j<=4;j++)for(let i=-6;i<=6;i++){if(!inHole(i,j))continue;const v=(j+4)/8,h=((i*7+j*13+s.n*5)&7)/8,cut=1-v+Math.abs(i)*.035-(i<0?.06:0);
     if(cut+h*.16<1-show)R(cx+i,cy+j,1,1,CR[(i*3+j*5+s.n)&3]);}
@@ -3024,12 +3025,15 @@ const SKINS={
  char:[{id:'d',ko:'기본 김주먹'},{id:'blond',ko:'금발 펑크',k:'#ffd84a',r:'#3a8aff'},{id:'silver',ko:'은발 고수',k:'#d8d8e8',r:'#1e1a24'},{id:'mint',ko:'민트 머리',k:'#5af0c8',r:'#e8344a'},{id:'fire',ko:'불꽃 머리',k:'#c8341a',r:'#ffffff'}],
  glove:[{id:'n',ko:'맨주먹'},{id:'red',ko:'빨간 글러브',gl:{r:'#e3262e',R:'#ff6a6a',q:'#a8141e',Q:'#6a0a12',W:'#ffd8d8'}},
    {id:'gold',ko:'황금 글러브',gl:{r:'#ffc61a',R:'#fff07a',q:'#c8900a',Q:'#7a5206',W:'#fffbe0'}},{id:'cyber',ko:'사이버 글러브',gl:{r:'#2aa8ff',R:'#8ae4ff',q:'#1a6ab8',Q:'#0a3a6a',W:'#e8fbff'}},
-   {id:'ice',ko:'얼음 글러브',gl:{r:'#bfefff',R:'#ffffff',q:'#7cc4e4',Q:'#3a7aa8',W:'#ffffff'}}]};
+   {id:'ice',ko:'얼음 글러브',gl:{r:'#bfefff',R:'#ffffff',q:'#7cc4e4',Q:'#3a7aa8',W:'#ffffff'}}],
+ /* v170 PARACHUTE: looks only - he floats down swaying instead of dropping like a rock (same timing, no effect on play) */
+ para:[{id:'nopara',ko:'없음'},{id:'para',ko:'빨간 낙하산',pc:['#e8344a','#ffffff']},{id:'para_sky',ko:'하늘 낙하산',pc:['#3a8aff','#e8fbff']},{id:'para_rb',ko:'무지개 낙하산',pc:['#e8344a','#ff9a1a','#ffd400','#3ac85a','#3a8aff','#b04aff']}]};
 /* v149 SKIN SHOP prices (gold from the earth's gold pouches) */
-const SKIN_PRICE={k:300,b:300,r:400,y:1200,blond:400,mint:400,silver:600,fire:800,red:400,ice:600,cyber:800,gold:1200};
-const SKIN_KO={outfit:'옷',char:'캐릭터',glove:'글러브'};
+const SKIN_PRICE={k:300,b:300,r:400,y:1200,blond:400,mint:400,silver:600,fire:800,red:400,ice:600,cyber:800,gold:1200,para:500,para_sky:600,para_rb:1000};
+const SKIN_KO={outfit:'옷',char:'캐릭터',glove:'글러브',para:'낙하산'};
 let skins={got:{outfit:['w'],char:['d'],glove:['n']},on:{outfit:'w',char:'d',glove:'n'}};
 try{const v=JSON.parse(localStorage.getItem('punchtower.skins')||'null');if(v&&v.got&&v.on)skins=v;}catch(e){}
+if(!skins.got.para)skins.got.para=['nopara'];if(!skins.on.para)skins.on.para='nopara';
 const saveSkins=()=>{try{localStorage.setItem('punchtower.skins',JSON.stringify(skins));}catch(e){}};
 const skinOf=c=>SKINS[c].find(s=>s.id===skins.on[c])||SKINS[c][0];
 function applySkin(pal,fev){const o=skinOf('outfit'),ch=skinOf('char');if(o.g&&!fev){pal.g=o.g;pal.G=o.G;}if(o.b)pal.b=o.b;if(ch.k)pal.k=ch.k;if(ch.r){pal.r=ch.r;pal.u=ch.r;}return pal;}
@@ -3191,7 +3195,24 @@ function drawLavaFalls(){
 const LAND=["....kkkk.....","...kkkkkk....","...rrrrrrrr..","...ssssss.r..","...sesses....","....kkkk.....",
   "..gggggggss..",".sgGGgggGss..",".sgggggggS...",".s.bbbbbb....",".s.ggg.gggg..","sss.gg..gggd.","SSS.dd..ggddd"];
 const DROP_ROOT={k:'#2a1a14',r:'#e8344a',s:'#f2b68a',S:'#c88a60',e:'#1a1020',g:'#f4efe8',G:'#c4bccd',b:'#1e1a24',d:'#3a2a24',u:'#e8344a'};
-function drawDrop(){const DROP_PAL=skinPal(DROP_ROOT,'drop');
+const paraOn=()=>skinOf('para').pc||null;
+function drawCanopy(cx,ty,pc,tilt){ /* a striped dome, scalloped hem */
+  const Wd=[8,14,18,20,22,22];Wd.forEach((w,j)=>{const x0=Math.round(cx-w/2+tilt*(5-j)*.3);R(x0-1,ty+j,w+2,1,'#0d0a08');
+    for(let i=0;i<w;i++){const band=Math.floor((i+(22-w)/2)/(22/pc.length))%pc.length;R(x0+i,ty+j,1,1,j===0||i===0?'#ffffff':pc[band]);}});
+  const hx=Math.round(cx-11+tilt*.0);for(let i=0;i<22;i+=4){R(hx+i,ty+6,3,1,'#0d0a08');R(hx+i+1,ty+6,1,1,pc[Math.floor(i/(22/pc.length))%pc.length]);}}
+function drawDrop(){const DROP_PAL=skinPal(DROP_ROOT,'drop'),pc=paraOn();
+  if(pc&&mode==='count'){ /* under the parachute: from the very start of the countdown, slow and swaying */
+    const floorY=pl.feet-camY,el=LEAF_T-countT,u=clamp((el-.15)/(LEAF_T-.15),0,1),e=u<.85?u/.85*.92:.92+(u-.85)/.15*.08,
+      sw=Math.sin(el*2.6)*7*(1-u*u),feet=-6+(floorY+6)*e,top=Math.round(feet-14),px=Math.round(pl.x+sw)-4,cx=px+4-Math.round(sw*.35),ty=top-17;
+    ctx.globalAlpha=.1+.3*u;R(px,Math.round(floorY)+1,8,1,'#0d0a08');ctx.globalAlpha=1;
+    const line=(x0,y0,x1,y1)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let i=0;i<=n;i++)R(Math.round(x0+(x1-x0)*i/n),Math.round(y0+(y1-y0)*i/n),1,1,'#e8e0d0');};
+    line(cx-10,ty+6,px,top+1);line(cx+10,ty+6,px+8,top+1);line(cx-4,ty+6,px+1,top+1);line(cx+4,ty+6,px+7,top+1);
+    drawCanopy(cx,ty,pc,sw);
+    sprite(bodyRows(),px,top,DROP_PAL,false);
+    R(px-1,top-1,2,5,DROP_PAL.s);R(px+7,top-1,2,5,DROP_PAL.s);   // hands up on the lines
+    return;}
+  if(pc&&mode!=='count'&&tNow<1){ /* the canopy settles down behind him and drifts off */
+    const floorY=pl.feet-camY,a=1-tNow;ctx.globalAlpha=Math.max(0,a);drawCanopy(Math.round(pl.x)+8+tNow*20,Math.round(floorY)-24+tNow*14,pc,6+tNow*10);ctx.globalAlpha=1;}
   const floorY=pl.feet-camY,px=Math.round(pl.x)-4;
   if(mode==='count'){
     const el=LEAF_T-countT,u=clamp((el-DROP_AT)/(LEAF_T-DROP_AT),0,1),feet=-20+(floorY+20)*(.35*u+.65*u*u), /* already moving as he enters: he shows up on 3, while the lava is still finishing */top=Math.round(feet-14); /* he drops in a beat after the lava starts, and falls much faster */   /* free fall: y = g t^2, slow at the top, fastest at the floor */
@@ -3592,7 +3613,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v169 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v170 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -3973,7 +3994,7 @@ function updateCountdown(dt){
   countT-=dt;const el=LEAF_T-countT;
   while(leafBeeps<LEAF_BEEPS.length&&el>=LEAF_BEEPS[leafBeeps]){leafBeeps++;sfx.count(false);vibe(8);} // ti... ti... ti...
   if(coaching()){const ph=Math.floor(el/.3);demoPh=ph;if(el-ph*.3<.14)tapFX[ph%2]=1;} /* the fists show it: left, right, left, right */
-  if(countT<=0){leafLand={x:pl.x,y:pl.feet};gcrack=makeGroundCrack(pl.x);sfx.count(true);vibe([70,30,140]);shake=Math.max(shake,12);hitstop=Math.max(hitstop,.07);flashO=Math.max(flashO,.35);flashCol='#fff3c0';
+  if(countT<=0){leafLand={x:pl.x,y:pl.feet};gcrack=paraOn()?null:makeGroundCrack(pl.x);sfx.count(true);vibe(paraOn()?[40]:[70,30,140]);shake=Math.max(shake,paraOn()?3:12);hitstop=Math.max(hitstop,.07);flashO=Math.max(flashO,.35);flashCol='#fff3c0';
     mode='play';started=true;tStart=now();lastTap=-9;bgmStart();     // TIII! the fists hit the floor
     if(AC){const t=AC.currentTime;sfx.boom();noise(t,.12,2200,1.2,.45,'bandpass');noise(t+.03,.2,1200,.8,.3,'highpass');   // the floor splits: a dry crack and a rumble
       [0,.04,.09].forEach(d=>noise(t+d,.05,3000+Math.random()*1500,1.3,.25,'bandpass'));}
@@ -5494,7 +5515,10 @@ function drawBattleHUD(){const b=bt;if(!b||b.state!=='run'||!b.opp||!(mode==='pl
 let shopCat='outfit',shopArm=null;
 function skinPreview(c,id,scale){ /* a little canvas: the boxer in that outfit/look, or the glove as a fist */
   const cvs=document.createElement('canvas'),S=scale||4;
-  if(c==='glove'&&(SKINS.glove.find(x=>x.id===id)||{}).gl){const s=SKINS.glove.find(x=>x.id===id),a={...ARM_PAL,...s.gl,w:'#f4efe8',G:'#c4bccd',k:'#2a0608'};
+  if(c==='para'){const s=SKINS.para.find(x=>x.id===id)||SKINS.para[0],sv=ctx;cvs.width=26;cvs.height=30;ctx=cvs.getContext('2d');
+    try{if(s.pc){drawCanopy(13,1,s.pc,0);for(const [x0,x1] of [[3,9],[23,17],[9,10],[17,16]])for(let i=0;i<=12;i++)R(Math.round(x0+(x1-x0)*i/12),7+i,1,1,'#e8e0d0');sprite(bodyRows(),9,17,skinPal(DROP_ROOT,'drop'),false);}
+      else{R(8,12,10,2,'#5a4a6a');}}finally{ctx=sv;}}
+  else if(c==='glove'&&(SKINS.glove.find(x=>x.id===id)||{}).gl){const s=SKINS.glove.find(x=>x.id===id),a={...ARM_PAL,...s.gl,w:'#f4efe8',G:'#c4bccd',k:'#2a0608'};
     cvs.width=26;cvs.height=26;const g=cvs.getContext('2d');GLOVE_HALF.slice(0,25).forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.'){g.fillStyle=a[ch]||a.r;g.fillRect(x+2,y,1,1);}}));}
   else if(c==='glove'){const a=ARM_PAL;cvs.width=12;cvs.height=12;const g=cvs.getContext('2d');
     const F=['..kkkkkk..','.kHHnHHnk.','kHsssssssk','kssLsLsssk','ksssssssDk','kLsssssDDk','.kDDDDDDk.','..kssssk..','..kssssk..','..kkkkkk..'];
@@ -5524,7 +5548,7 @@ function showSell(cats){const keys=Object.keys(BAG_PRICE).filter(k=>bag[k]>0);
     c.style.cssText='width:32px;height:32px;image-rendering:pixelated;image-rendering:crisp-edges';el.replaceWith(c);});
   function sell(k,n){n=Math.min(n,bag[k]||0);if(!n)return;bag[k]-=n;sold(n*BAG_PRICE[k]);}
   function sold(g){if(!g)return;goldBank+=g;saveGold();saveBag();sfx.coin();if(AC){const a=AC.currentTime;for(let i=0;i<5;i++)tone(a+i*.05,.08,1760+i*120,1760+i*120,'square',.05);}showShop();}}
-function showShop(){menuMusic();const cats=['outfit','char','glove','sell'];if(shopCat==='sell'){showSell(cats);return;}
+function showShop(){menuMusic();const cats=['outfit','char','glove','para','sell'];if(shopCat==='sell'){showSell(cats);return;}
   const items=SKINS[shopCat].map(s=>{const own=skins.got[shopCat].includes(s.id),on=skins.on[shopCat]===s.id,pr=SKIN_PRICE[s.id]||0,ask=shopArm===shopCat+':'+s.id;
     const st=on?'<b class="sst on">장착중</b>':own?'<b class="sst">장착</b>':ask?'<b class="sst buy">구입?</b>':`<b class="sst pr${goldBank<pr?' no':''}">💰${num(pr)}</b>`;
     return `<button class="shopit${on?' on':''}" type="button" data-act="it_${s.id}"><i class="sprev" data-c="${shopCat}" data-id="${s.id}"></i><span>${esc(s.ko)}</span>${st}</button>`;}).join('');
