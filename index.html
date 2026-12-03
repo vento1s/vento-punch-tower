@@ -2802,9 +2802,9 @@ function drawPlayer(){
   if(burnT>0&&((gt*16)|0)%2)aura(PB,px,top,'#ff7a1a',.9); // just bounced off the lava: blinking hot outline
   if(fev)aura(PB,px,top,pal.g,.8);
   if(mode==='dead'&&endT>=.25)aura(PB,px,top,'#ff5a1a',.45+.2*Math.sin(gt*30)); /* charred: a hot rim so the black body reads on the dark tower */
-  for(let y=0;y<PB.length;y++){const row=PB[y];for(let x=0;x<8;x++){const ch=row[x];if(ch!=='.')R(px+x,top+y,1,1,pal[ch]);}}
+  sprite(PB,px,top,pal,false); /* v188: through sprite(), so his clothes and hair show in play too (this was a bare copy that skipped them) */
   if(mode==='dead'&&endT>=.25&&endT<DIE_CHAR+.3)for(let i=0;i<3;i++){const y=(Math.random()*PB.length)|0,x=(Math.random()*8)|0;if(PB[y][x]!=='.')R(px+x,top+y,1,1,Math.random()<.5?'#ff7a1a':'#ffd04a');} /* embers glowing in the char */
-  const slv=burns>=2?pal.s:pal.g; /* no top left: bare arms */
+  const OT=pal.__ot&&pal.__ot.top,slv=burns>=2?pal.s:OT?(OT.st==='tank'?pal.s:OT.st==='varsity'?'#f4efe8':OT.c):pal.g; /* no top left: bare arms; sleeves in the top's colour */
   const tail=((gt*10)|0)%2;const lean=pl.tx-pl.x>1?-1:pl.tx-pl.x<-1?1:0;
   R(px+7,top+2,1,1,pal.r);R(px+8+lean,top+3-tail,1,1,pal.r);R(px+9+lean,top+3,1,1,pal.r);
   const gl=gloveOn(),bf=kingLevel>=6&&mode==='play',fs=bf?'#8ac8ff':gl?gl.r:pal.s,fS=bf?'#2a6ad8':gl?gl.q:pal.S,cuf=gl&&!bf?'#f4efe8':null; // MAX: blue burning fists
@@ -3786,7 +3786,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v187 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v188 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
