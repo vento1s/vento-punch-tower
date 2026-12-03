@@ -614,6 +614,9 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
 .icons.five .ico em{position:absolute;right:-5px;top:-9px;font-style:normal;font-family:var(--f-pixel);font-size:7px;padding:3px 3px 2px;background:var(--gold);color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
 .dsel b{font-size:20px}
 .noanim *{animation:none!important}
+.shq{position:absolute;right:42px;top:50%;transform:translateY(-50%);width:24px;height:24px;display:grid;place-items:center;padding:0;border:0;background:var(--win);color:var(--gold);font-family:var(--f-pixel);font-size:12px;cursor:pointer;box-shadow:0 -2px 0 0 var(--gold),0 2px 0 0 var(--gold),-2px 0 0 0 var(--gold),2px 0 0 0 var(--gold)}
+.shq:active{transform:translate(1px,calc(-50% + 2px))}
+.shconfbox .rq{line-height:1.6}
 .shme{position:relative}.trytag{position:absolute;left:6px;top:6px;font-weight:400;font-family:var(--f-display);font-size:10px;padding:3px 5px 2px;background:var(--gold);color:var(--ink);animation:pushBlink .8s steps(1) infinite}
 .shopit.try{box-shadow:0 -2px 0 0 #7af0ff,0 2px 0 0 #7af0ff,-2px 0 0 0 #7af0ff,2px 0 0 0 #7af0ff}
 .shopit .sst.no2{background:#5a1a24;color:#ffb0b8}
@@ -3783,7 +3786,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v186 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v187 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -5524,12 +5527,17 @@ function showHowto(){menuMusic();cancelAnimationFrame(dexRAF);
     dexRAF=requestAnimationFrame(loop);};loop();}}
 /* v175: the ranking opens at once - the last board we fetched (or a same-size LOADING window), then the fresh one swaps in */
 let topCache=null,topAt=0;
+/* v187: the scoring rule hides behind a square ? next to the X */
+function rankQ(){const h=ov.querySelector('.ezhead');if(!h||h.querySelector('.shq'))return;const b=document.createElement('button');b.className='shq';b.type='button';b.textContent='?';b.setAttribute('aria-label','점수 계산 방법');
+  b.onclick=()=>{sfx.select();const d=document.createElement('div');d.className='shconf';
+    d.innerHTML=`<div class="shconfbox"><p class="q1">점수 계산</p><p class="q2 rq">점수 = 오른 층 × 1,000 × 난이도 배율<br><br>초급 ×1 · 중급 ×2 · 고급 ×3<br>초고수 ×5 · 갓 모드 ×8<br><br>같은 점수면 더 빨리 오른 사람이 위</p><div class="ezbtns one"><button class="ezb go" type="button">확인</button></div></div>`;
+    ov.appendChild(d);const close=()=>{sfx.select();d.remove();};d.querySelector('button').onclick=close;d.onclick=e=>{if(e.target===d)close();};};h.appendChild(b);}
 function prefetchTop(){if(performance.now()-topAt<20000)return;topAt=performance.now();getTop().then(r=>{topCache=r;}).catch(()=>{});}
 function showRanking(){menuMusic();
   const first=topCache?boardHTML(topCache,'',true):`<div class="ezr rkp"><div class="ezhead">RANKING</div><p class="bnote blinky" style="margin:auto">LOADING…</p></div>`;
-  showOverlay(`<div id="board" class="boardwrap">${first}</div>${SCORE_RULE}`,{back:showTitle});
-  addX(showTitle);const had=!!topCache;if(had)fitBoard();const g=ovGen;
-  getTop().then(r=>{topCache=r;topAt=performance.now();if(g!==ovGen)return;const el=ov.querySelector('#board');if(!el)return;if(had)el.classList.add('noanim');el.innerHTML=boardHTML(r,'',true);addX(showTitle);fitBoard();}).catch(()=>{});}
+  showOverlay(`<div id="board" class="boardwrap">${first}</div>`,{back:showTitle});
+  addX(showTitle);rankQ();const had=!!topCache;if(had)fitBoard();const g=ovGen;
+  getTop().then(r=>{topCache=r;topAt=performance.now();if(g!==ovGen)return;const el=ov.querySelector('#board');if(!el)return;if(had)el.classList.add('noanim');el.innerHTML=boardHTML(r,'',true);addX(showTitle);rankQ();fitBoard();}).catch(()=>{});}
 /* ---------- BATTLE (gem test, v143): a friend live, by a 4-digit room code. Same tower for both; the first to fall loses. ----------
    Runs on Supabase Realtime broadcast (no tables): channel ptb-<code>. Messages: hi / full / start / st (floor, x, ~5 a second) / dead / bye. */
 const BT_WS=SUPA_URL.replace(/^http/,'ws')+'/realtime/v1/websocket?apikey='+encodeURIComponent(SUPA_KEY)+'&vsn=1.0.0';
