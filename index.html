@@ -614,6 +614,10 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
 .icons.five .ico em{position:absolute;right:-5px;top:-9px;font-style:normal;font-family:var(--f-pixel);font-size:7px;padding:3px 3px 2px;background:var(--gold);color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
 .dsel b{font-size:20px}
 .noanim *{animation:none!important}
+.shop .shoptop{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px;align-items:stretch;margin:4px 0 10px}
+.shbox{display:grid;place-items:center;padding:8px 6px;background:#16101e;box-shadow:0 -2px 0 0 var(--frame),0 2px 0 0 var(--frame),-2px 0 0 0 var(--frame),2px 0 0 0 var(--frame)}
+.shme .mecv{image-rendering:pixelated}
+.shgold{align-content:center;gap:4px;text-align:center}.shgold .shopgold{text-align:center;line-height:1.15;font-size:24px}.shgold p{margin:0;font-size:10px;line-height:1.4;color:var(--muted)}
 .hcbox{margin-top:12px;padding-top:10px;background:linear-gradient(90deg,var(--frame) 50%,transparent 0) left top/8px 2px repeat-x}
 .hchead{font-family:var(--f-display);font-size:13px;color:var(--gold);margin:0 0 8px;text-align:center}
 .hcgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
@@ -3772,7 +3776,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v180 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v181 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -5699,7 +5703,7 @@ function showSell(cats){const keys=Object.keys(BAG_PRICE).filter(k=>bag[k]>0);
   const rows=keys.length?keys.map(k=>`<div class="sellrow"><i class="bicon" data-k="${k}"></i><span>${BAG_KO[k]} <b>×${bag[k]}</b></span><em>💰${BAG_PRICE[k]}</em><button type="button" class="sst" data-act="s1_${k}">1개</button><button type="button" class="sst pr" data-act="sa_${k}">전부</button></div>`).join('')
     :`<p class="ddesc" style="margin:14px 0">가방이 비었어요. 흙벽을 파서 아이템을 모아 오세요!</p>`;
   showOverlay(`<div class="ezr setp shop"><div class="ezhead shophead"><button class="shx l" type="button" data-act="back" aria-label="뒤로">&lt;</button>SKIN SHOP<button class="shx r" type="button" data-act="back" aria-label="닫기">X</button></div>
-    <div class="shoptop"><div><div class="shopgold">💰 ${num(goldBank)}</div><p class="ddesc" style="margin:2px 0 0;font-size:11px">흙벽에서 먹은 아이템을 팔아 금화로 바꿔요</p></div></div>
+    <div class="shoptop"><div class="shbox shme"><i id="shopme"></i></div><div class="shbox shgold"><div class="shopgold">💰<br>${num(goldBank)}</div><p>흙벽 아이템을 팔아 금화로</p></div></div>
     ${shopTabs(cats)}<div class="selllist">${rows}</div>
     ${keys.length?`<div class="ezbtns one"><button class="ezb" type="button" data-act="sellall">전부 팔기 · 💰${num(bagValue())}</button></div>`:''}</div>`,
     {back:()=>{shopArm=null;showTitle();},
@@ -5709,8 +5713,18 @@ function showSell(cats){const keys=Object.keys(BAG_PRICE).filter(k=>bag[k]>0);
   ov.querySelectorAll('.bicon').forEach(el=>{const c=document.createElement('canvas');c.width=16;c.height=16;const sv=ctx;ctx=c.getContext('2d');
     try{const k=el.dataset.k;if(k.startsWith('gem_'))drawDigItem({k:'gem',g:k.slice(4)},8,8,0);else if(k==='king'){R(4,4,8,8,'#0d0a08');R(5,5,6,6,'#ffd400');R(6,6,2,2,'#ffffff');}else drawDigItem({k},8,8,0);}catch(e){}finally{ctx=sv;}
     c.style.cssText='width:32px;height:32px;image-rendering:pixelated;image-rendering:crisp-edges';el.replaceWith(c);});
+  shopMe();
   function sell(k,n){n=Math.min(n,bag[k]||0);if(!n)return;bag[k]-=n;sold(n*BAG_PRICE[k]);}
   function sold(g){if(!g)return;goldBank+=g;saveGold();saveBag();sfx.coin();if(AC){const a=AC.currentTime;for(let i=0;i<5;i++)tone(a+i*.05,.08,1760+i*120,1760+i*120,'square',.05);}showShop();}}
+/* v181: the shop shows ONE boxer wearing everything he has on - clothes, hair, the gloves on his hands, the parachute on his back */
+function shopMe(){const me=ov.querySelector('#shopme');if(!me)return;const cvs=document.createElement('canvas'),sv=ctx,pc0=paraOn();cvs.width=pc0?28:16;cvs.height=pc0?32:18;cvs.className='mecv';cvs.style.width=(cvs.width*(pc0?4:6))+'px';cvs.style.height=(cvs.height*(pc0?4:6))+'px';ctx=cvs.getContext('2d');
+  try{const pal={k:'#2a1a14',r:'#e8344a',s:'#f2b68a',S:'#c88a60',e:'#1a1020',g:'#f4efe8',G:'#c4bccd',b:'#1e1a24',d:'#3a2a24',u:'#e8344a'};applySkin(pal,false);
+    const pc=pc0,x=pc?10:4,y=pc?16:2;
+    if(pc){drawCanopy(14,1,pc,0);for(const [x0,x1] of [[4,x],[24,x+7],[9,x+1],[19,x+6]])for(let i=0;i<=8;i++)R(Math.round(x0+(x1-x0)*i/8),7+i,1,1,'#e8e0d0');}
+    sprite(BODY,x,y,pal,false);
+    const gs=gloveOn(),f=gs?gs.r:pal.s,fs=gs?gs.q:pal.S;   /* fists up in a guard */
+    for(const fx of [x-2,x+7]){R(fx,y+7,3,3,f);R(fx,y+9,3,1,fs);if(gs)R(fx,y+10,3,1,'#f4efe8');}
+  }finally{ctx=sv;}me.replaceWith(cvs);}
 function showShop(){menuMusic();const cats=['top','bot','char','acc','sell'];if(!SHELF[shopCat]&&shopCat!=='sell')shopCat='acc';if(shopCat==='sell'){showSell(cats);return;}
   const list=SHELF[shopCat](),key=(c,s)=>c+':'+s.id;
   const sl=shopCat,hcOn=sl==='top'||sl==='bot'||sl==='char',st0=hcOn?skins.on[sl]:null,S0=hcOn?(SKINS[sl].find(x=>x.id===st0)||SKINS[sl][0]):null,cp=sl==='char'?HC_PRICE:CL_PRICE;
@@ -5721,7 +5735,7 @@ function showShop(){menuMusic();const cats=['top','bot','char','acc','sell'];if(
     const st=on?'<b class="sst on">장착중</b>':own?'<b class="sst">장착</b>':ask?'<b class="sst buy">구입?</b>':`<b class="sst pr${goldBank<pr?' no':''}">💰${num(pr)}</b>`;
     return `<button class="shopit${on?' on':''}" type="button" data-act="it_${c}_${s.id}"><i class="sprev" data-c="${c}" data-id="${s.id}"></i><span>${esc(s.ko)}</span>${st}</button>`;}).join('');
   showOverlay(`<div class="ezr setp shop"><div class="ezhead shophead"><button class="shx l" type="button" data-act="back" aria-label="뒤로">&lt;</button>SKIN SHOP<button class="shx r" type="button" data-act="back" aria-label="닫기">X</button></div>
-    <div class="shoptop"><i id="shopme"></i><div><div class="shopgold">💰 ${num(goldBank)}</div><p class="ddesc" style="margin:2px 0 0;font-size:11px">흙벽 속 금화 주머니로 모아요</p></div></div>
+    <div class="shoptop"><div class="shbox shme"><i id="shopme"></i></div><div class="shbox shgold"><div class="shopgold">💰<br>${num(goldBank)}</div><p>흙벽 속 금화 주머니로 모아요</p></div></div>
     ${shopTabs(cats)}
     <div class="shopgrid">${items}</div>${hcHTML}</div>`,
     {back:()=>{shopArm=null;showTitle();},
@@ -5738,7 +5752,7 @@ function showShop(){menuMusic();const cats=['top','bot','char','acc','sell'];if(
        if(shopArm!=='col:'+h.id){shopArm='col:'+h.id;sfx.select();showShop();return;}
        goldBank-=cp;saveGold();if(sl==='char')skins.hcGot.push(st0+'|'+h.id);else skins.cGot.push(sl+'|'+st0+'|'+h.id);set();saveSkins();shopArm=null;sfx.coin();showShop();}]))});
   ov.querySelectorAll('.sprev').forEach(el=>el.replaceWith(skinPreview(el.dataset.c,el.dataset.id,3)));
-  const me=ov.querySelector('#shopme');if(me){const w=document.createElement('div');w.className='shopme';w.appendChild(skinPreview('top',skins.on.top,5));w.appendChild(skinPreview('glove',skins.on.glove,5));me.replaceWith(w);}}
+  shopMe();}
 function resultScreen(cleared){
   setTimeout(()=>{if(!ov.hidden&&mode!=='play')menuMusic();},900); // after the death sting
   const floor=pl.level,time=Math.round((cleared?clearTime:tNow)*10)/10;
