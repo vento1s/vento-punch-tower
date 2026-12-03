@@ -614,6 +614,16 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
 .icons.five .ico em{position:absolute;right:-5px;top:-9px;font-style:normal;font-family:var(--f-pixel);font-size:7px;padding:3px 3px 2px;background:var(--gold);color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
 .dsel b{font-size:20px}
 .noanim *{animation:none!important}
+.rqbox{width:min(84vw,300px);text-align:left;padding:18px 16px 16px}.rqbox .q1{text-align:center;font-size:20px;margin:0 0 14px}
+.rqf{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 16px}.rqf>span{color:var(--gold);font-family:var(--f-pixel);font-size:12px}
+.rqc{display:grid;justify-items:center;gap:4px;min-width:70px;padding:9px 6px 7px;background:#16101e;box-shadow:0 -2px 0 0 var(--frame),0 2px 0 0 var(--frame),-2px 0 0 0 var(--frame),2px 0 0 0 var(--frame)}
+.rqc b{font-weight:400;font-family:var(--f-display);font-size:15px;color:var(--frame)}.rqc i{font-style:normal;font-family:var(--f-pixel);font-size:7px;color:var(--muted);letter-spacing:.06em}
+.rqh{margin:0 0 7px;font-family:var(--f-display);font-size:12px;color:var(--gold);padding-bottom:5px;background:linear-gradient(90deg,var(--frame) 50%,transparent 0) left bottom/6px 1px repeat-x}
+.rqt{display:grid;gap:6px;margin:0 0 16px}.rqr{display:grid;grid-template-columns:62px 1fr 30px;align-items:center;gap:8px}.rqr .dchip{justify-self:start}
+.rqbar{display:block;height:8px;background:#2a2234}.rqbar em{display:block;height:100%;background:linear-gradient(90deg,var(--amber),var(--gold))}
+.rqr b{font-weight:400;font-family:var(--f-pixel);font-size:10px;color:var(--gold);text-align:right}
+.rqx{margin:0 0 14px;padding:10px 10px 9px;background:#16101e;font-size:13px;line-height:1.7;text-align:center;color:var(--frame)}.rqx b{font-weight:400;color:#7af0ff}.rqx em{font-style:normal;color:var(--gold);font-family:var(--f-display);font-size:16px}
+.rqn{margin:0 0 16px;padding:0 0 0 14px;font-size:12px;line-height:1.7;color:var(--frame)}.rqn li::marker{color:var(--gold)}
 .shq{position:absolute;right:42px;top:50%;transform:translateY(-50%);width:24px;height:24px;display:grid;place-items:center;padding:0;border:0;background:var(--win);color:var(--gold);font-family:var(--f-pixel);font-size:12px;cursor:pointer;box-shadow:0 -2px 0 0 var(--gold),0 2px 0 0 var(--gold),-2px 0 0 0 var(--gold),2px 0 0 0 var(--gold)}
 .shq:active{transform:translate(1px,calc(-50% + 2px))}
 .shconfbox .rq{line-height:1.6}
@@ -3786,7 +3796,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v188 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v189 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -5530,7 +5540,13 @@ let topCache=null,topAt=0;
 /* v187: the scoring rule hides behind a square ? next to the X */
 function rankQ(){const h=ov.querySelector('.ezhead');if(!h||h.querySelector('.shq'))return;const b=document.createElement('button');b.className='shq';b.type='button';b.textContent='?';b.setAttribute('aria-label','점수 계산 방법');
   b.onclick=()=>{sfx.select();const d=document.createElement('div');d.className='shconf';
-    d.innerHTML=`<div class="shconfbox"><p class="q1">점수 계산</p><p class="q2 rq">점수 = 오른 층 × 1,000 × 난이도 배율<br><br>초급 ×1 · 중급 ×2 · 고급 ×3<br>초고수 ×5 · 갓 모드 ×8<br><br>같은 점수면 더 빨리 오른 사람이 위</p><div class="ezbtns one"><button class="ezb go" type="button">확인</button></div></div>`;
+    const rows=['easy','normal','hard','master','god'].map(k=>`<div class="rqr"><span class="dchip d-${k}">${DIFF_KO[k]}</span><i class="rqbar"><em style="width:${DIFF_MUL[k]/8*100}%"></em></i><b>×${DIFF_MUL[k]}</b></div>`).join('');
+    d.innerHTML=`<div class="shconfbox rqbox"><p class="q1">점수 계산</p>
+      <div class="rqf"><div class="rqc"><b>오른 층</b><i>FLOOR</i></div><span>×</span><div class="rqc"><b>1,000</b><i>점</i></div><span>×</span><div class="rqc"><b>배율</b><i>난이도</i></div></div>
+      <p class="rqh">난이도 배율</p><div class="rqt">${rows}</div>
+      <p class="rqh">예시</p><div class="rqx">고급으로 <b>120층</b>까지 오르면<br>120 × 1,000 × 3 = <em>360,000점</em></div>
+      <ul class="rqn"><li>어려울수록 같은 층도 점수가 훨씬 커요</li><li>점수가 같으면 더 빨리 오른 사람이 위</li></ul>
+      <div class="ezbtns one"><button class="ezb go" type="button">확인</button></div></div>`;
     ov.appendChild(d);const close=()=>{sfx.select();d.remove();};d.querySelector('button').onclick=close;d.onclick=e=>{if(e.target===d)close();};};h.appendChild(b);}
 function prefetchTop(){if(performance.now()-topAt<20000)return;topAt=performance.now();getTop().then(r=>{topCache=r;}).catch(()=>{});}
 function showRanking(){menuMusic();
