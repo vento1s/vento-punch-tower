@@ -1425,7 +1425,7 @@ function makeSlab(n){
   else if(n>=DIG_FROM&&n%10!==9&&earthDue(n)){type='thick'; /* v151: an earth wall every 8-12 floors (gold, items, gems are in them) */
     const q=Math.random();dig=q<.25?{run:1,idx:0,h:20,n0:n}:{run:q<.6?1:q<.85?2:3,idx:0,h:36,n0:n};dig.gap=EARTH_GAP[0]+Math.floor(Math.random()*(EARTH_GAP[1]-EARTH_GAP[0]+1));} /* v71: half a storey, or 1 / 2 / 3 storeys of earth */
   else if(!vibRun&&Math.random()<vibP)type='vibranium';
-  else if(n>3&&r<.08&&n%10<8)type='tnt';else if(r<.17)type='gold';else if(n>4&&r<.45)type='stone';
+  else if(r<.17)type='gold'; /* v184: no more TNT blocks */else if(n>4&&r<.45)type='stone';
   if(type!=='thick')dig=null; /* v80: only earth carries a dig record */
   if(dig)dig.item={k:pickDigItem(),x:Math.round(WALL+14+Math.random()*(IN-28)),dy:dig.h>=36?Math.round(10+Math.random()*10):Math.round(7+Math.random()*6),got:false}; /* v149: every earth wall holds something - half storeys too */ /* v78 (v80: after the type chain - it used to cut the else-if chain and turn earth into metal): something buried in the earth */
   if(dig&&dig.item&&dig.item.k==='power')lastPowN=n; /* v132 */
@@ -3783,7 +3783,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v183 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v184 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -5456,7 +5456,7 @@ const HINT_BOOK=[
   {k:'tap',tab:'펀치',tag:'HOW TO',nm:'L R 번갈아 탁탁!',sub:'두 주먹을 누르면 펀치!\n빨간 약점 밑에서 번갈아 치면\n훨씬 빨리 깨져요',demo:'tap',tips:['주먹을 눌러 윗층을 부숴요','왼손 오른손 번갈아 쳐요!']},
   {k:'walk',tab:'걷기',tag:'5F',nm:SKILL_KO.walk[0],sub:SKILL_KO.walk[1],demo:'walk',tips:['꾹 눌러서 빨간 약점 밑으로 걸어가요','지금 손을 떼면 기 펀치!','걷는 중에 반대쪽 탭! 대시!']},
   {k:'king',tab:'쇼타임',tag:'20F',nm:SKILL_KO.king[0],sub:SKILL_KO.king[1],demo:'king',tips:['양쪽 같이 꾹! 그다음 연타!']},
-  {k:'vib',tab:'블록',tag:'BLOCK',nm:VIB_CARD[0],sub:VIB_CARD[1]+'\n금은 용암을 내리고\nTNT는 위층까지 터져요',demo:'',tips:[]},
+  {k:'vib',tab:'블록',tag:'BLOCK',nm:VIB_CARD[0],sub:VIB_CARD[1]+'\n금은 용암을 내려요',demo:'',tips:[]},
   {k:'time',tab:'용암',tag:'TIME',nm:'용암보다 빨리!',sub:'TIME은 용암이 닿기까지 남은 시간\n블록을 깨면 시간이 늘어나요\n용암에 세 번 닿으면 끝!',demo:'',tips:[]}];
 let howRAF=0;
 /* v158 주먹왕 김주먹 도감: every move, block, item and gem with what it does; the ones he has met are marked */
@@ -5475,7 +5475,6 @@ const DEX=[
  {c:'block',k:'b_brick',nm:'벽돌',d:'기본 블록. 위로 갈수록 단단해져요.',ic:{block:'brick'}},
  {c:'block',k:'b_stone',nm:'돌',d:'벽돌보다 1.6배 단단해요.',ic:{block:'stone'}},
  {c:'block',k:'b_gold',nm:'금 블록',d:'깨면 용암이 아래로 내려가요.',ic:{block:'gold'}},
- {c:'block',k:'b_tnt',nm:'TNT',d:'깨면 위층까지 같이 터져요.',ic:{block:'tnt'}},
  {c:'block',k:'b_vibranium',nm:'비브라늄',d:'약점으로만 깨져요. 검정 보석이 있으면 아무 데나 깨져요.',ic:{block:'vibranium'}},
  {c:'block',k:'b_boss',nm:'보스 관문',d:'10층마다 나오는 아주 단단한 문. 깨면 잠깐 쉴 수 있어요.',ic:{block:'boss'}},
  {c:'item',k:'i_coins',nm:'금화 주머니',d:'금화 40~80개. 샵에서 스킨을 살 수 있어요.',ic:{item:'coins'}},
