@@ -1540,7 +1540,7 @@ function gainGem(g,wx,wy){const I=GEM_INFO[g];dexSee('g_'+g);dexSee('a_gemdig');
 const GEM_HITS=5,GEM_HIT_R=6;
 /* v173: ONE GEM IN EVERY 10 FLOORS, always (5-9F, 11-19F, 21-29F ...) */
 let gemBands=new Set();
-function placeGem(){if(mode!=='play'||kingT>0)return;const n0=tgtN();
+function placeGem(){if(mode!=='play')return; /* v186: gems keep coming during SHOW TIME too (and get picked up as he smashes through) */const n0=tgtN();
   for(let b=Math.floor(n0/10);b<=Math.floor((n0+35)/10);b++){if(gemBands.has(b))continue;
     const lo=Math.max(n0+3,b*10+(b?1:5)),hi=b*10+9;if(lo>hi){gemBands.add(b);continue;} /* that band is already behind him */
     const g=nextGem();if(!g)return;const ok=s=>s&&!s.broken&&!s.gem&&!s.dig&&!s.practice;
@@ -1739,7 +1739,7 @@ function debris(s){const y=-s.n*FH;const c=slabCol(s);
   for(let i=0;i<10;i++)parts.push({x:WALL+Math.random()*IN,y:y+5,vx:(Math.random()-.5)*40,vy:-10-Math.random()*20,life:.6,col:'rgba(220,210,230,.5)',s:3,g:-20});}
 function breakSlab(s){
   dexSee('b_'+s.type);if(s.gem)dexSee('a_gemdig');
-  if(s.gem&&!s.gem.got){s.gem.got=true;if(s.gem.hp<s.gem.max)gainGem(s.gem.g,s.gem.x,-s.n*FH+9);else{pop(s.gem.x,-s.n*FH+20,'GEM LOST','#a597b8',1);gemAgain(s.gem.g,s.n+2,s.n+3);}}
+  if(s.gem&&!s.gem.got){s.gem.got=true;if(s.gem.hp<s.gem.max||kingT>0||mode==='super')gainGem( /* v186: SHOW TIME smashes walls - the gems in them are his */s.gem.g,s.gem.x,-s.n*FH+9);else{pop(s.gem.x,-s.n*FH+20,'GEM LOST','#a597b8',1);gemAgain(s.gem.g,s.n+2,s.n+3);}}
   s.broken=true;s.hp=0;debris(s);sfx.brk(s.type,plain(s)?matOf(s.n):null);vibe(30);learn('tap');if(s.type==='vibranium')learn('vib'); /* first floor / first vibranium broken: those tips retire */
   shake=Math.max(shake,4.5);hitstop=Math.max(hitstop,.085);
   {const clean=weakStreak>=4,t=(T_BREAK+(clean||s.type==='thick'?T_CLEAN:0))*tMul()+(s.type==='boss'?T_BOSS:0);if(s.type==='boss')lavaHold=Math.max(lavaHold,BOSS_REST);
@@ -3783,7 +3783,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v185 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v186 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
