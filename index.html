@@ -614,6 +614,7 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
 .icons.five .ico em{position:absolute;right:-5px;top:-9px;font-style:normal;font-family:var(--f-pixel);font-size:7px;padding:3px 3px 2px;background:var(--gold);color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
 .dsel b{font-size:20px}
 .noanim *{animation:none!important}
+.rktabs{margin:2px 0 8px}.rktabs button{font-size:11px;padding:6px 0 5px}
 .rqbox{width:min(84vw,300px);text-align:left;padding:18px 16px 16px}.rqbox .q1{text-align:center;font-size:20px;margin:0 0 14px}
 .rqf{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 16px}.rqf>span{color:var(--gold);font-family:var(--f-pixel);font-size:12px}
 .rqc{display:grid;justify-items:center;gap:4px;min-width:70px;padding:9px 6px 7px;background:#16101e;box-shadow:0 -2px 0 0 var(--frame),0 2px 0 0 var(--frame),-2px 0 0 0 var(--frame),2px 0 0 0 var(--frame)}
@@ -1423,7 +1424,7 @@ function newWeakX(prev,prev2){const mw=D.weakW*WEAK_WIDEN*(1+WEAK_PER_LV*6),lo=W
   for(let i=0;i<40;i++){x=lo+Math.random()*(hi-lo);
     if((prev==null||Math.abs(x-prev)>26)&&(prev2==null||Math.abs(x-prev2)>14))break;}return Math.round(x);}
 // floors are generated on demand: the tower never ends, the lava just keeps getting faster
-const EARTH_GAP=[8,12];
+const EARTH_GAP=[5,8]; /* v190: earth walls more often - more items */
 function earthDue(n){for(let k=n-1;k>=Math.max(1,n-EARTH_GAP[1]-4);k--){const s=slabs[k];if(s&&s.dig&&s.dig.idx===0)return n-k>=(s.dig.gap||EARTH_GAP[0]);} /* floors since the last earth wall started */
   return true;}
 function makeSlab(n){
@@ -1450,7 +1451,7 @@ function makeSlab(n){
 /* v70 THICK WALL (DIG): a whole storey of packed earth. Any punch anywhere digs; alternating hands dig twice as fast.
    A tunnel bores up into it and the boxer climbs in after it, until he breaks through the top. No weak point, no misses. */
 /* v137: what an earth wall holds (skin 4%, then by weight): power-ups and KING still lead; the six new finds share the rest */
-const DIG_ITEMS=[['king',22],['glass',16],['coins',18],['shoes',12],['magnet',10],['fire',10],['shield',10]]; /* GEM TEST: no power-ups; gems are placed on their own (placeGem) */
+const DIG_ITEMS=[['king',18],['glass',14],['coins',16],['shoes',10],['fire',24],['shield',10]]; /* v190: no magnet; dynamite much more often */ /* GEM TEST: no power-ups; gems are placed on their own (placeGem) */
 function pickDigItem(){if(Math.random()<.04)return 'skin';let r=Math.random()*DIG_ITEMS.reduce((a,b)=>a+b[1],0);for(const [k,w] of DIG_ITEMS){if((r-=w)<0)return k;}return 'king';}
 /* v132: power-ups come steadily - an earth wall with one is forced if none came for a while (sooner with no power at all) */
 let lastPowN=0;const powGap=()=>powerLv===0?9:powerLv<3?16:30;
@@ -1472,7 +1473,7 @@ function digHit(s,side,charged,power,alt){
       if(!h){h={x,hp:s.max};s.holes.push(h);}
       const cur=s.holes.find(o=>o.x===s.digX);if(cur)cur.hp=s.hp;s.digX=h.x;s.hp=h.hp;}
     s.digHits=(s.digHits||0)+1;}
-  const dmg=1; /* v133: earth takes one, always - charge, alternating, fever, power-ups and SHOW TIME change nothing, so it never caves in all at once */
+  const dmg=kingT>0?Math.ceil(s.max/2):1; /* earth takes one a punch - except in SHOW TIME (v190): two punches and it's through */
   s.hp=Math.max(0,s.hp-dmg);s.flash=.35;s.bump=1;s.digT=now();if(s.holes){const cur=s.holes.find(o=>o.x===s.digX);if(cur)cur.hp=s.hp;}
   pl.punchT=PUNCH;pl.side=side;tapFX[side]=1;weakStreak=0;
   const dep=digDepth(s),fy=-s.n*FH+10-dep;
@@ -1485,9 +1486,17 @@ function digHit(s,side,charged,power,alt){
   if(s.hp<=0){const lift=digLift();breakSlab(s);if(pl.jt>=0)pl.from-=lift; /* the hop starts up in the tunnel */
     pop(W/2,pl.feet-36,'BREAKTHROUGH!','#ffd400',1);}}
 /* v78 the buried KING orb: dig a shaft through it and it's yours - one more KING level (one cell of the gauge) */
+/* v190: SHOW TIME / KING climb smash a wall - whatever is inside (the item in the earth, the gem in the wall) is his */
+function lootSlab(s){if(!s)return;const it=s.dig&&s.dig.item;if(it&&!it.got){s.digX=it.x;const h=s.hp;s.hp=0;digItem(s);s.hp=h;}
+  if(s.gem&&!s.gem.got){s.gem.got=true;gainGem(s.gem.g,s.gem.x,-s.n*FH+9);}}
+let lootFX=[];
+const LOOT_NM={king:'KING ORB',glass:'HOURGLASS',coins:'GOLD',shoes:'SPEED SHOES',fire:'DYNAMITE',shield:'OINTMENT',skin:'SKIN!',gem:'GEM'};
+function drawLoot(){const t0=now();lootFX=lootFX.filter(l=>t0-l.at<1.6);let i=0;
+  for(const l of lootFX.slice(-4)){const a=t0-l.at,y=Math.round(H*.5-i*22-Math.min(1,a/.15)*6),al=a>1.2?1-(a-1.2)/.4:1;ctx.globalAlpha=Math.max(0,al);
+    const x=W/2-34;R(x-2,y-2,72,18,'rgba(13,10,8,.75)');drawDigItem({k:l.k,g:l.g},x+7,y+7,0);text(LOOT_NM[l.k]||l.k.toUpperCase(),x+17,y+4,1,'#ffd400','l','#0d0a08');ctx.globalAlpha=1;i++;}}
 function digItem(s){const it=s.dig&&s.dig.item;if(!it||it.got||s.digX==null)return;
   const dep=s.hp<=0?digH(s):digDepth(s);if(dep<it.dy-3||(it.k!=='gem'&&Math.abs(s.digX-it.x)>9))return; /* v154: a GEM is always his once he digs that deep, wherever he digs (other items still need digging right under them) */
-  it.got=true;const wx=it.x,wy=-s.n*FH+10-it.dy;
+  it.got=true;const wx=it.x,wy=-s.n*FH+10-it.dy;lootFX.push({k:it.k,g:it.g,at:now()}); /* v190: what he got, big in the middle */
   if(it.k!=='gem')bagAdd(it.k);dexSee('i_'+it.k); /* v151: a copy goes in the bag - sell it in the shop for gold (the item still works in the game) */
   for(let i=0;i<22;i++){const a=Math.random()*Math.PI*2,sp=40+Math.random()*90;parts.push({x:wx,y:wy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.4+Math.random()*.4,col:i%3?'#ffd400':'#ffffff',s:i%4?1:2,g:120});}
   rings.push({x:wx,y:wy,life:.4,max:.4,big:true,col:'#ffd400'});
@@ -1589,7 +1598,7 @@ function useGlass(){if(glassN<=0||mode!=='play'||timeUp)return false;glassN--;de
   for(let i=0;i<24;i++)parts.push({x:WALL+Math.random()*IN,y:lavaY-camY>0?lavaY:pl.feet+40,vx:(Math.random()-.5)*40,vy:-40-Math.random()*60,life:.7,col:i%2?'#7af0ff':'#ffffff',s:2,g:-20});
   if(AC){const a=AC.currentTime;tone(a,.4,1568,392,'triangle',.08);tone(a+.05,.35,2093,523,'sine',.05);}
   return true;}
-function ensureSlabs(upTo){upTo=Math.min(upTo,slabs.length+120);while(slabs.length<=upTo){const s=makeSlab(slabs.length);if(kingT>0&&s.n<=showCapN+2)unEarth(s);slabs.push(s);}} /* v134: no earth made for the floors a SHOW TIME can still reach */
+function ensureSlabs(upTo){upTo=Math.min(upTo,slabs.length+120);while(slabs.length<=upTo){const s=makeSlab(slabs.length);slabs.push(s);}} /* v134: no earth made for the floors a SHOW TIME can still reach */
 /* v124: no earth during SHOW TIME - any earth ahead turns to plain brick (its buried item goes with it) */
 const SHOW_CAP=[12,16,20,26,32,40]; /* v131: most floors one SHOW TIME can climb, by level */
 let showCapN=1e9;
@@ -1603,7 +1612,7 @@ function newGame(){
   pl={level:0,reach:0,feet:0,from:0,to:0,jt:-1,jd:.15,punchT:0,side:0,sink:0,x:W/2,tx:W/2,weakT:0};
   started=false;endShown=false;lavaY=70;lavaOff=null;lavaSurged=false;combo=0;maxCombo=0;lastTap=-9;lastSide=-1;fever=0;camY=-190-HX;shake=0;hitstop=0;hsLag=0;
   parts=[];pops=[];rings=[];tStart=0;tNow=0;warnT=0;endT=0;tapFX=[0,0];impact=0;impactK=0;zoom=0;weakCount=0;weakStreak=0;
-  altStreak=0;superReady=false;kingLevel=0;maxHits=0;dynN=0;dynFly=null;gemBands=new Set();redRun=0;redLv=0;orbs=[];sup=null;hint=null;sameSide=0;offHits=0;superCount=0;flashO=0;holds.clear();bothT=0;comboFX={dx:12,at:-9};hum(-1);ghosts=[];riseT=0;bolts=[];megaLv=-1;dashCD=0;dashT=0;powerLv=0;powAmmo=0;lastPowN=0;gems={};gemsEver={};lastGemAt=0;gemSeen=false;shoesOn=false;gemBanner=null;gemSlotT=0;gemGotK=null;magT=0;shieldN=0;gemPts=0;runGold=0;runBag=0;glassN=0;echoFX=[0,0];kingSlowT=0;timeScale=1;timeLeft=TIME_START;hudSc=0;vsBeat=false;hudScT=0;judge=null;jCount=[0,0,0,0];kingT=0;showIntro=0;confs=[];crowdK=0;tGains=[];gainSum=0;gainT=0;chill=0;timeUp=false;lavaHold=0;burns=0;burnT=0;cloth=[];timeFlash=0;timeBeep=0;lastZone=null;
+  altStreak=0;superReady=false;kingLevel=0;maxHits=0;lootFX=[];dynN=0;dynFly=null;gemBands=new Set();redRun=0;redLv=0;orbs=[];sup=null;hint=null;sameSide=0;offHits=0;superCount=0;flashO=0;holds.clear();bothT=0;comboFX={dx:12,at:-9};hum(-1);ghosts=[];riseT=0;bolts=[];megaLv=-1;dashCD=0;dashT=0;powerLv=0;powAmmo=0;lastPowN=0;gems={};gemsEver={};lastGemAt=0;gemSeen=false;shoesOn=false;gemBanner=null;gemSlotT=0;gemGotK=null;magT=0;shieldN=0;gemPts=0;runGold=0;runBag=0;glassN=0;echoFX=[0,0];kingSlowT=0;timeScale=1;timeLeft=TIME_START;hudSc=0;vsBeat=false;hudScT=0;judge=null;jCount=[0,0,0,0];kingT=0;showIntro=0;confs=[];crowdK=0;tGains=[];gainSum=0;gainT=0;chill=0;timeUp=false;lavaHold=0;burns=0;burnT=0;cloth=[];timeFlash=0;timeBeep=0;lastZone=null;
 }
 newGame();
 
@@ -1751,6 +1760,7 @@ function debris(s){const y=-s.n*FH;const c=slabCol(s);
   for(let i=0;i<34;i++)parts.push({x:WALL+Math.random()*IN,y:y+Math.random()*10,vx:(Math.random()-.5)*160,vy:-60-Math.random()*120,life:.7+Math.random()*.6,col:[c[0],c[1],c[2]][i%3],s:Math.random()<.4?2:1,g:420});
   for(let i=0;i<10;i++)parts.push({x:WALL+Math.random()*IN,y:y+5,vx:(Math.random()-.5)*40,vy:-10-Math.random()*20,life:.6,col:'rgba(220,210,230,.5)',s:3,g:-20});}
 function breakSlab(s){
+  if(kingT>0)lootSlab(s);
   dexSee('b_'+s.type);if(s.gem)dexSee('a_gemdig');
   if(s.gem&&!s.gem.got){s.gem.got=true;if(s.gem.hp<s.gem.max||kingT>0||mode==='super')gainGem( /* v186: SHOW TIME smashes walls - the gems in them are his */s.gem.g,s.gem.x,-s.n*FH+9);else{pop(s.gem.x,-s.n*FH+20,'GEM LOST','#a597b8',1);gemAgain(s.gem.g,s.n+2,s.n+3);}}
   s.broken=true;s.hp=0;debris(s);sfx.brk(s.type,plain(s)?matOf(s.n):null);vibe(30);learn('tap');if(s.type==='vibranium')learn('vib'); /* first floor / first vibranium broken: those tips retire */
@@ -1810,7 +1820,7 @@ function startKingTime(lv,pw,cutinShown){dexSee('king');
   for(let i=0;i<40;i++){const a=Math.random()*Math.PI*2,sp=60+Math.random()*140,l=.5+Math.random()*.4;
     parts.push({x:pl.x,y:pl.feet-12,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:l,max:l,s:2,g:40,col:i%3?'#ff8a1a':'#ffd400'});}
   showFrom=pl.level;}
-function beginShow(){kingT=kingTmax;showCapN=pl.level+SHOW_CAP[(kingShowLv||1)-1];{const n0=tgtN();for(let k=0;k<=SHOW_CAP[(kingShowLv||1)-1]+2;k++)unEarth(slabs[n0+k]);} /* v134: everything the show can reach, the one being dug too */showFrom=pl.level;showBrk=0;brkFX=[];vibe(30);showFanfare();for(let i=0;i<46;i++)confetti(true);}
+function beginShow(){kingT=kingTmax;showCapN=pl.level+SHOW_CAP[(kingShowLv||1)-1];/* v190: earth walls stay in SHOW TIME - smashed in two punches, item and all */showFrom=pl.level;showBrk=0;brkFX=[];vibe(30);showFanfare();for(let i=0;i<46;i++)confetti(true);}
 // SHOW TIME stage dressing: a row of fans seen from behind at the bottom, cheering with their arms up,
 // a little fanfare, and confetti shooting up from below (same colours as the PUSH button's shards)
 const CONF_COL=['#e8344a','#ff6a7a','#ffd400','#f4efe8','#ff8a1a','#c8c0d0'];
@@ -1887,6 +1897,7 @@ function showFinale(total,mash,maxB=0){
 }
 function superBreak(s,k){
   if(!s||s.broken)return;
+  lootSlab(s);
   s.broken=true;s.hp=0;debris(s);debris(s);
   const y=-s.n*FH+5;
   fire(pl.x,y,22,IN*.8,-40);
@@ -2137,7 +2148,7 @@ function update(dt){
   dashCD=Math.max(0,dashCD-dt);
   for(const g of ghosts)g.life-=dt;ghosts=ghosts.filter(g=>g.life>0);
   if(dashT>0){dashT-=dt;ghosts.push({x:pl.x,life:.16});}
-  if(kingT>0&&mode==='play'){const n0=tgtN();for(let k=0;k<16;k++)unEarth(slabs[n0+k]);if(pl.level>=showCapN&&kingT>.05)kingT=.05;} /* v131: no earth in view during SHOW TIME; the show stops at its cap */
+  if(kingT>0&&mode==='play'){if(pl.level>=showCapN&&kingT>.05)kingT=.05;} /* v131: no earth in view during SHOW TIME; the show stops at its cap */
   if(kingT>0&&mode==='play'){const mega=megaShow(),f=pl.feet-digLift()-(pl.jt>=0?Math.sin(Math.PI*pl.jt)*10:0); /* v108 SHOW TIME afterimages */
     if(megaLv>=0&&pl.level>megaLv){riseT=.45;if(mega)spawnBolt(f);}megaLv=pl.level;if(mega&&Math.random()<real*5)spawnBolt(f);}
   else megaLv=-1;
@@ -3760,7 +3771,7 @@ function render(){
   ctx.restore();
   if(flashO>0&&!RM){ctx.globalAlpha=Math.min(1,flashO);R(0,0,W,H,flashCol);ctx.globalAlpha=1;}
   if(HUDY>0){ctx.save();ctx.translate(0,HUDY);R(0,-HUDY,W,HUDY,'rgba(10,6,16,.78)');}
-  drawHUD();drawGemBanner();drawBattleHUD();
+  drawHUD();drawLoot();drawGemBanner();drawBattleHUD();
   if(HUDY>0)ctx.restore();
   if(dynFly){const [x,y]=dynPos();drawDyn(Math.round(x)-3,Math.round(y-camY)-4,false);}
   drawStrip();drawLavaOver();
@@ -3796,7 +3807,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v189 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v190 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -5494,7 +5505,6 @@ const DEX=[
  {c:'item',k:'i_shoes',nm:'스피드 신발',d:'용암에 닿기 전까지 걷기·대시가 빨라져요.',ic:{sneaker:1}},
  {c:'item',k:'i_shield',nm:'화상 연고',d:'용암에 한 번 닿아도 화상을 입지 않아요.',ic:{item:'shield'}},
  {c:'item',k:'i_glass',nm:'모래시계',d:'최대 3개 보관. 아래로 쓸어서 써요.',ic:{item:'glass'}},
- {c:'item',k:'i_magnet',nm:'자석',d:'10초 동안 약점이 넓어지고 내 쪽으로 끌려와요.',ic:{item:'magnet'}},
  {c:'item',k:'i_fire',nm:'다이너마이트',d:'흙벽에서 얻어요. 화면을 아래에서 위로 길게 쓸어 올리면 던져서 화면에 보이는 블록을 전부 날려요.',ic:{item:'fire'}},
  {c:'item',k:'i_king',nm:'KING 구슬',d:'KING 게이지가 한 칸 올라가요.',ic:{king:1}},
  {c:'item',k:'i_skin',nm:'보물상자',d:'아주 가끔. 열면 새 스킨이 나와요.',ic:{chest:1}},
@@ -5536,7 +5546,7 @@ function showHowto(){menuMusic();cancelAnimationFrame(dexRAF);
     for(const [c,g2,d] of demos){const kg=dg,kk=demoK;dg=g2;demoK=d;try{drawDemo((performance.now()-t0)/1000%DEMO_LEN[d]);}catch(e){}finally{dg=kg;demoK=kk;}}
     dexRAF=requestAnimationFrame(loop);};loop();}}
 /* v175: the ranking opens at once - the last board we fetched (or a same-size LOADING window), then the fresh one swaps in */
-let topCache=null,topAt=0;
+let topCacheD={},topAtD={},rankDiff=null; /* v190: one board per difficulty */
 /* v187: the scoring rule hides behind a square ? next to the X */
 function rankQ(){const h=ov.querySelector('.ezhead');if(!h||h.querySelector('.shq'))return;const b=document.createElement('button');b.className='shq';b.type='button';b.textContent='?';b.setAttribute('aria-label','점수 계산 방법');
   b.onclick=()=>{sfx.select();const d=document.createElement('div');d.className='shconf';
@@ -5548,12 +5558,21 @@ function rankQ(){const h=ov.querySelector('.ezhead');if(!h||h.querySelector('.sh
       <ul class="rqn"><li>어려울수록 같은 층도 점수가 훨씬 커요</li><li>점수가 같으면 더 빨리 오른 사람이 위</li></ul>
       <div class="ezbtns one"><button class="ezb go" type="button">확인</button></div></div>`;
     ov.appendChild(d);const close=()=>{sfx.select();d.remove();};d.querySelector('button').onclick=close;d.onclick=e=>{if(e.target===d)close();};};h.appendChild(b);}
-function prefetchTop(){if(performance.now()-topAt<20000)return;topAt=performance.now();getTop().then(r=>{topCache=r;}).catch(()=>{});}
-function showRanking(){menuMusic();
-  const first=topCache?boardHTML(topCache,'',true):`<div class="ezr rkp"><div class="ezhead">RANKING</div><p class="bnote blinky" style="margin:auto">LOADING…</p></div>`;
+async function getTopD(d){
+  if(ONLINE){try{const j=await rpc('punch_tower_board_diff',{p_player:PID,p_diff:d,p_limit:LIMIT});netErr='';return {online:true,list:(j&&j.top||[]).map(rowOf),me:j&&j.me?rowOf(j.me):null};}
+    catch(e){try{const b=await supaBoard();netErr='';const L=b.list.filter(x=>x.diff===d).map((x,i)=>Object.assign({},x,{rk:i+1}));return {online:true,list:L,me:null};}catch(e2){netErr=errCode(e2);}}} /* (until the per-difficulty board is on the server: the overall one, filtered) */
+  return {online:false,list:localAll().filter(x=>x.diff===d)};}
+function prefetchTop(){const d=D.key;if(performance.now()-(topAtD[d]||-1e9)<20000)return;topAtD[d]=performance.now();getTopD(d).then(r=>{topCacheD[d]=r;}).catch(()=>{});}
+function rankTabs(){const h=ov.querySelector('.ezhead');if(!h||ov.querySelector('.rktabs'))return;const w=document.createElement('div');w.className='shoptabs rktabs';
+  w.innerHTML=['easy','normal','hard','master','god'].map(k=>`<button type="button" class="${k===rankDiff?'on':''}" data-d="${k}">${DIFF_KO[k]}</button>`).join('');
+  h.after(w);w.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.d===rankDiff)return;rankDiff=b.dataset.d;sfx.select();showRanking(true);});}
+function showRanking(keepDiff){menuMusic();if(!keepDiff||!rankDiff)rankDiff=D.key;const d=rankDiff,c=topCacheD[d];
+  const empty=`<div class="ezr rkp"><div class="ezhead">RANKING</div><p class="bnote" style="margin:auto">아직 ${DIFF_KO[d]} 기록이 없어요</p></div>`;
+  const first=c?(c.list.length||c.me?boardHTML(c,'',true):empty):`<div class="ezr rkp"><div class="ezhead">RANKING</div><p class="bnote blinky" style="margin:auto">LOADING…</p></div>`;
   showOverlay(`<div id="board" class="boardwrap">${first}</div>`,{back:showTitle});
-  addX(showTitle);rankQ();const had=!!topCache;if(had)fitBoard();const g=ovGen;
-  getTop().then(r=>{topCache=r;topAt=performance.now();if(g!==ovGen)return;const el=ov.querySelector('#board');if(!el)return;if(had)el.classList.add('noanim');el.innerHTML=boardHTML(r,'',true);addX(showTitle);rankQ();fitBoard();}).catch(()=>{});}
+  const deco=()=>{addX(showTitle);rankQ();rankTabs();};deco();const had=!!c;if(had)fitBoard();const g=ovGen;
+  getTopD(d).then(r=>{topCacheD[d]=r;topAtD[d]=performance.now();if(g!==ovGen||rankDiff!==d)return;const el=ov.querySelector('#board');if(!el)return;if(had)el.classList.add('noanim');
+    el.innerHTML=r.list.length||r.me?boardHTML(r,'',true):empty;deco();fitBoard();}).catch(()=>{});}
 /* ---------- BATTLE (gem test, v143): a friend live, by a 4-digit room code. Same tower for both; the first to fall loses. ----------
    Runs on Supabase Realtime broadcast (no tables): channel ptb-<code>. Messages: hi / full / start / st (floor, x, ~5 a second) / dead / bye. */
 const BT_WS=SUPA_URL.replace(/^http/,'ws')+'/realtime/v1/websocket?apikey='+encodeURIComponent(SUPA_KEY)+'&vsn=1.0.0';
