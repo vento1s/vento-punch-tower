@@ -614,6 +614,13 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
 .icons.five .ico em{position:absolute;right:-5px;top:-9px;font-style:normal;font-family:var(--f-pixel);font-size:7px;padding:3px 3px 2px;background:var(--gold);color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
 .dsel b{font-size:20px}
 .noanim *{animation:none!important}
+.shme{position:relative}.trytag{position:absolute;left:6px;top:6px;font-weight:400;font-family:var(--f-display);font-size:10px;padding:3px 5px 2px;background:var(--gold);color:var(--ink);animation:pushBlink .8s steps(1) infinite}
+.shopit.try{box-shadow:0 -2px 0 0 #7af0ff,0 2px 0 0 #7af0ff,-2px 0 0 0 #7af0ff,2px 0 0 0 #7af0ff}
+.shopit .sst.no2{background:#5a1a24;color:#ffb0b8}
+.shconf{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(0,0,0,.6)}
+.shconfbox{width:min(80vw,280px);padding:16px 14px 14px;text-align:center;background:var(--win);box-shadow:0 -3px 0 0 var(--frame),0 3px 0 0 var(--frame),-3px 0 0 0 var(--frame),3px 0 0 0 var(--frame),0 -6px 0 0 var(--ink),0 6px 0 0 var(--ink),-6px 0 0 0 var(--ink),6px 0 0 0 var(--ink)}
+.shconfbox .q1{margin:0 0 6px;font-family:var(--f-display);font-size:18px;color:var(--gold)}.shconfbox .q2{margin:0 0 14px;font-size:13px;color:var(--frame)}
+.shconfbox .ezbtns{width:100%;max-width:none}.shconfbox .ezb{font-size:16px;padding:10px 4px 9px}
 .shop .shoptop{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px;align-items:stretch;margin:4px 0 10px}
 .shbox{display:grid;place-items:center;padding:8px 6px;background:#16101e;box-shadow:0 -2px 0 0 var(--frame),0 2px 0 0 var(--frame),-2px 0 0 0 var(--frame),2px 0 0 0 var(--frame)}
 .shme .mecv{image-rendering:pixelated}
@@ -3776,7 +3783,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v181 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v182 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -5679,7 +5686,7 @@ function drawBattleHUD(){const b=bt;if(!b||b.state!=='run'||!b.opp||!(mode==='pl
     if(n!==b.farBeep){b.farBeep=n;if(AC){const a=AC.currentTime;tone(a,.1,n<=2?1320:880,n<=2?1320:880,'square',.08);}vibe(n<=2?60:30);}}
   else if(b.leadT&&!dead){const r=Math.max(0,BT_GAP_T-(now()-b.leadT));text('OPPONENT',W/2,Math.round(H*.4),1,'#7aff8a','c',K);text(Math.ceil(r)+'s',W/2,Math.round(H*.4)+8,2,'#7aff8a','c',K);}}
 /* ---------- SKIN SHOP (v149): spend the gold from the earth on outfits, looks and gloves; equip what you own ---------- */
-let shopCat='top',shopArm=null;
+let shopCat='top',shopArm=null,shopTry=null; /* v182: shopTry = the thing being tried on (not bought) */
 function skinPreview(c,id,scale){ /* a little canvas: the boxer in that outfit/look, or the glove as a fist */
   const cvs=document.createElement('canvas'),S=scale||4;
   if(c==='para'){const s=SKINS.para.find(x=>x.id===id)||SKINS.para[0],sv=ctx;cvs.width=26;cvs.height=30;ctx=cvs.getContext('2d');
@@ -5706,8 +5713,8 @@ function showSell(cats){const keys=Object.keys(BAG_PRICE).filter(k=>bag[k]>0);
     <div class="shoptop"><div class="shbox shme"><i id="shopme"></i></div><div class="shbox shgold"><div class="shopgold">💰<br>${num(goldBank)}</div><p>흙벽 아이템을 팔아 금화로</p></div></div>
     ${shopTabs(cats)}<div class="selllist">${rows}</div>
     ${keys.length?`<div class="ezbtns one"><button class="ezb" type="button" data-act="sellall">전부 팔기 · 💰${num(bagValue())}</button></div>`:''}</div>`,
-    {back:()=>{shopArm=null;showTitle();},
-     ...Object.fromEntries(cats.map(c=>['cat_'+c,()=>{shopCat=c;shopArm=null;sfx.select();showShop();}])),
+    {back:()=>{shopArm=null;shopTry=null;showTitle();},
+     ...Object.fromEntries(cats.map(c=>['cat_'+c,()=>{shopCat=c;shopArm=null;shopTry=null;sfx.select();showShop();}])),
      ...Object.fromEntries(keys.flatMap(k=>[['s1_'+k,()=>sell(k,1)],['sa_'+k,()=>sell(k,bag[k])]])),
      sellall:()=>{let g=0;for(const k of keys){g+=(bag[k]||0)*BAG_PRICE[k];bag[k]=0;}sold(g);}});
   ov.querySelectorAll('.bicon').forEach(el=>{const c=document.createElement('canvas');c.width=16;c.height=16;const sv=ctx;ctx=c.getContext('2d');
@@ -5717,7 +5724,16 @@ function showSell(cats){const keys=Object.keys(BAG_PRICE).filter(k=>bag[k]>0);
   function sell(k,n){n=Math.min(n,bag[k]||0);if(!n)return;bag[k]-=n;sold(n*BAG_PRICE[k]);}
   function sold(g){if(!g)return;goldBank+=g;saveGold();saveBag();sfx.coin();if(AC){const a=AC.currentTime;for(let i=0;i<5;i++)tone(a+i*.05,.08,1760+i*120,1760+i*120,'square',.05);}showShop();}}
 /* v181: the shop shows ONE boxer wearing everything he has on - clothes, hair, the gloves on his hands, the parachute on his back */
-function shopMe(){const me=ov.querySelector('#shopme');if(!me)return;const cvs=document.createElement('canvas'),sv=ctx,pc0=paraOn();cvs.width=pc0?28:16;cvs.height=pc0?32:18;cvs.className='mecv';cvs.style.width=(cvs.width*(pc0?4:6))+'px';cvs.style.height=(cvs.height*(pc0?4:6))+'px';ctx=cvs.getContext('2d');
+function shopShake(act){const b=ov.querySelector(`[data-act="${act}"]`);if(b){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');}}
+function shopConfirm(name,pr,yes){const d=document.createElement('div');d.className='shconf';
+  d.innerHTML=`<div class="shconfbox"><p class="q1">${esc(name)}</p><p class="q2">💰${num(pr)}에 구입하시겠습니까?</p><div class="ezbtns"><button class="ezb" type="button" data-x="no">취소</button><button class="ezb go" type="button" data-x="yes">구입</button></div></div>`;
+  ov.appendChild(d);d.querySelector('[data-x="no"]').onclick=()=>{sfx.select();d.remove();};d.querySelector('[data-x="yes"]').onclick=()=>{d.remove();yes();};sfx.select();}
+function shopMe(){const me=ov.querySelector('#shopme');if(!me)return;
+  const keep=JSON.stringify({on:skins.on,hcOn:skins.hcOn,cOn:skins.cOn}),T=shopTry;
+  if(T){if(T.col){if(T.sl==='char')skins.hcOn[T.st]=T.id;else skins.cOn[T.sl+'|'+T.st]=T.id;}else skins.on[T.c]=T.id;}
+  try{shopMe0(me);}finally{const k=JSON.parse(keep);skins.on=k.on;skins.hcOn=k.hcOn;skins.cOn=k.cOn;}
+  if(T){const tag=document.createElement('b');tag.className='trytag';tag.textContent='미리보기';ov.querySelector('.shme').appendChild(tag);}}
+function shopMe0(me){const cvs=document.createElement('canvas'),sv=ctx,pc0=paraOn();cvs.width=pc0?28:16;cvs.height=pc0?32:18;cvs.className='mecv';cvs.style.width=(cvs.width*(pc0?4:6))+'px';cvs.style.height=(cvs.height*(pc0?4:6))+'px';ctx=cvs.getContext('2d');
   try{const pal={k:'#2a1a14',r:'#e8344a',s:'#f2b68a',S:'#c88a60',e:'#1a1020',g:'#f4efe8',G:'#c4bccd',b:'#1e1a24',d:'#3a2a24',u:'#e8344a'};applySkin(pal,false);
     const pc=pc0,x=pc?10:4,y=pc?16:2;
     if(pc){drawCanopy(14,1,pc,0);for(const [x0,x1] of [[4,x],[24,x+7],[9,x+1],[19,x+6]])for(let i=0;i<=8;i++)R(Math.round(x0+(x1-x0)*i/8),7+i,1,1,'#e8e0d0');}
@@ -5729,28 +5745,28 @@ function showShop(){menuMusic();const cats=['top','bot','char','acc','sell'];if(
   const list=SHELF[shopCat](),key=(c,s)=>c+':'+s.id;
   const sl=shopCat,hcOn=sl==='top'||sl==='bot'||sl==='char',st0=hcOn?skins.on[sl]:null,S0=hcOn?(SKINS[sl].find(x=>x.id===st0)||SKINS[sl][0]):null,cp=sl==='char'?HC_PRICE:CL_PRICE;
   const hcHTML=hcOn?`<div class="hcbox"><div class="hchead">${esc(S0.ko)} · 색깔</div><div class="shopgrid hcgrid">${colListFor(sl).map(h=>{const own=colOwn(sl,st0,h.id),on=colSel(sl,st0)===h.id,ask=shopArm==='col:'+h.id;
-    const st=on?'<b class="sst on">장착중</b>':own?'<b class="sst">장착</b>':ask?'<b class="sst buy">구입?</b>':`<b class="sst pr${goldBank<cp?' no':''}">💰${cp}</b>`;
+    const st=on?'<b class="sst on">장착중</b>':own?'<b class="sst">장착</b>':ask?(goldBank<cp?'<b class="sst no2">금화 부족</b>':'<b class="sst buy">구입?</b>'):`<b class="sst pr${goldBank<cp?' no':''}">💰${cp}</b>`;
     return `<button class="shopit hcit${on?' on':''}" type="button" data-act="col_${h.id}"><i class="hcsw" style="background:${h.c||S0.dc}"></i><span>${h.ko}</span>${st}</button>`;}).join('')}</div></div>`:'';
   const items=list.map(([c,s])=>{const own=skins.got[c].includes(s.id),on=skins.on[c]===s.id,pr=SKIN_PRICE[s.id]||0,ask=shopArm===key(c,s);
-    const st=on?'<b class="sst on">장착중</b>':own?'<b class="sst">장착</b>':ask?'<b class="sst buy">구입?</b>':`<b class="sst pr${goldBank<pr?' no':''}">💰${num(pr)}</b>`;
-    return `<button class="shopit${on?' on':''}" type="button" data-act="it_${c}_${s.id}"><i class="sprev" data-c="${c}" data-id="${s.id}"></i><span>${esc(s.ko)}</span>${st}</button>`;}).join('');
+    const st=on?'<b class="sst on">장착중</b>':own?'<b class="sst">장착</b>':ask?(goldBank<pr?'<b class="sst no2">금화 부족</b>':'<b class="sst buy">구입?</b>'):`<b class="sst pr${goldBank<pr?' no':''}">💰${num(pr)}</b>`;
+    return `<button class="shopit${on?' on':''}${ask?' try':''}" type="button" data-act="it_${c}_${s.id}"><i class="sprev" data-c="${c}" data-id="${s.id}"></i><span>${esc(s.ko)}</span>${st}</button>`;}).join('');
   showOverlay(`<div class="ezr setp shop"><div class="ezhead shophead"><button class="shx l" type="button" data-act="back" aria-label="뒤로">&lt;</button>SKIN SHOP<button class="shx r" type="button" data-act="back" aria-label="닫기">X</button></div>
     <div class="shoptop"><div class="shbox shme"><i id="shopme"></i></div><div class="shbox shgold"><div class="shopgold">💰<br>${num(goldBank)}</div><p>흙벽 속 금화 주머니로 모아요</p></div></div>
     ${shopTabs(cats)}
     <div class="shopgrid">${items}</div>${hcHTML}</div>`,
-    {back:()=>{shopArm=null;showTitle();},
-     ...Object.fromEntries(cats.map(c=>['cat_'+c,()=>{shopCat=c;shopArm=null;sfx.select();showShop();}])),
+    {back:()=>{shopArm=null;shopTry=null;showTitle();},
+     ...Object.fromEntries(cats.map(c=>['cat_'+c,()=>{shopCat=c;shopArm=null;shopTry=null;sfx.select();showShop();}])),
      ...Object.fromEntries(list.map(([c,s])=>['it_'+c+'_'+s.id,()=>{const own=skins.got[c].includes(s.id),pr=SKIN_PRICE[s.id]||0;
-       if(own){skins.on[c]=(c==='para'&&skins.on.para===s.id)?'nopara':s.id; /* the parachute switches on and off */saveSkins();shopArm=null;sfx.select();showShop();return;}
-       if(goldBank<pr){shopArm=null;sfx.same();const b=ov.querySelector(`[data-act="it_${c}_${s.id}"]`);if(b){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');}return;}
-       if(shopArm!==key(c,s)){shopArm=key(c,s);sfx.select();showShop();return;} /* first tap asks, second tap buys */
-       goldBank-=pr;saveGold();skins.got[c].push(s.id);skins.on[c]=s.id;saveSkins();shopArm=null;sfx.coin();
-       if(AC){const a=AC.currentTime;[1047,1319,1568,2093].forEach((f,i)=>tone(a+i*.07,.14,f,f,'square',.07));}showShop();}])),
+       if(own){skins.on[c]=(c==='para'&&skins.on.para===s.id)?'nopara':s.id; /* the parachute switches on and off */saveSkins();shopArm=null;shopTry=null;sfx.select();showShop();return;}
+       if(shopArm!==key(c,s)){shopArm=key(c,s);shopTry={c,id:s.id};sfx.select();showShop();return;} /* first tap: try it on */
+       if(goldBank<pr){sfx.same();shopShake(`it_${c}_${s.id}`);return;}                                /* second tap: not enough gold - no sale */
+       shopConfirm(s.ko,pr,()=>{goldBank-=pr;saveGold();skins.got[c].push(s.id);skins.on[c]=s.id;saveSkins();shopArm=null;shopTry=null;sfx.coin();
+         if(AC){const a=AC.currentTime;[1047,1319,1568,2093].forEach((f,i)=>tone(a+i*.07,.14,f,f,'square',.07));}showShop();});}])),
      ...Object.fromEntries((hcOn?colListFor(sl):[]).map(h=>['col_'+h.id,()=>{const own=colOwn(sl,st0,h.id),set=()=>{if(sl==='char'){skins.hcOn[st0]=h.id;}else skins.cOn[sl+'|'+st0]=h.id;};
-       if(own){set();saveSkins();shopArm=null;sfx.select();showShop();return;}
-       if(goldBank<cp){shopArm=null;sfx.same();const b=ov.querySelector(`[data-act="col_${h.id}"]`);if(b){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');}return;}
-       if(shopArm!=='col:'+h.id){shopArm='col:'+h.id;sfx.select();showShop();return;}
-       goldBank-=cp;saveGold();if(sl==='char')skins.hcGot.push(st0+'|'+h.id);else skins.cGot.push(sl+'|'+st0+'|'+h.id);set();saveSkins();shopArm=null;sfx.coin();showShop();}]))});
+       if(own){set();saveSkins();shopArm=null;shopTry=null;sfx.select();showShop();return;}
+       if(shopArm!=='col:'+h.id){shopArm='col:'+h.id;shopTry={col:1,sl,st:st0,id:h.id};sfx.select();showShop();return;}
+       if(goldBank<cp){sfx.same();shopShake(`col_${h.id}`);return;}
+       shopConfirm(S0.ko+' '+h.ko,cp,()=>{goldBank-=cp;saveGold();if(sl==='char')skins.hcGot.push(st0+'|'+h.id);else skins.cGot.push(sl+'|'+st0+'|'+h.id);set();saveSkins();shopArm=null;shopTry=null;sfx.coin();showShop();});}]))});
   ov.querySelectorAll('.sprev').forEach(el=>el.replaceWith(skinPreview(el.dataset.c,el.dataset.id,3)));
   shopMe();}
 function resultScreen(cleared){
