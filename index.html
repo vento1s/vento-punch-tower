@@ -777,6 +777,20 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
 .neo .namebox input{color:#fff}
 .neo .btqr canvas{border-radius:10px;box-shadow:0 0 0 3px #0a0420,0 0 0 5px #7a8cff,0 0 14px rgba(110,130,255,.5)}
 .neo .btqr p{color:#b8b0ff}
+.neoh .sht.one{font-size:30px}.neoh .sht.one.long{font-size:22px}.neoh .sht.ko{font-family:var(--f-display);font-size:30px}
+.neo .tog{border-radius:10px;color:#fff;background:linear-gradient(180deg,#2c1f78,#160c44);box-shadow:0 0 0 2px #0a0420,inset 0 0 0 2px #5a6cff}
+.neo .tog.off{color:#9a90d0}.neo .tog b{color:#ffd23a}.neo .tog.off b{color:#6a64a0}
+.neo .rkrow{border-radius:10px;background:radial-gradient(130% 70% at 50% 0%,rgba(170,160,255,.22),transparent 65%),linear-gradient(180deg,#24165c,#130a3a);box-shadow:0 0 0 2px #0a0420,inset 0 0 0 2px #4a5ae0}
+.neo .rkrow.me{box-shadow:0 0 0 2px #0a0420,inset 0 0 0 2px #ffc83a,0 0 12px rgba(255,190,60,.45)}
+.neo .dexrow{border:0;border-radius:10px;background:linear-gradient(180deg,#24165c,#130a3a);box-shadow:0 0 0 2px #0a0420,inset 0 0 0 2px #4a5ae0}
+.neo .ico{border-radius:10px;color:#fff;background:linear-gradient(#2a1c70,#160c44);box-shadow:0 0 0 2px #0a0420,inset 0 0 0 2px #5a6cff}
+.neo .btn2{border-radius:10px;color:#fff;background:linear-gradient(#2a1c70,#160c44);box-shadow:0 0 0 2px #0a0420,inset 0 0 0 2px #5a6cff,0 3px 0 2px #0a0420}
+.neo .result .cell,.neo .result .judges,.neo.result .cell,.neo.result .judges{border-radius:10px;background:linear-gradient(180deg,#24165c,#130a3a);box-shadow:inset 0 0 0 2px #4a5ae0}
+.neo .lbl{color:#b8b0ff}
+.ov.neobg>.ezbtns .ezb,.ov.neobg .resbtns .ezb{border-radius:10px;color:#fff;background:linear-gradient(#2a1c70,#160c44);box-shadow:0 0 0 2px #0a0420,inset 0 0 0 2px #5a6cff,0 3px 0 2px #0a0420}
+.ov.neobg>.ezbtns .ezb.go,.ov.neobg .resbtns .ezb.go{color:#2a1200;background:linear-gradient(#ffe36a,#ffb21a);box-shadow:0 0 0 2px #0a0420,inset 0 0 0 2px #fff3b0,0 3px 0 2px #0a0420,0 0 14px rgba(255,200,60,.55)}
+.neo .rkt{border-radius:10px;background:radial-gradient(130% 70% at 50% 0%,rgba(170,160,255,.26),transparent 65%),linear-gradient(180deg,#2a1c6a,#140a3c)!important;box-shadow:0 0 0 2px #0a0420,inset 0 0 0 2px #6a7cff!important}
+.neo .rkt:first-child,.neo .rkt.r1{background:radial-gradient(130% 70% at 50% 0%,rgba(255,226,130,.45),transparent 65%),linear-gradient(180deg,#6a3e0a,#2e1806)!important;box-shadow:0 0 0 2px #0a0420,inset 0 0 0 2px #ffc83a,0 0 14px rgba(255,190,60,.5)!important}
 /* colour picker modal */
 .shcolm{background:rgba(6,2,20,.72)}
 .shcolbox{width:min(90vw,340px);max-height:88vh;overflow:auto;padding:10px 10px 14px;border-radius:14px;background:linear-gradient(#24165c,#140a3a);
@@ -2173,9 +2187,9 @@ function updateSuper(dt){
 // shorter; the third one is the end. A short spell of immunity follows each bounce.
 const BURN_LIVES=2,BURN_SAFE=1.3,DIE_CHAR=.55; // 3rd touch: white-hot, burnt black for DIE_CHAR seconds, then he drops into the lava
 function lavaBurn(){
-  dexSee('lava');
+  dexSee('lava');const btHit=!!(bt&&bt.rushOnce);if(btHit){bt.rushOnce=false;bt.lavaRush=false;} /* v210: the battle's one lava surge: a real burn, no ointment */
   if(shoesOn){shoesOn=false;pop(W/2,pl.feet-34,'SHOES BURNT','#3a8aff',1);} /* v151: the lava takes the speed shoes */
-  if(shieldN>0&&!timeUp){shieldN--;burnT=BURN_SAFE; /* v137 SHIELD CHARM: it shatters instead - no burn, no lost clothes, no POWER DOWN */
+  if(shieldN>0&&!timeUp&&!btHit){shieldN--;burnT=BURN_SAFE; /* v137 SHIELD CHARM: it shatters instead - no burn, no lost clothes, no POWER DOWN */
     pop(W/2,pl.feet-46,'OINTMENT!','#9aff7a',2);pop(W/2,pl.feet-32,'NO BURN','#ffffff',1);vibe([30,20,30]);shake=6;flashO=.45;flashCol='#9aff7a';
     if(AC){const t=AC.currentTime;noise(t,.3,3200,1,.3,'highpass');tone(t,.2,1319,330,'square',.07);}
     for(let i=0;i<20;i++){const a=Math.random()*Math.PI*2,sp=60+Math.random()*100;parts.push({x:pl.x,y:pl.feet-8,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.5,col:i%2?'#9ad8ff':'#ffffff',s:2,g:120});}
@@ -2825,7 +2839,8 @@ function drawDigItem(it,ox,oy,sn){const pu=.5+.5*Math.sin(gt*5+sn),K='#0d0a08';
 /* v152 the BELT, Diablo potion-belt style, in the top bar under the score: 4 gem slots with rounds left, then shoes, hourglasses, ointment */
 function beltSlot(x,y,w,lit){R(x,y,w,9,'#0d0a08');R(x+1,y+1,w-2,7,lit?'#2a1d38':'#160f20');R(x+1,y+1,w-2,1,lit?'#4a3a62':'#221830');}
 function drawInv(){const K='#0d0a08';gemSlotT=Math.max(0,gemSlotT-1/60);
-  const y=19,sw=9,n=GEM_SLOTS,extra=4,total=n*sw+4+extra*13,x0=Math.round(W/2-total/2);
+  R(0,H-GAUGE_ROW,W,GAUGE_ROW,'rgba(10,6,16,.78)');R(0,H-GAUGE_ROW,W,1,'#3b2a52');
+  const y=H-14,sw=9,n=GEM_SLOTS,extra=4,total=n*sw+4+extra*13,x0=Math.round(W/2-total/2);
   for(let i=0;i<n;i++){const k=GEM_ORDER[i],I=GEM_INFO[k],x=x0+i*sw,on=hasGem(k),fl=on&&k===gemGotK&&gemSlotT>0&&((gt*10)|0)%2;
     beltSlot(x,y,sw,on);if(fl)R(x,y,sw,9,'#ffffff');
     const low=on&&gems[k]/GEM_AMMO[k]<=.2,hide=low&&((gt*6)|0)%2,gx=x+2,gy=y+1;
@@ -2838,8 +2853,8 @@ function drawInv(){const K='#0d0a08';gemSlotT=Math.max(0,gemSlotT-1/60);
     text(String(glassN),x+9,y+2,1,'#7af0ff','l',K);}else R(x+5,y+4,2,1,'#2a2040');x+=13;
   beltSlot(x,y,12,shieldN>0);if(shieldN>0)drawOintment(x+2,y+1);else R(x+5,y+4,2,1,'#2a2040');x+=13;
   beltSlot(x,y,12,dynN>0);if(dynN>0){drawDyn(x+2,y,false);text(String(dynN),x+9,y+2,1,'#ff6a50','l',K);}else R(x+5,y+4,2,1,'#2a2040');
-  if(dynN>0&&dynHintT>0){dynHintT=Math.max(0,dynHintT-1/60);if(((gt*3)|0)%2)text('SWIPE UP',W/2,y+12,1,'#ff6a50','c',K);}
-  if(glassN>0&&glassHintT>0){glassHintT=Math.max(0,glassHintT-1/60);if(((gt*3)|0)%2)text('SWIPE DOWN',W/2,y+12,1,'#ffffff','c',K);}}
+  if(dynN>0&&dynHintT>0){dynHintT=Math.max(0,dynHintT-1/60);if(((gt*3)|0)%2)text('SWIPE UP',W/2,y-12,1,'#ff6a50','c',K);}
+  if(glassN>0&&glassHintT>0){glassHintT=Math.max(0,glassHintT-1/60);if(((gt*3)|0)%2)text('SWIPE DOWN',W/2,y-12,1,'#ffffff','c',K);}}
 /* v193 FIRE EXTINGUISHER (was the hourglass): red tank, white band, black hose */
 function drawExt(x,y,s){const K='#0d0a08',P=(a,b,w,h,c)=>R(x+a*s,y+b*s,w*s,h*s,c);
   if(s>1){P(-1,-1,7,10,K);}
@@ -3327,15 +3342,14 @@ function drawImpactFrame(){
   const cs=Math.round((6*a+3)*(.55+.45*sz));R(x-cs,y-1,cs*2+1,3,'#ffffff');R(x-1,y-cs,3,cs*2+1,'#ffffff');
   R(x-cs+2,y,cs*2-3,1,'#ffe27a');R(x,y-cs+2,1,cs*2-3,'#ffe27a');
 }
-const HUD_H=29;
+const HUD_H=38; /* v210: row 1 = floor / score / time, row 2 = the KING gauge (moved up from the bottom; the item belt went down) */
 function drawHUD(){
   const t=now();
   if(!started)timeLeft=Math.max(0,(lavaY-pl.feet)/D.lava); // before the go: how far the lava starts
   R(0,0,W,HUD_H,'rgba(10,6,16,.78)');R(0,HUD_H,W,1,'#3b2a52'); // v152: the bar is taller - its second row is the item BELT (gems, shoes, hourglass, ointment)
   const hdt=Math.min(.1,Math.max(0,t-hudT));hudT=t;
   const fl=String(pl.level).padStart(2,'0')+'F';text(fl,4,4,2,'#f4efe8');
-  if(vsOn())text(vsBeat?'VS BEAT!':'VS '+vs.floor+'F',9,fever>0&&kingT<=0?52:42,1,vsBeat?'#ffd400':'#c9c2d6','l','#0d0a08'); /* steps down out of the way of the wide FEVER x2 label */ /* challenge target under the floor count */
-  drawInv();
+  if(vsOn())text(vsBeat?'VS BEAT!':'VS '+vs.floor+'F',9,fever>0&&kingT<=0?61:51,1,vsBeat?'#ffd400':'#c9c2d6','l','#0d0a08'); /* steps down out of the way of the wide FEVER x2 label */ /* challenge target under the floor count */
   text(D.tag,4+tw(fl,2)+4,8,1,D.key==='god'?'#d07aff':D.key==='master'?'#ff3a5a':'#a597b8',false);
   { /* SCORE, top centre: each floor is worth SC_FLOOR x difficulty and every punch banks its share (the damage it did), so the
        number ticks up with each hit and lands exactly on the ranking score when the floor breaks. Off play it shows the ranking score */
@@ -3989,7 +4003,7 @@ function drawStrip(){
   drawLavaOver(); /* v193: the lava's top edge goes BEHIND the fists, not over them */
   drawClassicFists();
   if(mode==='play'&&dynN>0){const cx=W/2,cy=H-26,up=((gt*3)|0)%2;drawDyn(cx-4,cy,true);for(let i=0;i<3;i++)R(cx-i,cy-6-i+(up?0:-2),1+i*2,1,'#ffd400');} /* v197: dynamite sits between the fists - drag it up */
-  drawBigGauge();
+  drawInv(); /* v210: the item belt runs along the bottom now, where the eyes are */
   drawHint();syncHintBar();
   const y0=STRIP,h=H-y0-3;
   // KING FIST slot: gauge until 20 alternating hits, then a burning button
@@ -4045,7 +4059,7 @@ function render(){
   ctx.restore();
   if(flashO>0&&!RM){ctx.globalAlpha=Math.min(1,flashO);R(0,0,W,H,flashCol);ctx.globalAlpha=1;}
   if(HUDY>0){ctx.save();ctx.translate(0,HUDY);R(0,-HUDY,W,HUDY,'rgba(10,6,16,.78)');}
-  drawHUD();drawLoot();drawEgg();drawGemBanner();drawBattleHUD();
+  drawHUD();if(mode==='play'||mode==='super'||mode==='count'){ctx.save();ctx.translate(0,19-(H-GAUGE_ROW));drawBigGauge();ctx.restore();}drawLoot();drawEgg();drawGemBanner();drawBattleHUD();
   if(HUDY>0)ctx.restore();
   if(dynFly){const [x,y]=dynPos();drawDyn(Math.round(x)-3,Math.round(y-camY)-4,false);}
   drawStrip();
@@ -4081,7 +4095,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v209 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v210 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -4289,8 +4303,15 @@ async function doInstall(btn){try{sfx.select();}catch(e){}
     :isIOS?'<b>공유 버튼(네모에 위 화살표) → 홈 화면에 추가</b><br>Safari·크롬 어디서든 돼요.'
     :'브라우저 메뉴 <b>⋮ → 앱 설치</b> 또는 <b>홈 화면에 추가</b>를 눌러 주세요.';
   b.after(h);}
+/* v210: every menu window wears the shop's neon look: purple glass panel, flame banner, skatepark backdrop */
+function neoify(){const e=ov.querySelector('.ezr');if(!e)return false;if(e.classList.contains('neo'))return false;e.classList.add('neo');
+  const h=e.querySelector(':scope>.ezhead');if(h&&!h.classList.contains('neoh')){h.classList.add('neoh','shophead');
+    [...h.childNodes].forEach(n=>{if(n.nodeType===3&&n.textContent.trim()){const t=n.textContent.trim(),sp=document.createElement('span');sp.className='sht one'+(t.length>6?' long':'')+(/[^\x00-\x7f]/.test(t)?' ko':'');sp.innerHTML='<b></b>';sp.firstChild.textContent=t;h.replaceChild(sp,n);}});
+    if(!h.querySelector('.flm')){const c=document.createElement('canvas');c.className='flm';c.setAttribute('aria-hidden','true');h.insertBefore(c,h.firstChild);}}
+  return true;}
 function showOverlay(html,acts){ov.classList.remove('black','neobg');ov.style.backgroundImage='';ov.innerHTML=html;ov.hidden=false;ov.scrollTop=0;ovGen++;onDiff=null;wireDiff();
   ov.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',()=>{initAudio();acts[b.dataset.act]();}));
+  if(neoify())setTimeout(()=>{try{shopDress();}catch(e){}},0);
   const main=ov.querySelector('.btn,.ezb.go');setTimeout(()=>{try{main&&main.focus({preventScroll:true});}catch(e){}},50);}
 addEventListener('keydown',e=>{if(ov.hidden)return;if(e.key==='Enter'){const b=ov.querySelector('.btn,.ezb.go[data-act="go"],.ezb.go[data-act="back"]');if(b){e.preventDefault();b.click();}}});
 
@@ -4392,7 +4413,7 @@ async function fillBoard(sel,_unused,hiId,preset,mine){
   el.innerHTML='<p class="bnote blinky">LOADING…</p>';
   const res=preset||await getTop();
   if(gen!==ovGen)return;
-  el.innerHTML=boardHTML(res,hiId,mine);fitBoard();
+  el.innerHTML=boardHTML(res,hiId,mine);if(neoify())shopDress();fitBoard();
 }
 /* the board never pushes the buttons off the screen: if the page is too tall, only the list of rows shrinks and scrolls inside the panel */
 function fitBoard(){const p=ov.querySelector('.ezr.rkp:not(.nreg)'),sc=p&&p.querySelector('.rkscroll');if(!sc)return;
@@ -5949,7 +5970,7 @@ function showRanking(keepDiff){menuMusic();if(!keepDiff||!rankDiff)rankDiff=D.ke
   const empty=`<div class="ezr rkp"><div class="ezhead">RANKING</div><p class="bnote" style="margin:auto">아직 ${DIFF_KO[d]} 기록이 없어요</p></div>`;
   const first=c?(c.list.length||c.me?boardHTML(c,'',true):empty):`<div class="ezr rkp"><div class="ezhead">RANKING</div><p class="bnote blinky" style="margin:auto">LOADING…</p></div>`;
   showOverlay(`<div id="board" class="boardwrap">${first}</div>`,{back:showTitle});
-  const deco=()=>{addX(showTitle);rankQ();rankTabs();};deco();const had=!!c;if(had)fitBoard();const g=ovGen;
+  const deco=()=>{if(neoify())shopDress();addX(showTitle);rankQ();rankTabs();};deco();const had=!!c;if(had)fitBoard();const g=ovGen;
   getTopD(d).then(r=>{topCacheD[d]=r;topAtD[d]=performance.now();if(g!==ovGen||rankDiff!==d)return;const el=ov.querySelector('#board');if(!el)return;if(had)el.classList.add('noanim');
     el.innerHTML=r.list.length||r.me?boardHTML(r,'',true):empty;deco();fitBoard();}).catch(()=>{});}
 /* qrcode-generator 1.4.4 - Copyright (c) 2009 Kazuhiko Arase - MIT license (http://www.opensource.org/licenses/mit-license.php) */
@@ -7572,7 +7593,7 @@ return qrcode;})();
    Runs on Supabase Realtime broadcast (no tables): channel ptb-<code>. Messages: hi / full / start / st (floor, x, ~5 a second) / dead / bye. */
 const BT_WS=SUPA_URL.replace(/^http/,'ws')+'/realtime/v1/websocket?apikey='+encodeURIComponent(SUPA_KEY)+'&vsn=1.0.0';
 const BT_LOST=15,BT_AWAY=40; /* v206: seconds without a word = gone (longer when they said they stepped away: home button, a call...) */
-const BT_GAP=20,BT_GAP_T=5; /* 20+ floors behind: 5 seconds to get back within 20, or you're out */
+const BT_GAP=20,BT_GAP_T=10; /* v210: 20+ floors behind for 10s: the lava surges up and burns him once (HOT!!); the second time he's out */
 const btName=()=>(playerName&&!isGuest?playerName:'김주먹');
 function btSend(ev,pl0){if(!bt||!bt.ws||bt.ws.readyState!==1)return;try{bt.ws.send(JSON.stringify({topic:bt.topic,event:'broadcast',payload:{type:'broadcast',event:ev,payload:Object.assign({id:bt.id},pl0||{})},ref:String(bt.ref++)}));}catch(e){}}
 function btClose(silent){if(!bt)return;const b=bt;bt=null;clearTimeout(b.rt);if(!silent)try{b.ws&&b.ws.readyState===1&&b.ws.send(JSON.stringify({topic:b.topic,event:'broadcast',payload:{type:'broadcast',event:'bye',payload:{id:b.id}},ref:'0'}));}catch(e){}
@@ -7624,15 +7645,19 @@ function btOppDead(b,left){if(b.oppDead)return;b.oppDead=true;b.oppLeft=left;
 function btRng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 const makeSlabPlain=makeSlab;
 makeSlab=function(n){if(!bt||bt.state!=='run')return makeSlabPlain(n);const save=Math.random;Math.random=btRng(bt.seed^Math.imul(n+1,2654435761));try{return makeSlabPlain(n);}finally{Math.random=save;}};
-function btBegin(seed,d){const b=bt;if(!b)return;b.seed=seed|0;b.state='run';b.res=null;b.meDead=false;b.oppDead=false;b.oppLeft=false;b.err=null;b.farT=0;b.leadT=0;b.tooFar=false;b.oppFar=false;b.farBeep=null;b.lavaRush=false;b.finished=false;
+function btBegin(seed,d){const b=bt;if(!b)return;b.seed=seed|0;b.state='run';b.res=null;b.meDead=false;b.oppDead=false;b.oppLeft=false;b.err=null;b.farT=0;b.leadT=0;b.tooFar=false;b.oppFar=false;b.farBeep=null;b.lavaRush=false;b.finished=false;b.farHits=0;b.rushOnce=false;
   if(b.opp){b.opp.f=0;b.opp.last=now();}
   if(d!=null&&DIFFS[d]){diffIdx=d;D=DIFFS[d];}
   clearInterval(b.tick);b.tick=setInterval(()=>{if(bt!==b)return;if(b.state==='run'&&!b.meDead)btSend('st',{f:pl.level,x:Math.round(pl.x)});
     if((b.state==='run'||b.state==='done')&&!b.oppDead&&b.opp&&now()-b.opp.last>(b.opp.away?BT_AWAY:BT_LOST))btOppGone(b);
     if(b.state==='run'&&!b.meDead&&!b.oppDead&&!b.tooFar&&b.opp&&mode!=='dead'&&mode!=='count'){ /* too far behind: the countdown runs (a pause doesn't stop it) */
-      if(b.opp.f-pl.level>=BT_GAP){if(!b.farT)b.farT=now();if(now()-b.farT>=BT_GAP_T)btTooFar(b);}else b.farT=0;
+      if(b.rushOnce)b.farT=0;else if(b.opp.f-pl.level>=BT_GAP){if(!b.farT)b.farT=now();if(now()-b.farT>=BT_GAP_T)btFarHit(b);}else b.farT=0;
       b.leadT=pl.level-b.opp.f>=BT_GAP?(b.leadT||now()):0;}},200);
   lockPortrait();ov.hidden=true;beginCountdown();}
+function btFarHit(b){b.farT=0;b.farBeep=null;if(b.farHits){btTooFar(b);return;}b.farHits=1;
+  if(mode==='pause'){mode=pausedFrom||'play';pausedFrom=null;ov.hidden=true;}if(mode==='super'){mode='play';sup=null;}kingT=Math.min(kingT,.01);b.rushOnce=true;b.lavaRush=true;
+  pop(W/2,pl.feet-74,'LAVA!','#ff5a1a',3,true);pop(W/2,pl.feet-52,'TOO FAR BEHIND','#ffffff',1,true);flashO=.4;flashCol='#ff3a1a';shake=Math.max(shake,8);vibe([60,40,120]);
+  if(AC){const a=AC.currentTime;noise(a,.6,500,1,.4,'lowpass',120);tone(a,.5,220,110,'sawtooth',.07);}}
 function btTooFar(b){if(b.tooFar)return;b.farT=0;b.tooFar=true;if(mode==='pause'){mode=pausedFrom||'play';pausedFrom=null;ov.hidden=true;if(started)tStart+=0;}
   if(mode==='super'){mode='play';sup=null;}kingT=Math.min(kingT,.01);shieldN=0;burns=BURN_LIVES;burnT=0;b.lavaRush=true; /* no shield, no spare life: the next touch is the end */
   pop(W/2,pl.feet-74,'YOU LOSE','#ff5a6a',3,true);pop(W/2,pl.feet-52,'TOO FAR BEHIND','#ffffff',1,true);flashO=.5;flashCol='#ff3a1a';shake=Math.max(shake,10);vibe([60,40,60,40,200]);
@@ -7755,14 +7780,14 @@ function drawGemBanner(){if(!gemBanner){if(gemDescEl&&gemDescEl.style.display!==
   ctx.globalAlpha=1;}
 function drawBattleHUD(){const b=bt;if(!b||b.state!=='run'||!b.opp||!(mode==='play'||mode==='super'||mode==='count'))return;const o=b.opp,K='#0d0a08',dead=b.oppDead;
   const d=pl.level-o.f,col=dead?'#a597b8':d>0?'#7aff8a':d<0?'#ff7a8a':'#ffffff';
-  const bx=W-46,by=32,bw=44,bh=27;
+  const bx=W-46,by=41,bw=44,bh=27;
   ctx.globalAlpha=.88;R(bx,by,bw,bh,'#0d0a08');ctx.globalAlpha=1;R(bx,by,bw,1,col);R(bx,by+bh-1,bw,1,col);R(bx,by,1,bh,col);R(bx+bw-1,by,1,bh,col);
   btLabel(o.name,bx+bw/2,by+2,'#7af0ff');
   const fs=String(o.f)+'F',sc=tw(fs,2)<=bw-4?2:1;text(fs,bx+bw/2,by+11,sc,col,'c',K);
   text(dead?'OUT':(d>0?'+'+d:d<0?String(d):'=')+'F',bx+bw/2,by+bh+2,1,col,'c',K);
   if(b.farT&&!dead&&!b.tooFar){const r=Math.max(0,BT_GAP_T-(now()-b.farT)),n=Math.ceil(r),bl=((gt*6)|0)%2,y=Math.round(H*.4);
     ctx.globalAlpha=.82;R(0,y-4,W,50,'#5a0010');ctx.globalAlpha=1;R(0,y-4,W,2,'#ff3a5a');R(0,y+44,W,2,'#ff3a5a');
-    text('CATCH UP!',W/2,y,2,bl?'#ffffff':'#ff5a6a','c',K);
+    text(b.farHits?'LAST CHANCE!':'CATCH UP!',W/2,y,2,bl?'#ffffff':'#ff5a6a','c',K);
     text(String(n),W/2-14,y+13,5,'#ffd400','c',K);
     text('-'+(o.f-pl.level)+'F',W/2+8,y+16,2,'#ffffff','l',K);text('TO 20F',W/2+8,y+29,1,'#ffb0b8','l',K);
     if(n!==b.farBeep){b.farBeep=n;if(AC){const a=AC.currentTime;tone(a,.1,n<=2?1320:880,n<=2?1320:880,'square',.08);}vibe(n<=2?60:30);}}
