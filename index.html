@@ -2125,12 +2125,12 @@ stage.addEventListener('pointerdown',e=>{if(!ov.hidden)return;e.preventDefault()
 // a resting/pressing thumb wobbles: only a clear slide counts as a drag, and once walking it takes a big slide
 const DRAG_START=9,DRAG_START_WALK=18,DRAG_STEP=8,DRAG_MOVE=NUDGE*3;
 function markDrag(id,x,y){const h=holds.get(id);if(h){h.x0=x;h.lx=x;h.drag=false;h.ly=y;h.y0=y;}}
-const SWIPE_DY=26,DYN_DY=.42; /* v183: a deliberate flick - 42% of the screen, fast - so mashing thumbs never throw it by accident */ /* v176: a LONG slide up throws dynamite */ /* v138: a thumb pulled straight down from the middle of the screen uses an hourglass (and is not a punch) */
+const SWIPE_DY=26,DYN_DY=.25; /* v195: v183 asked for 42% of the screen in half a second - too hard on a phone; a quarter, within .8s */ /* v183: a deliberate flick - 42% of the screen, fast - so mashing thumbs never throw it by accident */ /* v176: a LONG slide up throws dynamite */ /* v138: a thumb pulled straight down from the middle of the screen uses an hourglass (and is not a punch) */
 stage.addEventListener('pointermove',e=>{const h=holds.get(e.pointerId);if(!h||h.x0===undefined)return;
   if(mode==='play'&&glassN>0&&!h.swiped){if(h.y0===undefined)h.y0=h.ly;const [sx,sy]=toCanvas(e);
     if(h.y0>H*.2&&h.y0<H*.75&&sy-h.y0>=SWIPE_DY&&Math.abs(sx-h.x0)<(sy-h.y0)*.7){h.swiped=true;h.drag=true;h.used=true;useGlass();return;}}
   if(mode==='play'&&dynN>0&&!h.swiped){if(h.y0===undefined)h.y0=h.ly;const [sx,sy]=toCanvas(e);
-    if(h.y0>H*.55&&h.y0-sy>=H*DYN_DY&&(h.t||0)<.5&&Math.abs(sx-h.x0)<(h.y0-sy)*.45){h.swiped=true;h.drag=true;h.used=true;useDyn();return;}}
+    if(h.y0>H*.5&&h.y0-sy>=H*DYN_DY&&(h.t||0)<.8&&Math.abs(sx-h.x0)<(h.y0-sy)*.7){h.swiped=true;h.drag=true;h.used=true;useDyn();return;}}
   if(mode==='super'){const [,y]=toCanvas(e);if(h.ly===undefined)h.ly=y;
     if(Math.abs(y-h.ly)>=2){superRub(y-h.ly,h.side,y);h.ly=y;}return;} // ignore thumb tremble under 2px
   if(mode!=='play'||!skillOn('walk'))return;
@@ -3863,7 +3863,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v194 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v195 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
