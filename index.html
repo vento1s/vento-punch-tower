@@ -768,9 +768,10 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
 <script>
 (()=>{
 'use strict';
+const SS=2; /* v204: the game canvas is backed at 2x so the boxer can have half-pixel detail */
 const W=144,FH=36,TOP=1e9 /* endless: no roof */,WALL=14,IN=W-2*WALL,PUNCH=0.085;
 const XMIN=WALL+6,XMAX=W-WALL-6;
-const cv=document.getElementById('c');let ctx=cv.getContext('2d'); /* v135: let - the wall and text caches draw through it into their own canvases */
+const cv=document.getElementById('c');cv.width=144*2;cv.height=256*2;let ctx=cv.getContext('2d');ctx.__hi=1;ctx.setTransform(2,0,0,2,0,0);ctx.imageSmoothingEnabled=false; /* v135: let - the wall and text caches draw through it into their own canvases */
 const stage=document.getElementById('stage'),wrap=document.getElementById('wrap'),ov=document.getElementById('ov');
 /* v89 TALL SCREENS: the game is always 144 wide; its height follows the phone (256 = 9:16 ... 320 = 9:20), so an installed app
    fills a long screen instead of sitting between black bars. Fixed once at start-up. Everything that was laid out for 256
@@ -784,8 +785,8 @@ const stage=document.getElementById('stage'),wrap=document.getElementById('wrap'
 let H=256,HX=0,STROKE_MIN=25.6,STROKE_FULL=71.7,STRIP=222,HUDY=0;
 const PHONE=(()=>{try{return matchMedia('(pointer: coarse)').matches&&Math.min(screen.width,screen.height)<=560;}catch(e){return false;}})();
 const calcH=(w,h)=>Math.min(360,Math.max(256,Math.round(W*h/w/2)*2));
-function applyH(h){if(h===H&&cv.height===H)return;
-  H=h;HX=H-256;cv.height=H;stage.style.setProperty('--H',H);STROKE_MIN=.1*H;STROKE_FULL=.28*H;STRIP=H-34;}
+function applyH(h){if(h===H&&cv.height===H*SS)return;
+  H=h;HX=H-256;cv.height=H*SS;ctx.setTransform(SS,0,0,SS,0,0);ctx.imageSmoothingEnabled=false;stage.style.setProperty('--H',H);STROKE_MIN=.1*H;STROKE_FULL=.28*H;STRIP=H-34;}
 const appMode=()=>{try{return !!window.__forceApp||matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}catch(e){return false;}};
 const safeProbe=document.createElement('div');safeProbe.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)';document.body.appendChild(safeProbe);
 if(PHONE){document.body.classList.add('phone');applyH(calcH(innerWidth,innerHeight));} /* v96: from the real window - the status-bar strip may never be ours */
@@ -2874,9 +2875,96 @@ const BODY_B2=BODY.slice(0,7).concat([".ssssss.",".sSssSs.",".ssssss.",".ssSSss.
 const PANTS_FLY=[".gggggg.",".gg..gg.",".gg..gg."],TOP_FLY=["gggggggg","gggGGggg",".gggggg.",".bbbbbb."];
 const CLOTH_PAL={g:'#f4efe8',G:'#c4bccd',b:'#1e1a24'};
 const bodyRows=()=>burns>=2?BODY_B2:burns===1?BODY_B1:BODY;
+/* ---------- v204 HI-RES BOXER: the body is drawn at 2x dots (16x28 for his 8x14), so clothes and hair show their detail ----------
+   The main canvas keeps its 144-wide grid but is backed at SS x, so half-pixels exist for him. Sprites made of the old BODY rows
+   are swapped for this one; poses, afterimages and auras keep the old 8x14 rows. */
+const HB_OX=4,HB_OY=6,HB_W=24,HB_H=34; /* room round the 16x28 body for hair that sticks out */
+const _hiCache=new Map();
+function hiBodyCanvas(kind,pal,arms){const flat=pal.s===pal.r&&pal.s===pal.g,O=pal.__ot&&pal.__ot.top&&pal.__ot.bot?pal.__ot:null;
+  const key=kind+'|'+(arms?1:0)+'|'+[pal.k,pal.r,pal.s,pal.S,pal.e,pal.g,pal.G,pal.b,pal.d,pal.u,pal.__hH,pal.__hs,pal.__hand].join(',')+'|'+(O?O.top.st+O.top.c+O.bot.st+O.bot.c:'');
+  let cv0=_hiCache.get(key);if(cv0)return cv0;
+  const px=new Map(),set=(x,y,v)=>{if(v==null)px.delete(x+','+y);else px.set(x+','+y,v);},row=(y,a,b,v)=>{for(let x=a;x<=b;x++)set(x,y,v);},get=(x,y)=>px.get(x+','+y);
+  const dk=c=>shadeOf(c),lt=c=>hairLight(c),mix=(c,f)=>{const n=parseInt(c.slice(1),16),g=v=>Math.max(0,Math.min(255,Math.round(v*f)));return '#'+[g(n>>16),g((n>>8)&255),g(n&255)].map(v=>v.toString(16).padStart(2,'0')).join('');};
+  const hs=pal.__hs||'d';
+  /* --- back hair (behind the face) --- */
+  if(hs==='long'){for(let y=6;y<=19;y++){set(1,y,'h');set(2,y,'h');set(13,y,'D');set(14,y,'D');}set(1,20,'h');set(14,20,'D');set(2,19,'H');}
+  if(hs==='bob'){for(let y=6;y<=12;y++){set(1,y,'h');set(2,y,'h');set(13,y,'D');set(14,y,'D');}set(2,13,'h');set(3,13,'h');set(12,13,'D');set(13,13,'D');}
+  if(hs==='dread')for(const [xs,len] of [[0,14],[1,16],[14,16],[15,14]]){for(let y=4;y<=len;y++)set(xs,y,(y%3===0)?'H':xs<8?'h':'D');set(xs,len+1,'H');}
+  /* --- face: round, big shiny eyes, rosy cheeks, a small smile --- */
+  for(let y=6;y<=11;y++)row(y,3,12,'s');row(7,2,13,'s');row(8,2,13,'s');row(9,2,13,'s');row(10,2,13,'s');row(12,4,11,'s');
+  for(let y=7;y<=10;y++)set(13,y,'S');set(12,11,'S');set(11,12,'S');
+  set(1,8,'s');set(1,9,'s');set(14,8,'S');set(14,9,'S'); /* ears */
+  row(13,6,9,'S'); /* neck */
+  for(const ex of [4,10]){set(ex,8,'w');set(ex+1,8,'e');set(ex,9,'e');set(ex+1,9,'e');set(ex,10,'e');set(ex+1,10,'e');} /* eyes, a sparkle top-left */
+  set(4,7,'e');set(5,7,'e');set(10,7,'e');set(11,7,'e'); /* brows */
+  set(3,11,'p');set(12,11,'p');set(2,10,'p');set(13,10,'p'); /* cheeks */
+  set(7,11,'m');set(8,11,'m');set(6,10,'m');set(9,10,'m'); /* smile */
+  /* --- hair on top --- */
+  const cap=()=>{row(0,5,10,'h');row(1,3,12,'h');row(2,2,13,'h');row(3,2,13,'h');set(5,1,'H');set(6,1,'H');set(7,1,'H');set(4,2,'H');set(13,2,'D');set(13,3,'D');};
+  if(hs==='d'||hs==='bob'||hs==='long'||hs==='dread'){cap();set(2,6,'h');set(13,6,'D');if(hs==='bob'||hs==='long'){row(0,4,11,'h');set(1,2,'h');set(14,2,'D');set(1,3,'h');set(14,3,'D');}
+    if(hs==='dread'){row(-1,5,10,'h');for(const x of [3,6,9,12])set(x,-1,'H');}}
+  if(hs==='bald'){row(1,5,10,'s');row(2,3,12,'s');row(3,2,13,'s');set(13,2,'S');set(13,3,'S');set(5,1,'W');set(6,1,'W');set(4,2,'W');}
+  if(hs==='backcut'){row(-2,5,11,'h');row(-1,3,13,'h');row(0,2,13,'h');row(1,2,13,'h');row(2,3,12,'h');row(3,3,12,'D');set(2,2,'S');set(2,3,'S');set(13,2,'S');set(13,3,'S');
+    for(const [x,y] of [[6,-2],[7,-2],[5,-1],[4,0],[8,-1]])set(x,y,'H');set(12,-1,'D');set(13,0,'D');for(const [x,y] of [[9,-1],[10,0],[11,1],[6,0],[7,1],[8,2]])set(x,y,'D');row(2,2,3,'S');row(3,2,3,'S');row(2,12,13,'S');row(3,12,13,'S');}
+  if(hs==='punk'){for(let y=-5;y<=3;y++)row(y,6,9,'h');set(6,-5,null);set(9,-5,null);for(let y=-4;y<=2;y++)set(6,y,'H');set(9,-4,'D');row(-6,7,8,'h');
+    row(2,2,5,'D');row(3,2,5,'D');row(2,10,13,'D');row(3,10,13,'D');}
+  if(hs==='saiyan'){row(0,2,13,'h');row(1,1,14,'h');row(2,1,14,'h');row(3,2,13,'h');
+    const spk=(x,top,w)=>{for(let y=top;y<1;y++){const k=Math.round((y-top)/(1-top)*w);for(let i=-k;i<=k;i++)set(x+i,y,'h');}};
+    spk(2,-3,1);spk(5,-6,1);spk(8,-6,1);spk(11,-5,1);spk(14,-2,1);for(const [x,y] of [[5,-5],[8,-5],[5,-4],[8,-4],[4,-1],[11,-4],[2,-2]])set(x,y,'H');
+    set(0,2,'h');set(-1,1,'h');set(15,2,'D');set(16,1,'D');set(1,6,'h');set(14,6,'D');set(2,6,'h');set(13,6,'D');}
+  /* --- headband --- */
+  row(4,2,13,'r');row(5,2,13,'R');set(4,4,'q');set(5,4,'q');set(6,4,'q');
+  /* --- torso and legs --- */
+  const B1=kind===1,B2=kind===2;
+  const T=O?O.top:{st:'gi',c:pal.g,s:pal.G},Bt=O?O.bot:{st:'gi',c:pal.g,s:pal.G};
+  const tc=T.c,ts=T.s,tdk=mix(tc,.55),bc=Bt.c,bs=Bt.s;
+  if(B2){for(let y=14;y<=21;y++)row(y,2,13,'s');for(let y=14;y<=21;y++)set(13,y,'S');row(16,4,6,'S');row(16,9,11,'S');set(7,15,'S');set(8,15,'S');set(7,18,'S');set(8,18,'S');set(7,20,'S');set(8,20,'S');set(6,19,'S');set(9,19,'S');}
+  else if(T.st==='gi'){for(let y=14;y<=19;y++){row(y,2,13,tc);set(13,y,ts);}for(let y=14;y<=16;y++)row(y,8-(17-y),7+(17-y),'s');set(7,16,'s');set(8,16,'s');
+    for(let i=0;i<5;i++)set(5+i,14+i,ts);set(2,14,ts);row(20,2,13,pal.b);row(21,2,13,pal.b);set(7,20,mix(pal.b,1.8));}
+  else if(T.st==='hood'){for(let y=14;y<=21;y++){row(y,2,13,tc);set(13,y,ts);}row(13,3,5,tdk);row(13,10,12,tdk);row(14,3,12,ts);row(14,6,9,tdk);
+    set(6,15,'#f4efe8');set(6,16,'#f4efe8');set(6,17,'#d8d0c8');set(9,15,'#f4efe8');set(9,16,'#f4efe8');set(9,17,'#d8d0c8');
+    row(18,4,11,ts);row(19,4,11,ts);set(4,18,tdk);set(11,18,tdk);row(18,5,10,tdk);row(21,2,13,tdk);}
+  else if(T.st==='tank'){for(let y=14;y<=21;y++){row(y,2,13,'s');set(13,y,'S');}for(let y=14;y<=15;y++){row(y,4,5,tc);row(y,10,11,tc);}
+    for(let y=16;y<=21;y++){row(y,3,12,tc);set(12,y,ts);}row(16,6,9,ts);row(21,3,12,ts);}
+  else if(T.st==='mtm'){for(let y=14;y<=21;y++){row(y,2,13,tc);set(13,y,ts);}row(14,5,10,tdk);row(14,6,9,'S');row(21,2,13,tdk);
+    row(16,6,9,'#f4efe8');row(17,6,9,'#ffd23a');set(7,16,'#e8344a');set(8,16,'#e8344a');}
+  else if(T.st==='varsity'){for(let y=14;y<=21;y++){row(y,2,13,tc);set(13,y,ts);}row(14,5,10,'#1e1a24');set(6,14,'#f4efe8');set(9,14,'#f4efe8');row(15,6,9,'#f4efe8');
+    for(const y of [16,18,20]){set(7,y,'#f4efe8');set(8,y,ts);}row(21,2,13,'#1e1a24');set(3,21,'#f4efe8');set(12,21,'#f4efe8');set(4,16,'#f4efe8');set(5,17,'#f4efe8');set(6,16,'#f4efe8');set(4,15,'#ffd23a');
+    set(2,14,'#f4efe8');set(2,15,'#f4efe8');set(13,14,'#c4bccd');set(13,15,'#c4bccd');}
+  else if(T.st==='rider'){const hl=mix(tc,1.9),zp='#d8d8e8';for(let y=14;y<=21;y++){row(y,2,13,tc);set(13,y,ts);}row(14,4,6,hl);row(14,9,11,hl);row(14,7,8,'#f4efe8');row(15,6,8,'#f4efe8');
+    for(let i=0;i<7;i++)set(9-(i>>1),15+i,zp);set(4,15,hl);set(5,16,hl);set(11,15,hl);set(11,16,hl);row(20,2,13,ts);set(4,20,'#a8a8b8');}
+  else{for(let y=14;y<=21;y++){row(y,2,13,tc);set(13,y,ts);}}
+  if(B1||B2){row(22,2,13,'u');row(23,2,13,'u');set(13,22,mix(pal.u,.7));set(13,23,mix(pal.u,.7));for(let y=24;y<=25;y++){row(y,3,6,'s');row(y,9,12,'s');set(6,y,'S');set(12,y,'S');}}
+  else if(Bt.st==='skinny'){const h2=mix(bc,1.35);row(22,3,12,bc);set(7,22,bs);set(8,22,bs);set(5,22,h2);for(let y=23;y<=25;y++){row(y,3,6,bc);row(y,9,12,bc);set(6,y,bs);set(12,y,bs);set(4,y,h2);set(10,y,h2);}}
+  else if(Bt.st==='baggy'){const h2=mix(bc,1.3);row(22,2,13,bc);for(let y=23;y<=25;y++){row(y,1,7,bc);row(y,8,14,bc);set(7,y,bs);set(14,y,bs);set(3,y,h2);}row(25,1,7,h2);row(25,8,14,h2);set(4,24,bs);set(11,23,bs);}
+  else if(Bt.st==='shorts'){row(22,2,13,bc);row(23,2,6,bc);row(23,9,13,bc);set(13,23,bs);set(6,23,bs);set(2,22,'#f4efe8');set(2,23,'#f4efe8');set(13,22,'#f4efe8');
+    for(let y=24;y<=25;y++){row(y,3,5,'s');row(y,10,12,'s');set(5,y,'S');set(12,y,'S');}}
+  else if(Bt.st==='dshorts'){row(22,2,13,bc);row(23,2,6,bc);row(23,9,13,bc);set(6,23,bs);set(13,23,bs);for(const x of [2,4,6,9,11,13])set(x,24,'#e8eef8');
+    for(const [x,y] of [[3,24],[5,24],[10,24],[12,24],[3,25],[4,25],[10,25],[11,25]])set(x,y,'s');set(5,25,'S');set(12,25,'S');}
+  else{row(22,2,13,bc);for(let y=23;y<=25;y++){row(y,2,6,bc);row(y,9,13,bc);set(6,y,bs);set(13,y,bs);}set(7,22,bs);set(8,22,bs);}
+  if(!B2&&T.st==='gi'){set(6,22,pal.b);set(8,22,pal.b);set(6,23,pal.b);set(9,23,pal.b);} /* the belt's knot */
+  row(26,2,6,'d');row(26,9,13,'d');row(27,1,6,'o');row(27,9,14,'o');set(3,26,mix(pal.d,1.7));set(10,26,mix(pal.d,1.7)); /* sneakers */
+  if(arms){const sc=B2?'s':T.st==='tank'?'s':T.st==='varsity'?'#f4efe8':tc,sd=B2||T.st==='tank'?'S':T.st==='varsity'?'#c4bccd':ts; /* hanging arms (shop) */
+    for(let y=14;y<=22;y++){const sl=y<=19;set(-1,y,sl?sc:'s');set(0,y,sl?sc:'s');set(1,y,sl?sc:'s');set(14,y,sl?sd:'S');set(15,y,sl?sd:'S');set(16,y,sl?sd:'S');}
+    set(-1,14,null);set(16,14,null);row(23,-1,1,'S');row(23,14,16,'S');
+    if(pal.__hand){const [gr,gq]=pal.__hand.split(',');for(let y=20;y<=24;y++){row(y,-2,2,gr);row(y,13,17,gr);set(2,y,gq);set(17,y,gq);}row(20,-2,2,'#f4efe8');row(20,13,17,'#f4efe8');set(-1,21,hairLight(gr));set(14,21,hairLight(gr));set(-2,24,null);set(17,24,null);}}
+  /* --- colours --- */
+  const hair=pal.k,P={s:pal.s,S:pal.S,e:pal.e,w:'#ffffff',m:'#8a2a34',p:'#ffa08c',h:hair,H:pal.__hH||lt(hair),D:dk(hair),r:pal.r,R:dk(pal.r),q:lt(pal.r),u:pal.u||'#e8344a',d:pal.d,o:'#f4efe8',W:'#ffe8d8'};
+  cv0=document.createElement('canvas');cv0.width=HB_W;cv0.height=HB_H;const g=cv0.getContext('2d');
+  for(const [k,v] of px){const [x,y]=k.split(',').map(Number);let c;
+    if(flat)c=v==='e'?pal.e:(v==='h'||v==='H'||v==='D')?pal.k:pal.s;else c=v[0]==='#'?v:(P[v]||v);
+    g.fillStyle=c;g.fillRect(x+HB_OX,y+HB_OY,1,1);}
+  if(_hiCache.size>120)_hiCache.clear();_hiCache.set(key,cv0);return cv0;}
+/* draw him (x,y = where the old 8x14 sprite's top-left would be) on a canvas that has half-pixels */
+function hiBody(kind,x,y,pal,mirror,arms){const c=hiBodyCanvas(kind,pal,arms);
+  if(mirror){ctx.save();ctx.translate(x+8,y);ctx.scale(-1,1);ctx.drawImage(c,-HB_OX/2,-HB_OY/2,HB_W/2,HB_H/2);ctx.restore();}
+  else ctx.drawImage(c,x-HB_OX/2,y-HB_OY/2,HB_W/2,HB_H/2);}
+const hiKind=rows=>rows===BODY?0:rows===BODY_B1?1:rows===BODY_B2?2:-1;
+/* a small canvas at 2x so the shop / previews get the fine dots too */
+function hiCanvas(w,h){const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const g=c.getContext('2d');g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false;g.__hi=1;return c;}
 const BIGFIST=["..sssss..",".sssssss.","sSsSsSsSs","sssssssss","sssssssss",".sssssss.","..ggggg..","..ggggg.."];
 const FIREPAL=k=>k>.82?'#ffffff':k>.64?'#fff1a0':k>.44?'#ffd04a':k>.24?'#ff7a1a':'#c8341a';
-function sprite(rows,x,y,pal,mirror){const I=(pal.__ot&&pal.__ot.top)?bodyInfo(rows):null;
+function sprite(rows,x,y,pal,mirror){if(ctx.__hi){const hk=hiKind(rows);if(hk>=0){hiBody(hk,x,y,pal,mirror);return;}}const I=(pal.__ot&&pal.__ot.top)?bodyInfo(rows):null;
   for(let r=0;r<rows.length;r++){const row=rows[r],w=row.length;
   for(let c=0;c<w;c++){const sc=mirror?w-1-c:c,ch=row[sc];if(ch==='.')continue;let col=pal[ch];
     if(I&&(ch==='g'||ch==='G'||ch==='b')){const v=clothPix(rows,r,sc,ch,pal,I);if(v)col=v;}R(x+c,y+r,1,1,col);}}
@@ -3936,7 +4024,7 @@ let fbK=0;
 setInterval(()=>{if(!fbOn&&!document.hidden&&performance.now()-rafReal>250){fbOn=true;fbN++;fbTick();try{cancelAnimationFrame(loopId);loopId=requestAnimationFrame(loop);}catch(e){}}},100);
 let fbN=0;
 function step(ts){if(ts<=last)return;
-  const dt=Math.min(.05,(ts-last)/1000);{const ms=ts-last;if(ms>diagWorst&&ms<2000)diagWorst=Math.round(ms);diagN++;if(ts-diagT0>=1000){diagFps=diagN;diagN=0;diagT0=ts;}}last=ts;try{update(dt);}catch(e){noteErr('U',e);}ctx.save();let rOk=false;try{render();rOk=true;}catch(e){noteErr('R',e);}if(rOk)ctx.restore();else ctxReset();try{stallWatch(dt);if(errShow)drawErr();}catch(e){}} /* v99: a bug in one frame must never stop the game; v142-gem: update and drawing caught apart, so a broken update can't freeze the picture */
+  const dt=Math.min(.05,(ts-last)/1000);{const ms=ts-last;if(ms>diagWorst&&ms<2000)diagWorst=Math.round(ms);diagN++;if(ts-diagT0>=1000){diagFps=diagN;diagN=0;diagT0=ts;}}last=ts;try{update(dt);}catch(e){noteErr('U',e);}ctx.setTransform(SS,0,0,SS,0,0);ctx.imageSmoothingEnabled=false;ctx.save();let rOk=false;try{render();rOk=true;}catch(e){noteErr('R',e);}if(rOk)ctx.restore();else ctxReset();try{stallWatch(dt);if(errShow)drawErr();}catch(e){}} /* v99: a bug in one frame must never stop the game; v142-gem: update and drawing caught apart, so a broken update can't freeze the picture */
 /* v142-gem: a frame error is kept (this phone) and printed in small red at the bottom of the screen - a screenshot of it says exactly where it broke */
 let errShow=null,errCount=0;try{errShow=JSON.parse(localStorage.getItem('punchtower.lasterr')||'null');if(errShow)errShow.old=1;}catch(e){}
 /* v156 STALL WATCH: playing, nothing on screen asking for a tap, yet the game clock hasn't moved for 1.5s = stuck.
@@ -3947,7 +4035,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v203 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v204 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -3961,7 +4049,7 @@ function stallWatch(dt){rafAt=performance.now();try{frzWatch();}catch(e){}if(!(m
     timeScale=1;kingSlowT=0;if(aimG)aimG.slow=0;hitstop=0;}}
 /* v159: a draw that broke halfway left its clip()/save() behind, so every later frame was clipped to a sliver and the picture froze
    while sound and input went on. After any draw error the canvas state is wiped back to clean. */
-function ctxReset(){ctx=cv.getContext('2d');if(ctx.reset)ctx.reset();else{for(let i=0;i<80;i++)ctx.restore();ctx.setTransform(1,0,0,1,0,0);}
+function ctxReset(){ctx=cv.getContext('2d');if(ctx.reset)ctx.reset();else{for(let i=0;i<80;i++)ctx.restore();}ctx.setTransform(SS,0,0,SS,0,0);ctx.imageSmoothingEnabled=false;
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}
 function noteErr(w,e){errCount++;console.error(e);if(errShow&&!errShow.old&&errCount>1){errShow.n=errCount;return;}
   const st=String(e&&e.stack||e).split('\n').slice(0,3).map(s=>s.trim().replace(/https?:\/\/[^ )]+\//g,'')).join(' < ');
@@ -5974,8 +6062,8 @@ function drawBattleHUD(){const b=bt;if(!b||b.state!=='run'||!b.opp||!(mode==='pl
 /* ---------- SKIN SHOP (v149): spend the gold from the earth on outfits, looks and gloves; equip what you own ---------- */
 let shopCat='top',shopArm=null,shopTry=null; /* v182: shopTry = the thing being tried on (not bought) */
 function skinPreview(c,id,scale){ /* a little canvas: the boxer in that outfit/look, or the glove as a fist */
-  const cvs=document.createElement('canvas'),S=scale||4;
-  if(c==='para'){const s=SKINS.para.find(x=>x.id===id)||SKINS.para[0],sv=ctx;cvs.width=26;cvs.height=30;ctx=cvs.getContext('2d');
+  let cvs=document.createElement('canvas');const S=scale||4;
+  if(c==='para'){const s=SKINS.para.find(x=>x.id===id)||SKINS.para[0],sv=ctx;cvs=hiCanvas(26,30);cvs.__lw=26;cvs.__lh=30;ctx=cvs.getContext('2d');
     try{if(s.pc){drawCanopy(13,1,s.pc,0);for(const [x0,x1] of [[3,9],[23,17],[9,10],[17,16]])for(let i=0;i<=12;i++)R(Math.round(x0+(x1-x0)*i/12),7+i,1,1,'#e8e0d0');sprite(bodyRows(),9,17,skinPal(DROP_ROOT,'drop'),false);}
       else{R(8,12,10,2,'#5a4a6a');}}finally{ctx=sv;}}
   else if(c==='glove'&&(SKINS.glove.find(x=>x.id===id)||{}).gl){const s=SKINS.glove.find(x=>x.id===id),a={...ARM_PAL,...s.gl,w:'#f4efe8',G:'#c4bccd',k:'#2a0608'};
@@ -5983,13 +6071,13 @@ function skinPreview(c,id,scale){ /* a little canvas: the boxer in that outfit/l
   else if(c==='glove'){const a=ARM_PAL;cvs.width=12;cvs.height=12;const g=cvs.getContext('2d');
     const F=['..kkkkkk..','.kHHnHHnk.','kHsssssssk','kssLsLsssk','ksssssssDk','kLsssssDDk','.kDDDDDDk.','..kssssk..','..kssssk..','..kkkkkk..'];
     F.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.'){g.fillStyle=a[ch]||a.s;g.fillRect(x+1,y+1,1,1);}}));}
-  else{const sv=ctx;cvs.width=14;cvs.height=19;ctx=cvs.getContext('2d');
+  else{const sv=ctx;cvs=hiCanvas(14,19);cvs.__lw=14;cvs.__lh=19;ctx=cvs.getContext('2d');
     try{const pal={k:'#2a1a14',r:'#e8344a',s:'#f2b68a',S:'#c88a60',e:'#1a1020',g:'#f4efe8',G:'#c4bccd',b:'#1e1a24',d:'#3a2a24',u:'#e8344a'};
       const T=c==='top'?id:skins.on.top,B=c==='bot'?id:skins.on.bot,H=c==='char'?id:skins.on.char,tc=colHex('top',T),bc=colHex('bot',B);
       pal.__ot={top:{st:T,c:tc,s:shadeOf(tc)},bot:{st:B,c:bc,s:shadeOf(bc)}};
       const hc=HAIR_COLS.find(x=>x.id===hcSel(H))||HAIR_COLS[0];pal.k=hc.c;pal.__hH=hairLight(hc.c);pal.__hs=H;
-      sprite(BODY,3,4,pal,false);}finally{ctx=sv;}}
-  cvs.style.cssText=`width:${cvs.width*S}px;height:${cvs.height*S}px;image-rendering:pixelated;image-rendering:crisp-edges`;return cvs;}
+      hiBody(0,3,4,pal,false,true);}finally{ctx=sv;}}
+  cvs.style.cssText=`width:${(cvs.__lw||cvs.width)*S}px;height:${(cvs.__lh||cvs.height)*S}px;image-rendering:pixelated;image-rendering:crisp-edges`;return cvs;}
 const TAB_IC={top:'👕',bot:'👖',char:'💇',acc:'🥊',sell:'🎒'};
 function shopTabs(cats){return `<div class="shoptabs">${cats.map(c=>{if(c==='sell')return `<button type="button" class="${c===shopCat?'on':''}" data-act="cat_${c}"><i>${TAB_IC.sell}</i>팔기 ${bagCount()}</button>`;const L=SHELF[c]().filter(([k,s])=>s.id!=='nopara');return `<button type="button" class="${c===shopCat?'on':''}" data-act="cat_${c}"><i>${TAB_IC[c]||''}</i>${SKIN_KO[c]} ${L.filter(([k,s])=>skins.got[k].includes(s.id)).length}/${L.length}</button>`;}).join('')}</div>`;}
 function shopHeadHTML(){return `<div class="ezhead shophead neoh"><canvas class="flm" aria-hidden="true"></canvas><button class="shx l" type="button" data-act="back" aria-label="뒤로">&lt;</button><span class="sht" aria-label="SKIN SHOP"><b>SKIN</b><b>SHOP</b></span><button class="shx r" type="button" data-act="back" aria-label="닫기">X</button></div>
@@ -6060,13 +6148,11 @@ function shopConfirm(name,pr,yes){const d=document.createElement('div');d.classN
   ov.appendChild(d);d.querySelector('[data-x="no"]').onclick=()=>{sfx.select();d.remove();};d.querySelector('[data-x="yes"]').onclick=()=>{d.remove();yes();};sfx.select();}
 function shopMe(){const me=ov.querySelector('#shopme');if(!me)return;const T=shopTry;meWith(T,me);
   if(T){const tag=document.createElement('b');tag.className='trytag';tag.textContent='미리보기';ov.querySelector('.shme').appendChild(tag);}}
-function shopMe0(me){const cvs=document.createElement('canvas'),sv=ctx,pc0=paraOn();cvs.width=pc0?28:16;cvs.height=pc0?32:18;cvs.className='mecv';cvs.style.width=(cvs.width*(pc0?4:6))+'px';cvs.style.height=(cvs.height*(pc0?4:6))+'px';ctx=cvs.getContext('2d');
+function shopMe0(me){const sv=ctx,pc0=paraOn(),lw=pc0?28:18,lh=pc0?32:21,cvs=hiCanvas(lw,lh);cvs.className='mecv';cvs.style.width=(lw*(pc0?4:6))+'px';cvs.style.height=(lh*(pc0?4:6))+'px';ctx=cvs.getContext('2d');
   try{const pal={k:'#2a1a14',r:'#e8344a',s:'#f2b68a',S:'#c88a60',e:'#1a1020',g:'#f4efe8',G:'#c4bccd',b:'#1e1a24',d:'#3a2a24',u:'#e8344a'};applySkin(pal,false);
-    const pc=pc0,x=pc?10:4,y=pc?16:2;
+    const pc=pc0,x=pc?10:5,y=pc?16:4;
     if(pc){drawCanopy(14,1,pc,0);for(const [x0,x1] of [[4,x],[24,x+7],[9,x+1],[19,x+6]])for(let i=0;i<=8;i++)R(Math.round(x0+(x1-x0)*i/8),7+i,1,1,'#e8e0d0');}
-    sprite(BODY,x,y,pal,false);
-    const gs=gloveOn(),f=gs?gs.r:pal.s,fs=gs?gs.q:pal.S;   /* fists up in a guard */
-    for(const fx of [x-2,x+7]){R(fx,y+7,3,3,f);R(fx,y+9,3,1,fs);if(gs)R(fx,y+10,3,1,'#f4efe8');}
+    const gs=gloveOn();if(gs)pal.__hand=gs.r+','+gs.q;hiBody(0,x,y,pal,false,true); /* v204: fine dots, arms down, gloves on the hands */
   }finally{ctx=sv;}me.replaceWith(cvs);}
 function showShop(){menuMusic();const cats=['top','bot','char','acc','sell'];if(!SHELF[shopCat]&&shopCat!=='sell')shopCat='acc';if(shopCat==='sell'){showSell(cats);return;}
   const list=SHELF[shopCat](),key=(c,s)=>c+':'+s.id;
@@ -6091,7 +6177,7 @@ function resultScreen(cleared){
   setTimeout(()=>{if(!ov.hidden&&mode!=='play')menuMusic();},900); // after the death sting
   const floor=pl.level,time=Math.round((cleared?clearTime:tNow)*10)/10;
   if(vsOn()&&floor>vs.floor)vsWon=true; /* challenge passed: the title banner says so from now on */
-  try{shareSnap=document.createElement('canvas');shareSnap.width=W;shareSnap.height=H;shareSnap.getContext('2d').drawImage(cv,0,0);}catch(e){shareSnap=null;}
+  try{shareSnap=document.createElement('canvas');shareSnap.width=W;shareSnap.height=H;shareSnap.getContext('2d').drawImage(cv,0,0,W,H);}catch(e){shareSnap=null;}
   const en={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:playerName||'???',diff:D.key,floor,time,bonus:Math.min(gemPts,bonusCap(floor))};
   const head=cleared
     ?`<div class="eyebrow">TOWER CLEAR · ${D.tag}</div><h2 class="big">정상 정복!</h2>`
