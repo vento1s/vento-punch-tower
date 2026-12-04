@@ -688,7 +688,8 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
 .cab .arcbot{margin-top:8px}.cab .credit{margin-top:4px}
 
 /* ===== v197: just the screen (no marquee / panel), and a Las Vegas stage behind the logo: sweeping spotlights + twinkles ===== */
-.cab .cabscr{margin:calc(env(safe-area-inset-top,0px) + 10px) 10px calc(env(safe-area-inset-bottom,0px) + 10px)}
+.cab .logo::after{display:none}.cab .cabscr{margin:0;border-radius:0;box-shadow:none}.cab .cabscr::after{border-radius:0;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.18) 2px 3px)}
+.cab .scrin{padding:calc(env(safe-area-inset-top,0px) + 10px) 10px calc(env(safe-area-inset-bottom,0px) + 10px)}
 .lstage{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;padding:14px 0 6px;width:100%}
 .lstage .logo,.lstage .logosub{position:relative;z-index:2}
 
@@ -3895,7 +3896,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v200 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v201 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -5580,11 +5581,15 @@ function drawCabBg(c){if(!c)return;const r=c.getBoundingClientRect(),w=144,h=Mat
     for(let i=0;i<5;i++)F(fx+3+hash(i,fx+3)*17,yF+FM.length-2,'#e8e0f8'); /* snow settled in the dents */};
   fist(pkX-24,true);fist(pkX+2,false);
   ridge(yMtn+2,12,'#7a3a7a',1,2);ridge(yMtn+14,9,'#5a2660',4,1);
+  /* v201: a low far-off blue range on the horizon, just above the lava */
+  {const bt=[];for(let x=0;x<w;x++){const t=Math.sin(x*.09+1.3)*.5+Math.sin(x*.23)*.3+hash(x>>2,91)*.25;bt[x]=Math.round(yLava-6-t*6);}
+   const gb=b.createLinearGradient(0,yLava-14,0,yLava);gb.addColorStop(0,'#4a5ea8');gb.addColorStop(1,'#8a8ac8');
+   for(let x=0;x<w;x++){b.fillStyle=gb;b.fillRect(x,bt[x],1,yLava-bt[x]+2);B(x,bt[x],1,1,x%9<5?'#9ab0e8':'#6a80c8');}
+   for(let x=0;x<w;x++)if(hash(x,92)>.6)B(x,bt[x]+2+(hash(x,93)*3|0),1,1,'#5a6eb8');}
   /* the volcano (centre, behind START) */
   const vx=72,vTop=yMtn-22;b.fillStyle='#5a2448';b.beginPath();b.moveTo(vx-36,yLava);b.lineTo(vx-7,vTop);b.lineTo(vx+7,vTop);b.lineTo(vx+38,yLava);b.fill();b.fillStyle='#3e1638';b.beginPath();b.moveTo(vx+7,vTop);b.lineTo(vx+38,yLava);b.lineTo(vx+24,yLava);b.fill();
   for(let i=0;i<5;i++){const xx=vx-5+i*2.5,len=14+((hash(i,5)*30)|0);for(let k=0;k<len;k++){b.fillStyle=k<len*.4?'#ffd060':'#ff6a20';b.fillRect(Math.round(xx+(i-2)*k*.22+Math.sin(k*.4+i)*.6),vTop+1+k,i===2?2:1,1);}}B(vx-7,vTop,14,1,'#ffb040');
-  /* near rocks */
-  ridge(yLava-2,5,'#1a0a20',7,0);
+
   b.globalAlpha=1;
   const stars=[];for(let i=0;i<110;i++)stars.push([(hash(i,1)*w)|0,(hash(i,2)*h*.5)|0,hash(i,3),hash(i,4)*6.28,hash(i,6)]);
   const clouds=[[10,ySky+8,5],[70,ySky+2,6],[120,ySky+18,4],[40,ySky+26,3]];
