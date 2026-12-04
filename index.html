@@ -1352,6 +1352,7 @@ function gemSpend(){if(kingT>0)return;for(const k of GEM_ORDER)if(gems[k]>0){gem
   if(!gems[k]){const I=GEM_INFO[k];pop(W/2,pl.feet-58,I.en+' EMPTY',k==='black'?'#c8c8e0':I.c,1);if(AC){const a=AC.currentTime;tone(a,.18,660,220,'square',.06);}}}}
 let goldBank=0;try{goldBank=Math.max(0,+localStorage.getItem('punchtower.gold')||0);}catch(e){}
 const saveGold=()=>{try{localStorage.setItem('punchtower.gold',String(goldBank));}catch(e){}};
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){} /* v207: ask the browser to keep this game's saved data (gold, skins) instead of clearing it when space runs low */
 /* v151 BAG: what he dug up, kept on this phone; the shop buys it for gold. Gold pouches are gold already */
 const BAG_PRICE={king:20,glass:15,shield:25,shoes:25,magnet:15,fire:15,gem_red:40,gem_yellow:40,gem_purple:40,gem_black:100};
 const BAG_KO={king:'KING 구슬',glass:'소화기',shield:'화상 연고',shoes:'스피드 신발',magnet:'자석',fire:'다이너마이트',gem_red:'빨간 보석',gem_yellow:'노란 보석',gem_purple:'보라 보석',gem_black:'검은 보석'};
@@ -4048,7 +4049,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v206 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v207 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
