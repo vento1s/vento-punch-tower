@@ -93,6 +93,7 @@ def compose_tall(Wc,Hc,ox,oy,WL=3):
     return img
 
 if __name__=='__main__':
-    # art/launch.png: 1 px per cell. The icon's 32x32 art sits at (32,88); the game scales it so one cell matches the icon
-    Wc,Hc,WL=95,200,21
-    compose_tall(Wc,Hc,round(Wc/2-16),88,WL).convert('RGB').save(sys.argv[1] if len(sys.argv)>1 else 'launch.png',optimize=True)
+    # art/launch.png: 1 px per cell. The icon's 32x32 art sits at (32,88), its middle at cell (48,104); the game scales it so one cell matches the icon
+    # v224: 96 wide, walls 22 cells each side, so the shaft (22..73) is centred on the icon's middle column 48
+    Wc,Hc,WL=96,200,22
+    compose_tall(Wc,Hc,32,88,WL).convert('RGB').save(sys.argv[1] if len(sys.argv)>1 else 'launch.png',optimize=True)
