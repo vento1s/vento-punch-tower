@@ -3176,11 +3176,11 @@ function drawPlayer(){
     // tiny charge pips under the boxer: 3 steps
     const n=c>=1?3:c>=.5?2:c>=.15?1:0;for(let i=0;i<3;i++)R(Math.round(pl.x)-4+i*3,top+16,2,1,i<n?'#7af0ff':'rgba(122,240,255,.2)');}
 }
-function drawJudge(){ // aim grade in the VENTO logo style, floating on the floor above the one you're punching
+function drawJudge(){ // aim grade in the VENTO logo style, floating two floors above the one you're punching (v216)
   if(!judge||mode!=='play'||kingT>0)return;const age=now()-judge.at;if(age>.55)return;
   const [txt,e1,e2,sc]=JUDGE[judge.g],pop=age<.07;
   ctx.globalAlpha=age>.4?1-(age-.4)/.15:1;
-  const y=Math.round(-(judge.n+1)*FH+FH/2-camY-sc*2.5-Math.min(1,age/.4)*4)-(pop?2:0);
+  const y=Math.round(-(judge.n+2)*FH+FH/2-camY-sc*2.5-Math.min(1,age/.4)*4)-(pop?2:0)-4; /* v216: two floors up (the next wall stays in view), 4px higher so 200% doesn't sit on the bricks */
   if(judge.g===0){perfectText(txt,W/2,y-6,age);perfectText('200%',W/2,y+14,age-.05,2,true);}
   else{const b=judge.g===3?2:3,ty=y-(b===3?6:2),P=JUDGE_PAL[judge.g];perfectText(txt,W/2,ty,age,b,true,P);perfectText(['','100%','90%','0%'][judge.g],W/2,ty+b*5+5,age-.05,2,true,P);} /* the score under each grade, like PERFECT's 200% */ /* the other grades: the same block letters, in their own colours, without the stars */ctx.globalAlpha=1;}
 // PERFECT gets the deluxe version of the logo style: bigger, a gold face with fine stripes and a bright top
@@ -4125,7 +4125,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v215 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v216 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
