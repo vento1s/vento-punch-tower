@@ -2491,7 +2491,7 @@ function update(dt){
     if(Math.random()<dt*3){const fx=WALL+10+Math.random()*(IN-20),fy=ROOF-60-Math.random()*90;const col=['#ffd04a','#ffffff','#ff8a1a'][(Math.random()*3)|0];
       for(let i=0;i<26;i++){const a=i/26*Math.PI*2;parts.push({x:fx,y:fy,vx:Math.cos(a)*60,vy:Math.sin(a)*60,life:.9,col,s:1,g:40});}if(AC)noise(AC.currentTime,.3,1800,.7,.25,'lowpass',300);}
     if(endT>1.8&&!endShown){endShown=true;showClear();}}
-  const target=(mode==='dead'?Math.min(pl.feet,lavaY):pl.feet)-(mode==='clear'?150:196)-HX;
+  const target=(mode==='dead'?Math.min(pl.feet,lavaY):pl.feet)-(mode==='clear'?150:177)-HX;
   camY+=(target-camY)*Math.min(1,dt*(mode==='super'?16:kingT>0?26:9));
 }
 
@@ -3415,17 +3415,7 @@ function drawHUD(){
       R(Math.round(cx+k*tw2/2)-1,y-1,3,4,on?'#7af0ff':'#a597b8');}}
   // progress meter
   // lava gauge: how much room is left below you (full = safe, empty = lava at your feet)
-  {const T=HUD_H+5,GL=H-T-50,GB=T+GL,SEG=GL/6,on=skillOn('king'); /* v217: KI gauge on the left wall (was the lava meter): LV1..LV5 then MAX, filling upward */
-   R(3,T,3,GL,'rgba(10,6,16,.7)');
-   const lvDone=Math.min(5,kingLevel),cur=kingLevel<5?Math.min(1,altStreak/kingNeed()):0,maxFr=kingLevel>=6?1:kingLevel===5?Math.min(1,altStreak/KL_NEED[5]):0;
-   const fr=on?(kingLevel>=5?(5+maxFr)/6:(lvDone+cur)/6):0,top=Math.round(GB-GL*fr);
-   for(let y=top;y<GB;y++){const g=Math.min(5,Math.floor((GB-1-y)/SEG));let c=g<5?KL_GCOL[g]:'#3a8aff';if(kingLevel>=6)c=((y+((gt*20)|0))%6<3)?'#7af0ff':'#3a8aff';R(3,y,3,1,c);}
-   if(fr>0&&fr<1)R(2,top,5,1,'#ffffff');
-   for(let g=1;g<6;g++)R(3,Math.round(GB-SEG*g),3,1,'#0d0a08');
-   const labs=['1','2','3','4','5','M'];
-   for(let g=0;g<6;g++){const ly=Math.round(GB-SEG*g-SEG/2-2),lit=on&&(g<5?lvDone>g||(lvDone===g&&cur>0):kingLevel>=5),now_=on&&(g===Math.min(5,kingLevel));
-     text(labs[g],8,ly,1,lit?(g<5?KL_GCOL[g]:'#7af0ff'):'#5a4a6a','l','#0d0a08');if(now_&&((gt*4)|0)%2)R(8,ly+6,3,1,'#ffffff');}
-   R(3,GB,3,4,on?'#ff7a1a':'#3b2a52');}
+  /* v218: the left wall is bare again - the KI gauge is back along the bottom, the lava shows itself */
   {const hide=showIntro>0&&mode==='play'?'hidden':'';if(finaleEl.style.visibility!==hide)finaleEl.style.visibility=hide;} /* the slide-in banner says SHOW TIME first; the 'N층 돌파!' block waits for it */
   if(showIntro>0&&mode==='play'){const e=SHOW_INTRO-showIntro,cy=H/2-26;let x=W/2,vis=true;
     if(e<SHOW_IN){const k=e/SHOW_IN;x=-70+(W/2+70)*(1-(1-k)*(1-k));}                       // slide in, easing out
@@ -3871,20 +3861,20 @@ function drawKingAura(){
 // KING slot, one row: "LV n" on the left, 10 tall cells filling left to right toward the next level on the right
 // BIG KING GAUGE along the bottom edge: LV1..LV5 stack up in ONE row (nothing resets on level-up), 9 cells per level,
 // cells rising from 2px on the left to 9px on the right. LV5 -> MAX paints the same cells blue, left to right.
-const GAUGE_ROW=0,GAUGE_PER=6,KL_GCOL=['#ff5a1a','#ff8a1a','#ffb000','#ffd400','#fff06a'];
-const textTall=(t,x,y,col)=>{ctx.save();ctx.translate(x,y);ctx.scale(1,2);text(t,0,0,1,col,'l',false);ctx.restore();};
+const GAUGE_ROW=19,GAUGE_PER=6,KL_GCOL=['#ff5a1a','#ff8a1a','#ffb000','#ffd400','#fff06a'];
+const textTall=(t,x,y,col,sy)=>{ctx.save();ctx.translate(x,y);ctx.scale(1,sy||2.5);text(t,0,0,1,col,'l',false);ctx.restore();};
 function drawBigGauge(){
   if(!(mode==='play'||mode==='super'||mode==='count'))return;
   // one strip along the bottom edge: [LV1]▮▮▮▮▮▮[2]▮▮▮▮▮▮[3]…[5]▮▮▮▮▮▮[MAX]. Each level label sits in the
   // strip itself and fills up from the bottom in its level's colour as that stretch of cells fills.
-  const n=GAUGE_PER*5,cw=2,gap=1,base=H-3,h0=3,h1=14,LP=1,LH=10; // 1.6x taller strip; labels in tall 1x2 pixels
+  const n=GAUGE_PER*5,cw=2,gap=1,base=H-3,h0=3,h1=15,LP=1,LH=12.5; /* v218: the gauge is the star of the bottom edge again (labels 2.5x tall = whole pixels at SS=2) */ // 1.6x taller strip; labels in tall 1x2 pixels
   if(!skillOn('king')){R(0,H-GAUGE_ROW,W,GAUGE_ROW,'rgba(10,6,16,.78)'); /* SHOW TIME still locked: a dim teaser instead of the gauge */
-    const t='SHOW TIME 20F';textTall(t,Math.round((W-tw(t,1))/2),H-3-10,'#5a4a6a');return;}
+    const t='SHOW TIME 20F';textTall(t,Math.round((W-tw(t,1))/2),H-3-LH,'#5a4a6a');return;}
   const labs=['LV1','2','3','4','5','MAX'],lw=labs.map(t=>tw(t,1));
   const tot=lw.reduce((a,b)=>a+b+LP*2,0)+5*(GAUGE_PER*(cw+gap)-gap);
   let x=Math.round((W-tot)/2);const cellX=[],labX=[];
   for(let g=0;g<6;g++){labX.push(x+LP);x+=lw[g]+LP*2;if(g<5)for(let k=0;k<GAUGE_PER;k++){cellX.push(x);x+=cw+(k<GAUGE_PER-1?gap:0);}}
-  R(0,H-GAUGE_ROW,W,GAUGE_ROW,'rgba(10,6,16,.78)');
+  R(0,H-GAUGE_ROW,W,GAUGE_ROW,'rgba(10,6,16,.86)');R(0,H-GAUGE_ROW,W,1,'#5a3a7a');R(0,H-GAUGE_ROW+1,W,1,'#0d0a08'); /* v218: two-step pixel edge on top */
   const lvDone=Math.min(5,kingLevel),cur=kingLevel<5?Math.min(1,altStreak/kingNeed()):0;
   const filled=lvDone*GAUGE_PER+Math.floor(cur*GAUGE_PER+1e-6);                 // pass 1: LV1..LV5, warm colours
   const maxFr=kingLevel>=6?1:kingLevel===5?Math.min(1,altStreak/KL_NEED[5]):0;
@@ -4039,8 +4029,9 @@ function drawStrip(){
   drawCrowd(1/60); // SHOW TIME fans + confetti, behind the buttons
   drawLavaOver(); /* v193: the lava's top edge goes BEHIND the fists, not over them */
   drawClassicFists();
-  if(mode==='play'&&dynN>0){const cx=W/2,cy=H-26,up=((gt*3)|0)%2;drawDyn(cx-4,cy,true);for(let i=0;i<3;i++)R(cx-i,cy-6-i+(up?0:-2),1+i*2,1,'#ffd400');} /* v197: dynamite sits between the fists - drag it up */
-  drawInv(); /* v210: the item belt runs along the bottom now, where the eyes are */
+  if(mode==='play'&&dynN>0){const cx=W/2,cy=H-12-GAUGE_ROW,up=((gt*3)|0)%2;drawDyn(cx-4,cy,true);for(let i=0;i<3;i++)R(cx-i,cy-6-i+(up?0:-2),1+i*2,1,'#ffd400');} /* v197: dynamite sits between the fists - drag it up */
+  drawInv(); /* v217: the items stand in a column on the right wall */
+  drawBigGauge(); /* v218: the KI gauge runs along the bottom edge again, LV1..5 then MAX */
   drawHint();syncHintBar();
   const y0=STRIP,h=H-y0-3;
   // KING FIST slot: gauge until 20 alternating hits, then a burning button
@@ -4054,7 +4045,7 @@ function drawStrip(){
   }
 }
 function render(){
-  if(kingT>0&&mode==='play'&&pl.feet-camY<180+HX)camY=pl.feet-180-HX; /* v108: a SHOW TIME climb is too fast to chase (and hit-stops pause the camera): never let him leave the top */
+  if(kingT>0&&mode==='play'&&pl.feet-camY<161+HX)camY=pl.feet-161-HX; /* v108: a SHOW TIME climb is too fast to chase (and hit-stops pause the camera): never let him leave the top */
   const sh=(RM?Math.min(shake,1):shake)*SHAKE_MUL[shakeLv];
   const ox=Math.round((Math.random()-.5)*sh*2),oy=Math.round((Math.random()-.5)*sh*2);
   const z=zoneAtY(camY+H/2);
@@ -4132,7 +4123,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v217 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v218 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
