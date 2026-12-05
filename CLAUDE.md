@@ -1,7 +1,7 @@
 # 상남자 김주먹: 펀치펀치 타워: 개발 인수인계 (Claude용)
 
 이 파일은 새 대화에서 이 프로젝트를 이어서 개발할 때 Claude가 가장 먼저 읽는 안내서야.
-**v232 (2026-12-06, `gem-test` 시험 중 / 정식은 v216)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
+**v233 (2026-12-06, `gem-test` 시험 중 / 정식은 v216)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
 
 ---
 
@@ -54,7 +54,8 @@
 - 크레딧: `credits` (기본 10), `startGame()`이 1 차감 → `startGame0()`.
 
 ### 캐릭터·스킨
-- **v232부터 캐릭터는 처음 8x14 굵은 도트**(`BODY`, `BODY_B1`, `BODY_B2` 행 + `drawHair`, `clothPix`). `HI_BOY=false`라서 `sprite()`가 16x28로 바꾸지 않고, `hiBody()`(미리보기용)도 8x14 + 주먹 든 자세로 그림. 16x28 반 픽셀 캐릭터 `hiBodyCanvas`(v204~v231, v219 터프한 얼굴)는 `HI_BOY=true`로 되돌릴 수 있게 남겨 둠. v230 10x18 굵은 도트 캐릭터는 v230 커밋에만 있음. 상의 6(gi, hood, tank, mtm, varsity, rider), 하의 5(gi, skinny, baggy, shorts, dshorts), 헤어 8(d, bald, bob, long, backcut, punk, dread, saiyan). `sprite()`가 BODY 계열 행을 받으면 자동으로 이걸로 그림.
+- **v233부터 캐릭터는 섞은 방식**(`HYB_BOY=true`, `hybBody`): 얼굴·머리 = 처음 8x14 굵은 도트, 어깨 아래 = `hiBodyCanvas` 잔 도트. `HYB_BOY=false`면 v232처럼 전부 처음 8x14.
+- v232: 캐릭터는 처음 8x14 굵은 도트(`BODY`, `BODY_B1`, `BODY_B2` 행 + `drawHair`, `clothPix`). `HI_BOY=false`라서 `sprite()`가 16x28로 바꾸지 않고, `hiBody()`(미리보기용)도 8x14 + 주먹 든 자세로 그림. 16x28 반 픽셀 캐릭터 `hiBodyCanvas`(v204~v231, v219 터프한 얼굴)는 `HI_BOY=true`로 되돌릴 수 있게 남겨 둠. v230 10x18 굵은 도트 캐릭터는 v230 커밋에만 있음. 상의 6(gi, hood, tank, mtm, varsity, rider), 하의 5(gi, skinny, baggy, shorts, dshorts), 헤어 8(d, bald, bob, long, backcut, punk, dread, saiyan). `sprite()`가 BODY 계열 행을 받으면 자동으로 이걸로 그림.
 - 필살기 자세(CROUCH/RISE), 착지, 옷 조각, 잔상도 모두 같은 8x14 굵은 도트.
 - 스킨 데이터: `SKINS`, `HAIR_COLS`, `skins` (localStorage `punchtower.skins`), 색 구매 `skins.cGot` / `skins.hcGot`.
 
@@ -104,7 +105,7 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 
 ---
 
-## 6. 최근 변경 (v190 → v232)
+## 6. 최근 변경 (v190 → v233)
 
 | 버전 | 내용 |
 |---|---|
@@ -137,6 +138,7 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 | v230 (시험, `gem-test`) | **굵은 도트 캐릭터**: 16x28 반 픽셀 캐릭터가 화면에서 혼자 촘촘해 도트 감성이 죽어서, 10x18 굵은 도트(1도트 = 게임 1픽셀) 새 캐릭터 `chunkyCanvas`/`chunkyBody`(`CHUNKY=true`, 끄면 예전 16x28). 터프한 얼굴(머리색 굵은 눈썹, 째려보는 눈, 일자 입, 턱수염), 검은 테두리, 상의 6·하의 5·머리 8 전부, 옷 탐(kind 1 바지 탐, 2 상의까지 탐). 팔은 몸 바깥(`AXL`/`AXR`), 머리띠 꼬리·빛 테두리도 새 몸에 맞춤. 미리보기 캔버스 5줄 키움(VS 카드 72x104) |
 | v231 (시험, `gem-test`) | v230 굵은 도트 캐릭터를 **되돌림**(주인: 실제로 해보니 옆으로 걷는 게 어색함). `index.html`을 v229 그대로 복구 → 캐릭터는 다시 16x28 반 픽셀 `hiBodyCanvas`. v230 코드는 커밋 기록에 남아 있음 |
 | v232 (시험, `gem-test`) | **캐릭터를 완전 처음(v203 이전) 8x14 굵은 도트로**(주인: 16x28 반 픽셀이 어색한 고해상도 게임 같음). `HI_BOY=false`: `sprite()`가 BODY 행을 예전 8x14 그대로 그리고, `hiBody()`도 미리보기에서 8x14 + 주먹 든 자세(v203 스킨샵과 같음). `HI_BOY=true`면 v204~v231 16x28 캐릭터로 돌아감 |
+| v233 (시험, `gem-test`) | **섞은 캐릭터**(`HYB_BOY=true`, `hybBody`): 얼굴·머리는 처음 8x14 굵은 도트(옛 행 0~6), 어깨 아래 몸·옷은 v204 잔 도트(`hiBodyCanvas`, y+7 아래만 잘라 그림) → 옷 무늬가 보이면서 얼굴은 도트 감성. 게임 중 팔: 소매가 상의와 같은 색이라 몸에 묻혀 안 보이던 문제 → 몸 바깥 1칸(`AXL=px-2`, `AXR=px+8`)으로 빼고 안쪽 줄에 그림자, 주먹 아랫줄 그림자 |
 
 ---
 
