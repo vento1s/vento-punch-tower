@@ -3293,7 +3293,7 @@ function drawGuard(pal,t){
    (just above the gauge, behind the fists). The real distance is squeezed into the space between there and his feet:
    close in it's drawn true, further off it eases down toward the bottom edge. Only the picture moves - the lava itself,
    TIME and the burn all use the real lavaY. */
-const LAVA_FAR=30; // px above the bottom edge where a far-away lava sits
+const LAVA_FAR=17; // px above the bottom edge where a far-away lava sits (v220: was 30 - with time to spare it only glints above the gauge)
 /* v85: the lava waits low and darkens/heats up as it closes in; once it's within SURGE_D of his feet it SURGES up ('chwak')
    to its true place with a splash. The drawn surface is a spring on 'distance below his feet', so it overshoots a little */
 const SURGE_D=26,LAVA_WARN=110,LAVA_FILL0=.55,LAVA_FILL=1.1;
@@ -3303,7 +3303,7 @@ function lavaSY(){const real=lavaY-camY;if(!(mode==='play'||mode==='count'||mode
   const fy=pl.feet-camY,d=lavaY-pl.feet,farOff=Math.max(8,H-LAVA_FAR-fy);
   /* v153 THE LAVA IS THE CLOCK: no more waiting low and surging up at the end. Its drawn surface sits between the bottom of the
      screen (TIME full) and his feet (TIME 0) in step with TIME, so it fills up steadily and touches him exactly at 0.0 */
-  const tf=clamp(timeLeft/Math.max(1,D.tMax||9),0,1),tgtOff=d<=0?0:Math.min(d,farOff*tf);
+  const tf=clamp(timeLeft/Math.max(1,D.tMax||9),0,1),tgtOff=d<=0?0:Math.min(d,farOff*Math.pow(tf,.6)); /* v220: eased - it keeps low while TIME is high, then climbs to his feet at 0 */
   if(lavaOff==null){lavaOff=tgtOff;lavaVel=0;}
   lavaSurged=tf<.25; /* the glow of a close lava */
   lavaOff+=(tgtOff-lavaOff)*(tgtOff<lavaOff?.35:.2); /* eases: up a little quicker than back down after a TIME bonus */
@@ -3877,7 +3877,7 @@ function drawBigGauge(){
   const tot=lw.reduce((a,b)=>a+b+LP*2,0)+5*(GAUGE_PER*(cw+gap)-gap);
   let x=Math.round((W-tot)/2);const cellX=[],labX=[];
   for(let g=0;g<6;g++){labX.push(x+LP);x+=lw[g]+LP*2;if(g<5)for(let k=0;k<GAUGE_PER;k++){cellX.push(x);x+=cw+(k<GAUGE_PER-1?gap:0);}}
-  R(0,H-GAUGE_ROW,W,GAUGE_ROW,'rgba(10,6,16,.86)');R(0,H-GAUGE_ROW,W,1,'#5a3a7a');R(0,H-GAUGE_ROW+1,W,1,'#0d0a08'); /* v218: two-step pixel edge on top */
+  /* v220: no strip behind the gauge - each cell and label carries its own dark pixel rim instead */
   const lvDone=Math.min(5,kingLevel),cur=kingLevel<5?Math.min(1,altStreak/kingNeed()):0;
   const filled=lvDone*GAUGE_PER+Math.floor(cur*GAUGE_PER+1e-6);                 // pass 1: LV1..LV5, warm colours
   const maxFr=kingLevel>=6?1:kingLevel===5?Math.min(1,altStreak/KL_NEED[5]):0;
@@ -3888,7 +3888,7 @@ function drawBigGauge(){
     if(i<blue)col=kingLevel>=6?(i%3===2?'#7af0ff':'#3a8aff'):'#3a8aff';
     else if(i<filled)col=KL_GCOL[lv];
     else if(i===filled&&kingLevel<5&&((gt*6)|0)%2)col='#5a4a6a';                 // the next cell blinks
-    R(sx,sy,cw,ch,col);if(col!=='#2a1d38'&&col!=='#5a4a6a')R(sx,sy,cw,1,'rgba(255,255,255,.45)');}
+    R(sx-1,sy-1,cw+2,ch+2,'#0d0a08');R(sx,sy,cw,ch,col);if(col!=='#2a1d38'&&col!=='#5a4a6a')R(sx,sy,cw,1,'rgba(255,255,255,.45)');}
   // the labels: dim outline of the text, then the lit colour rising from the bottom as their stretch fills
   kHud.lvPop=Math.max(0,(kHud.lvPop||0)-1/60);const pa=.6-kHud.lvPop;
   if(kHud.lastFill!==filled){if(kHud.lastFill!=null&&filled>kHud.lastFill)kHud.cellPop=.18;kHud.lastFill=filled;}kHud.cellPop=Math.max(0,(kHud.cellPop||0)-1/60);
@@ -3900,6 +3900,7 @@ function drawBigGauge(){
     const ty=base-LH,tx=labX[g],lcx=tx+lw[g]/2,lcy=ty+LH/2,growing=g===Math.min(4,kingLevel)&&kHud.cellPop>0;
     const sc=justNow?1+1.15*Math.exp(-pa*7)*Math.cos(pa*24):growing?1+.3*(kHud.cellPop/.18):1;   /* chewy: big, under, settle */
     ctx.save();if(sc!==1){ctx.translate(lcx,lcy);ctx.scale(sc,sc);ctx.translate(-lcx,-lcy);}
+    for(const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1],[1,1]])textTall(labs[g],tx+ox,ty+oy,'#0d0a08');
     textTall(labs[g],tx,ty,'#3b2a52');
     if(fr>0){const fh=Math.max(1,Math.round(LH*fr));ctx.save();ctx.beginPath();ctx.rect(tx-1,ty+LH-fh,lw[g]+2,fh);ctx.clip();
       textTall(labs[g],tx,ty,justNow&&pa<.08?'#ffffff':lit);ctx.restore();}
@@ -3911,10 +3912,9 @@ function drawBigGauge(){
     if(fr>=1&&g<5&&kingLevel===g+1){R(tx,base+1,lw[g],1,lit);}}   // underline the level you're on
   if(kingLevel>=6){ // MAX: 'MAXIMUM' runs along the whole strip like a scrolling sign over the blue cells
     ctx.save();ctx.beginPath();ctx.rect(0,H-GAUGE_ROW,W,GAUGE_ROW);ctx.clip();
-    ctx.globalAlpha=.55;R(0,H-GAUGE_ROW,W,GAUGE_ROW,'#0a1430');ctx.globalAlpha=1;
     const msg='MAXIMUM ',step=tw(msg,1)+6,off=((gt*24)%step+step)%step,ty=base-LH;
-    for(let x=-step+off;x<W+step;x+=step){textTall(msg,x+1,ty+1,'#0a2a6a');textTall(msg,x,ty,'#cff6ff');}
-    ctx.restore();R(0,H-GAUGE_ROW,W,1,'#7af0ff');}
+    for(let x=-step+off;x<W+step;x+=step){for(const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1],[1,1]])textTall(msg,x+ox,ty+oy,'#0d0a08');textTall(msg,x,ty,'#cff6ff');}
+    ctx.restore();}
   // glass glint: a slanted shine sweeps across the lit cells every few seconds, plus the odd twinkle
   const lit=Math.max(filled,blue);if(lit<=0)return;
   const litEnd=cellX[lit-1]+cw,PER=2.8,SW=.9,ph=gt%PER;
@@ -4126,7 +4126,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v219 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v220 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
