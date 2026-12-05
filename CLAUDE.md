@@ -1,7 +1,7 @@
 # 상남자 김주먹: 펀치펀치 타워: 개발 인수인계 (Claude용)
 
 이 파일은 새 대화에서 이 프로젝트를 이어서 개발할 때 Claude가 가장 먼저 읽는 안내서야.
-**v218 (2026-12-05, `gem-test` 시험 중 / 정식은 v216)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
+**v219 (2026-12-05, `gem-test` 시험 중 / 정식은 v216)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
 
 ---
 
@@ -54,7 +54,7 @@
 - 크레딧: `credits` (기본 10), `startGame()`이 1 차감 → `startGame0()`.
 
 ### 캐릭터·스킨
-- 고해상도 캐릭터 `hiBodyCanvas(kind,pal,arms)` / `hiBody()`: 16x28 도트. 상의 6(gi, hood, tank, mtm, varsity, rider), 하의 5(gi, skinny, baggy, shorts, dshorts), 헤어 8(d, bald, bob, long, backcut, punk, dread, saiyan). `sprite()`가 BODY 계열 행을 받으면 자동으로 이걸로 그림.
+- 고해상도 캐릭터 `hiBodyCanvas(kind,pal,arms)` / `hiBody()`: 16x28 도트. v219부터 얼굴은 가는 눈 + 턱수염(콧수염 없음) 터프한 얼굴. 상의 6(gi, hood, tank, mtm, varsity, rider), 하의 5(gi, skinny, baggy, shorts, dshorts), 헤어 8(d, bald, bob, long, backcut, punk, dread, saiyan). `sprite()`가 BODY 계열 행을 받으면 자동으로 이걸로 그림.
 - 예전 8x14 도트가 남은 곳: 필살기 자세(CROUCH/RISE), 착지 순간, 날아가는 옷 조각, 잔상.
 - 스킨 데이터: `SKINS`, `HAIR_COLS`, `skins` (localStorage `punchtower.skins`), 색 구매 `skins.cGot` / `skins.hcGot`.
 
@@ -103,7 +103,7 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 
 ---
 
-## 6. 최근 변경 (v190 → v218)
+## 6. 최근 변경 (v190 → v219)
 
 | 버전 | 내용 |
 |---|---|
@@ -122,6 +122,7 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 | v216 | 판정을 한 층 더 위(+4px)로: 때리는 천장 바로 위 다음 층을 가리지 않게. 크기·콤보는 그대로 |
 | v217 (시험, `gem-test`) | 레이아웃: 왼쪽 벽 용암 막대 → 기(SHOW TIME) 게이지(1~5, M), 오른쪽 벽 = 세로 아이템 칸(`drawInv`), 위 HUD 한 줄(`HUD_H=19`), 아래 아이템 띠 없앰(`GAUGE_ROW=0`, 주먹·카메라 18px 아래로). 정식 반영 전 |
 | v218 (시험, `gem-test`) | 기 게이지를 다시 맨 아래 가로 띠로(`GAUGE_ROW=19`, 막대 15, 글씨 2.5배 높이, 위 2겹 도트 테두리). 왼쪽 벽은 비움(용암 막대 없음). 아이템은 오른쪽 벽 세로 칸 유지. 다이너마이트는 게이지 띠 위 |
+| v219 (시험, `gem-test`) | 기 게이지 띠 한 번 더 축소(`GAUGE_ROW=15`, 막대 11, 글씨 2배 높이). 캐릭터 얼굴을 터프하게: 가는 눈(반짝임 없음), 굵은 일자 눈썹, 볼터치 없음, 일자 입, 콧수염 없는 턱수염(구레나룻~턱, 머리색) |
 
 ---
 

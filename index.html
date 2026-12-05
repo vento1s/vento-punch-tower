@@ -2491,7 +2491,7 @@ function update(dt){
     if(Math.random()<dt*3){const fx=WALL+10+Math.random()*(IN-20),fy=ROOF-60-Math.random()*90;const col=['#ffd04a','#ffffff','#ff8a1a'][(Math.random()*3)|0];
       for(let i=0;i<26;i++){const a=i/26*Math.PI*2;parts.push({x:fx,y:fy,vx:Math.cos(a)*60,vy:Math.sin(a)*60,life:.9,col,s:1,g:40});}if(AC)noise(AC.currentTime,.3,1800,.7,.25,'lowpass',300);}
     if(endT>1.8&&!endShown){endShown=true;showClear();}}
-  const target=(mode==='dead'?Math.min(pl.feet,lavaY):pl.feet)-(mode==='clear'?150:177)-HX;
+  const target=(mode==='dead'?Math.min(pl.feet,lavaY):pl.feet)-(mode==='clear'?150:181)-HX;
   camY+=(target-camY)*Math.min(1,dt*(mode==='super'?16:kingT>0?26:9));
 }
 
@@ -2986,10 +2986,13 @@ function hiBodyCanvas(kind,pal,arms){const flat=pal.s===pal.r&&pal.s===pal.g,O=p
   for(let y=7;y<=10;y++)set(13,y,'S');set(12,11,'S');set(11,12,'S');
   set(1,8,'s');set(1,9,'s');set(14,8,'S');set(14,9,'S'); /* ears */
   row(13,6,9,'S'); /* neck */
-  for(const ex of [4,10]){set(ex,8,'w');set(ex+1,8,'e');set(ex,9,'e');set(ex+1,9,'e');set(ex,10,'e');set(ex+1,10,'e');} /* eyes, a sparkle top-left */
-  set(4,7,'e');set(5,7,'e');set(10,7,'e');set(11,7,'e'); /* brows */
-  set(3,11,'p');set(12,11,'p');set(2,10,'p');set(13,10,'p'); /* cheeks */
-  set(7,11,'m');set(8,11,'m');set(6,10,'m');set(9,10,'m'); /* smile */
+  /* v219: a tougher face (still friendly): small steady eyes, no sparkle, no rosy cheeks, thick flat brows, a straight mouth */
+  for(const ex of [4,10]){set(ex,9,'e');set(ex+1,9,'e');} /* narrow eyes: one dark row */
+  row(7,3,5,'e');row(7,10,12,'e'); /* brows: thick and flat, a skin row between them and the eyes */
+  set(7,11,'m');set(8,11,'m'); /* straight mouth */
+  /* v219: a full chinstrap beard - sideburns, jaw and chin, no moustache */
+  for(let y=8;y<=10;y++){set(2,y,'h');set(13,y,'D');}set(3,10,'h');set(12,10,'D');
+  row(11,3,5,'h');row(11,10,12,'D');row(12,4,7,'h');row(12,8,11,'D');row(13,5,7,'h');row(13,8,10,'D');set(6,14,'h');set(7,14,'h');set(8,14,'D');set(9,14,'D');
   /* --- hair on top --- */
   const cap=()=>{row(0,5,10,'h');row(1,3,12,'h');row(2,2,13,'h');row(3,2,13,'h');set(5,1,'H');set(6,1,'H');set(7,1,'H');set(4,2,'H');set(13,2,'D');set(13,3,'D');};
   if(hs==='d'||hs==='bob'||hs==='long'||hs==='dread'){cap();set(2,6,'h');set(13,6,'D');if(hs==='bob'||hs==='long'){row(0,4,11,'h');set(1,2,'h');set(14,2,'D');set(1,3,'h');set(14,3,'D');}
@@ -3861,13 +3864,13 @@ function drawKingAura(){
 // KING slot, one row: "LV n" on the left, 10 tall cells filling left to right toward the next level on the right
 // BIG KING GAUGE along the bottom edge: LV1..LV5 stack up in ONE row (nothing resets on level-up), 9 cells per level,
 // cells rising from 2px on the left to 9px on the right. LV5 -> MAX paints the same cells blue, left to right.
-const GAUGE_ROW=19,GAUGE_PER=6,KL_GCOL=['#ff5a1a','#ff8a1a','#ffb000','#ffd400','#fff06a'];
-const textTall=(t,x,y,col,sy)=>{ctx.save();ctx.translate(x,y);ctx.scale(1,sy||2.5);text(t,0,0,1,col,'l',false);ctx.restore();};
+const GAUGE_ROW=15,GAUGE_PER=6,KL_GCOL=['#ff5a1a','#ff8a1a','#ffb000','#ffd400','#fff06a'];
+const textTall=(t,x,y,col,sy)=>{ctx.save();ctx.translate(x,y);ctx.scale(1,sy||2);text(t,0,0,1,col,'l',false);ctx.restore();};
 function drawBigGauge(){
   if(!(mode==='play'||mode==='super'||mode==='count'))return;
   // one strip along the bottom edge: [LV1]▮▮▮▮▮▮[2]▮▮▮▮▮▮[3]…[5]▮▮▮▮▮▮[MAX]. Each level label sits in the
   // strip itself and fills up from the bottom in its level's colour as that stretch of cells fills.
-  const n=GAUGE_PER*5,cw=2,gap=1,base=H-3,h0=3,h1=15,LP=1,LH=12.5; /* v218: the gauge is the star of the bottom edge again (labels 2.5x tall = whole pixels at SS=2) */ // 1.6x taller strip; labels in tall 1x2 pixels
+  const n=GAUGE_PER*5,cw=2,gap=1,base=H-2,h0=2,h1=11,LP=1,LH=10; /* v218: the gauge is the star of the bottom edge again (labels 2.5x tall = whole pixels at SS=2) */ // 1.6x taller strip; labels in tall 1x2 pixels
   if(!skillOn('king')){R(0,H-GAUGE_ROW,W,GAUGE_ROW,'rgba(10,6,16,.78)'); /* SHOW TIME still locked: a dim teaser instead of the gauge */
     const t='SHOW TIME 20F';textTall(t,Math.round((W-tw(t,1))/2),H-3-LH,'#5a4a6a');return;}
   const labs=['LV1','2','3','4','5','MAX'],lw=labs.map(t=>tw(t,1));
@@ -4045,7 +4048,7 @@ function drawStrip(){
   }
 }
 function render(){
-  if(kingT>0&&mode==='play'&&pl.feet-camY<161+HX)camY=pl.feet-161-HX; /* v108: a SHOW TIME climb is too fast to chase (and hit-stops pause the camera): never let him leave the top */
+  if(kingT>0&&mode==='play'&&pl.feet-camY<165+HX)camY=pl.feet-165-HX; /* v108: a SHOW TIME climb is too fast to chase (and hit-stops pause the camera): never let him leave the top */
   const sh=(RM?Math.min(shake,1):shake)*SHAKE_MUL[shakeLv];
   const ox=Math.round((Math.random()-.5)*sh*2),oy=Math.round((Math.random()-.5)*sh*2);
   const z=zoneAtY(camY+H/2);
@@ -4123,7 +4126,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v218 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v219 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
