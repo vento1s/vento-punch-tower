@@ -4126,7 +4126,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v222 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v223 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -5643,26 +5643,33 @@ function playStory2(done){
 function launchCard(){
   const TESTHOST=/git-gem-test/.test(location.hostname);
   if(!((PHONE&&appMode())||TESTHOST)||RM)return; /* only when started from the home-screen icon (v221: and always on the test address, to check it) */
+  /* v223: one round window. It opens as the same big icon Android's own launch screen shows (same size, same crop, same spot),
+     the name fades in under it, then the window itself grows - still round - out to the screen edges, uncovering the
+     full-screen scene behind the icon (art/launch.png, lined up cell for cell, so the boxer and the fire never move) */
   const el=document.createElement('div');el.id='launch';
-  /* v163: the same big icon Android's own launch screen shows (same size, same crop, same spot at the middle of the screen),
-     so nothing shrinks when the page takes over - only the name fades in under it */
-  el.innerHTML='<img class="lfull" src="/art/launch.png?v=221" alt=""><div class="li"><img src="/icons/maskable-512.png?v=96" alt=""></div><canvas aria-hidden="true"></canvas>';
-  Object.assign(el.style,{position:'fixed',inset:'0',zIndex:'99',background:'#000',transition:'opacity .35s'});
-  const vw=innerWidth/100,sz=Math.round(61.1*vw),dh=Math.max(0,(screen.height||innerHeight)-innerHeight),
-    cy=Math.max(sz/2+8,Math.min(innerHeight-sz/2-60,(dh?(screen.height/2-dh*.44):innerHeight/2))); /* the screen's middle, not the page's (the status bar sits above the page) */
-  const li=el.querySelector('.li');Object.assign(li.style,{position:'absolute',left:'50%',top:cy+'px',width:sz+'px',height:sz+'px',transform:'translate(-50%,-50%)',overflow:'hidden'});li.style.setProperty('border-radius','34%','important'); /* v221: the one round thing - it has to match Android's own launch icon (the global square-corner rule made it square since v212) */
-  /* v221: the icon's scene carried out to the screen edges, one art cell = one icon cell, lined up on the icon - it dissolves in over the round icon */
-  const cell=sz/34.4,lf=el.querySelector('.lfull');Object.assign(lf.style,{position:'absolute',width:Math.round(95*cell)+'px',height:Math.round(200*cell)+'px',
-    left:Math.round(innerWidth/2-48*cell)+'px',top:Math.round(cy-104*cell)+'px',imageRendering:'pixelated',opacity:'0',transition:'opacity .55s linear'});
-  const im=el.querySelector('.li img');Object.assign(im.style,{position:'absolute',width:(100/.86)+'%',height:(100/.86)+'%',left:(-50*(1/.86-1))+'%',top:(-50*(1/.86-1))+'%',imageRendering:'pixelated'}); /* Android shows the middle 86% of the maskable icon */
-  const cvv=el.querySelector('canvas');Object.assign(cvv.style,{position:'absolute',left:'50%',top:(cy+sz/2+Math.round(5*vw))+'px',transform:'translateX(-50%)',width:Math.min(64*vw,320)+'px',imageRendering:'pixelated',opacity:'0',transition:'opacity .3s'});
+  el.innerHTML='<div class="lw"><img class="lfull" src="/art/launch.png?v=221" alt=""><img class="lic" src="/icons/maskable-512.png?v=96" alt=""></div><canvas aria-hidden="true"></canvas>';
+  Object.assign(el.style,{position:'fixed',inset:'0',zIndex:'99',background:'#000',transition:'opacity .5s ease'});
+  const VW=innerWidth,VH=innerHeight,vw=VW/100,sz=Math.round(61.1*vw),dh=Math.max(0,(screen.height||VH)-VH),
+    cy=Math.max(sz/2+8,Math.min(VH-sz/2-60,(dh?(screen.height/2-dh*.44):VH/2))); /* the screen's middle, not the page's (the status bar sits above the page) */
+  const cell=sz/34.4,lw=el.querySelector('.lw'),lf=el.querySelector('.lfull'),ic=el.querySelector('.lic'),big=sz/.86; /* Android shows the middle 86% of the maskable icon */
+  Object.assign(lw.style,{position:'absolute',inset:'0',overflow:'hidden'});
+  Object.assign(lf.style,{position:'absolute',width:Math.round(95*cell)+'px',height:Math.round(200*cell)+'px',left:Math.round(VW/2-48*cell)+'px',top:Math.round(cy-104*cell)+'px',imageRendering:'pixelated'});
+  Object.assign(ic.style,{position:'absolute',width:big+'px',height:big+'px',left:(VW/2-big/2)+'px',top:(cy-big/2)+'px',imageRendering:'pixelated',transition:'opacity .45s ease'});
+  const T=Math.round(cy-sz/2),S=Math.round((VW-sz)/2),B=Math.round(VH-(cy+sz/2)),r=Math.round(sz*.34);
+  lw.style.clipPath=`inset(${T}px ${S}px ${B}px ${S}px round ${r}px)`; /* the icon's rounded square */
+  const cvv=el.querySelector('canvas');Object.assign(cvv.style,{position:'absolute',left:'50%',top:(cy+sz/2+Math.round(5*vw))+'px',transform:'translateX(-50%)',width:Math.min(64*vw,320)+'px',imageRendering:'pixelated',opacity:'0',transition:'opacity .35s ease'});
   document.body.appendChild(el);
   const draw=()=>{const src=pixWordKR('상남자 김주먹',{ink:'#0d0a08',e2:'#6e2a00',e1:'#c24e00',hi:'#fff3a0',face:'#ffd400',lo:'#ffb000'});
     cvv.width=src.width;cvv.height=src.height;cvv.getContext('2d').drawImage(src,0,0);requestAnimationFrame(()=>{cvv.style.opacity='1';});};
   (document.fonts&&document.fonts.load?document.fonts.load('11px "PunchTowerKR"'):Promise.resolve()).catch(()=>{}).then(draw);
-  const bye=()=>{if(!el.isConnected)return;el.style.opacity='0';setTimeout(()=>el.remove(),380);};
-  li.style.transition='opacity .55s linear';const dis=()=>{if(!el.isConnected)return;lf.style.opacity='1';li.style.opacity='0';};if(lf.complete)setTimeout(dis,420);else lf.onload=()=>setTimeout(dis,420);
-  el.addEventListener('pointerdown',e=>{e.stopPropagation();bye();});setTimeout(bye,2100);}
+  let gone=false;const bye=()=>{if(gone||!el.isConnected)return;gone=true;el.style.opacity='0';setTimeout(()=>el.remove(),520);};
+  const grow=()=>{if(gone||!el.isConnected)return; /* the round window opens up to the whole screen; the icon's own picture melts into the scene as it goes */
+    lw.style.transition='clip-path .9s cubic-bezier(.6,0,.3,1),-webkit-clip-path .9s cubic-bezier(.6,0,.3,1)';
+    requestAnimationFrame(()=>{lw.style.clipPath=`inset(0px 0px 0px 0px round 0px)`;ic.style.opacity='0';});
+    setTimeout(bye,1700);};
+  let t0=performance.now();const go=()=>setTimeout(grow,Math.max(0,750-(performance.now()-t0)));
+  if(lf.complete&&lf.naturalWidth)go();else{lf.onload=go;lf.onerror=()=>setTimeout(bye,900);}
+  el.addEventListener('pointerdown',e=>{e.stopPropagation();bye();});setTimeout(bye,4000);} /* a safety net */
 /* v100 DIAG: open the page with #diag to see the real screen numbers (for fitting long Android phones) */
 if(location.hash==='#diag'||/git-preview/.test(location.hostname)){ /* always on the test address, never on the real site */const d=document.createElement('pre');d.id='diag';
   Object.assign(d.style,{position:'fixed',left:'4px',top:'40%',zIndex:'999',margin:'0',padding:'6px 8px',background:'rgba(0,0,0,.85)',color:'#7f7',font:'12px/1.35 monospace',border:'1px solid #7f7',pointerEvents:'none',whiteSpace:'pre'});
