@@ -4126,7 +4126,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v226 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v227 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -5677,7 +5677,7 @@ function launchCard(){
   const cell=sz/34.4,lw=el.querySelector('.lw'),lf=el.querySelector('.lfull'),ic=el.querySelector('.lic'),big=sz/.86; /* Android shows the middle 86% of the maskable icon */
   Object.assign(lw.style,{position:'absolute',inset:'0',overflow:'hidden'});
   Object.assign(lf.style,{position:'absolute',opacity:'0',width:Math.round(96*cell)+'px',height:Math.round(200*cell)+'px',left:Math.round(VW/2-48*cell)+'px',top:Math.round(cy-104*cell)+'px',imageRendering:'pixelated'});
-  Object.assign(ic.style,{position:'absolute',width:big+'px',height:big+'px',left:(VW/2-big/2)+'px',top:(cy-big/2)+'px',imageRendering:'pixelated',transition:'opacity .45s ease'});
+  Object.assign(ic.style,{position:'absolute',width:big+'px',height:big+'px',left:(VW/2-big/2)+'px',top:(cy-big/2)+'px',imageRendering:'pixelated',transition:'opacity .28s linear'});
   const T=cy-sz/2,S=(VW-sz)/2,B=VH-(cy+sz/2),r=sz*.34; /* v224: exact (unrounded) edges, the same ones the icon image uses */
   lw.style.clipPath=`inset(${T}px ${S}px ${B}px ${S}px round ${r}px)`; /* the icon's rounded square */
   const cvv=el.querySelector('canvas');Object.assign(cvv.style,{position:'absolute',left:'50%',top:(cy+sz/2+Math.round(5*vw))+'px',transform:'translateX(-50%)',width:Math.min(64*vw,320)+'px',imageRendering:'pixelated',opacity:'0',transition:'opacity .35s ease'});
@@ -5687,10 +5687,12 @@ function launchCard(){
   (document.fonts&&document.fonts.load?document.fonts.load('11px "PunchTowerKR"'):Promise.resolve()).catch(()=>{}).then(draw);
   let gone=false;const bye=()=>{if(gone||!el.isConnected)return;gone=true;el.style.opacity='0';setTimeout(()=>el.remove(),520);};
   const grow=()=>{if(gone||!el.isConnected)return; /* the round window opens up to the whole screen; the icon's own picture melts into the scene as it goes */
-    lw.style.transition='clip-path .9s cubic-bezier(.6,0,.3,1),-webkit-clip-path .9s cubic-bezier(.6,0,.3,1)';
+    /* v227: the icon's own picture melts into the scene first (inside the round window, 0.28s), and only then does the window open -
+       melting while it grew left the icon's stone wall standing as a stripe on the right */
+    lw.style.transition='clip-path .9s cubic-bezier(.6,0,.3,1) .22s,-webkit-clip-path .9s cubic-bezier(.6,0,.3,1) .22s';
     lf.style.opacity='1'; /* v224: the scene only comes in now - waiting behind the icon it showed as a thin line at its edge */
     requestAnimationFrame(()=>{lw.style.clipPath=`inset(0px 0px 0px 0px round 0px)`;ic.style.opacity='0';});launchWhoosh();
-    setTimeout(bye,1700);};
+    setTimeout(bye,1900);};
   let t0=performance.now();const go=()=>setTimeout(grow,Math.max(0,750-(performance.now()-t0)));
   if(lf.complete&&lf.naturalWidth)go();else{lf.onload=go;lf.onerror=()=>setTimeout(bye,900);}
   el.addEventListener('pointerdown',e=>{e.stopPropagation();bye();});setTimeout(bye,4000);} /* a safety net */
