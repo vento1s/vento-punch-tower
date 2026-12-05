@@ -4126,7 +4126,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v227 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v228 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -5668,31 +5668,38 @@ function launchCard(){
   if(!((PHONE&&appMode())||TESTHOST)||RM)return; /* only when started from the home-screen icon (v221: and always on the test address, to check it) */
   /* v223: one round window. It opens as the same big icon Android's own launch screen shows (same size, same crop, same spot),
      the name fades in under it, then the window itself grows - still round - out to the screen edges, uncovering the
-     full-screen scene behind the icon (art/launch.png, lined up cell for cell, so the boxer and the fire never move) */
+     full-screen scene behind the icon (art/launch.png, lined up cell for cell, so the boxer and the fire never move).
+     v228: the window is a plain box with rounded corners and overflow hidden, resized frame by frame - not a clip-path
+     (on the Galaxy the clip-path left a stripe of the icon standing outside its right edge) - and every size comes from the
+     launch layer's own measured box, not innerWidth */
   const el=document.createElement('div');el.id='launch';
-  el.innerHTML='<div class="lw"><img class="lfull" src="/art/launch.png?v=224" alt=""><img class="lic" src="/icons/maskable-512.png?v=96" alt=""></div><canvas aria-hidden="true"></canvas>';
-  Object.assign(el.style,{position:'fixed',inset:'0',zIndex:'99',background:'#000',transition:'opacity .5s ease'});
-  const VW=innerWidth,VH=innerHeight,vw=VW/100,sz=Math.round(61.1*vw),dh=Math.max(0,(screen.height||VH)-VH),
-    cy=Math.max(sz/2+8,Math.min(VH-sz/2-60,(dh?(screen.height/2-dh*.44):VH/2))); /* the screen's middle, not the page's (the status bar sits above the page) */
-  const cell=sz/34.4,lw=el.querySelector('.lw'),lf=el.querySelector('.lfull'),ic=el.querySelector('.lic'),big=sz/.86; /* Android shows the middle 86% of the maskable icon */
-  Object.assign(lw.style,{position:'absolute',inset:'0',overflow:'hidden'});
-  Object.assign(lf.style,{position:'absolute',opacity:'0',width:Math.round(96*cell)+'px',height:Math.round(200*cell)+'px',left:Math.round(VW/2-48*cell)+'px',top:Math.round(cy-104*cell)+'px',imageRendering:'pixelated'});
-  Object.assign(ic.style,{position:'absolute',width:big+'px',height:big+'px',left:(VW/2-big/2)+'px',top:(cy-big/2)+'px',imageRendering:'pixelated',transition:'opacity .28s linear'});
-  const T=cy-sz/2,S=(VW-sz)/2,B=VH-(cy+sz/2),r=sz*.34; /* v224: exact (unrounded) edges, the same ones the icon image uses */
-  lw.style.clipPath=`inset(${T}px ${S}px ${B}px ${S}px round ${r}px)`; /* the icon's rounded square */
-  const cvv=el.querySelector('canvas');Object.assign(cvv.style,{position:'absolute',left:'50%',top:(cy+sz/2+Math.round(5*vw))+'px',transform:'translateX(-50%)',width:Math.min(64*vw,320)+'px',imageRendering:'pixelated',opacity:'0',transition:'opacity .35s ease'});
+  el.innerHTML='<div class="lw"><div class="lin"><img class="lfull" src="/art/launch.png?v=224" alt=""><img class="lic" src="/icons/maskable-512.png?v=96" alt=""></div></div><canvas aria-hidden="true"></canvas>';
+  Object.assign(el.style,{position:'fixed',left:'0',top:'0',right:'0',bottom:'0',zIndex:'99',background:'#000',transition:'opacity .5s ease',overflow:'hidden'});
   document.body.appendChild(el);
+  const bx=el.getBoundingClientRect(),VW=bx.width||innerWidth,VH=bx.height||innerHeight,vw=VW/100,sz=Math.round(61.1*vw),dh=Math.max(0,(screen.height||VH)-VH),
+    cy=Math.round(Math.max(sz/2+8,Math.min(VH-sz/2-60,(dh?(screen.height/2-dh*.44):VH/2)))); /* the screen's middle, not the page's (the status bar sits above the page) */
+  const cell=sz/34.4,lw=el.querySelector('.lw'),lin=el.querySelector('.lin'),lf=el.querySelector('.lfull'),ic=el.querySelector('.lic'),big=Math.round(sz/.86); /* Android shows the middle 86% of the maskable icon */
+  const X0=Math.round((VW-sz)/2),Y0=cy-sz/2,R0=Math.round(sz*.34);
+  Object.assign(lw.style,{position:'absolute',overflow:'hidden'});
+  Object.assign(lin.style,{position:'absolute',width:VW+'px',height:VH+'px'});
+  Object.assign(lf.style,{position:'absolute',opacity:'0',width:Math.round(96*cell)+'px',height:Math.round(200*cell)+'px',left:Math.round(X0+sz/2-48*cell)+'px',top:Math.round(cy-104*cell)+'px',imageRendering:'pixelated'});
+  Object.assign(ic.style,{position:'absolute',width:big+'px',height:big+'px',left:Math.round(X0+sz/2-big/2)+'px',top:Math.round(cy-big/2)+'px',imageRendering:'pixelated',transition:'opacity .28s linear'});
+  const box=e=>{const x=X0*(1-e),y=Y0*(1-e),w=sz+(VW-sz)*e,h=sz+(VH-sz)*e;
+    Object.assign(lw.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});lw.style.setProperty('border-radius',(R0*(1-e))+'px','important');
+    lin.style.left=(-x)+'px';lin.style.top=(-y)+'px';}; /* the window moves, the picture inside stays put on the screen */
+  box(0); /* the icon's rounded square (the one round thing in the game - it has to match Android's own launch icon) */
+  const cvv=el.querySelector('canvas');Object.assign(cvv.style,{position:'absolute',left:'50%',top:(cy+sz/2+Math.round(5*vw))+'px',transform:'translateX(-50%)',width:Math.min(64*vw,320)+'px',imageRendering:'pixelated',opacity:'0',transition:'opacity .35s ease'});
   const draw=()=>{const src=pixWordKR('상남자 김주먹',{ink:'#0d0a08',e2:'#6e2a00',e1:'#c24e00',hi:'#fff3a0',face:'#ffd400',lo:'#ffb000'});
     cvv.width=src.width;cvv.height=src.height;cvv.getContext('2d').drawImage(src,0,0);requestAnimationFrame(()=>{cvv.style.opacity='1';});};
   (document.fonts&&document.fonts.load?document.fonts.load('11px "PunchTowerKR"'):Promise.resolve()).catch(()=>{}).then(draw);
   let gone=false;const bye=()=>{if(gone||!el.isConnected)return;gone=true;el.style.opacity='0';setTimeout(()=>el.remove(),520);};
-  const grow=()=>{if(gone||!el.isConnected)return; /* the round window opens up to the whole screen; the icon's own picture melts into the scene as it goes */
-    /* v227: the icon's own picture melts into the scene first (inside the round window, 0.28s), and only then does the window open -
-       melting while it grew left the icon's stone wall standing as a stripe on the right */
-    lw.style.transition='clip-path .9s cubic-bezier(.6,0,.3,1) .22s,-webkit-clip-path .9s cubic-bezier(.6,0,.3,1) .22s';
-    lf.style.opacity='1'; /* v224: the scene only comes in now - waiting behind the icon it showed as a thin line at its edge */
-    requestAnimationFrame(()=>{lw.style.clipPath=`inset(0px 0px 0px 0px round 0px)`;ic.style.opacity='0';});launchWhoosh();
-    setTimeout(bye,1900);};
+  const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  const grow=()=>{if(gone||!el.isConnected)return;
+    /* v227: the icon's own picture melts into the scene first, inside the round window; then the window opens */
+    lf.style.opacity='1';ic.style.opacity='0';launchWhoosh();
+    const t0=performance.now()+220,DUR=900;
+    const step=()=>{if(!el.isConnected)return;const t=Math.min(1,Math.max(0,(performance.now()-t0)/DUR));box(ease(t));if(t<1)requestAnimationFrame(step);else box(1);};
+    requestAnimationFrame(step);setTimeout(bye,1900);};
   let t0=performance.now();const go=()=>setTimeout(grow,Math.max(0,750-(performance.now()-t0)));
   if(lf.complete&&lf.naturalWidth)go();else{lf.onload=go;lf.onerror=()=>setTimeout(bye,900);}
   el.addEventListener('pointerdown',e=>{e.stopPropagation();bye();});setTimeout(bye,4000);} /* a safety net */
