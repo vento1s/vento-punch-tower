@@ -4126,7 +4126,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v225 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v226 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -5643,20 +5643,25 @@ function playStory2(done){
 /* v224 '화르륵' (v225: a burning campfire): fire sound as the launch window opens up. Browsers only allow sound before the first touch for an
    app added to the home screen (Chrome on Android), so this tries and stays silent when it is not allowed */
 function launchWhoosh(){if(!soundOn)return;try{initAudio();}catch(e){}if(!AC)return;
-  /* v225: a burning fire, like a campfire clip the owner picked: a deep low roar with crackles popping on top (~9 a second).
-     It flares up as the window opens, burns on while the scene shows, and dies down as the screen fades */
-  const play=()=>{if(AC.state!=='running')return;const t=AC.currentTime+.02,D=2.3;
-    const roar=(type,f0,q,peak,mid)=>{const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();
-      s.buffer=nbuf;s.loop=true;f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0*.7,t);f.frequency.exponentialRampToValueAtTime(f0*1.6,t+.25);f.frequency.exponentialRampToValueAtTime(f0,t+.9);
-      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+.22);g.gain.linearRampToValueAtTime(mid,t+.8);g.gain.setValueAtTime(mid,t+D-.7);g.gain.exponentialRampToValueAtTime(.0008,t+D);
-      s.connect(f);f.connect(g);g.connect(master);s.start(t,Math.random()*.5);s.stop(t+D+.05);return g;};
-    roar('lowpass',150,.5,1.6,1.05); /* the deep body of the fire */
-    const mid=roar('bandpass',380,.8,.12,.06); /* the breath on top of it, flickering */
-    const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=7;lg.gain.value=.03;lfo.connect(lg);lg.connect(mid.gain);lfo.start(t);lfo.stop(t+D);
-    tone(t,.5,80,40,'sine',.25); /* the low 'whump' as it catches */
-    let ct=t+.03;while(ct<t+D-.15){const k=1-(ct-t)/D,big=Math.random()<.18; /* crackles: mostly small ticks, now and then a pop */
-      noise(ct,big?.05:.012+Math.random()*.02,big?600+Math.random()*500:1100+Math.random()*1800,big?1.2:2.2,(big?.38:.07+Math.random()*.13)*(.55+.45*k),'bandpass');
-      ct+=.03+Math.random()*.19;}};
+  /* v226: a burning fire, written sample by sample into one fresh buffer - nothing loops and nothing wobbles on a beat
+     (v225 looped a 1s noise and fluttered it 7 times a second: it sounded like a tumble dryer).
+     A soft brown-noise roar that drifts at random, a faint hiss, and crackles that come in little clusters with now and then a pop */
+  const play=()=>{if(AC.state!=='running')return;const SR=AC.sampleRate,D=2.3,n=Math.floor(SR*D),buf=AC.createBuffer(1,n,SR),x=buf.getChannelData(0);
+    const env=t=>t<.18?Math.pow(t/.18,1.5):t>D-.7?Math.max(0,(D-t)/.7):1-.25*Math.min(1,(t-.18)/.6); /* flares as it catches, settles, dies down */
+    const pts=[];for(let i=0;i<=Math.ceil(D/.09)+1;i++)pts.push(.6+Math.random()*.55); /* the roar drifts at random, never on a beat */
+    let br=0,lp=0;
+    for(let i=0;i<n;i++){const t=i/SR,w=Math.random()*2-1;br=br*.996+w*.06;lp+=(br-lp)*.08;
+      const u=t/.09,k=Math.floor(u),fr=u-k,sm=fr*fr*(3-2*fr),drift=pts[k]+(pts[k+1]-pts[k])*sm;
+      x[i]=(lp*.9*drift+w*.03)*env(t);}
+    const crack=(t0,amp,tauMs,ring)=>{const i0=Math.floor(t0*SR),tau=SR*tauMs/1000,L=Math.min(n-i0,Math.floor(tau*6));let ph=Math.random()*6;
+      for(let j=0;j<L;j++){const e=Math.exp(-j/tau);ph+=ring;x[i0+j]+=amp*e*((Math.random()*2-1)*.7+Math.sin(ph)*.3);}};
+    let t=.06;while(t<D-.12){const k=env(t),r=Math.random();
+      if(r<.12){crack(t,.55*k,5+Math.random()*4,.18);crack(t+.004,.25*k,2,.9);} /* a pop */
+      else{const m=1+(Math.random()<.35?1+Math.floor(Math.random()*3):0);let tt=t; /* a crackle, often a little cluster */
+        for(let c=0;c<m;c++){crack(tt,(.12+Math.random()*.28)*k,.8+Math.random()*2.2,.6+Math.random()*1.4);tt+=.006+Math.random()*.03;}}
+      t+=-Math.log(1-Math.random())/9.5;} /* about 9-10 a second, at random like a real fire */
+    let pk=0;for(let i=0;i<n;i++)pk=Math.max(pk,Math.abs(x[i]));const sc=.85/Math.max(.001,pk);for(let i=0;i<n;i++)x[i]*=sc;
+    const s=AC.createBufferSource(),g=AC.createGain();s.buffer=buf;g.gain.value=.75;s.connect(g);g.connect(master);s.start(AC.currentTime+.02);};
   if(AC.state==='running')play();else{try{const p=AC.resume();if(p&&p.then)p.then(play).catch(()=>{});}catch(e){}}}
 function launchCard(){
   const TESTHOST=/git-gem-test/.test(location.hostname);
