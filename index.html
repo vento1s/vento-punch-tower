@@ -861,7 +861,7 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
 (()=>{
 'use strict';
 const SS=2; /* v204: the game canvas is backed at 2x so the boxer can have half-pixel detail */
-const W=144,FH=36,TOP=1e9 /* endless: no roof */,WALL=14,IN=W-2*WALL,PUNCH=0.085;
+const W=144,FH=36,TOP=1e9 /* endless: no roof */,WALL=0 /* v246: no side walls - the tower floors run the full width (was 14) */,IN=W-2*WALL,PUNCH=0.085;
 const XMIN=WALL+6,XMAX=W-WALL-6;
 const cv=document.getElementById('c');cv.width=144*2;cv.height=256*2;let ctx=cv.getContext('2d');ctx.__hi=1;ctx.setTransform(2,0,0,2,0,0);ctx.imageSmoothingEnabled=false; /* v135: let - the wall and text caches draw through it into their own canvases */
 const stage=document.getElementById('stage'),wrap=document.getElementById('wrap'),ov=document.getElementById('ov');
@@ -2900,7 +2900,7 @@ function wallTile(z,x0,sy,tile,side){
     if(h(40)>.88){const cx=X+((h(41)*Wd)|0),cy=Y+12;blob(cx,cy,4,'#e0a82a','#ffe27a','#8a5a0c');P(cx-7,cy,15,1,'#c8b8e8');} // a ringed planet
   }
 }
-function drawWalls(){
+function drawWalls(){if(!WALL)return; /* v246 */
   const t0=Math.floor(camY/WT)-1,t1=Math.ceil((camY+H)/WT)+1;
   for(let tl=t0;tl<=t1;tl++){
     const wy=tl*WT,sy=wy-camY;if(wy<ROOF-WT)continue;
@@ -2922,7 +2922,7 @@ function drawSky(){
   if(mode==='clear'){const px=W/2+26,py=sy;R(px,py-34,1,34,'#d8d0e0');
     for(let i=0;i<8;i++){const w=Math.round(Math.sin(gt*8+i*.8));R(px+1+i*2,py-34+w,2,10,i%2?'#e8344a':'#ff5a6a');}}
 }
-function drawTorch(n){
+function drawTorch(n){if(!WALL)return; /* v246: no wall to hang it on */
   const y=-(n-1)*FH-24-camY;if(y<-20||y>H+10)return;
   const left=n%2===0,x=left?WALL:W-WALL-3;
   R(x,y+3,3,2,'#3a2a24');R(left?x:x+1,y+1,2,3,'#5a3a2a');
@@ -3083,10 +3083,11 @@ function drawDigItem(it,ox,oy,sn){const pu=.5+.5*Math.sin(gt*5+sn),K='#0d0a08';
   if(((gt*4+sn)|0)%5===0){R(ox+6,oy-6,1,1,'#ffffff');R(ox-7,oy+4,1,1,'#ffffff');}}
 /* v138: under the top bar - the 5 gem slots (kept between runs) and the hourglasses in hand */
 /* v152 the BELT, Diablo potion-belt style, in the top bar under the score: 4 gem slots with rounds left, then shoes, hourglasses, ointment */
-function beltSlot(x,y,w,lit){R(x,y,w,9,'#0d0a08');R(x+1,y+1,w-2,7,lit?'#2a1d38':'#160f20');R(x+1,y+1,w-2,1,lit?'#4a3a62':'#221830');}
+function beltSlot(x,y,w,lit){if(!WALL)return; /* v246: no wall behind them - just the icons float at the right edge */
+  R(x,y,w,9,'#0d0a08');R(x+1,y+1,w-2,7,lit?'#2a1d38':'#160f20');R(x+1,y+1,w-2,1,lit?'#4a3a62':'#221830');}
 function drawInv(){const K='#0d0a08';gemSlotT=Math.max(0,gemSlotT-1/60);
   const COLX=W-13,COLY=HUD_H+16,y=0,sw=12,n=GEM_SLOTS,x0=0; /* v217: a column on the right wall */
-  ctx.save();R(COLX-1,COLY-1,14,n*11+6*11+4,'rgba(10,6,16,.6)');
+  ctx.save();if(WALL)R(COLX-1,COLY-1,14,n*11+6*11+4,'rgba(10,6,16,.6)');
   for(let i=0;i<n;i++){ctx.save();ctx.translate(0,COLY+i*11);const k=GEM_ORDER[i],I=GEM_INFO[k],x=COLX,on=hasGem(k),fl=on&&k===gemGotK&&gemSlotT>0&&((gt*10)|0)%2;
     beltSlot(x,y,sw,on);if(fl)R(x,y,sw,9,'#ffffff');
     const low=on&&gems[k]/GEM_AMMO[k]<=.2,hide=low&&((gt*6)|0)%2,gx=x+3,gy=y+1;
@@ -4356,7 +4357,7 @@ function render(){
   drawInv(); /* v235: the item column is part of the wall - drawn right after it, so grades, pops and hints in the tower go over it */
   const nLo=Math.max(1,Math.floor(-(camY+H)/FH)-1),nHi=Math.ceil(-camY/FH)+2;ensureSlabs(nHi+1);
   for(let n=nLo;n<=nHi;n++){
-    const y=-n*FH-camY;if(y>-10&&y<H)text(String(n),WALL-2,y-8,1,zoneOfLevel(n).wallL,'r',false);}
+    const y=-n*FH-camY;if(WALL&&y>-10&&y<H)text(String(n),WALL-2,y-8,1,zoneOfLevel(n).wallL,'r',false);}
   for(let n=nLo;n<=nHi+1;n++){const y=-(n-1)*FH-camY;if(y>-30&&y<H+40&&n%3===1&&n<=SURF)drawTorch(n);}
   const gy=-camY;if(gy<H){const z0=ZONES[0];R(WALL,gy,IN,H,z0.wallD);for(let x=0;x<IN;x+=6)R(WALL+x,gy,5,1,z0.wall);drawGroundCrack(gy);}
   for(let n=nLo;n<=nHi;n++){const y=-n*FH-camY;if(y>-16&&y<H+28)drawSlab(slabs[n]);}
@@ -4373,6 +4374,9 @@ function render(){
   drawLv6Blaze();
   drawKingAura(); // the KING level as an aura: in front of the floors, behind the boxer
   drawOrbs();drawBox();
+  if(!WALL){const nLo=Math.max(1,Math.floor(-(camY+H)/FH)-1),nHi=Math.ceil(-camY/FH)+2; /* v246: the floor number sits inside its own block, at the left end */
+    for(let n=nLo;n<=nHi;n++){const sl=slabs[n];if(!sl||sl.broken)continue;const y=Math.round(-n*FH-camY);if(y<-10||y>H)continue;
+      ctx.globalAlpha=.55;text(String(n),3,y+3,1,'#ffffff','l','#0d0a08');ctx.globalAlpha=1;}}
   drawPlayer();drawRocketFX();drawDrillFX();drawBuffs();drawBattle();
   for(const c of cloth){ctx.globalAlpha=Math.min(1,c.life*2);sprite(c.rows,Math.round(c.x)-4,Math.round(c.y-camY),skinPal(CLOTH_PAL,'cloth'),((c.life*12)|0)%2===1);}ctx.globalAlpha=1; /* tumbling clothes */
   drawShield();
@@ -4425,7 +4429,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v245 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v246 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
