@@ -3936,12 +3936,18 @@ function kiAura(sd,x0,y0,ch){const SP=fistSP(sd),w=SP[0].length,h=SP.length,M=8;
     if(k<.3){P[o]=230;P[o+1]=253;P[o+2]=255;}else if(k<.65){P[o]=122;P[o+1]=240;P[o+2]=255;}else{P[o]=42;P[o+1]=154;P[o+2]=216;}P[o+3]=a*255;}
   K.g.putImageData(K.img,0,0);ctx.drawImage(K.cv,x0-M,y0-M);}
 const SPR_CACHE=new Map();
+/* v247: Android Chrome can wipe small offscreen canvases (low memory, leaving the app, a GPU reset) without a word - the cached fists
+   then draw as nothing while everything painted straight onto the screen still shows. Rebuild them every few seconds, whenever the
+   app comes back, and when the screen canvas reports it was restored. Rebuilding is a few hundred tiny rects - nothing. */
+let sprFlushT=0;const sprFlush=()=>{SPR_CACHE.clear();sprFlushT=0;};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sprFlush();});cv.addEventListener('contextrestored',sprFlush);
 const _glMix=new Map();function gloveMix(pal,gs){let m=_glMix.get(pal);if(!m){m=new Map();_glMix.set(pal,m);}let o=m.get(gs);if(!o){o={...pal,...gs,w:'#f4efe8',G:'#c4bccd',k:pal.k};m.set(gs,o);}return o;}
 function sprCanvas(SP,pal,solid){let m=SPR_CACHE.get(SP);if(!m){m=new Map();SPR_CACHE.set(SP,m);}const key=solid||pal;let c=m.get(key);if(c)return c;
   const w=SP[0].length,h=SP.length;c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
   for(let r=0;r<h;r++){const row=SP[r];for(let q=0;q<w;q++){const ch=row[q];if(ch==='.')continue;g.fillStyle=solid||pal[ch];g.fillRect(q,r,1,1);}}
   m.set(key,c);return c;}
 function drawClassicFists(){
+  sprFlushT+=1/60;if(sprFlushT>6)sprFlush();
   // which side (if any) is walking: then the other button becomes a dash shoe pointing that way
   let walkSide=-1;for(const h of holds.values())if(!h.used&&!h.drag&&h.t>=HOLD_T&&(mode==='play'||mode==='tut'))walkSide=h.side;
   const sc=1;
@@ -4429,7 +4435,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v246 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v247 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
