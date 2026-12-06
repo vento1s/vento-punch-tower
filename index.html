@@ -1892,9 +1892,23 @@ const DR_UP=new Image(),DR_SPIN=new Image();DR_UP.src='/art/drill_up.png?v=242';
 const DRILL_PAL={K:'#0d0a08',W:'#eceef6',g:'#a8acba',G:'#6e6c7a',Y:'#ffc828',L:'#ffec8c',O:'#d6820c',D:'#464452'};
 const DRILL_MINI=['...K...','..KWK..','..KWK..','.KKKKK.','.KYYOK.','.KKKKK.','.KYYOK.','.KYYOK.','KKKKKKK','KDgggDK','KKKKKKK'];
 const DR_TOSS=.5,DR_CATCH=.16;
+/* v244 ENGINE SOUND: a small two-stroke - a buzzy low saw (with a sub an octave down) through a lowpass, plus a little grit,
+   chopped into 'putts'. The putt rate and the pitch slide from (hz0,f0) to (hz1,f1) over the stretch: cranking = slow, uneven
+   putts speeding up (BRRRR-), revved = fast putts that blur into a roar (-RRRUNG), idle = a steady rattle (DA-DA-DA-DA) */
+function drillEngine(t,dur,hz0,hz1,f0,f1,vol,jit){if(!AC||!sfxOk())return;
+  const o=AC.createOscillator(),o2=AC.createOscillator(),lp=AC.createBiquadFilter(),g=AC.createGain(),n=AC.createBufferSource(),nf=AC.createBiquadFilter(),ng=AC.createGain();
+  o.type='sawtooth';o2.type='square';lp.type='lowpass';lp.Q.value=4;n.buffer=nbuf;nf.type='bandpass';nf.frequency.value=420;nf.Q.value=.8;ng.gain.value=.55;
+  o.frequency.setValueAtTime(f0,t);o.frequency.linearRampToValueAtTime(f1,t+dur);o2.frequency.setValueAtTime(f0/2,t);o2.frequency.linearRampToValueAtTime(f1/2,t+dur);
+  lp.frequency.setValueAtTime(f0*5,t);lp.frequency.linearRampToValueAtTime(f1*7,t+dur);
+  const sub=AC.createGain();sub.gain.value=.45;o.connect(lp);o2.connect(sub);sub.connect(lp);lp.connect(g);n.connect(nf);nf.connect(ng);ng.connect(g);g.connect(master);
+  g.gain.setValueAtTime(0,t);let x=t;
+  while(x<t+dur){const u=(x-t)/dur,hz=hz0+(hz1-hz0)*u,per=1/hz*(1+(Math.random()-.5)*(jit||0));
+    g.gain.setValueAtTime(vol*(.75+Math.random()*.25),x);g.gain.exponentialRampToValueAtTime(vol*.06,x+per*.8);x+=per;}
+  g.gain.setValueAtTime(vol*.06,x);g.gain.exponentialRampToValueAtTime(.0005,x+.05);
+  o.onended=sfxEnd;o.start(t);o2.start(t);n.start(t,Math.random()*.5);o.stop(x+.06);o2.stop(x+.06);n.stop(x+.06);}
 function useDrill(){if(drillN<=0||mode!=='play'||timeUp||drillFly||rocketFly)return false;drillN--;dexSee('i_drill');
   drillFly={ph:'toss',t:0,x:-16,y:pl.feet-20,sx:-16,sy:pl.feet-20,done:0,st:0};lavaHold=Math.max(lavaHold,DR_TOSS+DR_CATCH+DRILL_FLOORS*DRILL_STEP+.6);
-  if(AC){const a=AC.currentTime;noise(a,.3,2200,.5,.15,'bandpass',900);}return true;}
+  if(AC){const a=AC.currentTime;drillEngine(a,DR_TOSS-.08,9,30,52,95,.16,.35);drillEngine(a+DR_TOSS-.08,.3,30,44,95,150,.2,.1);}return true;}
 function drillTick(dt){if(!drillFly)return;const f=drillFly;f.t+=dt;
   if(f.ph==='toss'){const u=Math.min(1,f.t/DR_TOSS),tx=pl.x+1,ty=pl.feet-33;
     f.x=f.sx+(tx-f.sx)*u;f.y=f.sy+(ty-f.sy)*u-Math.sin(u*Math.PI)*34; /* a high lob */
@@ -1902,7 +1916,8 @@ function drillTick(dt){if(!drillFly)return;const f=drillFly;f.t+=dt;
       pop(clamp(pl.x+30,WALL+24,W-WALL-24),pl.feet-30,'CATCH!','#ffc828',1);
       if(AC){const a=AC.currentTime;tone(a,.08,1500,1450,'square',.07);noise(a,.06,3000,1,.3,'highpass');}}
     return;}
-  if(f.ph==='catch'){if(f.t>=DR_CATCH){f.ph='go';f.t=0;f.st=DRILL_STEP;pop(W/2,pl.feet-58,'DRRRRRR!','#ffc828',2);}return;}
+  if(f.ph==='catch'){if(f.t>=DR_CATCH){f.ph='go';f.t=0;f.st=DRILL_STEP;pop(W/2,pl.feet-58,'DRRRRRR!','#ffc828',2);
+    if(AC){const a=AC.currentTime,d=DRILL_FLOORS*DRILL_STEP+.1;drillEngine(a,d,34,38,150,165,.17,.08);drillEngine(a+d,.4,30,8,150,55,.14,.2);}}return;}
   f.st+=dt;if(f.st<DRILL_STEP||pl.jt>=0)return;f.st=0;
   if(f.done>=DRILL_FLOORS){drillFly=null;shake=Math.max(shake,6);
     addTime(T_BREAK*f.done*.5*tMul(),'+'+(T_BREAK*f.done*.5*tMul()).toFixed(1)+'s');pop(W/2,pl.feet-40,'x'+f.done+' FLOORS!','#ffd400',2);
@@ -4404,7 +4419,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v243 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v244 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
