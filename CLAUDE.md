@@ -1,7 +1,7 @@
 # 상남자 김주먹: 펀치펀치 타워: 개발 인수인계 (Claude용)
 
 이 파일은 새 대화에서 이 프로젝트를 이어서 개발할 때 Claude가 가장 먼저 읽는 안내서야.
-**v233 (2026-12-06, `gem-test` 시험 중 / 정식은 v216)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
+**v234 (2026-12-06, `gem-test` 시험 중 / 정식은 v216)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
 
 ---
 
@@ -58,6 +58,7 @@
 - v232: 캐릭터는 처음 8x14 굵은 도트(`BODY`, `BODY_B1`, `BODY_B2` 행 + `drawHair`, `clothPix`). `HI_BOY=false`라서 `sprite()`가 16x28로 바꾸지 않고, `hiBody()`(미리보기용)도 8x14 + 주먹 든 자세로 그림. 16x28 반 픽셀 캐릭터 `hiBodyCanvas`(v204~v231, v219 터프한 얼굴)는 `HI_BOY=true`로 되돌릴 수 있게 남겨 둠. v230 10x18 굵은 도트 캐릭터는 v230 커밋에만 있음. 상의 6(gi, hood, tank, mtm, varsity, rider), 하의 5(gi, skinny, baggy, shorts, dshorts), 헤어 8(d, bald, bob, long, backcut, punk, dread, saiyan). `sprite()`가 BODY 계열 행을 받으면 자동으로 이걸로 그림.
 - 필살기 자세(CROUCH/RISE), 착지, 옷 조각, 잔상도 모두 같은 8x14 굵은 도트.
 - 스킨 데이터: `SKINS`, `HAIR_COLS`, `skins` (localStorage `punchtower.skins`), 색 구매 `skins.cGot` / `skins.hcGot`.
+- v234 새 칸: `SKINS.shoe/beard/hat/fx` (id 앞에 `sh_` `bd_` `ht_` `fx_` - `SKIN_PRICE`가 id만으로 찾아서 겹치면 안 됨). 팔레트에는 `gearPal()`이 `__shoe/__shc/__beard/__hat/__htc`를 얹음(머리띠 계열은 `pal.r`, 운동화는 `pal.d` 색). 그리기: 수염·모자는 `hybBody`의 머리 행 바꾸기 + 덧그리기, 신발은 `hybShoes`(잔 도트), 긴 꼬리는 `drawPlayer` 꼬리 코드, 이펙트는 `punchFX`(벽 맞는 자리에 `parts`). 의상 칸 `skins.sets[0..2]`(`SET_KEYS` + 옷/머리 색), `skins.setOn`. 남은 2·3단계: 얼굴 장식, 위·아래 장신구, 피부색 / 전신 세트, 오라, 캐릭터 패널
 
 ### 메뉴 (전부 DOM 오버레이 `#ov`)
 - `showOverlay(html,acts)` → 자동으로 `neoify()`가 네온/레트로 스타일을 입힘 (보라 창, 불꽃 간판 `.neoh .flm`, 스케이트파크 배경 `shopDress()`).
@@ -105,7 +106,7 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 
 ---
 
-## 6. 최근 변경 (v190 → v233)
+## 6. 최근 변경 (v190 → v234)
 
 | 버전 | 내용 |
 |---|---|
@@ -139,6 +140,7 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 | v231 (시험, `gem-test`) | v230 굵은 도트 캐릭터를 **되돌림**(주인: 실제로 해보니 옆으로 걷는 게 어색함). `index.html`을 v229 그대로 복구 → 캐릭터는 다시 16x28 반 픽셀 `hiBodyCanvas`. v230 코드는 커밋 기록에 남아 있음 |
 | v232 (시험, `gem-test`) | **캐릭터를 완전 처음(v203 이전) 8x14 굵은 도트로**(주인: 16x28 반 픽셀이 어색한 고해상도 게임 같음). `HI_BOY=false`: `sprite()`가 BODY 행을 예전 8x14 그대로 그리고, `hiBody()`도 미리보기에서 8x14 + 주먹 든 자세(v203 스킨샵과 같음). `HI_BOY=true`면 v204~v231 16x28 캐릭터로 돌아감 |
 | v233 (시험, `gem-test`) | **섞은 캐릭터**(`HYB_BOY=true`, `hybBody`): 얼굴·머리는 처음 8x14 굵은 도트(옛 행 0~6), 어깨 아래 몸·옷은 v204 잔 도트(`hiBodyCanvas`, y+7 아래만 잘라 그림) → 옷 무늬가 보이면서 얼굴은 도트 감성. 게임 중 팔: 소매가 상의와 같은 색이라 몸에 묻혀 안 보이던 문제 → 몸 바깥 1칸(`AXL=px-2`, `AXR=px+8`)으로 빼고 안쪽 줄에 그림자, 주먹 아랫줄 그림자 |
+| v234 (시험, `gem-test`) | **스킨 1단계(철권식 부위 나누기)**: 새 칸 신발(`shoe`: 운동화·워커·하이탑·맨발), 수염(`beard`: 턱수염·없음·구레나룻·덥수룩), 머리 장식(`hat`: 머리띠·긴 꼬리·반다나·야구모자·비니, 색 고르기), 펀치 이펙트(`fx`: 기본·번개·얼음·별·벽돌 파편, `punchFX`). 의상 저장 칸 3개(`skins.sets`, `setsHTML`/`setActs`, 저장 → 칸 선택). 스킨샵 탭 9개 두 줄(`.shoptabs.many`), 액세서리 탭 이름 → 장갑. 배틀 모습(`myLook`/`lookPal`)에 신발·수염·머리 장식 포함. 턱 밑 그림자 줄 + 짧은 목(턱과 몸 경계) |
 
 ---
 

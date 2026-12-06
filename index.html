@@ -131,6 +131,9 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
 .shoptabs{display:flex;gap:4px;justify-content:center;margin:0 0 8px}
 .shoptabs button{flex:1;font-family:var(--f-display);font-size:13px;padding:7px 4px 6px;background:#1e1428;color:var(--muted);border:2px solid #3a2a4a;cursor:pointer}
 .shoptabs button.on{background:#3a2050;color:#fff;border-color:var(--gold)}
+.shoptabs.many{flex-wrap:wrap}.shoptabs.many button{flex:0 0 calc(20% - 4px)} /* v234: nine tabs in two rows */
+.shsets{display:flex;gap:6px;margin:0 0 8px}.shsets button{flex:1;font-family:var(--f-display);font-size:12px;padding:6px 2px;background:#1e1428;color:var(--muted);border:2px solid #3a2a4a;cursor:pointer}
+.shsets button.on{background:#ffd400;color:#1a1020;border-color:#fff3a0}.shsets button.sv{flex:0 0 auto;padding:6px 8px}.shsets button.sv.arm{background:#ff7a1a;color:#1a1020;border-color:#ffd8a0}
 .shopgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .shopit{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px 7px;background:#140d1c;border:2px solid #3a2a4a;cursor:pointer;font-family:var(--f-display);font-size:12px;color:#fff;min-width:0}
 .shopit span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -1870,6 +1873,14 @@ const edgeX=(s,right)=>{const h=wkW(s)/2;return Math.round(right?W-WALL-4-h:WALL
 function relocateWeak(s){if(s.practice&&s.n<practiceTo){s.weakHits=0;return;} /* practice floors: the weak point stays put at its end (moving it lined it up with the floor above) */
   s.wFrom=s.wx;s.wx=newWeakX(s.wx);s.wT=0;s.weakHits=0;sfx.shift();}
 
+/* v234 PUNCH EFFECT (skin): what bursts off the wall where the fist lands. 'fx_fire' = the plain hit he always had */
+function punchFX(x,y,big){const k=skins.on.fx;if(!k||k==='fx_fire')return;const n=big?2:1,P=(o)=>parts.push(Object.assign({x,y,life:.3,max:.3,s:1,g:0},o));
+  if(k==='fx_bolt')for(let j=0;j<3*n;j++){const a=-Math.PI*Math.random(),sp=110+Math.random()*90,zx=Math.cos(a)*sp,zy=Math.sin(a)*sp;
+    for(let i=0;i<3;i++)P({x:x+(i%2?2:-2),y:y-i*2,vx:zx*(1-i*.15),vy:zy*(1-i*.15),life:.16+i*.04,max:.2,col:i?'#ffe060':'#ffffff'});P({vx:zx*.6,vy:zy*.6,life:.12,max:.12,col:'#7af0ff'});}
+  else if(k==='fx_ice')for(let j=0;j<5*n;j++){const a=-Math.PI*(.1+.8*Math.random()),sp=70+Math.random()*90;P({vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.45,max:.45,s:j%3?1:2,g:260,col:j%2?'#7af0ff':'#ffffff'});}
+  else if(k==='fx_star')for(let j=0;j<2*n;j++){const a=-Math.PI*(.15+.7*Math.random()),sp=60+Math.random()*60,vx=Math.cos(a)*sp,vy=Math.sin(a)*sp,c=j%2?'#ffe060':'#ffffff';
+    for(const [dx,dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]])P({x:x+dx,y:y+dy,vx,vy,life:.5,max:.5,g:120,col:c});} /* a little plus-shaped star, its five dots flying together */
+  else if(k==='fx_brick')for(let j=0;j<4*n;j++){const a=-Math.PI*Math.random(),sp=50+Math.random()*80;P({vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-20,life:.6,max:.6,s:2,g:420,col:['#8a5a3a','#6a4a30','#b07a4a','#c8c8d0'][j%4]});}}
 function fire(x,y,n,spread,vy,vx){for(let i=0;i<n;i++){const l=.22+Math.random()*.35;
   parts.push({x:x+(Math.random()-.5)*spread,y:y+(Math.random()-.5)*4,vx:(vx||0)+(Math.random()-.5)*36,vy:vy+(Math.random()-.5)*24,life:l,max:l,s:Math.random()<.45?2:1,g:-70,fire:true});}}
 function weakFX(x,y,dmg){
@@ -1953,6 +1964,7 @@ function hit(side,power,echo){
   const c=slabCol(s);
   chip(fx,fy,c[0],crit||weak?7:3,crit||weak?120:70);chip(fx,fy,c[2],crit?3:1,90);
   if(fever>0)chip(fx,fy,'#fff',2,110);
+  punchFX(fx,fy,crit||weak);
   sfx.hit(combo,crit,s.type,plain(s)?matOf(s.n):null);
   if(charged)sfx.kipunch(power);
   if(weak&&aimG&&kingT<=0){learn('aim');aimG=null;}
@@ -3056,13 +3068,34 @@ const HI_BOY=false;
 /* v233 HYBRID: the first chunky face and hair (old rows 0-6, whole game pixels) on the fine-dot body from v204 (shoulders down),
    so his clothes show their detail while his face keeps the pixel-game look. HYB_BOY=false = the plain first boxer of v232 */
 const HYB_BOY=true;
+/* v234 shoes on the fine-dot body: hi-grid cell (cx,cy) sits at (x+cx/2, y+cy/2); the feet are rows 26-27 */
+function hybShoes(pal,x,y,mirror){const sh=pal.__shoe;if(!sh||sh==='sh_sneak'||pal.s===pal.r)return;
+  const H=(cx,cy,c)=>{ctx.fillStyle=c;ctx.fillRect(mirror?x+8-cx/2-.5:x+cx/2,y+cy/2,.5,.5);},row=(cy,a,b,c)=>{for(let k=a;k<=b;k++)H(k,cy,c);};
+  if(sh==='sh_boots'){const c=pal.__shc,cs=shadeOf(c);for(let cy=22;cy<=26;cy++){row(cy,2,6,c);row(cy,9,13,c);H(6,cy,cs);H(13,cy,cs);}
+    for(const [cx,cy] of [[4,23],[4,25],[11,23],[11,25]])H(cx,cy,'#e8c890');row(27,1,6,'#1a1010');row(27,9,14,'#1a1010');}
+  else if(sh==='sh_hitop'){const c=pal.__shc;for(let cy=23;cy<=26;cy++){row(cy,2,6,c);row(cy,9,13,c);}row(23,2,6,'#f4efe8');row(23,9,13,'#f4efe8');
+    for(const cx of [2,3,9,10])H(cx,26,'#f4efe8');row(27,1,6,'#f4efe8');row(27,9,14,'#f4efe8');}
+  else if(sh==='sh_bare'){row(26,2,6,pal.s);row(26,9,13,pal.s);row(27,1,6,pal.s);row(27,9,14,pal.s);for(const cx of [1,3,5,9,11,13])H(cx,27,pal.S);}}
 function hybBody(kind,rows,x,y,pal,mirror,arms){
-  const head=rows.slice(0,7).concat(Array(rows.length-7).fill('........'));
-  const sv=ctx.__hi;ctx.__hi=0;try{sprite(head,x,y,pal,mirror);}finally{ctx.__hi=sv;}
+  const head=rows.slice(0,7).concat(Array(rows.length-7).fill('........')),bd=pal.__beard,ht=pal.__hat,cover=ht==='ht_cap'||ht==='ht_beanie';
+  /* v234 beard: chin beard is the first boxer's own; the others rewrite his jaw rows (in his hair colour) */
+  if(bd==='bd_none'){head[5]='.ssssss.';head[6]='..ssss..';}else if(bd==='bd_side')head[6]='..ssss..';else if(bd==='bd_full'){head[5]='.kskksk.';head[6]='.kkkkkk.';}
+  if(cover)head[2]='.ssssss.'; /* a cap or a beanie: no headband under it */
+  const hp=cover?Object.assign({},pal,{__hs:'d'}):pal; /* ...and the hair tucked away under it */
+  const sv=ctx.__hi;ctx.__hi=0;try{sprite(head,x,y,hp,mirror);}finally{ctx.__hi=sv;}
+  const HX=(dx,w)=>mirror?x+8-dx-w:x+dx,HR=(dx,dy,w,h,c)=>R(HX(dx,w),y+dy,w,h,c);
+  if(ht==='ht_bandana'){HR(1,1,6,2,pal.r);HR(2,1,1,1,'#f4efe8');HR(5,2,1,1,'#f4efe8');HR(3,2,1,1,'#f4efe8');HR(4,1,1,1,shadeOf(pal.r));}
+  else if(ht==='ht_cap'){const c=pal.__htc,cs=shadeOf(c);HR(2,0,4,1,c);HR(1,1,6,1,c);HR(4,1,3,1,cs);HR(5,2,4,1,cs);HR(3,0,1,1,'#f4efe8');}
+  else if(ht==='ht_beanie'){const c=pal.__htc,cs=shadeOf(c);HR(2,-1,4,1,c);HR(1,0,6,2,c);HR(1,2,6,1,cs);for(const k of [2,4,6])HR(k,1,1,1,cs);HR(3,-2,2,1,'#e8344a');}
+  if(arms&&ht==='ht_long'){HR(7,2,1,1,pal.r);HR(8,3,1,1,pal.r);HR(9,3,1,1,pal.r);HR(10,4,1,1,pal.r);HR(11,4,1,1,shadeOf(pal.r));HR(12,5,1,1,shadeOf(pal.r));}
   ctx.save();ctx.beginPath();ctx.rect(x-6,y+7,20,arms?14:12);ctx.clip();
   const c=hiBodyCanvas(kind,pal,arms);
   if(mirror){ctx.translate(x+8,y);ctx.scale(-1,1);ctx.drawImage(c,-HB_OX/2,-HB_OY/2,HB_W/2,HB_H/2);}else ctx.drawImage(c,x-HB_OX/2,y-HB_OY/2,HB_W/2,HB_H/2);
-  ctx.restore();}
+  ctx.restore();
+  hybShoes(pal,x,y,mirror);
+  /* v234: a neck between the chunky chin and the fine-dot collar - a dark line under the jaw, then a short shaded neck */
+  if(pal.s!==pal.r){const nx=mirror?x+2.5:x+2.5;ctx.fillStyle='rgba(20,10,24,.55)';ctx.fillRect(x+2,y+7,4,.5);
+    ctx.fillStyle=pal.S;ctx.fillRect(x+3,y+7,2,.5);}}
 function hiBody(kind,x,y,pal,mirror,arms){
   if(!HI_BOY&&HYB_BOY){hybBody(kind,kind===1?BODY_B1:kind===2?BODY_B2:BODY,x,y,pal,mirror,arms);return;}
   if(!HI_BOY){sprite(kind===1?BODY_B1:kind===2?BODY_B2:BODY,x,y,pal,mirror);
@@ -3166,7 +3199,8 @@ function drawPlayer(){
   if(mode==='dead'&&endT>=.25&&endT<DIE_CHAR+.3)for(let i=0;i<3;i++){const y=(Math.random()*PB.length)|0,x=(Math.random()*8)|0;if(PB[y][x]!=='.')R(px+x,top+y,1,1,Math.random()<.5?'#ff7a1a':'#ffd04a');} /* embers glowing in the char */
   const OT=pal.__ot&&pal.__ot.top,slv=burns>=2?pal.s:OT?(OT.st==='tank'?pal.s:OT.st==='varsity'?'#f4efe8':OT.c):pal.g; /* no top left: bare arms; sleeves in the top's colour */
   const tail=((gt*10)|0)%2;const lean=pl.tx-pl.x>1?-1:pl.tx-pl.x<-1?1:0;
-  R(px+7,top+2,1,1,pal.r);R(px+8+lean,top+3-tail,1,1,pal.r);R(px+9+lean,top+3,1,1,pal.r);
+  if(pal.__hat!=='ht_cap'&&pal.__hat!=='ht_beanie'){R(px+7,top+2,1,1,pal.r);R(px+8+lean,top+3-tail,1,1,pal.r);R(px+9+lean,top+3,1,1,pal.r);
+    if(pal.__hat==='ht_long'){const rs=shadeOf(pal.r);R(px+10+lean,top+4-tail,1,1,pal.r);R(px+11+lean,top+4,1,1,rs);R(px+12+lean,top+5-tail,1,1,rs);}} /* v234: no tail under a cap or beanie; a long one streams further */
   const gl=gloveOn(),bf=kingLevel>=6&&mode==='play',fs=bf?'#8ac8ff':gl?gl.r:pal.s,fS=bf?'#2a6ad8':gl?gl.q:pal.S,cuf=gl&&!bf?'#f4efe8':null; // MAX: blue burning fists
   const flame=(x,y)=>{if(!bf)return;for(let i=0;i<4;i++){const k=Math.random();R(x+((Math.random()*4)|0)-1,y-1-((Math.random()*5)|0),1,1,BLUEPAL(k));}};
   /* v233: arms one dot outside the body, the inner column in shade - before, a sleeve in the top's own colour sat on the body's edge and vanished */
@@ -3496,9 +3530,14 @@ const SKINS={
    {id:'gold',ko:'황금 글러브',gl:{r:'#ffc61a',R:'#fff07a',q:'#c8900a',Q:'#7a5206',W:'#fffbe0'}},{id:'cyber',ko:'사이버 글러브',gl:{r:'#2aa8ff',R:'#8ae4ff',q:'#1a6ab8',Q:'#0a3a6a',W:'#e8fbff'}},
    {id:'ice',ko:'얼음 글러브',gl:{r:'#bfefff',R:'#ffffff',q:'#7cc4e4',Q:'#3a7aa8',W:'#ffffff'}}],
  /* v170 PARACHUTE: looks only - he floats down swaying instead of dropping like a rock (same timing, no effect on play) */
- para:[{id:'nopara',ko:'없음'},{id:'para',ko:'낙하산',pc:['#e8344a','#ffffff']}]};
+ para:[{id:'nopara',ko:'없음'},{id:'para',ko:'낙하산',pc:['#e8344a','#ffffff']}],
+ /* v234 (Tekken-style split slots, stage 1): shoes, beard, head piece, punch effect. ids carry a prefix - SKIN_PRICE is keyed by id alone */
+ shoe:[{id:'sh_sneak',ko:'운동화',dc:'#3a2a24'},{id:'sh_boots',ko:'워커',dc:'#5a3a24'},{id:'sh_hitop',ko:'하이탑',dc:'#e8344a'},{id:'sh_bare',ko:'맨발',nocol:1}],
+ beard:[{id:'bd_chin',ko:'턱수염'},{id:'bd_none',ko:'수염 없음'},{id:'bd_side',ko:'구레나룻'},{id:'bd_full',ko:'덥수룩 수염'}],
+ hat:[{id:'ht_band',ko:'머리띠',dc:'#e8344a'},{id:'ht_long',ko:'긴 꼬리 머리띠',dc:'#e8344a'},{id:'ht_bandana',ko:'반다나',dc:'#e8344a'},{id:'ht_cap',ko:'야구모자',dc:'#3a8aff'},{id:'ht_beanie',ko:'비니',dc:'#2e7d4a'}],
+ fx:[{id:'fx_fire',ko:'기본'},{id:'fx_bolt',ko:'번개'},{id:'fx_ice',ko:'얼음'},{id:'fx_star',ko:'별'},{id:'fx_brick',ko:'벽돌 파편'}]};
 /* v149 SKIN SHOP prices (gold from the earth's gold pouches) */
-const SKIN_PRICE={hood:400,tank:300,mtm:400,varsity:600,rider:800,skinny:400,baggy:400,shorts:300,dshorts:400,red:400,ice:600,cyber:800,gold:1200,para:500,bald:300,bob:400,long:400,backcut:500,punk:600,dread:800,saiyan:1200};
+const SKIN_PRICE={sh_boots:500,sh_hitop:400,sh_bare:300,bd_none:0,bd_side:200,bd_full:400,ht_long:300,ht_bandana:400,ht_cap:600,ht_beanie:500,fx_bolt:1000,fx_ice:1000,fx_star:800,fx_brick:600,hood:400,tank:300,mtm:400,varsity:600,rider:800,skinny:400,baggy:400,shorts:300,dshorts:400,red:400,ice:600,cyber:800,gold:1200,para:500,bald:300,bob:400,long:400,backcut:500,punk:600,dread:800,saiyan:1200};
 /* v176 HAIR: a style (shape) and a colour, bought separately; a colour once bought works on every style */
 const HAIR_COLS=[{id:'hc_black',ko:'검정',c:'#2a1a14'},{id:'hc_brown',ko:'갈색',c:'#7a4220'},{id:'hc_blond',ko:'금발',c:'#ffd84a'},{id:'hc_silver',ko:'은발',c:'#d8d8e8'},{id:'hc_red',ko:'빨강',c:'#e0401e'},
   {id:'hc_blue',ko:'파랑',c:'#3a6aff'},{id:'hc_green',ko:'초록',c:'#3ac85a'},{id:'hc_mint',ko:'민트',c:'#5af0c8'},{id:'hc_pink',ko:'분홍',c:'#ff7ab8'},{id:'hc_purple',ko:'보라',c:'#9a4aff'}];
@@ -3541,12 +3580,15 @@ function headAt(rows){let v=_headAt.get(rows);if(v!==undefined)return v;v=null; 
 function drawHair(rows,x,y,pal,mirror){const sh=HAIR_SHAPE[pal.__hs];if(!sh)return;const hd=headAt(rows);if(!hd)return;const w=rows[0].length;
   const P={h:pal.k,H:pal.__hH||pal.k,s:pal.s,W:'#ffe8d8'};
   for(let j=0;j<sh.length;j++){const row=sh[j];for(let i=0;i<row.length;i++){const ch=row[i];if(ch==='.')continue;const cc=hd.c+i-2;R(x+(mirror?w-1-cc:cc),y+hd.r+j-3,1,1,P[ch]);}}}
-const SKIN_KO={top:'상의',bot:'하의',outfit:'옷',char:'헤어',acc:'액세서리',glove:'글러브',para:'낙하산'};
+const SKIN_KO={top:'상의',bot:'하의',outfit:'옷',char:'헤어',acc:'장갑',glove:'글러브',para:'낙하산',shoe:'신발',beard:'수염',hat:'머리',fx:'이펙트'};
 /* v171 the shop has three shelves: 옷 / 헤어스타일 / 액세서리 (gloves + the parachute). Each item still belongs to its own slot */
-const SHELF={top:()=>SKINS.top.map(s=>['top',s]),bot:()=>SKINS.bot.map(s=>['bot',s]),char:()=>SKINS.char.map(s=>['char',s]),acc:()=>SKINS.glove.map(s=>['glove',s]).concat([['para',SKINS.para[1]]])};
+const SHELF={shoe:()=>SKINS.shoe.map(s=>['shoe',s]),beard:()=>SKINS.beard.map(s=>['beard',s]),hat:()=>SKINS.hat.map(s=>['hat',s]),fx:()=>SKINS.fx.map(s=>['fx',s]),top:()=>SKINS.top.map(s=>['top',s]),bot:()=>SKINS.bot.map(s=>['bot',s]),char:()=>SKINS.char.map(s=>['char',s]),acc:()=>SKINS.glove.map(s=>['glove',s]).concat([['para',SKINS.para[1]]])};
 let skins={got:{top:['gi'],bot:['gi'],char:['d'],glove:['n']},on:{top:'gi',bot:'gi',char:'d',glove:'n'}};
 try{const v=JSON.parse(localStorage.getItem('punchtower.skins')||'null');if(v&&v.got&&v.on)skins=v;}catch(e){}
 if(!skins.got.para)skins.got.para=['nopara'];if(!skins.on.para)skins.on.para='nopara';
+/* v234: the new slots start on what he has always worn (sneakers, chin beard, headband, the plain hit) - 'no beard' is free */
+for(const [k,d,more] of [['shoe','sh_sneak',[]],['beard','bd_chin',['bd_none']],['hat','ht_band',[]],['fx','fx_fire',[]]]){if(!skins.got[k])skins.got[k]=[d,...more];if(!skins.on[k])skins.on[k]=d;}
+if(!Array.isArray(skins.sets))skins.sets=[null,null,null];
 if(!skins.got.top){skins.got.top=['gi'];skins.got.bot=['gi'];skins.on.top='gi';skins.on.bot='gi';skins.cGot=skins.cGot||[];skins.cOn=skins.cOn||{}; /* v179: the coloured gis become gi colours */
   const M={k:'hc_black',b:'hc_blue',r:'hc_red',y:'hc_blond'};const og=(skins.got.outfit||[]);
   for(const k in M)if(og.includes(k)){skins.cGot.push('top|gi|'+M[k],'bot|gi|'+M[k]);}
@@ -3567,7 +3609,11 @@ const saveSkins=()=>{try{localStorage.setItem('punchtower.skins',JSON.stringify(
 const skinOf=c=>SKINS[c].find(s=>s.id===skins.on[c])||SKINS[c][0];
 function applySkin(pal,fev){const ch=skinOf('char');
   if(!fev){const T=skins.on.top,B=skins.on.bot,tc=colHex('top',T),bc=colHex('bot',B);pal.__ot={top:{st:T,c:tc,s:shadeOf(tc)},bot:{st:B,c:bc,s:shadeOf(bc)}};}
-  const hc=HAIR_COLS.find(x=>x.id===hcSel(ch.id));if(hc&&hc.id!=='hc_black'){pal.k=hc.c;pal.__hH=hairLight(hc.c);}else pal.__hH=hairLight(pal.k||'#2a1a14');pal.__hs=ch.id;return pal;}
+  const hc=HAIR_COLS.find(x=>x.id===hcSel(ch.id));if(hc&&hc.id!=='hc_black'){pal.k=hc.c;pal.__hH=hairLight(hc.c);}else pal.__hH=hairLight(pal.k||'#2a1a14');pal.__hs=ch.id;
+  return gearPal(pal,skins.on.shoe,colHex('shoe',skins.on.shoe),skins.on.beard,skins.on.hat,colHex('hat',skins.on.hat));}
+/* v234: shoes, beard and head piece on a palette (also used for the opponent's look in battle) */
+function gearPal(pal,sh,shc,bd,ht,htc){pal.__shoe=sh||'sh_sneak';pal.__shc=shc||'#3a2a24';pal.__beard=bd||'bd_chin';pal.__hat=ht||'ht_band';pal.__htc=htc||'#e8344a';
+  if(pal.__hat==='ht_band'||pal.__hat==='ht_long'||pal.__hat==='ht_bandana')pal.r=pal.__htc;if(pal.__shoe==='sh_sneak')pal.d=pal.__shc;return pal;}
 function unlockSkin(){const locked=[];for(const c in SKINS)for(const s of SKINS[c])if(!s.gem&&!skins.got[c].includes(s.id))locked.push([c,s]);
   if(!locked.length)return null;const [c,s]=locked[(Math.random()*locked.length)|0];skins.got[c].push(s.id);skins.on[c]=s.id;saveSkins();return {c,s};}
 /* v165 BOXING GLOVE: a glove skin is a real padded boxing glove with a white cuff band (drawn at the fists' 2x pixel size), not a dyed fist */
@@ -3577,7 +3623,7 @@ const gloveOn=()=>skinOf('glove').gl||null;
 const fistSP=sd=>gloveOn()?GLOVE_SP[sd]:FIST_SP[sd];
 /* the skin on every drawing of him (falling in, dash button, super): one palette object per skin set, so caches stay small */
 const _skinPal=new Map();
-function skinPal(base,tag){const key=tag+'|'+skins.on.top+colSel('top',skins.on.top)+skins.on.bot+colSel('bot',skins.on.bot)+skins.on.char+hcSel(skins.on.char)+skins.on.glove;let p=_skinPal.get(key);if(!p){if(_skinPal.size>40)_skinPal.clear();p=applySkin({...base},false);_skinPal.set(key,p);}return p;}
+function skinPal(base,tag){const key=tag+'|'+skins.on.top+colSel('top',skins.on.top)+skins.on.bot+colSel('bot',skins.on.bot)+skins.on.char+hcSel(skins.on.char)+skins.on.glove+skins.on.shoe+colSel('shoe',skins.on.shoe)+skins.on.beard+skins.on.hat+colSel('hat',skins.on.hat);let p=_skinPal.get(key);if(!p){if(_skinPal.size>40)_skinPal.clear();p=applySkin({...base},false);_skinPal.set(key,p);}return p;}
 const ARM_PAL={k:'#5a1e14',n:'#e8a8a0',s:'#f2a08c',L:'#9e4a3a',H:'#ffc4b2',D:'#c87864',w:'#f4efe8',G:'#c4bccd'};
 const ARM_HOT={k:'#6a2216',n:'#ffd0c8',s:'#ffb8a2',L:'#b4584a',H:'#ffe2d8',D:'#dc8c76',w:'#ffffff',G:'#d6cfe0'};
 // MAX: the fists burn blue
@@ -4148,7 +4194,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v233 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v234 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -7782,13 +7828,14 @@ function btResHTML(b){const w=b.res==='win';return `<div style="font-family:var(
 const HEXC=/^#[0-9a-f]{6}$/i;
 const btSt=x=>x&&typeof x==='object'?{p:Math.max(0,x.p|0),s:Math.max(0,x.s|0),a:Math.min(100,x.a|0)}:null;
 function myLook(){const ch=skinOf('char'),hc=HAIR_COLS.find(x=>x.id===hcSel(ch.id)),T=skins.on.top,B=skins.on.bot,g=gloveOn();
-  return {t:T,tc:colHex('top',T),b:B,bc:colHex('bot',B),h:ch.id,hc:hc?hc.c:'#2a1a14',g:g?g.r+','+g.q:''};}
+  return {t:T,tc:colHex('top',T),b:B,bc:colHex('bot',B),h:ch.id,hc:hc?hc.c:'#2a1a14',g:g?g.r+','+g.q:'',sh:skins.on.shoe,shc:colHex('shoe',skins.on.shoe),bd:skins.on.beard,ht:skins.on.hat,htc:colHex('hat',skins.on.hat)};}
 function myStats(){return {p:pstats.plays|0,s:Math.round(pstats.secs||0),a:pstats.accN?Math.max(0,Math.min(100,Math.round(pstats.accSum/pstats.accN))):-1};}
 function lookPal(L){const pal={k:'#2a1a14',r:'#e8344a',s:'#f2b68a',S:'#c88a60',e:'#1a1020',g:'#f4efe8',G:'#c4bccd',b:'#1e1a24',d:'#3a2a24',u:'#e8344a'};L=L||{};
   const T=SKINS.top.some(x=>x.id===L.t)?L.t:'gi',B=SKINS.bot.some(x=>x.id===L.b)?L.b:'gi',tc=HEXC.test(L.tc)?L.tc:'#f4efe8',bc=HEXC.test(L.bc)?L.bc:'#f4efe8';
   pal.__ot={top:{st:T,c:tc,s:shadeOf(tc)},bot:{st:B,c:bc,s:shadeOf(bc)}};
   pal.__hs=SKINS.char.some(x=>x.id===L.h)?L.h:'d';const hc=HEXC.test(L.hc)?L.hc:'#2a1a14';pal.k=hc;pal.__hH=hairLight(hc);
-  if(typeof L.g==='string'&&/^#[0-9a-f]{6},#[0-9a-f]{6}$/i.test(L.g))pal.__hand=L.g;return pal;}
+  if(typeof L.g==='string'&&/^#[0-9a-f]{6},#[0-9a-f]{6}$/i.test(L.g))pal.__hand=L.g;
+  const ok=(c,v)=>SKINS[c].some(x=>x.id===v)?v:null;return gearPal(pal,ok('shoe',L.sh),HEXC.test(L.shc)?L.shc:null,ok('beard',L.bd),ok('hat',L.ht),HEXC.test(L.htc)?L.htc:null);}
 function lookCanvas(L){const sv=ctx,c=hiCanvas(18,21);ctx=c.getContext('2d');try{hiBody(0,5,4,lookPal(L),false,true);}finally{ctx=sv;}c.className='vscv';return c;}
 function vsSide(name,st,mine,wait){if(wait)return `<div class="vsc wait"><div class="vsfig"><b class="vsq">?</b></div><div class="vsnm">${esc(name)}</div><p class="vswait">${esc(st)}</p></div>`;
   const a=st&&st.a>=0?st.a+'<small>%</small>':'-';
@@ -7904,15 +7951,24 @@ function skinPreview(c,id,scale){ /* a little canvas: the boxer in that outfit/l
   else if(c==='glove'){const a=ARM_PAL;cvs.width=12;cvs.height=12;const g=cvs.getContext('2d');
     const F=['..kkkkkk..','.kHHnHHnk.','kHsssssssk','kssLsLsssk','ksssssssDk','kLsssssDDk','.kDDDDDDk.','..kssssk..','..kssssk..','..kkkkkk..'];
     F.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.'){g.fillStyle=a[ch]||a.s;g.fillRect(x+1,y+1,1,1);}}));}
+  else if(c==='fx'){const sv=ctx;cvs=hiCanvas(18,22);cvs.__lw=18;cvs.__lh=22;ctx=cvs.getContext('2d');
+    try{const pal=applySkin({k:'#2a1a14',r:'#e8344a',s:'#f2b68a',S:'#c88a60',e:'#1a1020',g:'#f4efe8',G:'#c4bccd',b:'#1e1a24',d:'#3a2a24',u:'#e8344a'},false),x=4,y=8,slv=pal.__ot?pal.__ot.top.c:pal.g;
+      R(0,0,18,2,'#7a4a2a');R(0,0,18,1,'#a86a3a');for(let k=1;k<18;k+=5)R(k,1,1,1,'#5a3420');
+      hiBody(0,x,y,pal,false,false);R(x-2,y+7,2,3,slv);R(x-1,y+7,1,3,shadeOf(slv));R(x-2,y+10,2,2,pal.s);
+      R(x+8,y+4,2,4,slv);R(x+8,y-5,2,9,pal.s);R(x+8,y-5,1,9,pal.S);R(x+8,y-7,3,3,pal.s);
+      const fx=x+9,fy=1,P=(a,b,c2)=>R(fx+a,fy+b,1,1,c2),rnd=(()=>{let q=7;return()=>(q=(q*16807)%2147483647)/2147483647;})();
+      if(id==='fx_fire')for(let i=0;i<14;i++){const a=rnd()*3.14,r=rnd()*3.5;P(Math.round(Math.cos(a)*r),Math.round(Math.sin(a)*r*.8)+1,FIREPAL(1-r/4.5));}
+      else if(id==='fx_bolt')[[0,1],[1,2],[0,3],[-2,2],[-3,3],[-2,4],[3,1],[4,2],[5,2],[2,4]].forEach(([a,b],i)=>P(a,b,i%3?'#ffe060':'#ffffff'));
+      else if(id==='fx_ice')for(const [a,b,l] of [[-3,2,3],[3,2,3],[0,3,3]])for(let k=0;k<l;k++)P(a+Math.sign(a)*k,b+k,k?'#7af0ff':'#ffffff');
+      else if(id==='fx_star')for(const [cx,cy,c2] of [[-3,3,'#ffe060'],[3,4,'#ffffff'],[0,6,'#ffe060']])for(const [a,b] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]])P(cx+a,cy+b,c2);
+      else for(const [a,b,c2] of [[-3,2,'#8a5a3a'],[3,3,'#6a4a30'],[-1,5,'#b07a4a'],[2,6,'#8a5a3a'],[0,3,'#c8c8d0']])R(fx+a,fy+b,2,2,c2);}finally{ctx=sv;}}
   else{const sv=ctx;cvs=hiCanvas(14,19);cvs.__lw=14;cvs.__lh=19;ctx=cvs.getContext('2d');
-    try{const pal={k:'#2a1a14',r:'#e8344a',s:'#f2b68a',S:'#c88a60',e:'#1a1020',g:'#f4efe8',G:'#c4bccd',b:'#1e1a24',d:'#3a2a24',u:'#e8344a'};
-      const T=c==='top'?id:skins.on.top,B=c==='bot'?id:skins.on.bot,H=c==='char'?id:skins.on.char,tc=colHex('top',T),bc=colHex('bot',B);
-      pal.__ot={top:{st:T,c:tc,s:shadeOf(tc)},bot:{st:B,c:bc,s:shadeOf(bc)}};
-      const hc=HAIR_COLS.find(x=>x.id===hcSel(H))||HAIR_COLS[0];pal.k=hc.c;pal.__hH=hairLight(hc.c);pal.__hs=H;
+    try{const keep=skins.on[c];if(SKINS[c])skins.on[c]=id; /* v234: the card shows him in everything he wears, with this one piece swapped in */
+      let pal;try{pal=applySkin({k:'#2a1a14',r:'#e8344a',s:'#f2b68a',S:'#c88a60',e:'#1a1020',g:'#f4efe8',G:'#c4bccd',b:'#1e1a24',d:'#3a2a24',u:'#e8344a'},false);}finally{skins.on[c]=keep;}
       hiBody(0,3,4,pal,false,true);}finally{ctx=sv;}}
   cvs.style.cssText=`width:${(cvs.__lw||cvs.width)*S}px;height:${(cvs.__lh||cvs.height)*S}px;image-rendering:pixelated;image-rendering:crisp-edges`;return cvs;}
-const TAB_IC={top:'👕',bot:'👖',char:'💇',acc:'🥊',sell:'🎒'};
-function shopTabs(cats){return `<div class="shoptabs">${cats.map(c=>{if(c==='sell')return `<button type="button" class="${c===shopCat?'on':''}" data-act="cat_${c}"><i>${TAB_IC.sell}</i>팔기 ${bagCount()}</button>`;const L=SHELF[c]().filter(([k,s])=>s.id!=='nopara');return `<button type="button" class="${c===shopCat?'on':''}" data-act="cat_${c}"><i>${TAB_IC[c]||''}</i>${SKIN_KO[c]} ${L.filter(([k,s])=>skins.got[k].includes(s.id)).length}/${L.length}</button>`;}).join('')}</div>`;}
+const TAB_IC={top:'👕',bot:'👖',char:'💇',acc:'🥊',sell:'🎒',shoe:'👟',beard:'🧔',hat:'🧢',fx:'✨'};
+function shopTabs(cats){return `<div class="shoptabs${cats.length>6?' many':''}">${cats.map(c=>{if(c==='sell')return `<button type="button" class="${c===shopCat?'on':''}" data-act="cat_${c}"><i>${TAB_IC.sell}</i>팔기 ${bagCount()}</button>`;const L=SHELF[c]().filter(([k,s])=>s.id!=='nopara');return `<button type="button" class="${c===shopCat?'on':''}" data-act="cat_${c}"><i>${TAB_IC[c]||''}</i>${SKIN_KO[c]} ${L.filter(([k,s])=>skins.got[k].includes(s.id)).length}/${L.length}</button>`;}).join('')}</div>`;}
 const neoHead=(words,act,label)=>`<div class="ezhead shophead neoh"><canvas class="flm" aria-hidden="true"></canvas><button class="shx l" type="button" data-act="${act}" aria-label="뒤로">&lt;</button><span class="sht${words.length<2?' one':''}" aria-label="${label}">${words.map(w=>`<b>${w}</b>`).join('')}</span><button class="shx r" type="button" data-act="${act}" aria-label="닫기">X</button></div>`;
 function shopHeadHTML(){return neoHead(['SKIN','SHOP'],'back','SKIN SHOP')+`
     <div class="shuser"><span class="nm">${esc(playerName||'PLAYER')}</span><span class="gd">💰 ${num(goldBank)}</span></div>
@@ -7974,7 +8030,7 @@ function colModal(sl,st){let arm=null;const S0=SKINS[sl].find(x=>x.id===st)||SKI
       shopConfirm(S0.ko+' '+h.ko,cp,()=>{goldBank-=cp;saveGold();if(sl==='char')skins.hcGot.push(st+'|'+id);else skins.cGot.push(sl+'|'+st+'|'+id);set();saveSkins();arm=null;sfx.coin();draw();});});};
   d.addEventListener('click',e=>{if(e.target===d)close();});draw();sfx.select();}
 /* the SELL tab: what's in the bag, its price, sell one or the lot */
-function showSell(cats){const keys=Object.keys(BAG_PRICE).filter(k=>bag[k]>0);
+function showSell(cats){cats=['top','bot','shoe','char','beard','hat','acc','fx','sell'];const keys=Object.keys(BAG_PRICE).filter(k=>bag[k]>0);
   const rows=keys.length?keys.map(k=>`<div class="sellrow"><i class="bicon" data-k="${k}"></i><span>${BAG_KO[k]} <b>×${bag[k]}</b></span><em>💰${BAG_PRICE[k]}</em><button type="button" class="sst" data-act="s1_${k}">1개</button><button type="button" class="sst pr" data-act="sa_${k}">전부</button></div>`).join('')
     :`<p class="ddesc" style="margin:14px 0">가방이 비었어요. 흙벽을 파서 아이템을 모아 오세요!</p>`;
   const full=shopShow(`<div class="ezr setp shop neo">${shopHeadHTML()}
@@ -8003,23 +8059,37 @@ function shopMe0(me){const sv=ctx,pc0=paraOn(),lw=pc0?28:18,lh=pc0?32:21,cvs=hiC
     if(pc){drawCanopy(14,1,pc,0);for(const [x0,x1] of [[4,x],[24,x+7],[9,x+1],[19,x+6]])for(let i=0;i<=8;i++)R(Math.round(x0+(x1-x0)*i/8),7+i,1,1,'#e8e0d0');}
     const gs=gloveOn();if(gs)pal.__hand=gs.r+','+gs.q;hiBody(0,x,y,pal,false,true); /* v204: fine dots, arms down, gloves on the hands */
   }finally{ctx=sv;}me.replaceWith(cvs);}
-function showShop(){menuMusic();const cats=['top','bot','char','acc','sell'];if(!SHELF[shopCat]&&shopCat!=='sell')shopCat='acc';if(shopCat==='sell'){showSell(cats);return;}
+/* v234 OUTFIT SLOTS (like a fighting game's costume slots): three saved looks; tap one to put it on, '저장' then a slot to keep what he wears now.
+   A saved look only puts on what he still owns. */
+const SET_KEYS=['top','bot','shoe','char','beard','hat','glove','fx'];
+let setArm=false;
+function setsHTML(){const S=skins.sets||[];return `<div class="shsets">${[0,1,2].map(i=>`<button type="button" data-act="set_${i}" class="${skins.setOn===i?'on':''}">${S[i]?(skins.setOn===i?'★ ':'')+'의상 '+(i+1):'의상 '+(i+1)+' · 빈칸'}</button>`).join('')}<button type="button" data-act="set_save" class="sv${setArm?' arm':''}">${setArm?'칸 선택':'저장'}</button></div>`;}
+function setActs(){const a={set_save:()=>{setArm=!setArm;sfx.select();showShop();}};
+  for(const i of [0,1,2])a['set_'+i]=()=>{if(setArm){skins.sets[i]={on:Object.fromEntries(SET_KEYS.map(k=>[k,skins.on[k]])),cOn:{...skins.cOn},hcOn:{...skins.hcOn}};skins.setOn=i;setArm=false;saveSkins();sfx.coin();showShop();return;}
+    const L=skins.sets[i];if(!L){sfx.same();return;}
+    for(const k of SET_KEYS){const v=L.on&&L.on[k];if(v&&skins.got[k]&&skins.got[k].includes(v))skins.on[k]=v;}
+    for(const k in (L.cOn||{})){const [sl,st]=k.split('|');if(colOwn(sl,st,L.cOn[k]))skins.cOn[k]=L.cOn[k];}
+    for(const st in (L.hcOn||{}))if(hcOwn(st,L.hcOn[st]))skins.hcOn[st]=L.hcOn[st];
+    skins.setOn=i;saveSkins();shopArm=null;shopTry=null;sfx.select();showShop();};
+  return a;}
+function showShop(){menuMusic();const cats=['top','bot','shoe','char','beard','hat','acc','fx','sell'];if(!SHELF[shopCat]&&shopCat!=='sell')shopCat='acc';if(shopCat==='sell'){showSell(cats);return;}
   const list=SHELF[shopCat](),key=(c,s)=>c+':'+s.id;
-  const sl=shopCat,hcOn=sl==='top'||sl==='bot'||sl==='char',st0=hcOn?skins.on[sl]:null,S0=hcOn?(SKINS[sl].find(x=>x.id===st0)||SKINS[sl][0]):null,cp=sl==='char'?HC_PRICE:CL_PRICE;
+  const sl=shopCat,hcOn=sl==='top'||sl==='bot'||sl==='char'||sl==='shoe'||sl==='hat',st0=hcOn?skins.on[sl]:null,S0=hcOn?(SKINS[sl].find(x=>x.id===st0)||SKINS[sl][0]):null,cp=sl==='char'?HC_PRICE:CL_PRICE;
   const items=list.map(([c,s])=>{const own=skins.got[c].includes(s.id),on=skins.on[c]===s.id,pr=SKIN_PRICE[s.id]||0,ask=shopArm===key(c,s);
     const st=on?'<b class="sst on">장착중</b>':own?'<b class="sst">장착</b>':ask?(goldBank<pr?'<b class="sst no2">금화 부족</b>':'<b class="sst buy">구입?</b>'):`<b class="sst pr${goldBank<pr?' no':''}">💰${num(pr)}</b>`;
-    return `<button class="shopit${on?' on':''}${ask?' try':''}" type="button" data-act="it_${c}_${s.id}">${on?'<em class="crown">👑</em>':''}${own&&hcOn?'<em class="cpal">🎨</em>':''}<i class="sprev" data-c="${c}" data-id="${s.id}"></i><span>${esc(s.ko)}</span>${st}</button>`;}).join('');
+    return `<button class="shopit${on?' on':''}${ask?' try':''}" type="button" data-act="it_${c}_${s.id}">${on?'<em class="crown">👑</em>':''}${own&&hcOn&&!s.nocol?'<em class="cpal">🎨</em>':''}<i class="sprev" data-c="${c}" data-id="${s.id}"></i><span>${esc(s.ko)}</span>${st}</button>`;}).join('');
   const full=shopShow(`<div class="ezr setp shop neo">${shopHeadHTML()}
-    ${shopTabs(cats)}
+    ${setsHTML()}${shopTabs(cats)}
     <div class="shopgrid">${items}</div></div>`,
     {back:()=>{shopArm=null;shopTry=null;showTitle();},
      ...Object.fromEntries(cats.map(c=>['cat_'+c,()=>{shopCat=c;shopArm=null;shopTry=null;sfx.select();showShop();}])),
      ...Object.fromEntries(list.map(([c,s])=>['it_'+c+'_'+s.id,()=>{const own=skins.got[c].includes(s.id),pr=SKIN_PRICE[s.id]||0;
-       if(own){skins.on[c]=(c==='para'&&skins.on.para===s.id)?'nopara':s.id; /* the parachute switches on and off */saveSkins();shopArm=null;shopTry=null;sfx.select();showShop();if(hcOn&&c===sl)colModal(c,s.id);return;}
+       if(own){skins.on[c]=(c==='para'&&skins.on.para===s.id)?'nopara':s.id; /* the parachute switches on and off */skins.setOn=null;saveSkins();shopArm=null;shopTry=null;sfx.select();showShop();if(hcOn&&c===sl&&!s.nocol)colModal(c,s.id);return;}
        if(shopArm!==key(c,s)){shopArm=key(c,s);shopTry={c,id:s.id};sfx.select();showShop();return;} /* first tap: try it on */
        if(goldBank<pr){sfx.same();shopShake(`it_${c}_${s.id}`);return;}                                /* second tap: not enough gold - no sale */
-       shopConfirm(s.ko,pr,()=>{goldBank-=pr;saveGold();skins.got[c].push(s.id);skins.on[c]=s.id;saveSkins();shopArm=null;shopTry=null;sfx.coin();
-         if(AC){const a=AC.currentTime;[1047,1319,1568,2093].forEach((f,i)=>tone(a+i*.07,.14,f,f,'square',.07));}showShop();if(hcOn&&c===sl)colModal(c,s.id);});}]))});
+       shopConfirm(s.ko,pr,()=>{goldBank-=pr;saveGold();skins.got[c].push(s.id);skins.on[c]=s.id;skins.setOn=null;saveSkins();shopArm=null;shopTry=null;sfx.coin();
+         if(AC){const a=AC.currentTime;[1047,1319,1568,2093].forEach((f,i)=>tone(a+i*.07,.14,f,f,'square',.07));}showShop();if(hcOn&&c===sl&&!s.nocol)colModal(c,s.id);});}])),
+     ...setActs()});
   ov.querySelectorAll('.sprev').forEach(el=>el.replaceWith(skinPreview(el.dataset.c,el.dataset.id,3)));
   shopMe();if(full)shopDress();}
 function resultScreen(cleared){
