@@ -3417,19 +3417,29 @@ function drawRings(){
     for(let i=0;i<n;i++){const a=i/n*Math.PI*2;R(r.x+Math.cos(a)*rad,y+Math.sin(a)*rad*.8,sz,sz,col);}
     ctx.globalAlpha=1;}
 }
+const IMP_DOT=2;let impCv=null,impG=null; /* v236: size of one dot in the hit-burst rays, in game pixels */
 function drawImpactFrame(){
   if(impact<=0)return;
   const a=impact/.1,x=impactX,y=impactY-camY,K=impactK,sz=.18+.82*K,nL=Math.round(8+14*K);
   // first frames: inverted burst, then fades into radial speed lines
   if(a>.6&&K>.15){ctx.globalAlpha=.55*K;R(0,0,W,H,'#ffffff');ctx.globalAlpha=1;} /* the whole-screen flash only once the streak builds */
-  ctx.fillStyle=a>.6?'#1a0a18':'rgba(255,255,255,'+(a*.8)+')';
   /* v77: each ray is a spike of its own length - swells, then tapers to a point - so there is no round edge;
-     at full streak they fly right off the screen, behind the HUD */
+     at full streak they fly right off the screen, behind the HUD.
+     v236: the rays are drawn on a small canvas (1 dot = IMP_DOT game pixels), their soft edges cut off, then stretched up
+     with no smoothing - big chunky retro dots instead of smooth hi-res spikes */
+  const P=IMP_DOT,cw=Math.ceil(W/P),ch=Math.ceil(H/P);
+  if(!impCv){impCv=document.createElement('canvas');impG=impCv.getContext('2d',{willReadFrequently:true});}
+  if(impCv.width!==cw||impCv.height!==ch){impCv.width=cw;impCv.height=ch;}
+  const g=impG;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cw,ch);g.setTransform(1/P,0,0,1/P,0,0);g.fillStyle='#ffffff';
   for(let i=0;i<nL;i++){const ang=i/nL*Math.PI*2+hash(i,(gt*30)|0)*.2;
     const r0=(10+hash(i,3)*8)*(.5+.5*sz),r1=(24+296*sz)*(.6+.8*hash(i,17)),rm=r0+(r1-r0)*(.35+.2*hash(i,5)),wd=(.04+hash(i,9)*.035)*(1+(1-K)*.6);
-    ctx.beginPath();ctx.moveTo(x+Math.cos(ang)*r0,y+Math.sin(ang)*r0);
-    ctx.lineTo(x+Math.cos(ang-wd)*rm,y+Math.sin(ang-wd)*rm);ctx.lineTo(x+Math.cos(ang)*r1,y+Math.sin(ang)*r1);
-    ctx.lineTo(x+Math.cos(ang+wd)*rm,y+Math.sin(ang+wd)*rm);ctx.closePath();ctx.fill();}
+    g.beginPath();g.moveTo(x+Math.cos(ang)*r0,y+Math.sin(ang)*r0);
+    g.lineTo(x+Math.cos(ang-wd)*rm,y+Math.sin(ang-wd)*rm);g.lineTo(x+Math.cos(ang)*r1,y+Math.sin(ang)*r1);
+    g.lineTo(x+Math.cos(ang+wd)*rm,y+Math.sin(ang+wd)*rm);g.closePath();g.fill();}
+  const id=g.getImageData(0,0,cw,ch),d=id.data,[cr,cg,cb]=a>.6?[26,10,24]:[255,255,255],ca=a>.6?255:Math.round(255*a*.8);
+  for(let i=0;i<d.length;i+=4){if(d[i+3]>=110){d[i]=cr;d[i+1]=cg;d[i+2]=cb;d[i+3]=ca;}else d[i+3]=0;} /* hard edge: a dot is either in or out */
+  g.putImageData(id,0,0);
+  const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;ctx.drawImage(impCv,0,0,cw*P,ch*P);ctx.imageSmoothingEnabled=sm;
   // starburst core
   const cs=Math.round((6*a+3)*(.55+.45*sz));R(x-cs,y-1,cs*2+1,3,'#ffffff');R(x-1,y-cs,3,cs*2+1,'#ffffff');
   R(x-cs+2,y,cs*2-3,1,'#ffe27a');R(x,y-cs+2,1,cs*2-3,'#ffe27a');
@@ -4199,7 +4209,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v235 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v236 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
