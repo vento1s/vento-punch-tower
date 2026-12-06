@@ -13,7 +13,7 @@
 | 만든 곳 | VENTO AI STUDIO (벤토스케이트파크) |
 | 저장소 | `vento1s/vento-punch-tower` (공개 저장소, 기본 브랜치 `main`) |
 | 정식 주소 | https://vento-punch-tower.vercel.app ← `main`에 push하면 Vercel이 자동 배포 |
-| 시험 주소 | `gem-test` 브랜치에 push하면 Vercel 미리보기 주소로 배포 |
+| 시험 주소 | `gem-test` 브랜치에 push하면 Vercel 미리보기 주소로 배포: https://vento-punch-tower-git-gem-test-vento1s-projects.vercel.app |
 | 구성 | **빌드 없음.** `index.html` 한 파일(약 1.2MB, HTML+CSS+JS 전부) + `sw.js`(서비스워커 캐시) + `art/` `icons/` |
 | 서버 | Supabase 프로젝트 `imqnhqsofpvssefcrbkq` (랭킹 RPC + 배틀용 Realtime 채널) |
 | 시험 기기 | 갤럭시 S26+(주력), 아이폰 15(사파리/홈 화면 앱), 맥북 M1 Pro |
@@ -28,6 +28,8 @@
 | 버전 올리기 | 배포할 때마다 두 곳을 같이 올림: `sw.js`의 `CACHE='punch-tower-vNNN'` 와 `index.html`의 FREEZE 표시 `vNNN \| ` → `sed -i 's/vOLD \| /vNEW \| /' index.html` |
 | 배포 확인 | `gh api repos/vento1s/vento-punch-tower/commits/<SHA>/status --jq .state` 가 `success` 인지 확인 |
 | 답변 형식 | 바뀐 점은 **표나 카드로 정리** (긴 줄글 금지). 답변 마지막 줄은 항상 `주먹왕 김주먹 vNNN` |
+| 시험 주소 | **모든 답변에 시험 주소를 항상 같이 적기** (마지막 줄 바로 위): https://vento-punch-tower-git-gem-test-vento1s-projects.vercel.app |
+| 언어 | 중간 설명까지 **전부 한국어로** |
 | 미리보기 | 사용자가 "업데이트 전에 PNG로 보여줘"라고 하면 PNG만 보여주고, 확인받기 전에는 배포하지 않음 |
 | DB 변경 | Supabase 표/함수 변경은 사용자가 **"DB적용"** 이라고 말한 뒤에만. SQL은 `supabase-vNNN-*.sql` 파일로 저장소에 기록 |
 | 디자인 | **둥근 모서리 금지** (전역 `*{border-radius:0!important}`). 레트로 도트 느낌: 각진 2겹 도트 테두리, 계단식 색 띠, 가로 줄무늬. 세련된 요즘 게임 느낌 금지 |
