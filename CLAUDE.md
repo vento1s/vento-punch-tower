@@ -1,7 +1,7 @@
 # 상남자 김주먹: 펀치펀치 타워: 개발 인수인계 (Claude용)
 
 이 파일은 새 대화에서 이 프로젝트를 이어서 개발할 때 Claude가 가장 먼저 읽는 안내서야.
-**v244 (2026-12-06, `gem-test` 시험 중 / 정식은 v216)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
+**v245 (2026-12-06, `gem-test` 시험 중 / 정식은 v216)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
 
 ---
 
@@ -52,7 +52,7 @@
 - 흙벽 아이템 `DIG_ITEMS` (king, glass=소화기, coins, shoes, fire=다이너마이트, shield=연고). 다이너마이트 `useDyn`/`blastScreen(bx,mult)`(날아가는 중 또 던지면 `dynFly.k++`, `dynMult`), 소화기 `useGlass`.
 - v235: 두 주먹 사이에 다이너마이트(왼쪽, 위로 끌기)와 소화기(오른쪽, 아래로 끌기)가 같이 놓임. 위치 `handleXs()`, 터치는 `dynTouch`에 `{y,which:'d'|'g'}`. 하나만 있으면 가운데. 오른쪽 벽 아이템 칸 `drawInv`는 `render()`에서 벽 바로 뒤에 그림(판정·힌트가 그 위에 덮음).
 - v237 양손 동작: `pairSwipe`(두 엄지 모두 `PAIR_UP=.08`·`PAIR_DN=.06` 화면 높이만큼 움직이면), 한 손 쓸기(소화기·다이너마이트)는 다른 손도 누르고 있으면 막음(`pairOn`). 로켓 `useRocket`/`rocketTick`(단계 `fly`→`lock`→`go`)/`rocketLaunch`/`rocketSmash`/`drawRocketFX`(`ROCKET_FLOORS=10`), 럭키 박스 `luckyGain`(콤보 `LUCKY_EVERY=100`)/`useLucky`/`boxTick`/`openBox`(`LUCKY_POOL`), 낙하산 `CHUTE_PIX`. 아이템 주기는 `digItem`에서 떼어낸 `giveLoot(it,wx,wy)`. 그림 `drawRocket`/`drawCrate`(`pixArt`)
-- v242 착암기: `useDrill`/`drillTick`(단계 `toss`→`catch`→`go`)/`drawDrillFX`(날아올 때만)/`drawHeldDrill`(들고 있을 때, `drawPlayer` 안), `DRILL_MAX=2`·`DRILL_FLOORS=10`·`DRILL_STEP=.07`, 그림 `DR_UP`/`DR_SPIN`, 작은 아이콘 `DRILL_MINI`. 양손 위로는 `upN()`(봉인 스위치 `ROCKET_ON`에 따라 로켓/착암기)
+- v242 착암기: `useDrill`/`drillTick`(단계 `toss`→`catch`→`go`)/`drawDrillFX`(날아올 때만)/`drawHeldDrill`(들고 있을 때, `drawPlayer` 안), `DRILL_MAX=2`·`DRILL_FLOORS=10`·`DRILL_STEP=.07`, 그림 `DR_UP`/`DR_SPIN`, 작은 아이콘 `DRILL_MINI`, 소리 `airHammer`/`airThud`/`airRelease`. 양손 위로는 `upN()`(봉인 스위치 `ROCKET_ON`에 따라 로켓/착암기)
 - 용암 닿음 `lavaBurn` (옷이 날아감, `BURN_LIVES`), 연고 `shieldN`.
 - 이스터에그: 시작 낙하 중 20번 연타하면 슬롯머신 `eggTap`/`eggTick` (v208부터 낙하산 없어도 됨).
 - 테스트 모드(v239): `testMode`, `testTap`/`startTest`/`testFill`/`endTest`. `skillOn`은 테스트 모드면 전부 열림, `lavaBurn`은 테스트 모드면 안 죽음, `bagAdd`는 무시
@@ -111,7 +111,7 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 
 ---
 
-## 6. 최근 변경 (v190 → v244)
+## 6. 최근 변경 (v190 → v245)
 
 | 버전 | 내용 |
 |---|---|
@@ -156,6 +156,7 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 | v242 (시험, `gem-test`) | **양손 위로 밀기 = 착암기**(로켓 펀치 대신): 누가 던져준 것처럼 왼쪽 밖에서 빙글빙글 돌며 날아와(`toss` 0.5초, 4방향 그림) 머리 위에서 받고(`catch`, CATCH!) 0.07초마다 벽 하나씩 다다닥 뚫으며 10층 올라감(`go`, DRRRRRR!, 덜덜 떨림·파편·드릴 소리). 그림은 주인이 준 착암기를 손으로 다시 그린 도트(`art/drill_up.png` 19x27, `art/drill_spin.png`, `tools/make_drill.py`). 흙벽·럭키 박스·아이템 칸·도감·테스트 모드 모두 착암기로. **로켓 펀치는 봉인**(`ROCKET_ON=false`, 코드 그대로): 주먹 그림도 주인이 준 파란 권투 장갑으로 바꿔 둠(`art/rocket_fist_*.png`) |
 | v243 (시험, `gem-test`) | 착암기를 **양손으로 손잡이를 잡고** 머리 위로 들고 올라가게: 받는 순간부터 두 팔을 들고(`up(0)`·`up(1)`), 손잡이 줄(그림 24~25줄)이 두 주먹 자리에 오도록 `drawPlayer` 안에서 몸 바로 다음에 그림(`drawHeldDrill`, 주먹이 손잡이 위). 뚫는 동안 착암기가 1px씩 덜덜, 날 끝에 불똥. 올라갈 때 통통 튀는 점프 곡선 없앰(꾸준히 밀려 올라감). 날아올 때 도착 위치도 손잡이 높이로 |
 | v244 (시험, `gem-test`) | 착암기 **엔진 소리**(`drillEngine`): 2행정 엔진처럼 낮은 톱니파+한 옥타브 아래 사각파+약한 잡음을 '퍼퍼퍼' 맥동으로 끊음. 날아올 때 시동 모터처럼 불규칙한 맥동이 초당 9→30번으로 빨라지다(부르르르) 받기 직전 확 올라감(릉!), 뚫는 동안 초당 34~38번 일정하게 다다다다, 끝나면 초당 30→8번으로 꺼짐. 층마다 나던 쿵 소리는 그대로 |
+| v245 (시험, `gem-test`) | 착암기 소리를 **에어 공구 소리**로 다시(`airHammer`, v244 `drillEngine` 지움): 웅웅거리는 음 대신 한 번 때릴 때마다 낮게 떨어지는 쿵(115→42Hz 삼각파) + 짧은 둔탁한 탁(480Hz 잡음) + 압축 공기 칙. 날아올 때 초당 7→21번 '오도도도도' 빨라지다 받을 때 큰 **동**(`airThud`), 뚫는 동안 초당 22번 일정, 끝나면 느려지며 공기 빠지는 쉬익(`airRelease`). 층 깨지는 소리도 낮은 와직으로. 폰 스피커에서 들리게 배음은 700Hz까지 살림 |
 
 ---
 
