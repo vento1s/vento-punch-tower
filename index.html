@@ -1879,12 +1879,15 @@ function luckyGain(){if(luckyN>=LUCKY_MAX)return;luckyN++;luckyHintT=4;
   pop(popX(40),pl.feet-58,'LUCKY BOX!','#ffd400',2);pop(popX(40),pl.feet-44,'BOTH THUMBS DOWN','#ffffff',1);
   if(AC){const a=AC.currentTime;[784,988,1175,1568].forEach((f,i)=>tone(a+i*.06,.1,f,f,'square',.06));}}
 function useLucky(){if(luckyN<=0||mode!=='play'||timeUp||box)return false;const n=tgtN(),s=slabs[n];if(!s||s.broken)return false;
-  luckyN--;dexSee('i_lucky');const x=clamp(Math.round(pl.x),WALL+10,W-WALL-10);box={n,x0:x,x,y:camY+HUD_H-6,t:0,land:false,lt:0};
+  luckyN--;dexSee('i_lucky');const x=clamp(Math.round(pl.x),WALL+10,W-WALL-10);
+  /* v241: an earth wall is several storeys of packed dirt - the crate lands on TOP of all of it, not half buried in it */
+  let m=n;while(sameDig(slabs[m],slabs[m+1]))m++;const sm=slabs[m],ly=(sm.type==='thick'?-m*FH+10-digH(sm):-m*FH)-9;
+  box={n:m,ly,x0:x,x,y:Math.min(camY+HUD_H-6,ly-60),t:0,land:false,lt:0};
   if(AC){const a=AC.currentTime;tone(a,.12,1568,1568,'square',.05);tone(a+.1,.12,1175,1175,'square',.05);}return true;}
 /* v238: it floats down under a little red-and-white parachute - swaying side to side, quick enough not to keep him waiting -
    then lands with a THUD, the chute folds and the crate bounces once */
 const BOX_VY=165;
-function boxTick(dt){if(!box)return;const s=slabs[box.n],landY=-box.n*FH-9;box.t+=dt;
+function boxTick(dt){if(!box)return;const s=slabs[box.n],landY=box.ly;box.t+=dt;
   if(!box.land){box.y+=BOX_VY*(1+.35*Math.sin(box.t*13))*dt; /* flutter: the chute catches the air on each swing */
     box.x=box.x0+Math.round(Math.sin(box.t*6.5)*3);
     if(box.y>=landY){box.y=landY;box.x=box.x0;box.land=true;box.lt=0;shake=Math.max(shake,4);vibe(30);
@@ -1894,7 +1897,7 @@ function boxTick(dt){if(!box)return;const s=slabs[box.n],landY=-box.n*FH-9;box.t
   else box.lt+=dt;
   if(!s||s.broken)openBox();}
 const CHUTE_PIX=['...KKKKKKK...','..KrrwwwrrK..','.KrrwwwwwrrK.','KrrrwwwwwrrrK','KKKKKKKKKKKKK'];
-function openBox(){const b=box;box=null;const wy=-b.n*FH-4;
+function openBox(){const b=box;box=null;const wy=b.ly+5;
   let r=Math.random()*LUCKY_POOL.reduce((a,c)=>a+c[1],0),k='coins';for(const [kk,w] of LUCKY_POOL){if((r-=w)<0){k=kk;break;}}
   for(let i=0;i<16;i++){const a=Math.random()*Math.PI*2,sp=40+Math.random()*90;parts.push({x:b.x,y:wy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-40,life:.6,col:['#b0702e','#6a3c1a','#d8a050','#ffd400'][i%4],s:i%3?1:2,g:200});}
   rings.push({x:b.x,y:wy,life:.35,max:.35,big:true,col:'#ffd400'});
@@ -4350,7 +4353,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v240 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v241 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
