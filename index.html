@@ -3889,31 +3889,14 @@ const DASH_TINT={};const dashTint=col=>DASH_TINT[col]||(DASH_TINT[col]=new Proxy
 function dashBody(pal){const g=DASH_G;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,DASH_CV.width,DASH_CV.height);g.setTransform(SS,0,0,SS,0,0);
   const sv=ctx;ctx=g;try{sprite(bodyRows(),4,4,pal,false);
     if(pal.__hat!=='ht_cap'&&pal.__hat!=='ht_beanie'&&pal.r){R(11,6,1,1,pal.r);}}catch(e){}finally{ctx=sv;}return DASH_CV;}
+/* v254 DASH BUTTON = the winged speed sneaker (the owner picked it over the dashing figure, which looked creepy blown up):
+   3x, hopping, kicked off toward where he walks, speed lines streaming behind, dust off the heel. Faster when a dash is on.
+   (dashBody/DASH_CV above are left in place but unused) */
 function drawShoe(cx,cy,faceRight,hot){ /* (kept the name: it's the 'dash' button) */
-  /* v251: 2x (was 3x) and lined up with the fist on the other side - same centre, same height band */
-  /* v252: 3x again (as tall as the fist, crisp) with his feet on the strip just above the gauge - not hanging in the air */
-  const sc=3,dir=faceRight?1:-1,bob=((gt*(hot?16:10))|0)%2,W0=16*sc,H0=20*sc,x0=Math.round(cx-W0/2+dir*2),y0=Math.round(cy-31-bob*2);
-  const pal={k:'#2a1a14',r:'#e8344a',s:'#f2b68a',S:'#c88a60',e:'#1a1020',g:'#f4efe8',G:'#c4bccd',b:'#1e1a24',d:'#3a2a24',u:'#e8344a'};applySkin(pal,false);
-  const sm=ctx.imageSmoothingEnabled;ctx.imageSmoothingEnabled=false;
-  /* leaning into the run: the figure in 5 bands, the higher the band the further forward */
-  const lean=(cv,x,y,al)=>{ctx.globalAlpha=al;const bands=5,bh=DASH_CV.height/bands;
-    for(let i=0;i<bands;i++){const off=Math.round(dir*(bands-1-i)*1.5);ctx.drawImage(cv,0,i*bh,DASH_CV.width,bh,x+off,y+i*bh/SS*sc,W0,bh/SS*sc);}};
-  /* speed lines behind him */
-  const back=faceRight?x0+6:x0+W0-6;
-  for(let i=0;i<4;i++){const len=8+((gt*40+i*7)%12),yy=y0+20+i*8;ctx.globalAlpha=.75;R(faceRight?back-len-((gt*60+i*9)%10):back+((gt*60+i*9)%10),yy,len,1,i%2?'#ffffff':'#7af0ff');}
-  /* afterimages, then him */
-  const step=hot?8:5,ph=(gt*(hot?14:8))%1;
-  for(let i=3;i>=1;i--){const d=(i+ph)*step,al=.4*(1-d/(step*4));if(al>.03){dashBody(dashTint(i%2?'#7af0ff':'#bff6ff'));lean(DASH_CV,Math.round(x0-dir*d),y0,al);}}
-  dashBody(dashTint('#1a0a06'));lean(DASH_CV,x0+2,y0+2,.55);
-  dashBody(pal);lean(DASH_CV,x0,y0,1);
-  ctx.globalAlpha=1;ctx.imageSmoothingEnabled=sm;
-  /* dust kicked up behind the feet */
-  const fy=y0+18*sc;for(let i=0;i<3;i++){const t=(gt*3+i/3)%1,dx=Math.round(-dir*(6+t*18)),r=1+Math.round(t*2);ctx.globalAlpha=.6*(1-t);
-    R(cx+dx-r,fy-Math.round(t*6)-r,r*2,r*2,'#d8c8b0');}
-  /* chevrons out in front, pulsing the way he goes */
-  const fx=faceRight?x0+W0+2:x0-2;ctx.globalAlpha=1;
-  for(let k=0;k<2;k++){const on=((gt*8)|0)%2===k;const ax=fx+dir*(k*7+(on?2:0)),ay=y0+H0/2-6;
-    for(let i=0;i<4;i++){R(ax+dir*i,ay+i,2,2,on?'#ffd400':'#ffffff');R(ax+dir*i,ay+6-i,2,2,on?'#ffd400':'#ffffff');}}
+  const dir=faceRight?1:-1,s=3,w=11*s,bob=((gt*(hot?18:11))|0)%2,x=Math.round(cx-w/2),y=Math.round(cy-14-bob*2);
+  for(let i=0;i<4;i++){const len=8+((gt*(hot?70:40)+i*7)%12);ctx.globalAlpha=.75;R(faceRight?x-len-4:x+w+4,y+4+i*6,len,1,i%2?'#ffffff':'#7af0ff');}
+  ctx.globalAlpha=1;ctx.save();if(!faceRight){ctx.translate(2*cx,0);ctx.scale(-1,1);}drawSneaker(x,y,s);ctx.restore(); /* the sprite points right: mirrored when he walks left */
+  for(let i=0;i<3;i++){const t=(gt*3+i/3)%1,r=1+Math.round(t*2);ctx.globalAlpha=.6*(1-t);R(Math.round(cx-dir*(14+t*16))-r,y+24-Math.round(t*5)-r,r*2,r*2,'#d8c8b0');}
   ctx.globalAlpha=1;}
 // KING gauge full: both fists catch fire, and the blaze grows with the level (MAX has its own blue flames)
 const FIST_EDGE=new Map(); /* per sprite: top row of each column, left/right cell of each row */
@@ -4471,7 +4454,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v253 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v254 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
