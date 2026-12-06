@@ -1650,7 +1650,7 @@ function makeSlab(n){
 const DIG_ITEMS=[['king',18],['glass',14],['coins',16],['shoes',10],['fire',24],['shield',10],['rocket',12]]; /* v237: + rocket punch */
 /* v237 TWO-THUMB MOVES: press both thumbs and push UP = ROCKET PUNCH (an item, from earth or a lucky box);
    press both and pull DOWN = LUCKY BOX (a skill: one charge for every 100 combo) */
-let rocketN=0,rocketFly=null,luckyN=0,box=null,rocketHintT=0,luckyHintT=0;const ROCKET_MAX=2,ROCKET_FLOORS=5,LUCKY_MAX=3,LUCKY_EVERY=100,PAIR_UP=.08,PAIR_DN=.06;
+let rocketN=0,rocketFly=null,luckyN=0,box=null,rocketHintT=0,luckyHintT=0;const ROCKET_MAX=2,ROCKET_FLOORS=10,LUCKY_MAX=3,LUCKY_EVERY=100,PAIR_UP=.08,PAIR_DN=.06;
 const LUCKY_POOL=[['fire',20],['glass',18],['rocket',18],['shield',12],['coins',16],['king',10],['shoes',6]]; /* v190: no magnet; dynamite much more often */ /* GEM TEST: no power-ups; gems are placed on their own (placeGem) */
 function pickDigItem(){if(Math.random()<.04)return 'skin';let r=Math.random()*DIG_ITEMS.reduce((a,b)=>a+b[1],0);for(const [k,w] of DIG_ITEMS){if((r-=w)<0)return k;}return 'king';}
 /* v132: power-ups come steadily - an earth wall with one is forced if none came for a while (sooner with no power at all) */
@@ -1805,21 +1805,29 @@ function gemChip(s){const G=s.gem,I=GEM_INFO[G.g],y=-s.n*FH+9;G.hp--;G.hitT=now(
   if(AC){const a=AC.currentTime;tone(a,.07,1800+(G.max-G.hp)*260,1400,'square',.05);noise(a,.05,2600,1,.12,'highpass');}
   if(G.hp<=0){G.got=true;pop(G.x,y+14,'POP!','#ffffff',1);gainGem(G.g,G.x,y);}}
 /* v176 DYNAMITE: thumb slid a long way UP from the lower half = throw it. It flies up, and every wall on the screen goes */
-function useDyn(){if(dynN<=0||mode!=='play'||timeUp||dynFly)return false;dynN--;dexSee('i_fire');
-  dynFly={t:0,x:pl.x,y:pl.feet-14};sfx.select();if(AC){const a=AC.currentTime;noise(a,.35,3000,1,.06,'highpass');}return true;}
+/* v240: throw another while one is still in the air and they go off together: 2 sticks = 3x the floors, 3 = 5x ... */
+const dynMult=k=>1+2*(k-1);
+function useDyn(){if(dynN<=0||mode!=='play'||timeUp)return false;
+  if(dynFly){dynN--;dynFly.k++;dynFly.t=Math.min(dynFly.t,.3);const m=dynMult(dynFly.k);
+    pop(W/2,pl.feet-50,'x'+m+' BLAST!','#ffd400',2);shake=Math.max(shake,4);vibe([20,20,40]);
+    if(AC){const a=AC.currentTime;noise(a,.35,3000,1,.08,'highpass');tone(a,.15,660,1320,'square',.06);}return true;}
+  dynN--;dexSee('i_fire');
+  dynFly={t:0,x:pl.x,y:pl.feet-14,k:1};sfx.select();if(AC){const a=AC.currentTime;noise(a,.35,3000,1,.06,'highpass');}return true;}
 function dynTick(dt){if(!dynFly)return;dynFly.t+=dt;if(Math.random()<.8)parts.push({x:dynFly.x+(Math.random()-.5)*3,y:dynFly.y-6,vx:(Math.random()-.5)*40,vy:-30-Math.random()*40,life:.25,col:Math.random()<.5?'#ffd400':'#ff6a1a',s:1,g:80});
-  if(dynFly.t>=.5){const f=dynFly;dynFly=null;blastScreen(f.x);}}
+  if(dynFly.t>=.5){const f=dynFly;dynFly=null;blastScreen(f.x,dynMult(f.k||1));}}
 function dynPos(){const u=Math.min(1,dynFly.t/.5),top=camY+H*.32;return [dynFly.x+(W/2-dynFly.x)*u*.5,dynFly.y+(top-dynFly.y)*(1-(1-u)*(1-u))];}
-function blastScreen(bx){const n0=tgtN(),last=Math.floor((14-camY)/FH);let dest=-1,cnt=0;
-  for(let n=n0;n<=Math.max(last,n0);n++){const s=slabs[n];if(!s||s.broken)continue;dexSee('b_'+s.type);
+function blastScreen(bx,mult){mult=mult||1;const n0=tgtN(),last=Math.floor((14-camY)/FH);let dest=-1,cnt=0;
+  let base=0;for(let n=n0;n<=Math.max(last,n0);n++){const s=slabs[n];if(s&&!s.broken)base++;} /* one stick: every wall on the screen */
+  const want=Math.max(1,base)*mult;ensureSlabs(n0+want+60);
+  for(let n=n0;cnt<want&&n<n0+want+60;n++){const s=slabs[n];if(!s||s.broken)continue;dexSee('b_'+s.type);
     if(s.gem&&!s.gem.got){s.gem.got=true;gainGem(s.gem.g,s.gem.x,-s.n*FH+9);} /* the blast hands him any gem in those walls */
     if(s.type==='gold')lavaY+=D.gold;if(s.type==='boss')lavaHold=Math.max(lavaHold,BOSS_REST);
     s.broken=true;s.hp=0;debris(s);debris(s);dest=n;cnt++;
     const y=-n*FH+5;for(let i=0;i<10;i++){const a=Math.random()*Math.PI*2,sp=50+Math.random()*90;parts.push({x:WALL+8+Math.random()*(IN-16),y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-40,life:.6,col:['#ff6a1a','#ffd400','#ffffff','#8a5a3a'][i%4],s:2,g:120});}}
   sfx.boom();shake=Math.max(shake,12);flashO=Math.max(flashO,.7);flashCol='#ffe0a0';vibe([60,30,120]);hitstop=Math.max(hitstop,.06);
   rings.push({x:bx,y:camY+H*.32,life:.5,max:.5,big:true,col:'#ff6a1a'});
-  if(dest<0)return;pop(popX(40),pl.feet-34,'KABOOM! x'+cnt,'#ff6a50',2);addTime(T_BREAK*cnt*.5*tMul(),'+'+(T_BREAK*cnt*.5*tMul()).toFixed(1)+'s');
-  ensureSlabs(dest+31);hopTo(dest);if(dest>=TOP)doClear();}
+  if(dest<0)return;pop(W/2,pl.feet-34,(mult>1?'MEGA ':'')+'KABOOM! x'+cnt,'#ff6a50',2);if(mult>1){flashO=1;shake=Math.max(shake,16);}addTime(T_BREAK*cnt*.5*tMul(),'+'+(T_BREAK*cnt*.5*tMul()).toFixed(1)+'s');
+  ensureSlabs(dest+31);hopTo(dest);pl.jd=Math.min(pl.jd,.9);if(dest>=TOP)doClear();}
 /* v238 ROCKET PUNCH, three beats:
    1 'fly' - a steel robot fist rockets in from the lower right on a thruster flame and homes in on his raised fist
    2 'lock' - CLANK: it locks on (sparks, flash, a short freeze)
@@ -3025,8 +3033,7 @@ function drawInv(){const K='#0d0a08';gemSlotT=Math.max(0,gemSlotT-1/60);
   if(luckyN>0&&luckyHintT>0){luckyHintT=Math.max(0,luckyHintT-1/60);if(((gt*3)|0)%2)text('BOTH THUMBS DOWN',W/2,H-70,1,'#ffd400','c',K);}}
 /* v193 FIRE EXTINGUISHER (was the hourglass): red tank, white band, black hose */
 function drawExt(x,y,s){const K='#0d0a08',P=(a,b,w,h,c)=>R(x+a*s,y+b*s,w*s,h*s,c);
-  if(s>1){P(-1,-1,7,10,K);}
-  P(1,0,3,1,'#2a2a34');P(3,1,2,1,'#2a2a34');P(1,1,2,1,'#c8c8d8');P(0,2,4,7,'#e0283a');P(0,2,1,7,'#ff7a7a');P(3,2,1,7,'#a8141e');P(0,4,4,2,'#f4efe8');P(4,2,1,5,'#2a2a34');P(0,8,4,1,'#a8141e');}
+    P(1,0,3,1,'#2a2a34');P(3,1,2,1,'#2a2a34');P(1,1,2,1,'#c8c8d8');P(0,2,4,7,'#e0283a');P(0,2,1,7,'#ff7a7a');P(3,2,1,7,'#a8141e');P(0,4,4,2,'#f4efe8');P(4,2,1,5,'#2a2a34');P(0,8,4,1,'#a8141e');}
 /* v176 DYNAMITE: three red sticks, a band, a lit fuse */
 /* v235: where the two handles sit between the fists: side by side when both are held, centred when only one */
 function handleXs(){const c=W/2;return dynN>0&&glassN>0?[c-9,c+9]:[c,c];}
@@ -4245,9 +4252,10 @@ function drawStrip(){
   drawCrowd(1/60); // SHOW TIME fans + confetti, behind the buttons
   drawLavaOver(); /* v193: the lava's top edge goes BEHIND the fists, not over them */
   drawClassicFists();
-  if(mode==='play'&&(dynN>0||glassN>0)){const [dx,gx]=handleXs(),cy=H-12-GAUGE_ROW,up=((gt*3)|0)%2; /* v197: dynamite sits between the fists - drag it up */
-    if(dynN>0){drawDyn(dx-4,cy,true);for(let i=0;i<3;i++)R(dx-i,cy-10+i+(up?0:-2),1+i*2,1,'#ffd400');if(dynN>1)text('x'+dynN,dx-7,cy-6,1,'#ff6a50','r','#0d0a08');}
-    if(glassN>0){drawExt(gx-3,cy-3,2);for(let i=0;i<3;i++)R(gx-2+i,cy-15+i+(up?0:2),5-i*2,1,'#7af0ff');if(glassN>1)text('x'+glassN,gx+7,cy-6,1,'#7af0ff','l','#0d0a08');}} /* v235: ...and the extinguisher beside it - drag it down */
+  if(mode==='play'&&(dynN>0||glassN>0)){const [dx,gx]=handleXs(),cy=H-26-GAUGE_ROW,up=((gt*3)|0)%2; /* v197: dynamite sits between the fists - drag it up */
+    if(dynN>0){ctx.save();ctx.translate(dx-6,cy-4);ctx.scale(2,2);drawDyn(0,0,false);ctx.restore(); /* v240: same 2x dots as the extinguisher */
+      for(let i=0;i<3;i++)R(dx-i,cy-10+i+(up?0:-2),1+i*2,1,'#ffd400');if(dynN>1)text('x'+dynN,dx-8,cy+2,1,'#ff6a50','r','#0d0a08');}
+    if(glassN>0){drawExt(gx-5,cy-4,2);for(let i=0;i<3;i++)R(gx-2+i,cy-10+i+(up?0:2),5-i*2,1,'#7af0ff');if(glassN>1)text('x'+glassN,gx+7,cy+2,1,'#7af0ff','l','#0d0a08');}} /* v235: ...and the extinguisher beside it - drag it down */
   drawBigGauge(); /* v218: the KI gauge runs along the bottom edge again, LV1..5 then MAX */
   drawHint();syncHintBar();
   const y0=STRIP,h=H-y0-3;
@@ -4307,7 +4315,7 @@ function render(){
   if(HUDY>0){ctx.save();ctx.translate(0,HUDY);R(0,-HUDY,W,HUDY,'rgba(10,6,16,.78)');}
   drawHUD();drawLoot();drawEgg();drawGemBanner();drawBattleHUD();
   if(HUDY>0)ctx.restore();
-  if(dynFly){const [x,y]=dynPos();drawDyn(Math.round(x)-3,Math.round(y-camY)-4,false);}
+  if(dynFly){const [x,y]=dynPos(),k=dynFly.k||1;for(let i=0;i<k;i++)drawDyn(Math.round(x)-3+(i-(k-1)/2)*7|0,Math.round(y-camY)-4+(i%2)*3,false);}
 
   drawStrip();
   // punch-in zoom toward the impact point
@@ -4342,7 +4350,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v239 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v240 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -6199,8 +6207,8 @@ const DEX=[
  {c:'item',k:'i_shoes',nm:'스피드 신발',d:'용암에 닿기 전까지 걷기·대시가 빨라져요.',ic:{sneaker:1}},
  {c:'item',k:'i_shield',nm:'화상 연고',d:'용암에 한 번 닿아도 화상을 입지 않아요.',ic:{item:'shield'}},
  {c:'item',k:'i_glass',nm:'소화기',d:'최대 3개 보관. 아래로 쓸어서 써요.',ic:{item:'glass'}},
- {c:'item',k:'i_fire',nm:'다이너마이트',d:'흙벽에서 얻어요. 화면을 아래에서 위로 길게 쓸어 올리면 던져서 화면에 보이는 블록을 전부 날려요.',ic:{item:'fire'}},
- {c:'item',k:'i_rocket',nm:'로켓 펀치',d:'흙벽이나 럭키 박스에서 얻어요(최대 2개). 양손 엄지를 같이 누르고 위로 쭉 밀면 주먹이 날아가 5층을 한 번에 뚫어요.',ic:{item:'rocket'}},
+ {c:'item',k:'i_fire',nm:'다이너마이트',d:'흙벽에서 얻어요. 화면을 아래에서 위로 길게 쓸어 올리면 던져서 화면에 보이는 블록을 전부 날려요. 날아가는 중에 하나 더 던지면 3배!',ic:{item:'fire'}},
+ {c:'item',k:'i_rocket',nm:'로켓 펀치',d:'흙벽이나 럭키 박스에서 얻어요(최대 2개). 양손 엄지를 같이 누르고 위로 쭉 밀면 로봇 주먹이 날아와 끼워지고 10층을 한 번에 뚫고 올라가요.',ic:{item:'rocket'}},
  {c:'item',k:'i_lucky',nm:'럭키 박스',d:'콤보 100마다 1개(최대 3개). 양손 엄지를 같이 누르고 아래로 쭉 내리면 나무 상자가 지금 때리는 천장 위에 떨어져요. 그 천장을 깨면 아이템이 랜덤으로 나와요.',ic:{item:'lucky'}},
  {c:'item',k:'i_king',nm:'KING 구슬',d:'KING 게이지가 한 칸 올라가요.',ic:{king:1}},
  {c:'item',k:'i_skin',nm:'보물상자',d:'아주 가끔. 열면 새 스킨이 나와요.',ic:{chest:1}},

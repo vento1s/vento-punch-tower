@@ -1,7 +1,7 @@
 # 상남자 김주먹: 펀치펀치 타워: 개발 인수인계 (Claude용)
 
 이 파일은 새 대화에서 이 프로젝트를 이어서 개발할 때 Claude가 가장 먼저 읽는 안내서야.
-**v239 (2026-12-06, `gem-test` 시험 중 / 정식은 v216)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
+**v240 (2026-12-06, `gem-test` 시험 중 / 정식은 v216)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
 
 ---
 
@@ -49,9 +49,9 @@
 - 판정 `drawJudge`(v216부터 때리는 층의 **두 층 위**에 크게, 4px 더 올려서 아래 벽돌과 여백. 크기는 그대로) / 콤보 `drawComboFX`(화면 위쪽 가운데 큰 숫자) / 콤보 칸 `drawGuard`: **원래 위치 그대로 유지**. v213·v214에서 옮겼다가 주인이 싫어해서 v215에서 되돌림. v216은 PNG 5장 중 주인이 고른 위치. 위치를 바꾸려면 먼저 PNG로 보여주고 허락받기
 - SHOW TIME 게이지 `drawBigGauge`: v210~v216은 화면 **위쪽** HUD 2번째 줄 (`HUD_H=38`), 아이템 벨트 `drawInv`는 **맨 아래**. **v218(시험)**: 게이지는 맨 아래 가로 띠(`drawStrip` 안), 아이템은 오른쪽 벽 세로 칸, 위 HUD 한 줄(`HUD_H=19`).
 - 보석: `placeGem`(10층마다 1개), `gemAgain`(놓치면 2~3층 위에 다시), `redKeep`(100층부터 빨간 보석 보장).
-- 흙벽 아이템 `DIG_ITEMS` (king, glass=소화기, coins, shoes, fire=다이너마이트, shield=연고). 다이너마이트 `useDyn`/`blastScreen`, 소화기 `useGlass`.
+- 흙벽 아이템 `DIG_ITEMS` (king, glass=소화기, coins, shoes, fire=다이너마이트, shield=연고). 다이너마이트 `useDyn`/`blastScreen(bx,mult)`(날아가는 중 또 던지면 `dynFly.k++`, `dynMult`), 소화기 `useGlass`.
 - v235: 두 주먹 사이에 다이너마이트(왼쪽, 위로 끌기)와 소화기(오른쪽, 아래로 끌기)가 같이 놓임. 위치 `handleXs()`, 터치는 `dynTouch`에 `{y,which:'d'|'g'}`. 하나만 있으면 가운데. 오른쪽 벽 아이템 칸 `drawInv`는 `render()`에서 벽 바로 뒤에 그림(판정·힌트가 그 위에 덮음).
-- v237 양손 동작: `pairSwipe`(두 엄지 모두 `PAIR_UP=.08`·`PAIR_DN=.06` 화면 높이만큼 움직이면), 한 손 쓸기(소화기·다이너마이트)는 다른 손도 누르고 있으면 막음(`pairOn`). 로켓 `useRocket`/`rocketTick`(단계 `fly`→`lock`→`go`)/`rocketLaunch`/`rocketSmash`/`drawRocketFX`(`ROCKET_FLOORS=5`), 럭키 박스 `luckyGain`(콤보 `LUCKY_EVERY=100`)/`useLucky`/`boxTick`/`openBox`(`LUCKY_POOL`), 낙하산 `CHUTE_PIX`. 아이템 주기는 `digItem`에서 떼어낸 `giveLoot(it,wx,wy)`. 그림 `drawRocket`/`drawCrate`(`pixArt`)
+- v237 양손 동작: `pairSwipe`(두 엄지 모두 `PAIR_UP=.08`·`PAIR_DN=.06` 화면 높이만큼 움직이면), 한 손 쓸기(소화기·다이너마이트)는 다른 손도 누르고 있으면 막음(`pairOn`). 로켓 `useRocket`/`rocketTick`(단계 `fly`→`lock`→`go`)/`rocketLaunch`/`rocketSmash`/`drawRocketFX`(`ROCKET_FLOORS=10`), 럭키 박스 `luckyGain`(콤보 `LUCKY_EVERY=100`)/`useLucky`/`boxTick`/`openBox`(`LUCKY_POOL`), 낙하산 `CHUTE_PIX`. 아이템 주기는 `digItem`에서 떼어낸 `giveLoot(it,wx,wy)`. 그림 `drawRocket`/`drawCrate`(`pixArt`)
 - 용암 닿음 `lavaBurn` (옷이 날아감, `BURN_LIVES`), 연고 `shieldN`.
 - 이스터에그: 시작 낙하 중 20번 연타하면 슬롯머신 `eggTap`/`eggTick` (v208부터 낙하산 없어도 됨).
 - 테스트 모드(v239): `testMode`, `testTap`/`startTest`/`testFill`/`endTest`. `skillOn`은 테스트 모드면 전부 열림, `lavaBurn`은 테스트 모드면 안 죽음, `bagAdd`는 무시
@@ -110,7 +110,7 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 
 ---
 
-## 6. 최근 변경 (v190 → v239)
+## 6. 최근 변경 (v190 → v240)
 
 | 버전 | 내용 |
 |---|---|
@@ -150,6 +150,7 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 | v237 (시험, `gem-test`) | **양손 동작 2가지**: 양손 엄지를 같이 누르고 위로 쭉 밀기 = **로켓 펀치**(아이템, 흙벽·럭키 박스에서, 최대 2개: 주먹이 날아가 5층 한 번에 뚫고 그 층으로 올라감, 보석은 주움). 같이 누르고 아래로 쭉 내리기 = **럭키 박스**(스킬, 콤보 100마다 1개, 최대 3개: 나무 상자가 지금 때리는 천장 위에 떨어지고, 그 천장이 깨지면 열려서 다이너마이트·소화기·로켓·연고·금화·KING·신발 중 랜덤). 오른쪽 아이템 칸에 2칸 추가, 도감 2개 추가, PC는 Q/E |
 | v238 (시험, `gem-test`) | 로켓 펀치 연출 3단계: 강철 로봇 주먹(`ROBO_PIX`, 2배 크기, 파란 불빛)이 오른쪽 아래에서 불꽃 달고 날아와(`fly` 0.38초) 치켜든 주먹 위에 철컥(`lock` 0.16초, CLANK!, 번쩍·정지) → 발밑 불꽃 뿜으며 캐릭터를 끌고 위로(`go`, 지나가는 벽 5개가 하나씩 부서짐). 럭키 박스: 빨강·하양 낙하산 타고 좌우로 흔들리며 떨어짐(`BOX_VY=165`, 약 1초, 위에 `!` 깜빡), 쿵 착지하면 먼지·흔들림·낙하산이 접히고 상자가 한 번 튐 |
 | v239 (시험, `gem-test`) | **숨은 테스트 모드**: 스킨샵 `SKIN SHOP` 간판을 3초 안에 8번 연타(`TEST_TAPS`) → 바로 게임 시작(크레딧 안 씀, 튜토리얼 건너뜀). 매 프레임 `testFill()`: 다이너마이트·소화기·로켓·럭키 박스·연고 가득, 보석 4개 탄약 가득, 스피드 신발, SHOW TIME 게이지 MAX, 모든 스킬 열림. 용암은 올라오고 밀어 올리지만 절대 안 죽음. HUD 난이도 자리에 빨간 `TEST`. 번 골드·가방은 메뉴로 나가면 원래대로(`endTest`), 랭킹 기록 없음. 나가기 = 일시정지 → 메뉴로 |
+| v240 (시험, `gem-test`) | 주먹 사이 다이너마이트·소화기를 장갑 엄지 높이로 14px 올림(`cy=H-26-GAUGE_ROW`), 소화기 뒤 검은 상자 없앰, 다이너마이트도 2배 도트로 그려 크기 맞춤. **다이너마이트 연속 던지기**: 날아가는 중에 또 던지면 같이 터져서 화면 층수의 3배(`dynMult`: 2개 3배, 3개 5배, `MEGA KABOOM`). 1개는 그대로 화면에 보이는 벽 전부(보통 5~7층). 로켓 펀치 5층 → **10층**(`ROCKET_FLOORS=10`) |
 
 ---
 
