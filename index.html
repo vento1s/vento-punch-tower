@@ -1734,7 +1734,7 @@ function digItem(s){const it=s.dig&&s.dig.item;if(!it||it.got||s.digX==null)retu
     if(AC){const a=AC.currentTime;for(let i=0;i<6;i++)tone(a+i*.05,.08,1760+i*90,1760+i*90,'square',.05);}
     for(let i=0;i<26;i++){const a=-Math.PI*(.1+.8*Math.random()),sp=60+Math.random()*120;parts.push({x:wx,y:wy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.9,col:i%3?'#ffd400':'#fff3a0',s:2,g:380});}}
   else if(it.k==='glass'){const px=clamp(wx,WALL+44,W-WALL-44); /* v138 HOURGLASS: kept for later - swipe down to use it */
-    if(glassN<GLASS_MAX){glassN++;pop(px,wy-12,'EXTINGUISHER x'+glassN,'#7af0ff',2);pop(px,wy+4,'SWIPE DOWN TO USE','#ffffff',1);if(!glassTold){glassTold=true;glassHintT=4;}}
+    if(glassN<GLASS_MAX){glassN++;pop(px,wy-12,'EXTINGUISHER x'+glassN,'#7af0ff',2);pop(px,wy+4,'PULL IT DOWN','#ffffff',1);if(!glassTold){glassTold=true;glassHintT=4;}}
     else{addTime(1.5);pop(px,wy-12,'EXTINGUISHER FULL +TIME','#7af0ff',1);}
     if(AC){const a=AC.currentTime;[1568,1175,1568].forEach((f,i)=>tone(a+i*.08,.12,f,f,'triangle',.08));}}
   else if(it.k==='shoes'){if(shoesOn){const c=30;runGold+=c;goldBank+=c;saveGold();sfx.coin();pop(clamp(wx,WALL+44,W-WALL-44),wy-12,'GOLD +'+c,'#ffd400',2);} /* already wearing them: gold instead */
@@ -2303,7 +2303,7 @@ stage.addEventListener('pointerdown',e=>{if(!ov.hidden)return;e.preventDefault()
   if(newCard&&newCard.t>=NEW_SKIP)closeCard();
   const [x,y]=toCanvas(e);
   try{stage.setPointerCapture(e.pointerId);}catch(_){}
-  if(mode==='play'&&dynN>0&&Math.abs(x-W/2)<W*.15&&y>H*.68){dynTouch.set(e.pointerId,y);return;} /* v197: the gap BETWEEN the fists is the dynamite handle - press there and drag up */
+  if(mode==='play'&&(dynN>0||glassN>0)&&Math.abs(x-W/2)<W*.15&&y>H*.68){const which=dynN>0&&glassN>0?(x<W/2?'d':'g'):dynN>0?'d':'g';dynTouch.set(e.pointerId,{y,which});return;} /* v197: the gap BETWEEN the fists is the dynamite handle - press there and drag up; v235: the extinguisher waits there too - drag it down */
   press(e.pointerId,x<W/2?0:1);markDrag(e.pointerId,x,y);});
 const dynTouch=new Map();
 // slide a punching thumb left/right = positioning in steps: each swipe step moves 3x a punch nudge
@@ -2311,7 +2311,8 @@ const dynTouch=new Map();
 const DRAG_START=9,DRAG_START_WALK=18,DRAG_STEP=8,DRAG_MOVE=NUDGE*3;
 function markDrag(id,x,y){const h=holds.get(id);if(h){h.x0=x;h.lx=x;h.drag=false;h.ly=y;h.y0=y;}}
 const SWIPE_DY=26,DYN_DY=.25; /* v195: v183 asked for 42% of the screen in half a second - too hard on a phone; a quarter, within .8s */ /* v183: a deliberate flick - 42% of the screen, fast - so mashing thumbs never throw it by accident */ /* v176: a LONG slide up throws dynamite */ /* v138: a thumb pulled straight down from the middle of the screen uses an hourglass (and is not a punch) */
-stage.addEventListener('pointermove',e=>{if(dynTouch.has(e.pointerId)){const [,sy]=toCanvas(e);if(dynTouch.get(e.pointerId)-sy>=H*.07){dynTouch.delete(e.pointerId);useDyn();}return;}
+stage.addEventListener('pointermove',e=>{if(dynTouch.has(e.pointerId)){const [,sy]=toCanvas(e),t=dynTouch.get(e.pointerId);
+    if(t.which==='d'&&t.y-sy>=H*.07){dynTouch.delete(e.pointerId);useDyn();}else if(t.which==='g'&&sy-t.y>=H*.04){dynTouch.delete(e.pointerId);useGlass();}return;}
   const h=holds.get(e.pointerId);if(!h||h.x0===undefined)return;
   if(mode==='play'&&glassN>0&&!h.swiped){if(h.y0===undefined)h.y0=h.ly;const [sx,sy]=toCanvas(e);
     if(h.y0>H*.2&&h.y0<H*.75&&sy-h.y0>=SWIPE_DY&&Math.abs(sx-h.x0)<(sy-h.y0)*.7){h.swiped=true;h.drag=true;h.used=true;useGlass();return;}}
@@ -2896,12 +2897,14 @@ function drawInv(){const K='#0d0a08';gemSlotT=Math.max(0,gemSlotT-1/60);
   beltSlot(x,y,12,shieldN>0);if(shieldN>0)drawOintment(x+2,y+1);else R(x+5,y+4,2,1,'#2a2040');ctx.translate(0,11);
   beltSlot(x,y,12,dynN>0);if(dynN>0){drawDyn(x+2,y,false);text(String(dynN),x+9,y+2,1,'#ff6a50','l',K);}else R(x+5,y+4,2,1,'#2a2040');ctx.restore();
   if(dynN>0&&dynHintT>0){dynHintT=Math.max(0,dynHintT-1/60);if(((gt*3)|0)%2)text('SWIPE UP',W/2,H-60,1,'#ff6a50','c',K);}
-  if(glassN>0&&glassHintT>0){glassHintT=Math.max(0,glassHintT-1/60);if(((gt*3)|0)%2)text('SWIPE DOWN',W/2,H-60,1,'#ffffff','c',K);}}
+  if(glassN>0&&glassHintT>0){glassHintT=Math.max(0,glassHintT-1/60);if(((gt*3)|0)%2)text('PULL DOWN',W/2,H-60,1,'#7af0ff','c',K);}}
 /* v193 FIRE EXTINGUISHER (was the hourglass): red tank, white band, black hose */
 function drawExt(x,y,s){const K='#0d0a08',P=(a,b,w,h,c)=>R(x+a*s,y+b*s,w*s,h*s,c);
   if(s>1){P(-1,-1,7,10,K);}
   P(1,0,3,1,'#2a2a34');P(3,1,2,1,'#2a2a34');P(1,1,2,1,'#c8c8d8');P(0,2,4,7,'#e0283a');P(0,2,1,7,'#ff7a7a');P(3,2,1,7,'#a8141e');P(0,4,4,2,'#f4efe8');P(4,2,1,5,'#2a2a34');P(0,8,4,1,'#a8141e');}
 /* v176 DYNAMITE: three red sticks, a band, a lit fuse */
+/* v235: where the two handles sit between the fists: side by side when both are held, centred when only one */
+function handleXs(){const c=W/2;return dynN>0&&glassN>0?[c-9,c+9]:[c,c];}
 function drawDyn(x,y,big){const K='#0d0a08';if(big){R(x-1,y+1,10,9,K);for(const dx of [0,3,6]){R(x+dx,y+2,2,7,'#d8283a');R(x+dx,y+2,1,7,'#ff6a6a');}R(x,y+5,8,1,'#2a2034');
   R(x+3,y-1,1,3,'#c8a060');if(((gt*12)|0)%2){R(x+4,y-2,1,1,'#ffd400');R(x+2,y-2,1,1,'#ff6a1a');}}
   else{for(const dx of [0,2,4]){R(x+dx,y+2,2,5,'#d8283a');R(x+dx,y+2,1,5,'#ff6a6a');}R(x,y+4,6,1,'#2a2034');R(x+3,y,1,2,'#c8a060');if(((gt*12)|0)%2)R(x+4,y-1,1,1,'#ffd400');}}
@@ -4100,8 +4103,9 @@ function drawStrip(){
   drawCrowd(1/60); // SHOW TIME fans + confetti, behind the buttons
   drawLavaOver(); /* v193: the lava's top edge goes BEHIND the fists, not over them */
   drawClassicFists();
-  if(mode==='play'&&dynN>0){const cx=W/2,cy=H-12-GAUGE_ROW,up=((gt*3)|0)%2;drawDyn(cx-4,cy,true);for(let i=0;i<3;i++)R(cx-i,cy-6-i+(up?0:-2),1+i*2,1,'#ffd400');} /* v197: dynamite sits between the fists - drag it up */
-  drawInv(); /* v217: the items stand in a column on the right wall */
+  if(mode==='play'&&(dynN>0||glassN>0)){const [dx,gx]=handleXs(),cy=H-12-GAUGE_ROW,up=((gt*3)|0)%2; /* v197: dynamite sits between the fists - drag it up */
+    if(dynN>0){drawDyn(dx-4,cy,true);for(let i=0;i<3;i++)R(dx-i,cy-10+i+(up?0:-2),1+i*2,1,'#ffd400');if(dynN>1)text('x'+dynN,dx-7,cy-6,1,'#ff6a50','r','#0d0a08');}
+    if(glassN>0){drawExt(gx-3,cy-3,2);for(let i=0;i<3;i++)R(gx-2+i,cy-15+i+(up?0:2),5-i*2,1,'#7af0ff');if(glassN>1)text('x'+glassN,gx+7,cy-6,1,'#7af0ff','l','#0d0a08');}} /* v235: ...and the extinguisher beside it - drag it down */
   drawBigGauge(); /* v218: the KI gauge runs along the bottom edge again, LV1..5 then MAX */
   drawHint();syncHintBar();
   const y0=STRIP,h=H-y0-3;
@@ -4124,6 +4128,7 @@ function render(){
   ctx.save();ctx.translate(ox,oy);
   if(mode==='tut'){tutRender();ctx.restore();tutStrip();return;}
   drawScenery();drawSky();drawWalls();drawLavaFalls();drawDusk();
+  drawInv(); /* v235: the item column is part of the wall - drawn right after it, so grades, pops and hints in the tower go over it */
   const nLo=Math.max(1,Math.floor(-(camY+H)/FH)-1),nHi=Math.ceil(-camY/FH)+2;ensureSlabs(nHi+1);
   for(let n=nLo;n<=nHi;n++){
     const y=-n*FH-camY;if(y>-10&&y<H)text(String(n),WALL-2,y-8,1,zoneOfLevel(n).wallL,'r',false);}
@@ -4194,7 +4199,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v234 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v235 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
