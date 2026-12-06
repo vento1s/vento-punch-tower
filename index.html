@@ -1437,7 +1437,7 @@ const BAG_PRICE={king:20,glass:15,shield:25,shoes:25,magnet:15,fire:15,gem_red:4
 const BAG_KO={king:'KING 구슬',glass:'소화기',shield:'화상 연고',shoes:'스피드 신발',magnet:'자석',fire:'다이너마이트',gem_red:'빨간 보석',gem_yellow:'노란 보석',gem_purple:'보라 보석',gem_black:'검은 보석'};
 let bag={},runBag=0;try{bag=JSON.parse(localStorage.getItem('punchtower.bag')||'{}')||{};}catch(e){bag={};}
 const saveBag=()=>{try{localStorage.setItem('punchtower.bag',JSON.stringify(bag));}catch(e){}};
-function bagAdd(k){if(!BAG_PRICE[k])return;bag[k]=(bag[k]||0)+1;runBag++;saveBag();}
+function bagAdd(k){if(!BAG_PRICE[k]||testMode)return;bag[k]=(bag[k]||0)+1;runBag++;saveBag();}
 const bagCount=()=>Object.values(bag).reduce((a,b)=>a+b,0),bagValue=()=>Object.keys(bag).reduce((a,k)=>a+(bag[k]||0)*(BAG_PRICE[k]||0),0);
 const bonusCap=f=>3000+f*300; /* the server takes at most this many gem points for a run of f floors */
 const MAG_T=10,MAG_W=1.6,MAG_PULL=90; /* v132: power punches are counted, like a heavy machine gun - 150 a pick-up, then it's gone */
@@ -1483,7 +1483,7 @@ const practicing=()=>mode==='play'&&practiceTo>0&&tgtN()<practiceTo; /* walk + d
 if(!learned.got||typeof learned.got!=='object'){ /* first load of this version: players who already used a move (or climbed past its floor) keep it */
   let bm=0;for(const k in bests)bm=Math.max(bm,(bests[k]&&bests[k].floor)||0);
   learned.got={walk:knows('walk')||bm>=5?1:0,ki:knows('walk')||bm>=10?1:0,dash:knows('dash')||bm>=15?1:0,king:knows('king')||bm>=20?1:0};saveLearned();}
-const skillOn=k=>{if(k==='ki')k='walk';return !!(learned.got[k]||runOpen[k]);}; /* ki opens together with walking */
+const skillOn=k=>{if(k==='ki')k='walk';return testMode||!!(learned.got[k]||runOpen[k]);}; /* v239: test mode opens every skill */ /* ki opens together with walking */
 function gotSkill(k){if(!learned.got[k]){learned.got[k]=1;saveLearned();}if(tryK===k){tryK=k==='walk'&&!learned.got.ki?'ki':(k==='walk'||k==='ki')&&!learned.got.dash?'dash':null;if(tryK==='dash')dashFar=true;if(hint&&hint.id===k)hint=null;}} /* walked: let go for the ki punch; then one dash across */
 function showHint(id){if(!hintsOn||knows(id)||mode!=='play')return;
   if(hint&&hint.id!==id){if(id!==tryK)return;hint=null;} /* the move you're being asked to try beats any other tip */
@@ -1912,6 +1912,25 @@ function ensureSlabs(upTo){upTo=Math.min(upTo,slabs.length+120);while(slabs.leng
 const SHOW_CAP=[12,16,20,26,32,40]; /* v131: most floors one SHOW TIME can climb, by level */
 let showCapN=1e9;
 function unEarth(s){if(!s||s.type!=='thick'||s.broken)return;s.digX=null;s.holes=null;s.type='brick';s.dig=null;const hp=Math.max(6,Math.round((10+Math.floor(s.n*.8))*D.hp));s.hp=s.max=hp;}
+/* v239 TEST MODE: mash the SKIN SHOP sign (TEST_TAPS taps, quick) and a run starts where everything is endless -
+   every item, every gem's rounds, the speed shoes, the ointment, the SHOW TIME gauge at MAX. The lava still rises and
+   pushes him up, but never kills. No credit is spent, nothing he earns is kept (gold and bag go back when he leaves),
+   and the run is never put on the board. Leave from the pause menu. */
+let testMode=false,testGold=null,testTaps=[];const TEST_TAPS=8,TEST_WIN=3;
+function testTap(){const t=now();testTaps=testTaps.filter(x=>t-x<TEST_WIN);testTaps.push(t);const n=testTaps.length;
+  const sh=ov.querySelector('.sht[aria-label="SKIN SHOP"]');if(sh){sh.style.transform=`translate(${(n%2?-1:1)*Math.min(4,n/2)}px,0)`;setTimeout(()=>{sh.style.transform='';},60);}
+  if(AC&&n>=3){const a=AC.currentTime;tone(a,.05,440+n*110,440+n*110,'square',.05);}
+  if(n>=TEST_TAPS){testTaps=[];startTest();}}
+function startTest(){initAudio();testMode=true;testGold={gold:goldBank,bag:JSON.stringify(bag)};
+  if(AC){const a=AC.currentTime;[523,784,1047,1568,2093].forEach((f,i)=>tone(a+i*.05,.1,f,f,'square',.07));}
+  lockPortrait();ov.hidden=true;beginCountdown();}
+function endTest(){if(!testMode)return;testMode=false;
+  if(testGold){goldBank=testGold.gold;saveGold();try{bag=JSON.parse(testGold.bag);saveBag();}catch(e){}testGold=null;}}
+function testFill(){if(!testMode||mode!=='play')return;
+  dynN=DYN_MAX;glassN=GLASS_MAX;rocketN=ROCKET_MAX;luckyN=LUCKY_MAX;shieldN=1;shoesOn=true;
+  for(const k of GEM_ORDER){gems[k]=GEM_AMMO[k];gemsEver[k]=true;}
+  if(kingLevel<KL_NEED.length){kingLevel=KL_NEED.length;superReady=true;}}
+addEventListener('pointerdown',e=>{if(!ov.hidden&&e.target.closest&&e.target.closest('.sht[aria-label="SKIN SHOP"]'))testTap();},true);
 function newGame(){
   preloadDieVoice();
   tiltZero=tiltG==null?0:tiltG; // whatever angle you hold the phone at now counts as level
@@ -2317,6 +2336,7 @@ function updateSuper(dt){
 // shorter; the third one is the end. A short spell of immunity follows each bounce.
 const BURN_LIVES=2,BURN_SAFE=1.3,DIE_CHAR=.55; // 3rd touch: white-hot, burnt black for DIE_CHAR seconds, then he drops into the lava
 function lavaBurn(){
+  if(testMode&&shieldN<1)shieldN=1; /* v239 test mode: the ointment always saves him */
   dexSee('lava');const btHit=!!(bt&&bt.rushOnce);if(btHit){bt.rushOnce=false;bt.lavaRush=false;} /* v210: the battle's one lava surge: a real burn, no ointment */
   if(shoesOn){shoesOn=false;pop(W/2,pl.feet-34,'SHOES BURNT','#3a8aff',1);} /* v151: the lava takes the speed shoes */
   if(shieldN>0&&!timeUp&&!btHit){shieldN--;burnT=BURN_SAFE; /* v137 SHIELD CHARM: it shatters instead - no burn, no lost clothes, no POWER DOWN */
@@ -2325,7 +2345,7 @@ function lavaBurn(){
     for(let i=0;i<20;i++){const a=Math.random()*Math.PI*2,sp=60+Math.random()*100;parts.push({x:pl.x,y:pl.feet-8,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.5,col:i%2?'#9ad8ff':'#ffffff',s:2,g:120});}
     const n=tgtN(),s0=slabs[n];if(s0&&!s0.broken){s0.broken=true;s0.hp=0;debris(s0);sfx.brk(s0.type,plain(s0)?matOf(s0.n):null);}
     hopTo(n);pl.jd=.22;lavaY=Math.max(lavaY,pl.to+70);lavaHold=Math.max(lavaHold,.6);return;}
-  if(timeUp||burns>=BURN_LIVES){die();return;}
+  if(testMode){burns=0;}else if(timeUp||burns>=BURN_LIVES){die();return;}
   burns++;burnT=BURN_SAFE; /* GEM TEST: gems are never lost */ /* v124: one step down, not all the way */ /* v88 */
   {const d=Math.random()<.5?-1:1;cloth.push(burns===1?{rows:PANTS_FLY,x:pl.x,y:pl.feet-4,vx:d*(30+Math.random()*25),vy:-170,life:1.4}:{rows:TOP_FLY,x:pl.x,y:pl.feet-9,vx:d*(30+Math.random()*25),vy:-190,life:1.5});} /* the burning clothes fly off */
   playClip(BURN_VOICES[Math.min(burns,BURN_VOICES.length)-1],1.56);vibe([40,30,80]);shake=8;flashO=.5;flashCol='#ff7a1a';
@@ -2547,7 +2567,7 @@ function update(dt){
     for(let i=0;i<n;i++){const a=aim+(Math.random()-.5)*.35,sp=150+Math.random()*110;parts.push({x:pl.x+sw*3+(Math.random()-.5)*4,y:pl.feet-6,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.45,col:Math.random()<.33?'#d8e8f4':'#ffffff',s:2,g:60});}
     const w=Math.floor(u*SPRAY_SW*2+.5);if(w>sprayW&&sprayT>.05){sprayW=w;shake=Math.max(shake,3);vibe(15);if(AC){const a=AC.currentTime;noise(a,.18,2800,.5,.07,'bandpass',1100);}}} /* a whoosh at each turn */
   if(coolT>0){coolT=Math.max(0,coolT-ldt);if(Math.random()<.3)parts.push({x:WALL+Math.random()*IN,y:lavaY-2,vx:(Math.random()-.5)*10,vy:-20-Math.random()*20,life:.8,col:'#c8d0dc',s:2,g:-10});}
-  gemPlaceT-=ldt;if(gemPlaceT<=0){gemPlaceT=.5;placeGem();}redKeep();dynTick(ldt);rocketTick(ldt);boxTick(ldt);eggTick();
+  gemPlaceT-=ldt;if(gemPlaceT<=0){gemPlaceT=.5;placeGem();}redKeep();dynTick(ldt);rocketTick(ldt);boxTick(ldt);eggTick();testFill();
   if(magT>0){magT=Math.max(0,magT-ldt); /* v137 MAGNET: the weak point drifts toward him */
     const tg=mode==='play'&&kingT<=0?tgt():null;if(tg&&!tg.broken&&tg.type!=='thick'){const hw=wkW(tg)/2,lo=WALL+4+hw,hi=W-WALL-4-hw;tg.wx=clamp(tg.wx+clamp(pl.x-tg.wx,-MAG_PULL*ldt,MAG_PULL*ldt),Math.min(lo,hi),Math.max(lo,hi));}}
   const t=now();
@@ -3564,7 +3584,7 @@ function drawHUD(){
   const hdt=Math.min(.1,Math.max(0,t-hudT));hudT=t;
   const fl=String(pl.level).padStart(2,'0')+'F';text(fl,4,4,2,'#f4efe8');
   if(vsOn())text(vsBeat?'VS BEAT!':'VS '+vs.floor+'F',9,fever>0&&kingT<=0?61:51,1,vsBeat?'#ffd400':'#c9c2d6','l','#0d0a08'); /* steps down out of the way of the wide FEVER x2 label */ /* challenge target under the floor count */
-  text(D.tag,4+tw(fl,2)+4,8,1,D.key==='god'?'#d07aff':D.key==='master'?'#ff3a5a':'#a597b8',false);
+  text(testMode?'TEST':D.tag,4+tw(fl,2)+4,8,1,testMode?'#ff5a6a':D.key==='god'?'#d07aff':D.key==='master'?'#ff3a5a':'#a597b8',false);
   { /* SCORE, top centre: each floor is worth SC_FLOOR x difficulty and every punch banks its share (the damage it did), so the
        number ticks up with each hit and lands exactly on the ranking score when the floor breaks. Off play it shows the ranking score */
     const mul=DIFF_MUL[D.key]||1,tg=tgt(),live=mode==='play'||mode==='super'?tgtN()-1+(tg&&!tg.broken&&tg.max?clamp(1-Math.max(0,tg.hp)/tg.max,0,1):0):pl.level;
@@ -4322,7 +4342,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v238 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v239 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -6006,7 +6026,7 @@ const PX_ICON={
 const pxIcon=k=>`<svg viewBox="0 0 12 12" aria-hidden="true">${PX_ICON[k].map((r,y)=>[...r].map((c,x)=>c==='X'?`<rect x="${x}" y="${y}" width="1" height="1" fill="currentColor"/>`:'').join('')).join('')}</svg>`;
 // title: logo, one big START, the difficulty on one line (◀ 중급 ▶), then ranking / how to / settings as icons.
 // No nickname here: it is asked on the result page the first time a run goes on the board.
-function showTitle(){menuMusic();showOverlay(`<div class="cab"><div class="cabscr"><canvas class="scrbg" aria-hidden="true"></canvas><div class="scrin">
+function showTitle(){endTest();menuMusic();showOverlay(`<div class="cab"><div class="cabscr"><canvas class="scrbg" aria-hidden="true"></canvas><div class="scrin">
   <div class="arctop"><div class="a1"><i>1UP</i><b id="arc1"></b></div><div class="ahi"><i>HI-SCORE</i><b id="archi">----</b></div><button class="gearb" type="button" data-act="settings" aria-label="설정">${pxIcon('set')}</button></div>
   <div class="lstage">
   <h1 class="logo ko" aria-label="상남자 김주먹: 펀치펀치 타워"><span class="lw sm"><span class="lo" aria-hidden="true">상남자</span><span class="lf">상남자</span></span><span class="lw"><span class="lo" aria-hidden="true">김주먹</span><span class="lf">김주먹</span></span></h1>
