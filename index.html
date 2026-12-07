@@ -984,7 +984,7 @@ function mediaChannel(on){
     else if(silentEl)silentEl.pause();}catch(e){}}
 /* v267 RECORDED SOUNDS: short clips in art/sfx (the extinguisher spray is from a free sound-effect track the owner picked:
    the spray part cut out, the fire roar under it taken away - spectral subtraction + a 350Hz high-pass, 1.7 s with a long fade) */
-const SFX_FILES={spray:'art/sfx/extinguisher.mp3',breaker:'art/sfx/breaker.mp3',boom:'art/sfx/dynamite.mp3'},sfxBuf={}; /* v268: the owner's breaker and dynamite recordings (cut, room noise taken out) */
+const SFX_FILES={spray:'art/sfx/extinguisher.mp3',breaker:'art/sfx/breaker.mp3'},sfxBuf={}; /* v268: the owner's breaker recording (cut, room noise taken out); v269: the dynamite recording dropped for the synth 'D' */
 function loadSfx(){for(const k in SFX_FILES){if(sfxBuf[k])continue;sfxBuf[k]='…';
   fetch(SFX_FILES[k]).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{sfxBuf[k]=buf;}).catch(()=>{sfxBuf[k]=null;});}}
 function playSfx(k,vol,stopAt){const b=sfxBuf[k];if(!AC||!b||b==='…')return false;try{const src=AC.createBufferSource(),g=AC.createGain();src.buffer=b;g.gain.value=vol;src.connect(g);g.connect(master);src.start();
@@ -1111,6 +1111,8 @@ const sfx={
       else if(r<.66){const f=[110,220,330,880,1760,2640][(Math.random()*6)|0];tone(t,d,f,f,'square',.06);}
       else if(r<.82)noise(t,d*.6,7000,.7,.22,'highpass');
       t+=d+(Math.random()<.35?.02+Math.random()*.06:0);}},
+  dynBoom(){if(!AC)return;const t=AC.currentTime; /* v269 dynamite ('D', owner's pick): a deep thud, a long spreading blast, a little hiss */
+    tone(t,.9,48,22,'sine',1);tone(t,.25,140,40,'triangle',.7);noise(t,.05,2400,.8,.7,'bandpass');noise(t,1.6,700,.45,.9,'lowpass',35);noise(t+.05,.7,5000,.5,.12,'highpass',2500);},
   boom(){if(!AC)return;const t=AC.currentTime;noise(t,.9,1200,.5,1,'lowpass',60);tone(t,.7,90,20,'sawtooth',.6);tone(t,.5,60,25,'sine',1);},
   jump(){if(!AC)return;const t=AC.currentTime;tone(t,.12,260,980,'square',.08);},
   coin(){if(!AC)return;const t=AC.currentTime;tone(t,.07,988,988,'square',.12);tone(t+.07,.3,1319,1319,'square',.12);},
@@ -1854,7 +1856,7 @@ function blastScreen(bx,mult){mult=mult||1;const n0=tgtN(),last=Math.floor((14-c
   const want=Math.max(1,base)*mult;ensureSlabs(n0+want+60);const by=camY+H*.32,q=[];
   for(let n=n0;cnt<want&&n<n0+want+60;n++){const s=slabs[n];if(!s||s.broken)continue;const y=-n*FH+5;q.push({s,y,at:Math.min(Math.abs(y-by)/BLAST_V,.5+cnt*.012)});cnt++;}
   blast={t:0,x:bx,y:by,q,mult,cnt:0,dest:-1};
-  if(!playSfx('boom',1))sfx.boom();shake=Math.max(shake,12);flashO=Math.max(flashO,.55);flashCol='#ffe0a0';vibe([60,30,120]);hitstop=Math.max(hitstop,.05); /* v268: recorded blast */
+  sfx.dynBoom();shake=Math.max(shake,12);flashO=Math.max(flashO,.55);flashCol='#ffe0a0';vibe([60,30,120]);hitstop=Math.max(hitstop,.05); /* v268: recorded blast */
   for(let i=0;i<26;i++){const a=Math.random()*Math.PI*2,sp=60+Math.random()*140;parts.push({x:bx,y:by,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.5+Math.random()*.3,col:['#ffffff','#ffd400','#ff6a1a','#c8301a'][i%4],s:2,g:60});}
   if(mult>1){flashO=1;shake=Math.max(shake,16);}}
 function blastTick(dt){const b=blast;if(!b)return;if(mode!=='play'){blast=null;return;}b.t+=dt;let left=0;
@@ -4548,7 +4550,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v268 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v269 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
