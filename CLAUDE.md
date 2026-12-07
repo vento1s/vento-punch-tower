@@ -1,7 +1,7 @@
 # 상남자 김주먹: 펀치펀치 타워: 개발 인수인계 (Claude용)
 
 이 파일은 새 대화에서 이 프로젝트를 이어서 개발할 때 Claude가 가장 먼저 읽는 안내서야.
-**v269 (2026-12-07, 정식 배포 `main` = `gem-test`)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
+**v270 (2026-12-07, 정식 배포 `main` = `gem-test`)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
 
 ---
 
@@ -59,7 +59,7 @@
 - 보석 색 고르기 `nextGem`(v255부터 `gemsWaiting`으로 앞에 박힌 보석 색도 피함). 다이너마이트 폭발은 `blastScreen`이 대기열만 만들고 `blastTick`이 고리 따라 깨고 마지막에 점프(v255)
 - 흙벽 아이템 `DIG_ITEMS` (king, glass=소화기, coins, shoes, fire=다이너마이트, shield=연고). 다이너마이트 `useDyn`/`blastScreen(bx,mult)`(날아가는 중 또 던지면 `dynFly.k++`, `dynMult`), 소화기 `useGlass`.
 - v235: 두 주먹 사이에 다이너마이트(왼쪽, 위로 끌기)와 소화기(오른쪽, 아래로 끌기)가 같이 놓임. 위치 `handleXs()`, 터치는 `dynTouch`에 `{y,which:'d'|'g'}`. 하나만 있으면 가운데. 오른쪽 벽 아이템 칸 `drawInv`는 `render()`에서 벽 바로 뒤에 그림(판정·힌트가 그 위에 덮음).
-- v237 양손 동작: `pairSwipe`(두 엄지 모두 `PAIR_UP=.08`·`PAIR_DN=.06` 화면 높이만큼 움직이면), 한 손 쓸기(소화기·다이너마이트)는 다른 손도 누르고 있으면 막음(`pairOn`). 로켓 `useRocket`/`rocketTick`(단계 `fly`→`lock`→`go`)/`rocketLaunch`/`rocketSmash`/`drawRocketFX`(`ROCKET_FLOORS=10`), 럭키 박스 `luckyGain`(콤보 `LUCKY_EVERY=100`)/`useLucky`/`boxTick`/`openBox`(`LUCKY_POOL`), 낙하산 `CHUTE_PIX`. 아이템 주기는 `digItem`에서 떼어낸 `giveLoot(it,wx,wy)`. 그림 `drawRocket`/`drawCrate`(`pixArt`)
+- v237 양손 동작: `pairSwipe`(두 엄지 모두 `PAIR_UP=.08`·`PAIR_DN=.06` 화면 높이만큼 움직이면), 한 손 쓸기(소화기·다이너마이트)는 다른 손도 누르고 있으면 막음(`pairOn`). 로켓 `useRocket`/`rocketTick`(단계 `fly`→`lock`→`go`)/`rocketLaunch`/`rocketSmash`/`drawRocketFX`(`ROCKET_FLOORS=10`), 럭키 박스 `luckyGain`(콤보 `LUCKY_EVERY=100`)/`useLucky`/`boxTick`/`boxChip`(v270 밑에서 치기)/`openBox`(`LUCKY_POOL`), 낙하산 `CHUTE_PIX`. 아이템 주기는 `digItem`에서 떼어낸 `giveLoot(it,wx,wy)`. 그림 `drawRocket`/`drawCrate`(`pixArt`)
 - v242 착암기: `useDrill`/`drillTick`(단계 `toss`→`catch`→`go`)/`drawDrillFX`(날아올 때만)/`drawHeldDrill`(들고 있을 때, `drawPlayer` 안), `DRILL_MAX=2`·`DRILL_FLOORS=10`·`DRILL_STEP=.07`, 그림 `DR_UP`/`DR_SPIN`, 작은 아이콘 `DRILL_MINI`, 소리 `airHammer`/`airThud`/`airRelease`. 양손 위로는 `upN()`(봉인 스위치 `ROCKET_ON`에 따라 로켓/착암기)
 - 용암 닿음 `lavaBurn` (옷이 날아감, `BURN_LIVES`), 구급상자(v260 전에는 연고) `shieldN`, 그림 `drawOintment`.
 - 이스터에그: 시작 낙하 중 20번 연타하면 슬롯머신 `eggTap`/`eggTick` (v208부터 낙하산 없어도 됨).
@@ -124,7 +124,7 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 
 ---
 
-## 6. 최근 변경 (v190 → v269)
+## 6. 최근 변경 (v190 → v270)
 
 | 버전 | 내용 |
 |---|---|
@@ -194,6 +194,7 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 | v267 | **소화기 소리를 녹음 소리로**(주인이 준 무료 효과음 영상 @allsoundeffect 'Fire & Fire Extinguisher' 2.66~4.40초 분사 부분): 밑에 깔린 불길 소리는 앞부분 0~0.9초를 잡음 견본으로 빼고(스펙트럼 빼기) 350Hz 아래를 걸러 쉬익만 남김, 1.74초·끝 0.45초 페이드, `art/sfx/extinguisher.mp3`(96kbps, 22KB, sw.js CORE에도). 소리 파일 불러오기 `SFX_FILES`/`loadSfx`(소리 켤 때 미리 받음)/`playSfx(k,vol)`. `useGlass`에서 재생, 못 불러왔으면 예전 합성 쉬익 |
 | v268 | **주인이 녹음한 효과음 2개**: 착암기(뿌레카) `art/sfx/breaker.mp3`(0.66~2.50초, 1.84초) - 벽을 뚫는 `go` 단계에 재생하고 끝나면 0.18초에 줄여 끔(`playSfx` 3번째 인자 `stopAt`), 날아올 때 합성 '오도도도'는 그대로. 다이너마이트 `art/sfx/dynamite.mp3`(0.76~1.55초) - `blastScreen`에서 `sfx.boom()` 대신. 둘 다 앞부분 조용한 구간을 잡음 견본으로 방 잡음 빼고 크기 맞춤. 못 불러오면 예전 합성 소리 |
 | v269 | 다이너마이트 녹음 소리가 어색해서 빼고(`art/sfx/dynamite.mp3` 삭제), 합성 4안(A 처음/B 딱+우르릉/C 펑퍼벙 후두둑/D 묵직하게) 중 주인이 고른 **D**를 `sfx.dynBoom`으로: 48→22Hz 사인 쿵 + 140Hz 삼각파 + 짧은 밝은 터짐 + 1.6초 저역 폭풍 감쇠 + 약한 고음 쉬익. `blastScreen`에서 재생. 착암기 녹음은 그대로 |
+| v270 | **럭키 박스가 쾅 떨어져 블럭에 반쯤 파묻힘**: 보통 블럭이면 낙하산 없이 가속해서 떨어져(`box.emb`, 중력 1100) 때리는 천장 윗면에 반쯤 박힘(쾅 소리·흔들림·파편·`HIT IT FROM BELOW!`). 보석처럼 밑에서 **5번**(`BOX_HITS`) 쳐서 꺼냄(`boxChip`, 칠수록 금 감, 맞으면 덜덜). 상자 밑 ±7도트(`BOX_HIT_R`) 안에서 친 펀치는 **약점을 친 것과 똑같이** 콤보·판정(가운데 3도트 안 PERFECT)·데미지 계산(`hit()`의 `bxX`), 범위 밖은 평소대로. 블럭이 먼저 깨지면 그냥 열림. 흙벽 위에는 예전처럼 낙하산 타고 흙 위에 앉음 |
 
 ---
 

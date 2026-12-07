@@ -1991,14 +1991,23 @@ function luckyGain(){if(luckyN>=LUCKY_MAX)return;luckyN++;luckyHintT=4;
 function useLucky(){if(luckyN<=0||mode!=='play'||timeUp||box)return false;const n=tgtN(),s=slabs[n];if(!s||s.broken)return false;
   luckyN--;dexSee('i_lucky');const x=clamp(Math.round(pl.x),WALL+10,W-WALL-10);
   /* v241: an earth wall is several storeys of packed dirt - the crate lands on TOP of all of it, not half buried in it */
-  let m=n;while(sameDig(slabs[m],slabs[m+1]))m++;const sm=slabs[m],ly=(sm.type==='thick'?-m*FH+10-digH(sm):-m*FH)-9;
-  box={n:m,ly,x0:x,x,y:Math.min(camY+HUD_H-6,ly-60),t:0,land:false,lt:0};
+  if(s.type!=='thick'){const top=-n*FH; /* v270: on a plain ceiling it slams in half buried; punch it out from below like a gem */
+    box={n,ly:top-4,x0:x,x,y:Math.min(camY+HUD_H-6,top-70),t:0,land:false,lt:0,emb:true,vy:90,hp:BOX_HITS,max:BOX_HITS,hitT:-9};}
+  else{let m=n;while(sameDig(slabs[m],slabs[m+1]))m++;const sm=slabs[m],ly=-m*FH+10-digH(sm)-9;
+  box={n:m,ly,x0:x,x,y:Math.min(camY+HUD_H-6,ly-60),t:0,land:false,lt:0};}
   if(AC){const a=AC.currentTime;tone(a,.12,1568,1568,'square',.05);tone(a+.1,.12,1175,1175,'square',.05);}return true;}
 /* v238: it floats down under a little red-and-white parachute - swaying side to side, quick enough not to keep him waiting -
    then lands with a THUD, the chute folds and the crate bounces once */
-const BOX_VY=165;
+const BOX_VY=165,BOX_HITS=5,BOX_HIT_R=7;
 function boxTick(dt){if(!box)return;const s=slabs[box.n],landY=box.ly;box.t+=dt;
-  if(!box.land){box.y+=BOX_VY*(1+.35*Math.sin(box.t*13))*dt; /* flutter: the chute catches the air on each swing */
+  if(box.emb&&!box.land){box.vy+=1100*dt;box.y+=box.vy*dt; /* v270: no chute - it comes down HARD */
+    if(box.y>=landY){box.y=landY;box.land=true;box.lt=0;shake=Math.max(shake,9);vibe([40,20,70]);hitstop=Math.max(hitstop,.04);
+      if(AC){const a=AC.currentTime;tone(a,.35,70,30,'sine',.5);noise(a,.18,500,.8,.5,'lowpass',120);noise(a,.06,2400,1,.18,'bandpass');}
+      const c=s?slabCol(s):['#8a7a6a','#8a7a6a','#c8b8a0'];
+      for(let i=0;i<16;i++)parts.push({x:box.x+(Math.random()-.5)*16,y:landY+4,vx:(Math.random()-.5)*110,vy:-30-Math.random()*70,life:.5,col:i%3?c[0]:c[2],s:i%2?2:1,g:260});
+      rings.push({x:box.x,y:landY+4,life:.25,max:.25,col:'#fff3a0'});
+      pop(clamp(box.x,WALL+30,W-WALL-30),landY+26,'HIT IT FROM BELOW!','#ffd400',1,true);}}
+  else if(!box.land){box.y+=BOX_VY*(1+.35*Math.sin(box.t*13))*dt; /* flutter: the chute catches the air on each swing */
     box.x=box.x0+Math.round(Math.sin(box.t*6.5)*3);
     if(box.y>=landY){box.y=landY;box.x=box.x0;box.land=true;box.lt=0;shake=Math.max(shake,4);vibe(30);
       if(AC){const a=AC.currentTime;noise(a,.1,600,1,.4,'lowpass');tone(a,.09,140,70,'square',.08);}
@@ -2007,12 +2016,22 @@ function boxTick(dt){if(!box)return;const s=slabs[box.n],landY=box.ly;box.t+=dt;
   else box.lt+=dt;
   if(!s||s.broken)openBox();}
 const CHUTE_PIX=['...KKKKKKK...','..KrrwwwrrK..','.KrrwwwwwrrK.','KrrrwwwwwrrrK','KKKKKKKKKKKKK'];
+function boxChip(){const b=box,y=b.ly+9;b.hp--;b.hitT=now(); /* v270: one punch under the buried crate */
+  for(let i=0;i<6;i++)parts.push({x:b.x+(Math.random()-.5)*8,y,vx:(Math.random()-.5)*60,vy:20+Math.random()*40,life:.4,col:i%2?'#b0702e':'#d8a050',s:1,g:300});
+  if(AC){const a=AC.currentTime;tone(a,.06,420+(b.max-b.hp)*90,260,'square',.06);noise(a,.05,1400,1,.15,'bandpass');}
+  if(b.hp<=0)openBox();}
 function openBox(){const b=box;box=null;const wy=b.ly+5;
   let r=Math.random()*LUCKY_POOL.reduce((a,c)=>a+c[1],0),k='coins';for(const [kk,w] of LUCKY_POOL){if((r-=w)<0){k=kk;break;}}
   for(let i=0;i<16;i++){const a=Math.random()*Math.PI*2,sp=40+Math.random()*90;parts.push({x:b.x,y:wy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-40,life:.6,col:['#b0702e','#6a3c1a','#d8a050','#ffd400'][i%4],s:i%3?1:2,g:200});}
   rings.push({x:b.x,y:wy,life:.35,max:.35,big:true,col:'#ffd400'});
   pop(clamp(b.x,WALL+44,W-WALL-44),wy-26,'LUCKY!','#ffd400',2);giveLoot({k},b.x,wy);}
 function drawBox(){if(!box)return;const x=box.x-4,y=Math.round(box.y-camY);
+  if(box.emb){const jig=now()-box.hitT<.09?(((gt*60)|0)%2?1:-1):0; /* v270 */
+    if(!box.land){for(let i=0;i<3;i++)R(x+1+i*3,y-6-i%2*3,1,4,'rgba(255,255,255,.5)');drawCrate(x,y);return;}
+    drawCrate(x+jig,y);const s=slabs[box.n],top=Math.round(-box.n*FH-camY);
+    if(s){const c=slabCol(s);ctx.globalAlpha=.55;R(x-1,top,11,y+9-top,c[1]||c[0]);ctx.globalAlpha=1; /* the half inside the block */
+      const k=1-box.hp/box.max;R(x-3,top,1,2,'#0d0a08');R(x+9,top,1,2,'#0d0a08');if(k>0){R(x-2,top+3,2,1,'#0d0a08');R(x+8,top+3,2,1,'#0d0a08');}if(k>.5){R(x+2,top+6,1,3,'#0d0a08');R(x+5,top+5,1,4,'#0d0a08');}}
+    return;}
   if(!box.land){const tilt=Math.round(Math.sin(box.t*6.5+1.2)*2);
     pixArt(CHUTE_PIX,x-2+tilt,y-14,1,{K:'#0d0a08',r:'#e8344a',w:'#f4efe8'});
     const top=y-9;for(let i=0;i<5;i++){const t2=i/4;R(Math.round(x-1+tilt+(1-t2)*0+t2*1),top+i,1,1,'#c8c0b0');R(Math.round(x+9+tilt-t2*1),top+i,1,1,'#c8c0b0');}
@@ -2147,8 +2166,10 @@ function hit(side,power,echo){
   /* v70: digging (v123: in SHOW TIME too - earth always has to be dug, so its item can't be skipped) */
   const fx=fistX(side),fy=-tgtN()*FH+10;
   if(s.gem&&!s.gem.got&&kingT<=0&&Math.abs(pl.x-s.gem.x)<=GEM_HIT_R)gemChip(s); /* v155: right under the gem */
+  /* v270: right under a buried lucky box counts exactly like the weak point (combo, grade, damage); way off it is just a miss */
+  const bxX=box&&box.emb&&box.land&&box.n===s.n&&kingT<=0&&Math.abs(pl.x-box.x)<=BOX_HIT_R?box.x:null;if(bxX!==null&&!echo)boxChip();
   // weak point = the boxer's body lined up under it, hit with alternating hands
-  const onWeak=s.wT>=1&&Math.abs(pl.x-s.wx)<=wkW(s)/2+1;
+  const onWeak=bxX!==null||(s.wT>=1&&Math.abs(pl.x-s.wx)<=wkW(s)/2+1);
   /* every punch off the weak point knocks a cell out of the 12-cell gauge, every weak hit wins one back; empty = the combo shatters */
   if(onWeak)offStreak=Math.max(0,offStreak-1); /* v60: a weak hit wins back one cell (it used to refill the whole gauge) */
   else if(kingT>0||s.wT<1){} /* SHOW TIME, or the weak point is moving: no cell lost */
@@ -2158,8 +2179,8 @@ function hit(side,power,echo){
   // weak bonus: alternating hands, or a ki punch with at least a little charge
   const weak=kingT>0||(onWeak&&(alt||(charged&&power>=.3)));
   // aim judgement (4 grades) from how far the boxer is from the weak point's centre
-  {const d=Math.abs(pl.x-s.wx),half=wkW(s)/2;
-   const g=kingT>0?0:s.wT<1?null:d<=half*.55?0:d<=half+1?1:(s.practice&&s.n<practiceTo)?3:d<=half+12?2:3;
+  {const d=Math.abs(pl.x-(bxX!==null?bxX:s.wx)),half=bxX!==null?BOX_HIT_R-1:wkW(s)/2;
+   const g=kingT>0?0:(s.wT<1&&bxX===null)?null:d<=half*.55?0:d<=half+1?1:(s.practice&&s.n<practiceTo)?3:d<=half+12?2:3;
    if(g!==null&&(kingT>0||!(onWeak&&!alt&&!charged))){if(kingT<=0)judge={g,at:t,n:tgtN()};jCount[g]++;}} // SHOW TIME counts them but shows one big sign instead
   // hints: same hand over and over on the weak point -> "alternate"; punching far from the weak point -> "hold to walk"
   if(!charged){if(onWeak){offHits=0;if(alt){sameSide=0;learn('alt');}else if(++sameSide>=3)showHint('alt');}
@@ -4550,7 +4571,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v269 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v270 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
