@@ -1682,13 +1682,15 @@ function makeSlab(n){
    A tunnel bores up into it and the boxer climbs in after it, until he breaks through the top. No weak point, no misses. */
 /* v137: what an earth wall holds (skin 4%, then by weight): power-ups and KING still lead; the six new finds share the rest */
 const ROCKET_ON=false,DRILL_MAX=2,DRILL_FLOORS=10,DRILL_STEP=.07;
-const DIG_ITEMS=[['king',18],['glass',14],['coins',16],['shoes',10],['fire',24],['shield',10],[ROCKET_ON?'rocket':'drill',12]]; /* v237: + rocket punch */
+const DIG_ITEMS=[['king',18],['glass',14],['coins',16],['shoes',10],['fire',24],['shield',10],[ROCKET_ON?'rocket':'drill',12],['pick',14]]; /* v276: + pickaxe */ /* v237: + rocket punch */
 /* v237 TWO-THUMB MOVES: press both thumbs and push UP = ROCKET PUNCH (an item, from earth or a lucky box);
    press both and pull DOWN = LUCKY BOX (a skill: one charge for every 100 combo) */
 let rocketN=0,rocketFly=null,luckyN=0,box=null,rocketHintT=0,luckyHintT=0,drillN=0,drillFly=null;
+let pickN=0;const PICK_WALLS=2,PICK_DIG=3,PICK_ON=()=>pickN>0||window.__pickPrev; /* v276: lasts PICK_WALLS earth walls, each blow digs like PICK_DIG */
+const PICK_MINI=['......LL.','....MMMM.','...MD..ML','..wMD....','..wD.....','.w.......','w........','.........'],PICK_PAL={L:'#e4e9ef',M:'#9aa2ae',D:'#22232c',w:'#8a5428'};
 /* v242: the ROCKET PUNCH is sealed (kept whole - set ROCKET_ON=true to bring it back); both thumbs UP now calls the JACKHAMMER */
 const ROCKET_MAX=2,ROCKET_FLOORS=10,LUCKY_MAX=3,LUCKY_EVERY=100,PAIR_UP=.08,PAIR_DN=.06;
-const LUCKY_POOL=[['fire',20],['glass',18],[ROCKET_ON?'rocket':'drill',18],['shield',12],['coins',16],['king',10],['shoes',6]]; /* v190: no magnet; dynamite much more often */ /* GEM TEST: no power-ups; gems are placed on their own (placeGem) */
+const LUCKY_POOL=[['fire',20],['glass',18],[ROCKET_ON?'rocket':'drill',18],['shield',12],['coins',16],['king',10],['shoes',6],['pick',12]]; /* v190: no magnet; dynamite much more often */ /* GEM TEST: no power-ups; gems are placed on their own (placeGem) */
 function pickDigItem(){if(Math.random()<.04)return 'skin';let r=Math.random()*DIG_ITEMS.reduce((a,b)=>a+b[1],0);for(const [k,w] of DIG_ITEMS){if((r-=w)<0)return k;}return 'king';}
 /* v132: power-ups come steadily - an earth wall with one is forced if none came for a while (sooner with no power at all) */
 let lastPowN=0;const powGap=()=>powerLv===0?9:powerLv<3?16:30;
@@ -1710,12 +1712,12 @@ function digHit(s,side,charged,power,alt){
       if(!h){h={x,hp:s.max};s.holes.push(h);}
       const cur=s.holes.find(o=>o.x===s.digX);if(cur)cur.hp=s.hp;s.digX=h.x;s.hp=h.hp;}
     s.digHits=(s.digHits||0)+1;}
-  const dmg=kingT>0?Math.ceil(s.max/2):1; /* earth takes one a punch - except in SHOW TIME (v190): two punches and it's through */
+  const pkU=pickN>0&&kingT<=0;const dmg=kingT>0?Math.ceil(s.max/2):pkU?PICK_DIG:1; /* v276: the pickaxe digs PICK_DIG a blow. earth takes one a punch - except in SHOW TIME (v190): two punches and it's through */
   s.hp=Math.max(0,s.hp-dmg);s.flash=.35;s.bump=1;s.digT=now();if(s.holes){const cur=s.holes.find(o=>o.x===s.digX);if(cur)cur.hp=s.hp;}
   pl.punchT=PUNCH;pl.side=side;tapFX[side]=1;weakStreak=0;
   const dep=digDepth(s),fy=-s.n*FH+10-dep;
   const th=digTheme(s.n);for(let i=0;i<7;i++){const c=[th.a,th.b,th.c][i%3];parts.push({x:s.digX+(Math.random()-.5)*12,y:fy+2,vx:(Math.random()-.5)*70,vy:-10+Math.random()*50,life:.45+Math.random()*.3,col:i%4?c:th.ch,s:Math.random()<.4?2:1,g:420});}
-  sfx.dig(1-s.hp/s.max,alt);
+  sfx.dig(1-s.hp/s.max,alt);if(pkU&&AC){const a=AC.currentTime;tone(a,.08,160,70,'triangle',.18);noise(a,.03,2600,1.4,.08,'bandpass');} /* the pick's heavy 'puk' + a clink */
   shake=Math.max(shake,alt?2:1.3);hitstop=Math.max(hitstop,.018);vibe(alt?9:6);
   if(Math.random()<.3&&s.hp>0)pop(s.digX+(side?11:-11),fy-2,['BO!','BOBO!','DIG!'][(Math.random()*3)|0],'#ffcf8a',1);
   addTime(T_DIG*tMul());
@@ -1727,7 +1729,7 @@ function digHit(s,side,charged,power,alt){
 function lootSlab(s){if(!s)return;const it=s.dig&&s.dig.item;if(it&&!it.got){s.digX=it.x;const h=s.hp;s.hp=0;digItem(s);s.hp=h;}
   if(s.gem&&!s.gem.got){s.gem.got=true;gainGem(s.gem.g,s.gem.x,-s.n*FH+9);}}
 let lootFX=[];
-const LOOT_NM={drill:'JACKHAMMER',rocket:'ROCKET PUNCH',king:'KING ORB',glass:'EXTINGUISHER',coins:'GOLD',shoes:'SPEED SHOES',fire:'DYNAMITE',shield:'FIRST AID',skin:'SKIN!',gem:'GEM'};
+const LOOT_NM={pick:'PICKAXE',drill:'JACKHAMMER',rocket:'ROCKET PUNCH',king:'KING ORB',glass:'EXTINGUISHER',coins:'GOLD',shoes:'SPEED SHOES',fire:'DYNAMITE',shield:'FIRST AID',skin:'SKIN!',gem:'GEM'};
 function drawLoot(){const t0=now();lootFX=lootFX.filter(l=>t0-l.at<1.6);let i=0;
   for(const l of lootFX.slice(-4)){const a=t0-l.at,y=Math.round(H*.5-i*22-Math.min(1,a/.15)*6),al=a>1.2?1-(a-1.2)/.4:1;ctx.globalAlpha=Math.max(0,al);
     const x=W/2-34;R(x-2,y-2,72,18,'rgba(13,10,8,.75)');drawDigItem({k:l.k,g:l.g},x+7,y+7,0);text(LOOT_NM[l.k]||l.k.toUpperCase(),x+17,y+4,1,'#ffd400','l','#0d0a08');ctx.globalAlpha=1;i++;}}
@@ -1785,6 +1787,9 @@ function giveLoot(it,wx,wy){lootFX.push({k:it.k,g:it.g,at:now()}); /* v190: what
     pop(clamp(wx,WALL+44,W-WALL-44),wy-12,'MAGNET!','#ff5a6a',2);pop(clamp(wx,WALL+44,W-WALL-44),wy+4,'WEAK POINT COMES','#ffffff',1);
     if(AC){const a=AC.currentTime;tone(a,.3,200,900,'sawtooth',.05);tone(a+.1,.2,900,1200,'square',.05);}}
   else if(it.k==='fire'){if(dynN<DYN_MAX){dynN++;pop(clamp(wx,WALL+44,W-WALL-44),wy-12,'DYNAMITE x'+dynN,'#ff6a50',2);pop(clamp(wx,WALL+44,W-WALL-44),wy+4,'SWIPE UP TO THROW','#ffffff',1);if(!dynTold){dynTold=true;dynHintT=4;}}else{runGold+=15;goldBank+=15;saveGold();pop(clamp(wx,WALL+44,W-WALL-44),wy-12,'+15 GOLD','#ffd400',1);}}
+  else if(it.k==='pick'){const px=clamp(wx,WALL+44,W-WALL-44);if(pickN<PICK_WALLS){pickN=PICK_WALLS;pop(px,wy-12,'PICKAXE!','#c8ccd4',2);pop(px,wy+4,'DIGS EARTH x'+PICK_DIG,'#ffffff',1);}
+    else{runGold+=15;goldBank+=15;saveGold();pop(px,wy-12,'+15 GOLD','#ffd400',1);}
+    if(AC){const a=AC.currentTime;tone(a,.06,1800,1800,'square',.05);tone(a+.07,.12,2400,2400,'square',.05);}}
   else if(it.k==='drill'){const px=clamp(wx,WALL+44,W-WALL-44);if(drillN<DRILL_MAX){drillN++;pop(px,wy-12,'JACKHAMMER x'+drillN,'#ffc828',2);pop(px,wy+4,'BOTH THUMBS UP!','#ffffff',1);rocketHintT=4;}
     else{runGold+=20;goldBank+=20;saveGold();pop(px,wy-12,'+20 GOLD','#ffd400',1);}
     if(AC){const a=AC.currentTime;for(let i=0;i<5;i++)noise(a+i*.05,.04,900,1,.25,'bandpass',400);}}
@@ -2104,7 +2109,7 @@ function startTest(){initAudio();testMode=true;testGold={gold:goldBank,bag:JSON.
 function endTest(){if(!testMode)return;testMode=false;
   if(testGold){goldBank=testGold.gold;saveGold();try{bag=JSON.parse(testGold.bag);saveBag();}catch(e){}testGold=null;}}
 function testFill(){if(!testMode||mode!=='play')return;
-  dynN=DYN_MAX;glassN=GLASS_MAX;if(ROCKET_ON)rocketN=ROCKET_MAX;else drillN=DRILL_MAX;luckyN=LUCKY_MAX;shieldN=1;shoesOn=true;
+  dynN=DYN_MAX;glassN=GLASS_MAX;pickN=PICK_WALLS;if(ROCKET_ON)rocketN=ROCKET_MAX;else drillN=DRILL_MAX;luckyN=LUCKY_MAX;shieldN=1;shoesOn=true;
   for(const k of GEM_ORDER){gems[k]=GEM_AMMO[k];gemsEver[k]=true;}
   if(kingLevel<KL_NEED.length){kingLevel=KL_NEED.length;superReady=true;}}
 
@@ -2117,7 +2122,7 @@ function newGame(){
   pl={level:0,reach:0,feet:0,from:0,to:0,jt:-1,jd:.15,punchT:0,side:0,sink:0,x:W/2,tx:W/2,weakT:0};
   started=false;endShown=false;lavaY=70;lavaOff=null;lavaSurged=false;combo=0;maxCombo=0;lastTap=-9;lastSide=-1;fever=0;camY=-190-HX;shake=0;hitstop=0;hsLag=0;
   parts=[];pops=[];rings=[];tStart=0;tNow=0;warnT=0;endT=0;tapFX=[0,0];impact=0;impactK=0;zoom=0;weakCount=0;weakStreak=0;
-  altStreak=0;shocks=[];shockN=0;superReady=false;kingLevel=0;maxHits=0;lootFX=[];coolT=0;sprayT=0;egg=null;eggTaps=0;eggDone=false;dynN=0;dynFly=null;blast=null;rocketN=0;rocketFly=null;drillN=0;drillFly=null;luckyN=0;box=null;rocketHintT=0;luckyHintT=0;gemBands=new Set();redRun=0;redLv=0;orbs=[];sup=null;hint=null;sameSide=0;offHits=0;superCount=0;flashO=0;holds.clear();bothT=0;comboFX={dx:12,at:-9};hum(-1);ghosts=[];riseT=0;bolts=[];megaLv=-1;dashCD=0;dashT=0;powerLv=0;powAmmo=0;lastPowN=0;gems={};gemsEver={};lastGemAt=0;gemSeen=false;shoesOn=false;gemBanner=null;gemSlotT=0;gemGotK=null;magT=0;shieldN=0;gemPts=0;runGold=0;runBag=0;glassN=0;echoFX=[0,0];kingSlowT=0;timeScale=1;timeLeft=TIME_START;hudSc=0;vsBeat=false;hudScT=0;judge=null;jCount=[0,0,0,0];kingT=0;showIntro=0;confs=[];crowdK=0;tGains=[];gainSum=0;gainT=0;chill=0;timeUp=false;lavaHold=0;burns=0;burnT=0;cloth=[];timeFlash=0;timeBeep=0;lastZone=null;
+  altStreak=0;shocks=[];shockN=0;pickN=0;superReady=false;kingLevel=0;maxHits=0;lootFX=[];coolT=0;sprayT=0;egg=null;eggTaps=0;eggDone=false;dynN=0;dynFly=null;blast=null;rocketN=0;rocketFly=null;drillN=0;drillFly=null;luckyN=0;box=null;rocketHintT=0;luckyHintT=0;gemBands=new Set();redRun=0;redLv=0;orbs=[];sup=null;hint=null;sameSide=0;offHits=0;superCount=0;flashO=0;holds.clear();bothT=0;comboFX={dx:12,at:-9};hum(-1);ghosts=[];riseT=0;bolts=[];megaLv=-1;dashCD=0;dashT=0;powerLv=0;powAmmo=0;lastPowN=0;gems={};gemsEver={};lastGemAt=0;gemSeen=false;shoesOn=false;gemBanner=null;gemSlotT=0;gemGotK=null;magT=0;shieldN=0;gemPts=0;runGold=0;runBag=0;glassN=0;echoFX=[0,0];kingSlowT=0;timeScale=1;timeLeft=TIME_START;hudSc=0;vsBeat=false;hudScT=0;judge=null;jCount=[0,0,0,0];kingT=0;showIntro=0;confs=[];crowdK=0;tGains=[];gainSum=0;gainT=0;chill=0;timeUp=false;lavaHold=0;burns=0;burnT=0;cloth=[];timeFlash=0;timeBeep=0;lastZone=null;
 }
 newGame();
 
@@ -2283,6 +2288,7 @@ function breakSlab(s){
   if(kingT>0)lootSlab(s);
   dexSee('b_'+s.type);if(s.gem)dexSee('a_gemdig');
   if(s.gem&&!s.gem.got){s.gem.got=true;if(s.gem.hp<s.gem.max||kingT>0||mode==='super')gainGem( /* v186: SHOW TIME smashes walls - the gems in them are his */s.gem.g,s.gem.x,-s.n*FH+9);else{pop(s.gem.x,-s.n*FH+20,'GEM LOST','#a597b8',1);gemAgain(s.gem.g,s.n+2,s.n+3);}}
+  if(s.type==='thick'&&pickN>0&&!sameDig(s,slabs[s.n+1])){pickN--;if(pickN<=0)pickBreak();} /* v276: one earth wall used up */
   s.broken=true;s.hp=0;debris(s);sfx.brk(s.type,plain(s)?matOf(s.n):null);vibe(30);learn('tap');if(s.type==='vibranium')learn('vib'); /* first floor / first vibranium broken: those tips retire */
   shake=Math.max(shake,4.5);hitstop=Math.max(hitstop,.085);
   {const clean=weakStreak>=4,t=(T_BREAK+(clean||s.type==='thick'?T_CLEAN:0))*tMul()+(s.type==='boss'?T_BOSS:0);if(s.type==='boss')lavaHold=Math.max(lavaHold,BOSS_REST);
@@ -3195,6 +3201,7 @@ function drawDigItem(it,ox,oy,sn){const pu=.5+.5*Math.sin(gt*5+sn),K='#0d0a08';
   else if(it.k==='fire'){drawDyn(ox-4,oy-4,true);}
   else if(it.k==='rocket'){drawRocket(ox-4,oy-5,1);}
   else if(it.k==='drill'){pixArt(DRILL_MINI,ox-3,oy-5,1,DRILL_PAL);}
+  else if(it.k==='pick'){pixArt(PICK_MINI,ox-4,oy-4,1,PICK_PAL);}
   else if(it.k==='lucky'){drawCrate(ox-4,oy-4);}
   else if(it.k==='shield'){R(ox-6,oy-4,13,9,K);drawOintment(ox-4,oy-3);R(ox-3,oy-4,1,1,'#ffffff');} /* v152 ointment tube */
   if(((gt*4+sn)|0)%5===0){R(ox+6,oy-6,1,1,'#ffffff');R(ox-7,oy+4,1,1,'#ffffff');}}
@@ -3504,6 +3511,27 @@ function aura(rows,px,top,col,alpha){ctx.globalAlpha=alpha;
   for(let y=0;y<rows.length;y++){const row=rows[y];for(let x=0;x<row.length;x++)if(row[x]!=='.'){
     R(px+x-1,top+y,1,1,col);R(px+x+1,top+y,1,1,col);R(px+x,top+y-1,1,1,col);R(px+x,top+y+1,1,1,col);}}
   ctx.globalAlpha=1;}
+/* v276 PICKAXE on his back: the iron head across his upper back (one tip over the right of his head, the other past his left shoulder),
+   the haft running down behind him to his right hip, and a leather strap across his chest like a cross-bag */
+function pickBreak(){const x=pl.x,y=pl.feet-20;pop(clamp(x,40,W-40),y-10,'PICKAXE BROKE!','#c8ccd4',1);
+  for(let i=0;i<10;i++)parts.push({x:x+(Math.random()-.5)*8,y,vx:(Math.random()-.5)*80,vy:-60-Math.random()*60,life:.6,col:i%2?'#9aa2ae':'#8a5428',s:i%3?1:2,g:420});
+  if(AC){const a=AC.currentTime;noise(a,.06,3000,1,.3,'bandpass');tone(a,.15,600,200,'square',.05);}}
+function drawPickBack(px,top){const D='#22232c',M='#9aa2ae',L='#e4e9ef',W='#8a5428',w='#5a3418';
+  R(px+7,top+11,1,1,W);R(px+8,top+12,1,1,W);R(px+8,top+13,1,1,w);R(px+9,top+13,1,1,W);      // haft end by the right hip
+  for(const [x,y,c] of PICK_HEAD)R(px+x,top+y,1,1,c==='L'?L:c==='D'?D:M);} // v276b: the head is a crescent, both tips curling down toward the haft
+const PICK_HEAD=(()=>{const P0=[-3,6],C=[-2,-2],P2=[6,-2],seen=new Map(); /* quadratic arc bulging up-left, rasterised once */
+  for(let k=0;k<=60;k++){const t=k/60,x=Math.round((1-t)*(1-t)*P0[0]+2*t*(1-t)*C[0]+t*t*P2[0]),y=Math.round((1-t)*(1-t)*P0[1]+2*t*(1-t)*C[1]+t*t*P2[1]);
+    const tip=t<.08||t>.92;seen.set(x+','+y,[x,y,tip?'L':'M']);}
+  const out=[...seen.values()];for(const [x,y] of out.map(a=>a.slice()))if(!seen.has(x+','+(y+1)))out.push([x,y+1,'D']); /* a dark rim on the inside of the curve */
+  return out;})();
+/* v276 the pickaxe in hand on earth: swung up into the dirt face (strike), or held upright beside him (rest) */
+const pickDig=()=>{if(!PICK_ON()||mode!=='play'||pl.jt>=0||drillHeld())return null;const s=tgt();return s&&s.type==='thick'&&!s.broken?s:null;};
+function drawPickHand(cx,y0,fy,strike){const D='#22232c',M='#9aa2ae',L='#e4e9ef',W='#8a5428',w='#5a3418'; /* y0 = top row of the head, fy = where the fist grips */
+  for(let y=y0+2;y<fy;y++)R(cx,y,1,1,y%2?W:w);
+  R(cx-3,y0,7,1,M);R(cx-2,y0,2,1,L);R(cx-3,y0+1,7,1,D);R(cx-4,y0+1,1,1,M);R(cx+4,y0+1,1,1,M);R(cx-4,y0+2,1,1,L);R(cx+4,y0+2,1,1,L);
+  if(strike&&((gt*30)|0)%2){R(cx-1,y0-1,1,1,'#ffffff');R(cx+2,y0-2,1,1,'#ffd9a0');}}
+function drawPickStrap(px,top){const S='#7a4a22',s='#4a2a12';
+  for(let i=0;i<6;i++){R(px+1+i,top+7+i,1,1,S);if(i<5)R(px+1+i,top+8+i,1,1,s);}R(px+6,top+12,1,1,'#c8a050');} // strap + a brass buckle at the hip
 function drawPlayer(){
   if(mode==='super'&&sup){drawSuperPlayer();return;}
   if(mode==='count'||landing()){drawDrop();return;} // the START drop, see drawDrop
@@ -3549,7 +3577,8 @@ function drawPlayer(){
   if(burnT>0&&((gt*16)|0)%2)aura(PB,px,top,'#ff7a1a',.9); // just bounced off the lava: blinking hot outline
   if(fev)aura(PB,px,top,pal.g,.8);
   if(mode==='dead'&&endT>=.25)aura(PB,px,top,'#ff5a1a',.45+.2*Math.sin(gt*30)); /* charred: a hot rim so the black body reads on the dark tower */
-  sprite(PB,px,top,pal,false);if(drillHeld())drawHeldDrill(px,top); /* v188: through sprite(), so his clothes and hair show in play too (this was a bare copy that skipped them) */
+  const pkd=pickDig(),pk=PICK_ON()&&mode!=='dead'&&!pkd;if(pk)drawPickBack(px,top);
+  sprite(PB,px,top,pal,false);if(pk)drawPickStrap(px,top);if(drillHeld())drawHeldDrill(px,top); /* v188: through sprite(), so his clothes and hair show in play too (this was a bare copy that skipped them) */
   if(mode==='dead'&&endT>=.25&&endT<DIE_CHAR+.3)for(let i=0;i<3;i++){const y=(Math.random()*PB.length)|0,x=(Math.random()*8)|0;if(PB[y][x]!=='.')R(px+x,top+y,1,1,Math.random()<.5?'#ff7a1a':'#ffd04a');} /* embers glowing in the char */
   const OT=pal.__ot&&pal.__ot.top,slv=burns>=2?pal.s:OT?(OT.st==='tank'?pal.s:OT.st==='varsity'?'#f4efe8':OT.c):pal.g; /* no top left: bare arms; sleeves in the top's colour */
   const tail=((gt*10)|0)%2;const lean=pl.tx-pl.x>1?-1:pl.tx-pl.x<-1?1:0;
@@ -3568,6 +3597,11 @@ function drawPlayer(){
     ctx.globalAlpha=.5;for(let i=0;i<3;i++)R(ax+(side?3:-2),fy+6+i*9+((gt*40)|0)%9,1,4,'#ffffff');ctx.globalAlpha=1;};
   if(mode==='dead'){up(0);up(1);return;}
   if(pl.jt>=0||mode==='clear'||drillHeld()){up(0);up(1);} /* v243: both hands up on the jackhammer's handles */
+  else if(pkd){const face=Math.round(-pkd.n*FH-camY+10-digDepth(pkd)); /* v276: swinging the pickaxe up into the dirt */
+    if(pl.punchT>0){const sd=pl.side,ax=sd?AXR:AXL,fy=Math.min(top-1,face+6),fx=sd?ax:ax-1;
+      R(ax,top+4,2,4,slv);for(let y=fy+3;y<top-2;y+=2)R(ax,y,2,1,((y>>1)&1)?pal.s:pal.S);
+      drawPickHand(fx+1,face-1,fy,true);R(fx,fy,3,3,fs);R(sd?fx+2:fx,fy,1,1,fS);guard(sd^1);}
+    else{guard(0);guard(1);const hx=AXR+3;drawPickHand(hx,top-3,top+10,false);R(AXR,top+10,3,2,fs);}}
   else if(pl.punchT>0){const ds=tgt(),dig1=mode==='play'&&digFirst(ds)&&ds.digX!=null&&digDepth(ds)>2;
     if(dig1){const fy=Math.round(-ds.n*FH-camY+10-digDepth(ds)),ax=pl.side?AXR:AXL;              /* v126: a rubbery arm up into the hole he's digging */
       R(ax,top+4,2,4,slv);for(let y=fy+3;y<top-2;y+=2)R(ax,y,2,1,((y>>1)&1)?pal.s:pal.S);R(pl.side?ax:ax-1,fy,3,3,pal.s);R(pl.side?ax+2:ax-1,fy,1,1,pal.S);}
@@ -4616,7 +4650,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v275 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v276 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -6492,7 +6526,8 @@ const DEX=[
  {c:'item',k:'i_shield',nm:'구급상자',d:'용암에 한 번 닿아도 화상을 입지 않아요.',ic:{item:'shield'}},
  {c:'item',k:'i_glass',nm:'소화기',d:'최대 3개 보관. 아래로 쓸어서 써요.',ic:{item:'glass'}},
  {c:'item',k:'i_fire',nm:'다이너마이트',d:'흙벽에서 얻어요. 화면을 아래에서 위로 길게 쓸어 올리면 던져서 화면에 보이는 블록을 전부 날려요. 날아가는 중에 하나 더 던지면 3배!',ic:{item:'fire'}},
- ...(ROCKET_ON?[]:[{c:'item',k:'i_drill',nm:'착암기',d:'흙벽이나 럭키 박스에서 얻어요(최대 2개). 양손 엄지를 같이 누르고 위로 쭉 밀면 누가 던져준 착암기를 받아 들고 10층을 다다닥 뚫고 올라가요.',ic:{item:'drill'}}]),
+ {c:'item',k:'i_pick',nm:'곡괭이',d:'흙벽이나 럭키 박스에서 얻어요. 등에 메고 있다가 흙벽 밑에 서면 꺼내 들고, 한 번 찍을 때마다 흙을 3번 친 만큼 파요. 흙벽 2개를 파면 부러져요.',ic:{item:'pick'}},
+   ...(ROCKET_ON?[]:[{c:'item',k:'i_drill',nm:'착암기',d:'흙벽이나 럭키 박스에서 얻어요(최대 2개). 양손 엄지를 같이 누르고 위로 쭉 밀면 누가 던져준 착암기를 받아 들고 10층을 다다닥 뚫고 올라가요.',ic:{item:'drill'}}]),
  ...(!ROCKET_ON?[]:[{c:'item',k:'i_rocket',nm:'로켓 펀치',d:'흙벽이나 럭키 박스에서 얻어요(최대 2개). 양손 엄지를 같이 누르고 위로 쭉 밀면 로봇 주먹이 날아와 끼워지고 10층을 한 번에 뚫고 올라가요.',ic:{item:'rocket'}}]),
  {c:'item',k:'i_lucky',nm:'럭키 박스',d:'콤보 100마다 1개(최대 3개). 양손 엄지를 같이 누르고 아래로 쭉 내리면 나무 상자가 지금 때리는 천장 위에 떨어져요. 그 천장을 깨면 아이템이 랜덤으로 나와요.',ic:{item:'lucky'}},
  {c:'item',k:'i_king',nm:'KING 구슬',d:'KING 게이지가 한 칸 올라가요.',ic:{king:1}},
