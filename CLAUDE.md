@@ -1,7 +1,7 @@
 # 상남자 김주먹: 펀치펀치 타워: 개발 인수인계 (Claude용)
 
 이 파일은 새 대화에서 이 프로젝트를 이어서 개발할 때 Claude가 가장 먼저 읽는 안내서야.
-**v259 (2026-12-07, 정식 배포 `main` = `gem-test`)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
+**v260 (2026-12-07, 정식 배포 `main` = `gem-test`)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
 
 ---
 
@@ -41,7 +41,7 @@
 ## 3. 코드 지도 (`index.html` 안, 함수 이름으로 검색)
 
 ### 화면·루프
-- v246부터 좌우 벽 없음(`WALL=0`, 되돌리려면 14). 층 번호는 블록 안, 아이템 칸은 아이콘만. v257부터 끝으로 걸어가면 화면이 살짝 밀리며 벽이 보임(`edgeCam`, `camX`, `EDGE_W=14`, `EDGE_NEAR=34`)
+- v246부터 좌우 벽 없음(`WALL=0`, 되돌리려면 14). 층 번호는 블록 안, 아이템 칸은 아이콘만. v257부터 끝으로 걸어가면 화면이 살짝 밀리며 벽이 보임(`edgeCam`, `camX`, `EDGE_W=7`(v260에 절반으로), `EDGE_NEAR=34`)
 - 논리 화면 가로 `W=144`, 세로 `H`는 화면 비율 따라 바뀜(`applyH`). 캔버스 실제 해상도는 `SS=2`배 (v204부터, 캐릭터 반 픽셀 디테일용). 매 프레임 `ctx.setTransform(SS,...)`.
 - `R(x,y,w,h,col)` 정수 사각형, `text()` 도트 글씨, `sprite(rows,x,y,pal)` 스프라이트.
 - 작은 그림판 캐시(`SPR_CACHE` 주먹 등)는 안드로이드에서 내용이 지워질 수 있음 → `sprFlush`로 주기적으로 다시 그림(v247). 새 캐시를 만들면 같은 식으로 다시 그리게 할 것
@@ -58,7 +58,7 @@
 - v235: 두 주먹 사이에 다이너마이트(왼쪽, 위로 끌기)와 소화기(오른쪽, 아래로 끌기)가 같이 놓임. 위치 `handleXs()`, 터치는 `dynTouch`에 `{y,which:'d'|'g'}`. 하나만 있으면 가운데. 오른쪽 벽 아이템 칸 `drawInv`는 `render()`에서 벽 바로 뒤에 그림(판정·힌트가 그 위에 덮음).
 - v237 양손 동작: `pairSwipe`(두 엄지 모두 `PAIR_UP=.08`·`PAIR_DN=.06` 화면 높이만큼 움직이면), 한 손 쓸기(소화기·다이너마이트)는 다른 손도 누르고 있으면 막음(`pairOn`). 로켓 `useRocket`/`rocketTick`(단계 `fly`→`lock`→`go`)/`rocketLaunch`/`rocketSmash`/`drawRocketFX`(`ROCKET_FLOORS=10`), 럭키 박스 `luckyGain`(콤보 `LUCKY_EVERY=100`)/`useLucky`/`boxTick`/`openBox`(`LUCKY_POOL`), 낙하산 `CHUTE_PIX`. 아이템 주기는 `digItem`에서 떼어낸 `giveLoot(it,wx,wy)`. 그림 `drawRocket`/`drawCrate`(`pixArt`)
 - v242 착암기: `useDrill`/`drillTick`(단계 `toss`→`catch`→`go`)/`drawDrillFX`(날아올 때만)/`drawHeldDrill`(들고 있을 때, `drawPlayer` 안), `DRILL_MAX=2`·`DRILL_FLOORS=10`·`DRILL_STEP=.07`, 그림 `DR_UP`/`DR_SPIN`, 작은 아이콘 `DRILL_MINI`, 소리 `airHammer`/`airThud`/`airRelease`. 양손 위로는 `upN()`(봉인 스위치 `ROCKET_ON`에 따라 로켓/착암기)
-- 용암 닿음 `lavaBurn` (옷이 날아감, `BURN_LIVES`), 연고 `shieldN`.
+- 용암 닿음 `lavaBurn` (옷이 날아감, `BURN_LIVES`), 구급상자(v260 전에는 연고) `shieldN`, 그림 `drawOintment`.
 - 이스터에그: 시작 낙하 중 20번 연타하면 슬롯머신 `eggTap`/`eggTick` (v208부터 낙하산 없어도 됨).
 - 테스트 모드(v239, v253부터 첫 PUSH 버튼 10번 연타로 들어감 `pushTaps`/`afterSmash`): `testMode`, `startTest`/`testFill`/`endTest`. `skillOn`은 테스트 모드면 전부 열림, `lavaBurn`은 테스트 모드면 안 죽음, `bagAdd`는 무시
 - 대시 버튼(걸을 때 반대쪽) `drawShoe`: v254부터 날개 달린 운동화(`drawSneaker` 3배). v250~253의 캐릭터 그림(`DASH_CV`/`dashBody`)은 남아 있음. 다른 그림판에 캐릭터를 그릴 땐 그 그림판 붓에 `__hi=1`을 붙여야 섞은 캐릭터로 그려짐
@@ -121,7 +121,7 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 
 ---
 
-## 6. 최근 변경 (v190 → v259)
+## 6. 최근 변경 (v190 → v260)
 
 | 버전 | 내용 |
 |---|---|
@@ -181,6 +181,7 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 | v257 | **끝에 가면 벽이 보임**: 캐릭터가 양 끝 34도트 안(`EDGE_NEAR`)으로 가면 탑 화면이 최대 14도트(`EDGE_W`) 부드럽게 밀리고 그쪽 돌벽(`drawEdgeWalls`, 예전 `wallTile` 그림 재사용, 용암도 벽 칸까지)이 나타남. 위 HUD·아래 주먹은 고정. 카메라 `camX`/`edgeCam()`, 끄려면 `EDGE_ON=false`. 그래픽 DLC 이름을 **리마스터**로(설정 `도트 / 리마스터 잠김`) |
 | v258 | 보석 카드(`drawGemBanner`) 배치: 위에 보석 그림 + `RED GEM GET!`·`200 PUNCHES`, 점선 아래에 큰 효과 글자(`DOUBLE PUNCH`)와 **바로 밑에 한글 설명**(`gemDescDOM` 7번째 인자 `cx`로 가운데 정렬)을 붙여서 효과와 뜻을 한눈에 |
 | v259 | 보석 탄환 수 1.5배(`GEM_AMMO`): 빨강 200→300, 파랑·노랑 150→225, 보라 100→150, 검정 60→90. 도감 설명 숫자도 같이 |
+| v260 | 오른쪽 아이템 칸이 블럭 층에 가려지던 문제: `drawInv`를 블럭 다음(판정·팝업·힌트 아래)에 그리고, 화면이 좌우로 밀려도 제자리. 아이콘 뒤에 **아이템 칸 띠**(검은 테두리 + 반투명 보라 + 밝은 왼쪽·위 줄 + 칸마다 점선, 보석 4칸과 아이템 6칸 사이 구분선). **연고 → 구급상자**(빨간 상자·흰 십자·손잡이, `drawOintment`가 그림, 글자 `FIRST AID!`, 도감·가방 이름 `구급상자`). 끝에서 화면 밀림 절반(`EDGE_W` 14→7) |
 
 ---
 

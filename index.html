@@ -1451,7 +1451,7 @@ const saveGold=()=>{try{localStorage.setItem('punchtower.gold',String(goldBank))
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){} /* v207: ask the browser to keep this game's saved data (gold, skins) instead of clearing it when space runs low */
 /* v151 BAG: what he dug up, kept on this phone; the shop buys it for gold. Gold pouches are gold already */
 const BAG_PRICE={king:20,glass:15,shield:25,shoes:25,magnet:15,fire:15,gem_red:40,gem_yellow:40,gem_purple:40,gem_black:100};
-const BAG_KO={king:'KING 구슬',glass:'소화기',shield:'화상 연고',shoes:'스피드 신발',magnet:'자석',fire:'다이너마이트',gem_red:'빨간 보석',gem_yellow:'노란 보석',gem_purple:'보라 보석',gem_black:'검은 보석'};
+const BAG_KO={king:'KING 구슬',glass:'소화기',shield:'구급상자',shoes:'스피드 신발',magnet:'자석',fire:'다이너마이트',gem_red:'빨간 보석',gem_yellow:'노란 보석',gem_purple:'보라 보석',gem_black:'검은 보석'};
 let bag={},runBag=0;try{bag=JSON.parse(localStorage.getItem('punchtower.bag')||'{}')||{};}catch(e){bag={};}
 const saveBag=()=>{try{localStorage.setItem('punchtower.bag',JSON.stringify(bag));}catch(e){}};
 function bagAdd(k){if(!BAG_PRICE[k]||testMode)return;bag[k]=(bag[k]||0)+1;runBag++;saveBag();}
@@ -1710,7 +1710,7 @@ function digHit(s,side,charged,power,alt){
 function lootSlab(s){if(!s)return;const it=s.dig&&s.dig.item;if(it&&!it.got){s.digX=it.x;const h=s.hp;s.hp=0;digItem(s);s.hp=h;}
   if(s.gem&&!s.gem.got){s.gem.got=true;gainGem(s.gem.g,s.gem.x,-s.n*FH+9);}}
 let lootFX=[];
-const LOOT_NM={drill:'JACKHAMMER',rocket:'ROCKET PUNCH',king:'KING ORB',glass:'EXTINGUISHER',coins:'GOLD',shoes:'SPEED SHOES',fire:'DYNAMITE',shield:'OINTMENT',skin:'SKIN!',gem:'GEM'};
+const LOOT_NM={drill:'JACKHAMMER',rocket:'ROCKET PUNCH',king:'KING ORB',glass:'EXTINGUISHER',coins:'GOLD',shoes:'SPEED SHOES',fire:'DYNAMITE',shield:'FIRST AID',skin:'SKIN!',gem:'GEM'};
 function drawLoot(){const t0=now();lootFX=lootFX.filter(l=>t0-l.at<1.6);let i=0;
   for(const l of lootFX.slice(-4)){const a=t0-l.at,y=Math.round(H*.5-i*22-Math.min(1,a/.15)*6),al=a>1.2?1-(a-1.2)/.4:1;ctx.globalAlpha=Math.max(0,al);
     const x=W/2-34;R(x-2,y-2,72,18,'rgba(13,10,8,.75)');drawDigItem({k:l.k,g:l.g},x+7,y+7,0);text(LOOT_NM[l.k]||l.k.toUpperCase(),x+17,y+4,1,'#ffd400','l','#0d0a08');ctx.globalAlpha=1;i++;}}
@@ -1774,8 +1774,8 @@ function giveLoot(it,wx,wy){lootFX.push({k:it.k,g:it.g,at:now()}); /* v190: what
   else if(it.k==='rocket'){const px=clamp(wx,WALL+44,W-WALL-44);if(rocketN<ROCKET_MAX){rocketN++;pop(px,wy-12,'ROCKET PUNCH x'+rocketN,'#ff9a3a',2);pop(px,wy+4,'BOTH THUMBS UP!','#ffffff',1);rocketHintT=4;}
     else{runGold+=20;goldBank+=20;saveGold();pop(px,wy-12,'+20 GOLD','#ffd400',1);}
     if(AC){const a=AC.currentTime;tone(a,.18,330,990,'sawtooth',.05);tone(a+.12,.12,1320,1320,'square',.06);}}
-  else if(it.k==='shield'){if(shieldN>=1){addTime(1.5);pop(clamp(wx,WALL+44,W-WALL-44),wy-12,'OINTMENT FULL +TIME','#9aff7a',1);} /* v137 SHIELD CHARM: one lava touch for free */
-    else{shieldN=1;pop(clamp(wx,WALL+44,W-WALL-44),wy-12,'OINTMENT!','#9aff7a',2);pop(clamp(wx,WALL+44,W-WALL-44),wy+4,'NO BURN ONCE','#ffffff',1);flashO=.3;flashCol='#9aff7a';
+  else if(it.k==='shield'){if(shieldN>=1){addTime(1.5);pop(clamp(wx,WALL+44,W-WALL-44),wy-12,'FIRST AID FULL +TIME','#9aff7a',1);} /* v137 SHIELD CHARM: one lava touch for free */
+    else{shieldN=1;pop(clamp(wx,WALL+44,W-WALL-44),wy-12,'FIRST AID!','#9aff7a',2);pop(clamp(wx,WALL+44,W-WALL-44),wy+4,'NO BURN ONCE','#ffffff',1);flashO=.3;flashCol='#9aff7a';
       if(AC){const a=AC.currentTime;[659,988,1319].forEach((f,i)=>tone(a+i*.07,.14,f,f,'square',.07));}}}
   else if(it.k==='king'&&skillOn('king')&&kingLevel<KL_NEED.length){kingLevel++;superReady=true;if(kingLevel>=KL_NEED.length)altStreak=0;sfx.ready();kingLevelUp(kingLevel);pop(clamp(wx,WALL+34,W-WALL-34),wy-8,'KING +1!','#ffd400',2);}
   else{addTime(1.5*tMul());pop(clamp(wx,WALL+34,W-WALL-34),wy-8,'BONUS!','#ffd400',2);if(AC){const a=AC.currentTime;tone(a,.08,880,880,'square',.08);tone(a+.08,.12,1320,1320,'square',.08);}}
@@ -2452,7 +2452,7 @@ function lavaBurn(){
   dexSee('lava');const btHit=!!(bt&&bt.rushOnce);if(btHit){bt.rushOnce=false;bt.lavaRush=false;} /* v210: the battle's one lava surge: a real burn, no ointment */
   if(shoesOn){shoesOn=false;pop(W/2,pl.feet-34,'SHOES BURNT','#3a8aff',1);} /* v151: the lava takes the speed shoes */
   if(shieldN>0&&!timeUp&&!btHit){shieldN--;burnT=BURN_SAFE; /* v137 SHIELD CHARM: it shatters instead - no burn, no lost clothes, no POWER DOWN */
-    pop(W/2,pl.feet-46,'OINTMENT!','#9aff7a',2);pop(W/2,pl.feet-32,'NO BURN','#ffffff',1);vibe([30,20,30]);shake=6;flashO=.45;flashCol='#9aff7a';
+    pop(W/2,pl.feet-46,'FIRST AID!','#9aff7a',2);pop(W/2,pl.feet-32,'NO BURN','#ffffff',1);vibe([30,20,30]);shake=6;flashO=.45;flashCol='#9aff7a';
     if(AC){const t=AC.currentTime;noise(t,.3,3200,1,.3,'highpass');tone(t,.2,1319,330,'square',.07);}
     for(let i=0;i<20;i++){const a=Math.random()*Math.PI*2,sp=60+Math.random()*100;parts.push({x:pl.x,y:pl.feet-8,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.5,col:i%2?'#9ad8ff':'#ffffff',s:2,g:120});}
     const n=tgtN(),s0=slabs[n];if(s0&&!s0.broken){s0.broken=true;s0.hp=0;debris(s0);sfx.brk(s0.type,plain(s0)?matOf(s0.n):null);}
@@ -2898,7 +2898,7 @@ function drawSpace(fc){
 const WT=24;
 /* v257 EDGE WALLS: the floors still run the full width, but walk near either end and the view slides over a little (EDGE_W)
    so the tower's stone wall comes into sight on that side. Only near the ends, eased - the middle never moves */
-const EDGE_ON=true,EDGE_W=14,EDGE_NEAR=34;let camX=0,camXT=0;
+const EDGE_ON=true,EDGE_W=7 /* v260: half of v257's 14 */,EDGE_NEAR=34;let camX=0,camXT=0;
 function edgeCam(){const now_=performance.now()/1000,dt=Math.min(.05,Math.max(0,now_-(camXT||now_)));camXT=now_;
   let tg=0;if(EDGE_ON&&!WALL&&(mode==='play'||mode==='count'||mode==='super')&&pl){const l=(EDGE_NEAR-pl.x)/EDGE_NEAR,r=(pl.x-(W-EDGE_NEAR))/EDGE_NEAR;
     if(l>0)tg=-EDGE_W*Math.min(1,l);else if(r>0)tg=EDGE_W*Math.min(1,r);}
@@ -3133,6 +3133,9 @@ function beltSlot(x,y,w,lit){if(!WALL)return; /* v246: no wall behind them - jus
 function drawInv(){const K='#0d0a08';gemSlotT=Math.max(0,gemSlotT-1/60);
   const COLX=W-13,COLY=HUD_H+16,y=0,sw=12,n=GEM_SLOTS,x0=0; /* v217: a column on the right wall */
   ctx.save();if(WALL)R(COLX-1,COLY-1,14,n*11+6*11+4,'rgba(10,6,16,.6)');
+  else{const bh=n*11+4+6*11+1,bx=COLX-2; /* v260: a belt strip behind the icons - square, two-tone dot edge */
+    R(bx,COLY-3,15,bh+4,'#0d0a08');ctx.globalAlpha=.82;R(bx+1,COLY-2,14,bh+2,'#1a1226');ctx.globalAlpha=1;R(bx+1,COLY-2,1,bh+2,'#4a3a62');R(bx+1,COLY-2,14,1,'#4a3a62');
+    for(let i=1;i<n+6;i++){const yy=COLY+i*11-2+(i>=n?4:0);for(let xx=bx+3;xx<bx+14;xx+=2)R(xx,yy,1,1,'#3a2c50');}R(bx+2,COLY+n*11,12,1,'#4a3a62');}
   for(let i=0;i<n;i++){ctx.save();ctx.translate(0,COLY+i*11);const k=GEM_ORDER[i],I=GEM_INFO[k],x=COLX,on=hasGem(k),fl=on&&k===gemGotK&&gemSlotT>0&&((gt*10)|0)%2;
     beltSlot(x,y,sw,on);if(fl)R(x,y,sw,9,'#ffffff');
     const low=on&&gems[k]/GEM_AMMO[k]<=.2,hide=low&&((gt*6)|0)%2,gx=x+3,gy=y+1;
@@ -3169,7 +3172,8 @@ function drawDyn(x,y,big){const K='#0d0a08';if(big){R(x-1,y+1,10,9,K);for(const 
   R(x+3,y-1,1,3,'#c8a060');if(((gt*12)|0)%2){R(x+4,y-2,1,1,'#ffd400');R(x+2,y-2,1,1,'#ff6a1a');}}
   else{for(const dx of [0,2,4]){R(x+dx,y+2,2,5,'#d8283a');R(x+dx,y+2,1,5,'#ff6a6a');}R(x,y+4,6,1,'#2a2034');R(x+3,y,1,2,'#c8a060');if(((gt*12)|0)%2)R(x+4,y-1,1,1,'#ffd400');}}
 /* v152 OINTMENT (was the shield charm): a little tube - burns need ointment */
-function drawOintment(x,y){const K='#0d0a08';R(x,y+1,8,5,K);R(x+1,y+2,5,3,'#f4efe8');R(x+6,y+2,2,3,'#3ad06a');R(x+1,y+2,5,1,'#ffffff');R(x+3,y+2,1,3,'#e8344a');R(x+2,y+3,3,1,'#e8344a');R(x-1,y+2,1,3,K);}
+function drawOintment(x,y){const K='#0d0a08'; /* v260: a FIRST AID KIT (was an ointment tube): red box, white cross, handle on top */
+  R(x+2,y-1,4,1,K);R(x+2,y,1,1,K);R(x+5,y,1,1,K);R(x,y+1,8,6,K);R(x+1,y+2,6,4,'#e0283a');R(x+1,y+2,6,1,'#ff6a6a');R(x+1,y+5,6,1,'#a8141e');R(x+3,y+2,2,4,'#ffffff');R(x+2,y+3,4,2,'#ffffff');}
 /* v137: what he is carrying - a shield bubble, a magnet with its time left */
 function drawBuffs(){if(mode!=='play'&&mode!=='count')return;const fx=Math.round(pl.x),fy=Math.round(pl.feet-camY);
   if(shieldN>0){const a=.3+.12*Math.sin(gt*6);ctx.globalAlpha=a;ctx.strokeStyle='#9aff7a';ctx.lineWidth=1;ctx.beginPath();ctx.arc(fx+.5,fy-9.5,12,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;} /* v152: a soothing green ring while the ointment is on (the tube itself is in the belt) */
@@ -4425,13 +4429,13 @@ function render(){
   const cx_=edgeCam();ctx.save();ctx.translate(ox-cx_,oy);
   if(mode==='tut'){tutRender();ctx.restore();tutStrip();return;}
   drawScenery();drawSky();drawWalls();drawLavaFalls();drawDusk();
-  drawInv(); /* v235: the item column is part of the wall - drawn right after it, so grades, pops and hints in the tower go over it */
   const nLo=Math.max(1,Math.floor(-(camY+H)/FH)-1),nHi=Math.ceil(-camY/FH)+2;ensureSlabs(nHi+1);
   for(let n=nLo;n<=nHi;n++){
     const y=-n*FH-camY;if(WALL&&y>-10&&y<H)text(String(n),WALL-2,y-8,1,zoneOfLevel(n).wallL,'r',false);}
   for(let n=nLo;n<=nHi+1;n++){const y=-(n-1)*FH-camY;if(y>-30&&y<H+40&&n%3===1&&n<=SURF)drawTorch(n);}
   const gy=-camY;if(gy<H){const z0=ZONES[0];R(WALL,gy,IN,H,z0.wallD);for(let x=0;x<IN;x+=6)R(WALL+x,gy,5,1,z0.wall);drawGroundCrack(gy);}
   for(let n=nLo;n<=nHi;n++){const y=-n*FH-camY;if(y>-16&&y<H+28)drawSlab(slabs[n]);}
+  ctx.save();ctx.translate(cx_,0);drawInv();ctx.restore(); /* v260: the item column goes over the floors (they hid the gems) but under grades, pops and hints; it stays put when the view slides */
   if(vsOn()){const y=-vs.floor*FH-camY,c=vsBeat?'#6e6480':'#ffd400';if(y>-12&&y<H+2){for(let x=WALL;x<W-WALL;x+=6)R(x,y,3,1,c);text('VS',W-WALL-2,y-7,1,c,'r');}} /* the friend's floor: a dashed line across the tower */
   drawImpactFrame();
   if(mode==='super'&&sup){
@@ -4500,7 +4504,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v259 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v260 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -6373,7 +6377,7 @@ const DEX=[
  {c:'block',k:'b_boss',nm:'보스 관문',d:'10층마다 나오는 아주 단단한 문. 깨면 잠깐 쉴 수 있어요.',ic:{block:'boss'}},
  {c:'item',k:'i_coins',nm:'금화 주머니',d:'금화 40~80개. 샵에서 스킨을 살 수 있어요.',ic:{item:'coins'}},
  {c:'item',k:'i_shoes',nm:'스피드 신발',d:'용암에 닿기 전까지 걷기·대시가 빨라져요.',ic:{sneaker:1}},
- {c:'item',k:'i_shield',nm:'화상 연고',d:'용암에 한 번 닿아도 화상을 입지 않아요.',ic:{item:'shield'}},
+ {c:'item',k:'i_shield',nm:'구급상자',d:'용암에 한 번 닿아도 화상을 입지 않아요.',ic:{item:'shield'}},
  {c:'item',k:'i_glass',nm:'소화기',d:'최대 3개 보관. 아래로 쓸어서 써요.',ic:{item:'glass'}},
  {c:'item',k:'i_fire',nm:'다이너마이트',d:'흙벽에서 얻어요. 화면을 아래에서 위로 길게 쓸어 올리면 던져서 화면에 보이는 블록을 전부 날려요. 날아가는 중에 하나 더 던지면 3배!',ic:{item:'fire'}},
  ...(ROCKET_ON?[]:[{c:'item',k:'i_drill',nm:'착암기',d:'흙벽이나 럭키 박스에서 얻어요(최대 2개). 양손 엄지를 같이 누르고 위로 쭉 밀면 누가 던져준 착암기를 받아 들고 10층을 다다닥 뚫고 올라가요.',ic:{item:'drill'}}]),
