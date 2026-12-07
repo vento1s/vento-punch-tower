@@ -1682,7 +1682,8 @@ function makeSlab(n){
    A tunnel bores up into it and the boxer climbs in after it, until he breaks through the top. No weak point, no misses. */
 /* v137: what an earth wall holds (skin 4%, then by weight): power-ups and KING still lead; the six new finds share the rest */
 const ROCKET_ON=false,DRILL_MAX=2,DRILL_FLOORS=10,DRILL_STEP=.07;
-const DIG_ITEMS=[['king',18],['glass',14],['coins',16],['shoes',10],['fire',24],['shield',10],[ROCKET_ON?'rocket':'drill',12],['pick',14]]; /* v276: + pickaxe */ /* v237: + rocket punch */
+const PICK_ITEM=false; /* v279: the pickaxe is on hold - true brings it back (loot, test mode, dex) */
+const DIG_ITEMS=[['king',18],['glass',14],['coins',16],['shoes',10],['fire',24],['shield',10],[ROCKET_ON?'rocket':'drill',12],...(PICK_ITEM?[['pick',14]]:[])]; /* v276: + pickaxe */ /* v237: + rocket punch */
 /* v237 TWO-THUMB MOVES: press both thumbs and push UP = ROCKET PUNCH (an item, from earth or a lucky box);
    press both and pull DOWN = LUCKY BOX (a skill: one charge for every 100 combo) */
 let rocketN=0,rocketFly=null,luckyN=0,box=null,rocketHintT=0,luckyHintT=0,drillN=0,drillFly=null;
@@ -1690,7 +1691,7 @@ let pickN=0;const PICK_WALLS=2,PICK_DIG=3,PICK_ON=()=>pickN>0||window.__pickPrev
 const PICK_MINI=['......LL.','....MMMM.','...MD..ML','..wMD....','..wD.....','.w.......','w........','.........'],PICK_PAL={L:'#e4e9ef',M:'#9aa2ae',D:'#22232c',w:'#8a5428'};
 /* v242: the ROCKET PUNCH is sealed (kept whole - set ROCKET_ON=true to bring it back); both thumbs UP now calls the JACKHAMMER */
 const ROCKET_MAX=2,ROCKET_FLOORS=10,LUCKY_MAX=3,LUCKY_EVERY=100,PAIR_UP=.08,PAIR_DN=.06;
-const LUCKY_POOL=[['fire',20],['glass',18],[ROCKET_ON?'rocket':'drill',18],['shield',12],['coins',16],['king',10],['shoes',6],['pick',12]]; /* v190: no magnet; dynamite much more often */ /* GEM TEST: no power-ups; gems are placed on their own (placeGem) */
+const LUCKY_POOL=[['fire',20],['glass',18],[ROCKET_ON?'rocket':'drill',18],['shield',12],['coins',16],['king',10],['shoes',6],...(PICK_ITEM?[['pick',12]]:[])]; /* v190: no magnet; dynamite much more often */ /* GEM TEST: no power-ups; gems are placed on their own (placeGem) */
 function pickDigItem(){if(Math.random()<.04)return 'skin';let r=Math.random()*DIG_ITEMS.reduce((a,b)=>a+b[1],0);for(const [k,w] of DIG_ITEMS){if((r-=w)<0)return k;}return 'king';}
 /* v132: power-ups come steadily - an earth wall with one is forced if none came for a while (sooner with no power at all) */
 let lastPowN=0;const powGap=()=>powerLv===0?9:powerLv<3?16:30;
@@ -2109,7 +2110,7 @@ function startTest(){initAudio();testMode=true;testGold={gold:goldBank,bag:JSON.
 function endTest(){if(!testMode)return;testMode=false;
   if(testGold){goldBank=testGold.gold;saveGold();try{bag=JSON.parse(testGold.bag);saveBag();}catch(e){}testGold=null;}}
 function testFill(){if(!testMode||mode!=='play')return;
-  dynN=DYN_MAX;glassN=GLASS_MAX;pickN=PICK_WALLS;if(ROCKET_ON)rocketN=ROCKET_MAX;else drillN=DRILL_MAX;luckyN=LUCKY_MAX;shieldN=1;shoesOn=true;
+  dynN=DYN_MAX;glassN=GLASS_MAX;if(PICK_ITEM)pickN=PICK_WALLS;if(ROCKET_ON)rocketN=ROCKET_MAX;else drillN=DRILL_MAX;luckyN=LUCKY_MAX;shieldN=1;shoesOn=true;
   for(const k of GEM_ORDER){gems[k]=GEM_AMMO[k];gemsEver[k]=true;}
   if(kingLevel<KL_NEED.length){kingLevel=KL_NEED.length;superReady=true;}}
 
@@ -4663,7 +4664,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v278 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v279 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -6539,7 +6540,7 @@ const DEX=[
  {c:'item',k:'i_shield',nm:'구급상자',d:'용암에 한 번 닿아도 화상을 입지 않아요.',ic:{item:'shield'}},
  {c:'item',k:'i_glass',nm:'소화기',d:'최대 3개 보관. 아래로 쓸어서 써요.',ic:{item:'glass'}},
  {c:'item',k:'i_fire',nm:'다이너마이트',d:'흙벽에서 얻어요. 화면을 아래에서 위로 길게 쓸어 올리면 던져서 화면에 보이는 블록을 전부 날려요. 날아가는 중에 하나 더 던지면 3배!',ic:{item:'fire'}},
- {c:'item',k:'i_pick',nm:'곡괭이',d:'흙벽이나 럭키 박스에서 얻어요. 등에 메고 있다가 흙벽 밑에 서면 꺼내 들고, 한 번 찍을 때마다 흙을 3번 친 만큼 파요. 흙벽 2개를 파면 부러져요.',ic:{item:'pick'}},
+ ...(PICK_ITEM?[{c:'item',k:'i_pick',nm:'곡괭이',d:'흙벽이나 럭키 박스에서 얻어요. 등에 메고 있다가 흙벽 밑에 서면 꺼내 들고, 한 번 찍을 때마다 흙을 3번 친 만큼 파요. 흙벽 2개를 파면 부러져요.',ic:{item:'pick'}}]:[]),
    ...(ROCKET_ON?[]:[{c:'item',k:'i_drill',nm:'착암기',d:'흙벽이나 럭키 박스에서 얻어요(최대 2개). 양손 엄지를 같이 누르고 위로 쭉 밀면 누가 던져준 착암기를 받아 들고 10층을 다다닥 뚫고 올라가요.',ic:{item:'drill'}}]),
  ...(!ROCKET_ON?[]:[{c:'item',k:'i_rocket',nm:'로켓 펀치',d:'흙벽이나 럭키 박스에서 얻어요(최대 2개). 양손 엄지를 같이 누르고 위로 쭉 밀면 로봇 주먹이 날아와 끼워지고 10층을 한 번에 뚫고 올라가요.',ic:{item:'rocket'}}]),
  {c:'item',k:'i_lucky',nm:'럭키 박스',d:'콤보 100마다 1개(최대 3개). 양손 엄지를 같이 누르고 아래로 쭉 내리면 나무 상자가 지금 때리는 천장 위에 떨어져요. 그 천장을 깨면 아이템이 랜덤으로 나와요.',ic:{item:'lucky'}},
