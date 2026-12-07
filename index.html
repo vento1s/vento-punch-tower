@@ -3133,9 +3133,8 @@ function beltSlot(x,y,w,lit){if(!WALL)return; /* v246: no wall behind them - jus
 function drawInv(){const K='#0d0a08';gemSlotT=Math.max(0,gemSlotT-1/60);
   const COLX=W-13,COLY=HUD_H+16,y=0,sw=12,n=GEM_SLOTS,x0=0; /* v217: a column on the right wall */
   ctx.save();if(WALL)R(COLX-1,COLY-1,14,n*11+6*11+4,'rgba(10,6,16,.6)');
-  else{const bh=n*11+4+6*11+1,bx=COLX-2; /* v260: a belt strip behind the icons - square, two-tone dot edge */
-    R(bx,COLY-3,15,bh+4,'#0d0a08');ctx.globalAlpha=.82;R(bx+1,COLY-2,14,bh+2,'#1a1226');ctx.globalAlpha=1;R(bx+1,COLY-2,1,bh+2,'#4a3a62');R(bx+1,COLY-2,14,1,'#4a3a62');
-    for(let i=1;i<n+6;i++){const yy=COLY+i*11-2+(i>=n?4:0);for(let xx=bx+3;xx<bx+14;xx+=2)R(xx,yy,1,1,'#3a2c50');}R(bx+2,COLY+n*11,12,1,'#4a3a62');}
+  else{const bh=n*11+4+6*11+1,bx=COLX-2; /* v260 belt strip; v261: barely there - a faint wash and a hairline edge */
+    ctx.globalAlpha=.16;R(bx+1,COLY-2,14,bh+2,'#0d0a08');ctx.globalAlpha=.22;R(bx,COLY-2,1,bh+2,'#ffffff');R(bx+2,COLY+n*11,12,1,'#ffffff');ctx.globalAlpha=1;}
   for(let i=0;i<n;i++){ctx.save();ctx.translate(0,COLY+i*11);const k=GEM_ORDER[i],I=GEM_INFO[k],x=COLX,on=hasGem(k),fl=on&&k===gemGotK&&gemSlotT>0&&((gt*10)|0)%2;
     beltSlot(x,y,sw,on);if(fl)R(x,y,sw,9,'#ffffff');
     const low=on&&gems[k]/GEM_AMMO[k]<=.2,hide=low&&((gt*6)|0)%2,gx=x+3,gy=y+1;
@@ -4504,7 +4503,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v260 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v261 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
