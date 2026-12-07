@@ -2102,12 +2102,22 @@ let testMode=false,testGold=null,testTaps=[];const TEST_TAPS=10,TEST_WIN=3,SHOP_
 function testTap(){const t=now();testTaps=testTaps.filter(x=>t-x<TEST_WIN);testTaps.push(t);const n=testTaps.length;
   const sh=ov.querySelector('.sht[aria-label="SKIN SHOP"]');if(sh){sh.style.transform=`translate(${(n%2?-1:1)*Math.min(4,n/2)}px,0)`;setTimeout(()=>{sh.style.transform='';},60);}
   if(AC&&n>=3){const a=AC.currentTime;tone(a,.05,440+n*110,440+n*110,'square',.05);}
-  if(n>=SHOP_TAPS){testTaps=[];startTest();}}
+  if(n>=SHOP_TAPS){testTaps=[];testShopOpen();}}
 addEventListener('pointerdown',e=>{if(!ov.hidden&&e.target.closest&&e.target.closest('.sht[aria-label="SKIN SHOP"]'))testTap();},true);
-function startTest(){initAudio();testMode=true;testGold={gold:goldBank,bag:JSON.stringify(bag)};
+/* v280 TEST SHOP: test mode now opens the skin shop first - gold is topped up so any skin can be tried, and a START button
+   begins the test run. Gold, bag and skins all go back to what they were when the test ends (a backup sits in localStorage
+   in case the app is closed mid-test, and is put back on the next load) */
+let testShop=null;const TEST_GOLD=999999;
+function testShopOpen(){initAudio();if(!testShop){testShop={gold:goldBank,bag:JSON.stringify(bag),skins:JSON.stringify(skins)};
+    try{localStorage.setItem('punchtower.testbak',JSON.stringify(testShop));}catch(e){}goldBank=TEST_GOLD;}
+  if(AC){const a=AC.currentTime;[523,784,1047].forEach((f,i)=>tone(a+i*.05,.08,f,f,'square',.06));}showShop();}
+function testRestore(){const t=testShop;testShop=null;try{localStorage.removeItem('punchtower.testbak');}catch(e){}if(!t)return;
+  goldBank=t.gold;saveGold();try{bag=JSON.parse(t.bag);saveBag();}catch(e){}try{skins=JSON.parse(t.skins);saveSkins();}catch(e){}}
+addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tstart]');if(b&&testShop){e.preventDefault();startTest();}},true);
+function startTest(){initAudio();testMode=true;testGold=testShop?{gold:testShop.gold,bag:testShop.bag}:{gold:goldBank,bag:JSON.stringify(bag)};
   if(AC){const a=AC.currentTime;[523,784,1047,1568,2093].forEach((f,i)=>tone(a+i*.05,.1,f,f,'square',.07));}
   lockPortrait();ov.hidden=true;beginCountdown();}
-function endTest(){if(!testMode)return;testMode=false;
+function endTest(){if(testShop){testMode=false;testGold=null;testRestore();return;}if(!testMode)return;testMode=false;
   if(testGold){goldBank=testGold.gold;saveGold();try{bag=JSON.parse(testGold.bag);saveBag();}catch(e){}testGold=null;}}
 function testFill(){if(!testMode||mode!=='play')return;
   dynN=DYN_MAX;glassN=GLASS_MAX;if(PICK_ITEM)pickN=PICK_WALLS;if(ROCKET_ON)rocketN=ROCKET_MAX;else drillN=DRILL_MAX;luckyN=LUCKY_MAX;shieldN=1;shoesOn=true;
@@ -4019,6 +4029,7 @@ if(!skins.hcGot){skins.hcGot=[];skins.hcOn={};
 if(skins.got.para.some(x=>x==='para_sky'||x==='para_rb')){skins.got.para=['nopara','para'];if(skins.on.para!=='nopara')skins.on.para='para';}
 if(!SKINS.para.some(s=>s.id===skins.on.para))skins.on.para='nopara';
 const saveSkins=()=>{try{localStorage.setItem('punchtower.skins',JSON.stringify(skins));}catch(e){}};
+{let bk=null;try{bk=JSON.parse(localStorage.getItem('punchtower.testbak')||'null');}catch(e){}if(bk){testShop=bk;testRestore();}} /* v280: a test that was cut off - put the real gold/bag/skins back */
 const skinOf=c=>SKINS[c].find(s=>s.id===skins.on[c])||SKINS[c][0];
 function applySkin(pal,fev){const ch=skinOf('char');
   if(!fev){const T=skins.on.top,B=skins.on.bot,tc=colHex('top',T),bc=colHex('bot',B);pal.__ot={top:{st:T,c:tc,s:shadeOf(tc)},bot:{st:B,c:bc,s:shadeOf(bc)}};}
@@ -4664,7 +4675,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v279 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v280 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -6299,7 +6310,7 @@ function showSplash(){launchCard();
       sb.style.transform=`translate(${(pushTaps%2?-1:1)*Math.min(5,pushTaps/2)}px,0)`;setTimeout(()=>{sb.style.transform='';},60);}
     if(pushTaps>=TEST_TAPS){testGo=true;}});
   const afterSmash=()=>{if(done)return;
-    if(testGo){done=true;removeEventListener('keydown',onKey);ov.classList.remove('black');startTest();return;}
+    if(testGo){done=true;removeEventListener('keydown',onKey);ov.classList.remove('black');testShopOpen();return;}
     if(pushTaps>1&&now()-pushLast<PUSH_GAP){setTimeout(afterSmash,80);return;} /* still mashing: hold on */
     play();};
   sb.addEventListener('click',e=>{e.stopPropagation();if(pushed)return;pushed=true;
@@ -8463,7 +8474,7 @@ const TAB_IC={top:'👕',bot:'👖',char:'💇',acc:'🥊',sell:'🎒',shoe:'�
 function shopTabs(cats){return `<div class="shoptabs${cats.length>6?' many':''}">${cats.map(c=>{if(c==='sell')return `<button type="button" class="${c===shopCat?'on':''}" data-act="cat_${c}"><i>${TAB_IC.sell}</i>팔기 ${bagCount()}</button>`;const L=SHELF[c]().filter(([k,s])=>s.id!=='nopara');return `<button type="button" class="${c===shopCat?'on':''}" data-act="cat_${c}"><i>${TAB_IC[c]||''}</i>${SKIN_KO[c]} ${L.filter(([k,s])=>skins.got[k].includes(s.id)).length}/${L.length}</button>`;}).join('')}</div>`;}
 const neoHead=(words,act,label)=>`<div class="ezhead shophead neoh"><canvas class="flm" aria-hidden="true"></canvas><button class="shx l" type="button" data-act="${act}" aria-label="뒤로">&lt;</button><span class="sht${words.length<2?' one':''}" aria-label="${label}">${words.map(w=>`<b>${w}</b>`).join('')}</span><button class="shx r" type="button" data-act="${act}" aria-label="닫기">X</button></div>`;
 function shopHeadHTML(){return neoHead(['SKIN','SHOP'],'back','SKIN SHOP')+`
-    <div class="shuser"><span class="nm">${esc(playerName||'PLAYER')}</span><span class="gd">💰 ${num(goldBank)}</span></div>
+    <div class="shuser"><span class="nm">${esc(playerName||'PLAYER')}</span><span class="gd">💰 ${num(goldBank)}</span></div>${testShop?`<div class="ezbtns one tstrow"><button class="ezb go" type="button" data-tstart="1">▶ START TEST</button></div>`:''}
     <div class="shoptop"><div class="shbox shme"><i id="shopme"></i></div><div class="shbox shstat">${statHTML()}</div></div>`;}
 /* v205: lifetime numbers on this device - runs, time played, average board rank of the runs that were posted */
 let pstats=null;try{pstats=JSON.parse(localStorage.getItem('punchtower.stats')||'null');}catch(e){}
