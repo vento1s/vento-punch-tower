@@ -348,6 +348,13 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
 .ezscore .tsc b{color:#ffd04a} /* same yellow as the in-game SCORE */
 .ezscore .flr{align-items:center}.ezscore .flr i{font-size:12px;color:var(--lava-hi)}
 .ezscore .flr b{font-size:40px;line-height:1;color:var(--gold);text-shadow:3px 3px 0 #a33f00,-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink)} /* the floor reached: the number that matters */
+#ov.resbig{justify-content:center}#ov.resbig .ezr{width:calc(100% - 16px);max-width:460px;gap:var(--rg,8px)}#ov.resbig .ezbar{padding-top:var(--bp,7px);padding-bottom:calc(var(--bp,7px) - 1px)}#ov.resbig .ezlist{gap:var(--rg,8px)}#ov.resbig .ezscore{padding-top:calc(var(--bp,7px) + 3px);padding-bottom:calc(var(--bp,7px) + 3px)}
+#ov.resbig .ezbar i{flex:none}#ov.resbig .ezbar{font-size:round(calc(11px*var(--fs,1)),1px)}#ov.resbig .ezr{grid-template-columns:minmax(0,1fr)}#ov.resbig .ezmid{display:contents}
+#ov.resbig .ezhead{order:0}#ov.resbig .ezgrade{order:1;display:flex;justify-content:center;align-items:center;gap:round(calc(14px*var(--fs,1)),1px);padding:2px 0}#ov.resbig .ezbar.tot{order:2}#ov.resbig .ezlist{order:3}#ov.resbig .ezbar.cmb{order:4}#ov.resbig .ezscore{order:5}
+#ov.resbig .ezletter.logo{margin:0}#ov.resbig .ezbadge{writing-mode:horizontal-tb}
+#ov.resbig .ezletter.logo{font-size:round(calc(70px*var(--fs,1)),1px)}#ov.resbig .ezacc{font-size:round(calc(12px*var(--fs,1)),1px)}#ov.resbig .ezbadge{font-size:round(calc(9px*var(--fs,1)),1px)}
+#ov.resbig .ezscore i{font-size:round(calc(10px*var(--fs2,1)),1px);white-space:nowrap}#ov.resbig .ezscore b{font-size:round(calc(16px*var(--fs2,1)),1px)}#ov.resbig .ezscore .flr i{font-size:round(calc(12px*var(--fs2,1)),1px)}#ov.resbig .ezscore .flr b{font-size:round(calc(40px*var(--fs2,1)),1px)}
+.restap{margin:6px 0 0;font-family:var(--f-pixel);font-size:14px;letter-spacing:.2em;color:#ffe066;text-shadow:2px 2px 0 #a33f00;animation:blinky 1s steps(2) infinite}
 .ezbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:calc(100% - 10px);max-width:340px;margin-top:4px}
 .ezbtns>button{width:auto;margin:0;min-width:0;white-space:nowrap}
 .ezbtns.one{grid-template-columns:1fr}
@@ -385,6 +392,7 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
 .result .total i{font-style:normal;font-family:var(--f-pixel);font-size:9px;color:var(--muted);letter-spacing:.1em}
 .result .total span{font-family:var(--f-pixel);font-size:18px;color:var(--gold);text-shadow:2px 2px 0 #a33f00}
 .rankbig{font-family:var(--f-pixel);font-size:11px;line-height:1.6;color:var(--gi);min-height:1.6em}
+#ov .ezr.rk2{min-height:0}#myrank{font-size:14px;line-height:1.8;color:var(--gold);text-shadow:2px 2px 0 #a33f00;margin:8px 0 14px;text-align:center}
 .rankbig b{color:var(--gold);font-weight:400;font-size:16px}
 /* ranking pages stand as tall as the result panel they follow */
 .ezr.rkp{min-height:var(--resH,58cqh);align-content:start}
@@ -4572,7 +4580,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v271 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v272 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -4786,7 +4794,7 @@ function neoify(){const e=ov.querySelector('.ezr');if(!e)return false;if(e.class
     [...h.childNodes].forEach(n=>{if(n.nodeType===3&&n.textContent.trim()){const t=n.textContent.trim(),sp=document.createElement('span');sp.className='sht one'+(t.length>6?' long':'')+(/[^\x00-\x7f]/.test(t)?' ko':'');sp.innerHTML='<b></b>';sp.firstChild.textContent=t;h.replaceChild(sp,n);}});
     if(!h.querySelector('.flm')){const c=document.createElement('canvas');c.className='flm';c.setAttribute('aria-hidden','true');h.insertBefore(c,h.firstChild);}}
   return true;}
-function showOverlay(html,acts){ov.classList.remove('black','neobg');ov.style.backgroundImage='';ov.innerHTML=html;ov.hidden=false;ov.scrollTop=0;ovGen++;onDiff=null;wireDiff();
+function showOverlay(html,acts){ov.classList.remove('black','neobg','resbig');ov.style.backgroundImage='';ov.innerHTML=html;ov.hidden=false;ov.scrollTop=0;ovGen++;onDiff=null;wireDiff();
   ov.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',()=>{initAudio();acts[b.dataset.act]();}));
   if(neoify())setTimeout(()=>{try{shopDress();}catch(e){}},0);
   const main=ov.querySelector('.btn,.ezb.go');setTimeout(()=>{try{main&&main.focus({preventScroll:true});}catch(e){}},50);}
@@ -8527,7 +8535,7 @@ function resultScreen(cleared){
   const en={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:playerName||'???',diff:D.key,floor,time,bonus:Math.min(gemPts,bonusCap(floor))};
   const head=cleared
     ?`<div class="eyebrow">TOWER CLEAR · ${D.tag}</div><h2 class="big">정상 정복!</h2>`
-    :bt&&bt.finished&&bt.state==='run'?`<h2 class="big">VICTORY</h2>`:`<h2 class="big over">GAME OVER</h2>`; /* BATTLE: finished on the WIN card, not by falling */
+    :bt&&bt.finished&&bt.state==='run'?`<h2 class="big">VICTORY</h2>`:''; /* v272: no GAME OVER title, the card says it all. BATTLE: finished on the WIN card, not by falling */
   /* page 1 = the whole result of this run (+ share it); page 2 = the ranking. The score goes up right away, so the share card can carry the rank */
   const acc=accOf();en.grade=ezGrade(acc,jCount.reduce((a,b)=>a+b,0));
   try{if(jCount.reduce((a,b)=>a+b,0)>0){pstats.accSum=(pstats.accSum||0)+acc;pstats.accN=(pstats.accN||0)+1;saveStats();}}catch(e){}
@@ -8541,11 +8549,22 @@ function resultScreen(cleared){
   const next=()=>{if(performance.now()-t1<500)return; /* ignore the leftover mashing */
     removeEventListener('keydown',nextKey);scorePage(cleared,floor,en,askName&&!sub?post:post());}; /* still nameless: page 2 asks, then posts */
   const inBt=!!(bt&&bt.state==='run');if(inBt)bt.state='done';
-  showOverlay(`${inBt?`<div id="btres">${bt.res?btResHTML(bt):''}</div><p class="ddesc" id="btopp" style="color:#7af0ff;margin:0">${esc(bt.opp?bt.opp.name:'상대')} ${bt.oppDead?(bt.oppLeft?'나감':bt.opp.f+'F에서 탈락'):(bt.opp?bt.opp.f:0)+'F 올라가는 중…'}</p>`:''}${head}${ezResult(floor,scoreOf(en),time)}${runExtra(en)}
-    <div class="ezbtns">${inBt?'<button class="ezb" type="button" data-act="btlobby">배틀 방으로</button>':'<button class="ezb" type="button" data-act="retry">다시 하기</button>'}<button class="ezb go" type="button" id="go" data-act="next">랭킹 보기 ▶</button></div>${CREDIT}`,
+  showOverlay(`${inBt?`<div id="btres">${bt.res?btResHTML(bt):''}</div><p class="ddesc" id="btopp" style="color:#7af0ff;margin:0">${esc(bt.opp?bt.opp.name:'상대')} ${bt.oppDead?(bt.oppLeft?'나감':bt.opp.f+'F에서 탈락'):(bt.opp?bt.opp.f:0)+'F 올라가는 중…'}</p>`:''}${head}${ezResult(floor,scoreOf(en),time)}
+    ${inBt?'<div class="ezbtns"><button class="ezb" type="button" data-act="btlobby">배틀 방으로</button></div>':'<p class="restap">TOUCH ▶</p>'}`,
     {retry,next,btlobby:()=>{if(performance.now()-t1<500)return;removeEventListener('keydown',nextKey);if(floor>=1&&!sub){if(askName){playerName='GUEST'+String(100+Math.floor(Math.random()*900));isGuest=true;}post();}if(bt){bt.state='lobby';bt.err=null;}mode='title';btLobby();}});
   const g1=ovGen,t1=performance.now();ezCount(g1);
-  {const p=ov.querySelector('.ezr');if(p&&p.offsetHeight)stage.style.setProperty('--resH',p.offsetHeight+'px');} /* the ranking page that follows is made exactly this tall */
+  /* v272: the result card fills the screen; a tap anywhere goes on */
+  if(!inBt){ov.classList.add('resbig');const fit=()=>{const c=ov.querySelector('.ezr');if(!c||ovGen!==g1)return;['--bp','--rg','--fs','--fs2'].forEach(k=>c.style.removeProperty(k));
+      const tp=ov.querySelector('.restap'),th=tp?tp.offsetHeight+14:0,ah=ov.clientHeight-th-20;
+            const wide=q=>[...c.querySelectorAll(q)].some(e=>e.scrollWidth>e.clientWidth+1),over=()=>c.getBoundingClientRect().height>ah||wide('.ezbar,.ezscore,.ezscore div');
+      const grow=(k,ok)=>{let v=1;for(;v<2;v+=.04){c.style.setProperty(k,(v+.04).toFixed(2));if(!ok())break;}c.style.setProperty(k,v.toFixed(2));return v;};
+      const fs=grow('--fs',()=>c.getBoundingClientRect().height<=ah&&!wide('.ezbar')); /* bigger letters first, as long as every label still fits */
+      grow('--fs2',()=>!over()&&+c.style.getPropertyValue('--fs2')<=fs); /* the score box grows on its own, as far as its numbers fit */
+      for(let k=1;k<=6;k++){c.style.setProperty('--bp',(7+k)+'px');c.style.setProperty('--rg',(8+k)+'px'); /* then a little air between the rows */
+        if(over()){c.style.setProperty('--bp',(6+k)+'px');c.style.setProperty('--rg',(7+k)+'px');break;}}};fit();setTimeout(fit,60);try{document.fonts.ready.then(fit);}catch(e){}addEventListener('resize',fit);
+    const tap=e=>{if(ovGen!==g1){ov.removeEventListener('pointerup',tap);return;}if(performance.now()-t1<700)return;ov.removeEventListener('pointerup',tap);next();};
+    ov.addEventListener('pointerup',tap);}
+  if(inBt){const p=ov.querySelector('.ezr');if(p&&p.offsetHeight)stage.style.setProperty('--resH',p.offsetHeight+'px');}else stage.style.removeProperty('--resH'); /* v272: the page after the big card is short */
   const nextKey=e=>{if(ovGen!==g1){removeEventListener('keydown',nextKey);return;}if(e.key==='Enter'&&performance.now()-t1>=500){e.preventDefault();next();}};
   addEventListener('keydown',nextKey);
   if(floor>=1){if(askName)prepShare(cleared,en,acc,0,false);else post();}
@@ -8554,31 +8573,29 @@ function scorePage(cleared,floor,en,sub){
   /* sub is a function when the run still needs a nickname: the name box takes the rank line's place, and 등록 posts the run.
      Leaving without a name posts it as GUEST### (never saved) so the run is not lost */
   const ask=typeof sub==='function'?sub:null;if(ask)sub=null;
-  const top=ask?`<div class="ezr rkp nreg" id="namereg"><div class="ezhead" style="--d:0">NAME ENTRY</div>
+  const top=ask?`<div class="ezr rkp nreg rk2" id="namereg"><div class="ezhead" style="--d:0">NAME ENTRY</div>
       <div class="nrec"><i>이번 기록</i><b>${floor}F</b></div>
       <label class="namebox" for="rname"><span>NAME</span><input id="rname" maxlength="${NAME_MAX}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="닉네임"></label>
       <button class="ezb go reg" type="button" data-act="reg">랭킹에 등록</button>
       <p>닉네임을 정하면 이 기록이 랭킹에 올라가요</p></div>`
-    :`<div class="rankbig" id="myrank">${floor>=1?'기록 등록 중…':'1층은 넘어야 랭킹에 올라가요'}</div>`;
+    :`<div class="ezr rkp rk2"><div class="ezhead" style="--d:0">MY RANK</div><div class="nrec"><i>이번 기록</i><b>${floor}F</b></div><div class="rankbig" id="myrank">${floor>=1?'기록 등록 중…':'1층은 넘어야 랭킹에 올라가요'}</div></div>`;
   const leave=()=>{if(ask&&!sub){playerName='GUEST'+String(100+Math.floor(Math.random()*900));isGuest=true;sub=ask();}};
   showOverlay(`${top}
-  <div id="board" class="boardwrap"></div>
   <div class="ezbtns${floor>=1?' three':''}"><button class="ezb" type="button" data-act="title">처음으로</button>${floor>=1?'<button class="ezb" type="button" id="sharebtn" data-act="share">자랑하기</button>':''}<button class="ezb go" type="button" id="go" data-act="go">${cleared?'한 판 더':'다시 갈기기'}</button></div>
   ${CREDIT}`,{go:()=>{leave();startGame();},title:()=>{leave();showTitle();},reg:()=>reg(),share:shareResult});
   const gen=ovGen;
   const show=p=>p.then(res=>{
     if(gen!==ovGen)return;
     const r=ov.querySelector('#myrank');
-    if(r)r.innerHTML=res.rank===1?'<span class="blinky">★ NEW RECORD! 1ST ★</span>':res.rank&&res.rank<=3?'<span class="blinky">★ TOP 3 ★</span>':'';
+    if(r)r.innerHTML=res.rank===1?'<span class="blinky">★ NEW RECORD! 1ST ★</span>':res.rank&&res.rank<=3?`<span class="blinky">★ TOP 3 ★</span><br>RANK ${ord(res.rank)}`:res.rank?`RANK ${ord(res.rank)}`:'기록 저장 완료';
     if(res.rank&&res.rank<=3)sfx.coin();
-    fillBoard('#board',D.key,en.id,res);
   });
   const reg=()=>{const inp=ov.querySelector('#rname'),box=ov.querySelector('#namereg .namebox');if(!inp||sub)return;const v=inp.value.trim().slice(0,NAME_MAX);
     if(!v){box.classList.remove('bad');void box.offsetWidth;box.classList.add('bad');sfx.same();inp.focus();return;}
     playerName=v;isGuest=false;try{localStorage.setItem('punchtower.name',v);}catch(e){}sfx.select();sub=ask();
-    const w=ov.querySelector('#namereg');if(w)w.outerHTML='<div class="rankbig" id="myrank">기록 등록 중…</div>';show(sub);};
+    const w=ov.querySelector('#namereg');if(w)w.outerHTML=`<div class="ezr rkp rk2"><div class="ezhead" style="--d:0">MY RANK</div><div class="nrec"><i>이번 기록</i><b>${floor}F</b></div><div class="rankbig" id="myrank">기록 등록 중…</div></div>`;try{neoify();}catch(e){}show(sub);};
   if(ask){const inp=ov.querySelector('#rname');inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();reg();}});return;} /* the board comes once the name is in */
-  if(!sub){fillBoard('#board');return;}
+  if(!sub)return;
   show(sub);
 }
 // punch-by-punch aim grades for the run, plus an accuracy (PERFECT 100 · COOOOL! 75 · 90% 40 · MOVE! 0)
