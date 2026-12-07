@@ -1350,6 +1350,19 @@ const MATC={dirt:['#7a5236','#4a2e1c','#a07048'],gravel:['#6e6a66','#3e3a38','#a
 const matOf=n=>{for(const [to,m] of MATS)if(n<=to)return m;return 'metal';};
 const plain=s=>s.type==='brick'||s.type==='stone';
 const slabCol=s=>plain(s)?MATC[matOf(s.n)]:SLABC[s.type];
+/* v256 GRAPHICS MODES: 'dot' (the game as it is) and 'hd' (90s arcade art - the paid DLC, locked for now).
+   HD art is plain PNG files in art/hd/blocks/<key>.png, drawn at the 2x backing resolution (288 px = the floor width,
+   20 px = a floor). List a key in HD_BLOCK_KEYS once its file is in; a block without a file is drawn the dot way */
+const HD_BLOCK_KEYS=['brick']; /* keys: dirt gravel brick paving asphalt rock ice cloud marble metal (+_tough), gold vibranium boss */
+let gfxMode='dot',dlc={};try{gfxMode=localStorage.getItem('punchtower.gfx')==='hd'?'hd':'dot';dlc=JSON.parse(localStorage.getItem('punchtower.dlc')||'{}')||{};}catch(e){}
+const dlcHas=k=>!!dlc[k]||(typeof testMode!=='undefined'&&testMode);
+const hdOn=()=>(gfxMode==='hd'||testMode)&&dlcHas('hd'); /* test mode shows the HD art */
+const HD_IMG={};function hdImg(k){if(!HD_BLOCK_KEYS.includes(k))return null;let im=HD_IMG[k];
+  if(!im){im=HD_IMG[k]=new Image();im.src='art/hd/blocks/'+k+'.png?v=256';}return im.complete&&im.naturalWidth?im:null;}
+const hdKey=s=>plain(s)?matOf(s.n)+(s.type==='stone'?'_tough':''):s.type;
+function hdSlab(s,sy){const im=hdOn()&&hdImg(hdKey(s));if(!im)return false; /* tiled across the floor, height = one floor */
+  const tw=im.naturalWidth/im.naturalHeight*10,off=(s.n*37)%Math.max(1,Math.round(tw));ctx.imageSmoothingEnabled=false;
+  ctx.save();ctx.beginPath();ctx.rect(WALL,sy,IN,10);ctx.clip();for(let x=WALL-off;x<W-WALL;x+=tw)ctx.drawImage(im,x,sy,tw,10);ctx.restore();return true;}
 function drawMat(m,x0,sy,n){const [a,b,c]=MATC[m],X1=W-WALL;if(m!=='cloud')R(x0,sy,IN,10,a);
   if(m==='dirt'){R(x0,sy+9,IN,1,b);for(let i=0;i<46;i++){const x=x0+((hash(n,i)*IN)|0),y=sy+((hash(i,n+3)*9)|0);R(x,y,1,1,i%3?b:c);}
     for(let i=0;i<5;i++){const x=x0+((hash(n,i+60)*(IN-3))|0),y=sy+2+((hash(i,n+61)*6)|0);R(x,y,2,1,'#8a8478');R(x,y+1,2,1,'#5e5a55');}
@@ -3156,10 +3169,11 @@ function drawSlab(s){
   if(s.broken){
     for(let x=0;x<IN;x+=2){const h=(hash(s.n,x)*3)|0;R(x0+x,sy+h,2,10-h,z.wallD);if(hash(x,s.n)>.8)R(x0+x,sy+h,2,1,z.wallL);}
     R(x0,sy+9,IN,1,'rgba(0,0,0,.4)');return;}
-  const [a,b,c]=slabCol(s);
-  if(plain(s)){drawMat(matOf(s.n),x0,sy,s.n);if(s.type==='stone')drawTough(x0,sy,matOf(s.n));}
+  const [a,b,c]=slabCol(s),hd=hdSlab(s,sy);
+  if(hd){}
+  else if(plain(s)){drawMat(matOf(s.n),x0,sy,s.n);if(s.type==='stone')drawTough(x0,sy,matOf(s.n));}
   else R(x0,sy,IN,10,a);
-  if(plain(s)){}
+  if(hd||plain(s)){}
   else if(s.type==='brick'){for(let row=0;row<2;row++){const y=sy+row*5;R(x0,y,IN,1,b);const off=row*6;
       for(let x=x0-12+off;x<W-WALL;x+=12){if(x>=x0)R(x,y,1,5,b);R(Math.max(x0,x+1),y+1,Math.min(10,W-WALL-x-1),1,c);}}}
   else if(s.type==='stone'){R(x0,sy,IN,1,c);R(x0,sy+9,IN,1,b);for(let x=x0+((s.n*7)%29);x<W-WALL;x+=29)R(x,sy,1,10,b);
@@ -4473,7 +4487,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v255 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v256 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -6155,6 +6169,7 @@ function showSplash(){launchCard();
   // once the logo is playing, a tap anywhere skips it
   ov.addEventListener('pointerdown',function h(){if(done){ov.removeEventListener('pointerdown',h);return;}if(stage2)finish();});
   addEventListener('keydown',onKey);}
+const gfxLabel=()=>!dlcHas('hd')?'90s 잠김':gfxMode==='hd'?'90s':'도트';
 const togHTML=(id,act,label,on)=>`<button class="tog${on?'':' off'}" type="button" id="${id}" data-act="${act}" aria-pressed="${on}"><span>${label}</span><b>${on?'ON':'OFF'}</b></button>`;
 function setTog(id,on){const b=ov.querySelector('#'+id);if(!b)return;b.classList.toggle('off',!on);b.setAttribute('aria-pressed',on);b.querySelector('b').textContent=on?'ON':'OFF';}
 // title layout: one 296px column, everything on the same left/right edges.
@@ -6292,9 +6307,14 @@ function showSettings(){menuMusic();showOverlay(`
     <div class="setgrid" style="--d:2">${togHTML('bgmbtn','music','음악',bgmOn)}${togHTML('sndlink','sound','소리',soundOn)}${togHTML('tiltbtn','tilt','기울기',tiltOn)}${togHTML('hintbtn','hints','힌트',hintsOn)}</div>
     <button class="tog setstory" id="shakebtn" type="button" data-act="shakelv" style="--d:2"><span>화면 흔들림</span><b>${SHAKE_KO[shakeLv]}</b></button>
     <button class="tog setstory" id="instbtn" type="button" data-act="install" style="--d:2"${canInstall()?'':' hidden'}><span>앱으로 설치</span><b>설치</b></button>
+    <span class="lbl" style="--d:3">그래픽</span>
+    <button class="tog setstory" id="gfxbtn" type="button" data-act="gfx" style="--d:3"><span>그래픽 모드</span><b>${gfxLabel()}</b></button>
+    <p class="ddesc" id="gfxnote" style="--d:3">${dlcHas('hd')?'90s 아케이드 그래픽으로 바꿀 수 있어요':'90s 아케이드 그래픽 DLC · 준비 중'}</p>
     <span class="lbl" style="--d:3">스토리</span>
     <button class="tog setstory" type="button" data-act="story" style="--d:3"><span>스토리 다시 보기</span><b>PLAY</b></button>
   </div>`,{back:showTitle,install:()=>doInstall(ov.querySelector('#instbtn')),
+    gfx:()=>{const b=ov.querySelector('#gfxbtn');if(!dlcHas('hd')){sfx.same();if(b)b.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:220});return;}
+      gfxMode=gfxMode==='hd'?'dot':'hd';try{localStorage.setItem('punchtower.gfx',gfxMode);}catch(e){}if(b)b.querySelector('b').textContent=gfxLabel();sfx.select();},
     story:()=>{sfx.select();playStory(()=>{if(story2Seen())playStory2(()=>{});});}, /* chapter 2 too, once it has been earned */
     sound:()=>{setSound(!soundOn);setTog('sndlink',soundOn);if(soundOn){sfx.select();menuMusic();}},
     music:()=>{toggleBgm();setTog('bgmbtn',bgmOn);},
