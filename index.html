@@ -2107,7 +2107,7 @@ addEventListener('pointerdown',e=>{if(!ov.hidden&&e.target.closest&&e.target.clo
 /* v280 TEST SHOP: test mode now opens the skin shop first - gold is topped up so any skin can be tried, and a START button
    begins the test run. Gold, bag and skins all go back to what they were when the test ends (a backup sits in localStorage
    in case the app is closed mid-test, and is put back on the next load) */
-let testShop=null;const TEST_GOLD=999999;
+let testShop=null;const TEST_GOLD=999999,TEST_GAUGE=10;
 function testShopOpen(){initAudio();if(!testShop){testShop={gold:goldBank,bag:JSON.stringify(bag),skins:JSON.stringify(skins)};
     try{localStorage.setItem('punchtower.testbak',JSON.stringify(testShop));}catch(e){}goldBank=TEST_GOLD;}
   if(AC){const a=AC.currentTime;[523,784,1047].forEach((f,i)=>tone(a+i*.05,.08,f,f,'square',.06));}showShop();}
@@ -2122,7 +2122,7 @@ function endTest(){if(testShop){testMode=false;testGold=null;testRestore();retur
 function testFill(){if(!testMode||mode!=='play')return;
   dynN=DYN_MAX;glassN=GLASS_MAX;if(PICK_ITEM)pickN=PICK_WALLS;if(ROCKET_ON)rocketN=ROCKET_MAX;else drillN=DRILL_MAX;luckyN=LUCKY_MAX;shieldN=1;shoesOn=true;
   for(const k of GEM_ORDER){gems[k]=GEM_AMMO[k];gemsEver[k]=true;}
-  if(kingLevel<KL_NEED.length){kingLevel=KL_NEED.length;superReady=true;}}
+}
 
 function newGame(){
   preloadDieVoice();
@@ -2249,7 +2249,7 @@ function hit(side,power,echo){
   if(orbs.length&&dmg>0){const v=dmg*(1+PET_ATK*orbs.length);dmg=Math.floor(v)+(Math.random()<v-Math.floor(v)?1:0);} // fire pets: +5% each (rounded by chance, exact on average)
   // KING FIST gauge fills only from weak-point hits
   if(weak&&kingT<=0&&kingLevel>=KL_NEED.length&&!secretSkin){maxHits+=charged?3:1;if(maxHits>=SECRET_NEED)unlockSecret();} // hidden: hoard at MAX
-  if(weak&&kingT<=0&&kingLevel<KL_NEED.length&&skillOn('king')){altStreak+=charged?3:1;
+  if(weak&&kingT<=0&&kingLevel<KL_NEED.length&&skillOn('king')){altStreak+=(charged?3:1)*(testMode?TEST_GAUGE:1); /* v281: test mode fills it 10x faster instead of starting at MAX */
     if(altStreak>=kingNeed()){altStreak-=kingNeed();kingLevel++;superReady=true;if(kingLevel>=KL_NEED.length)altStreak=0;
       sfx.ready();kingLevelUp(kingLevel);fire(W/2,H+camY-20,14+kingLevel*4,50,-40);}}
   // minimum punches per block, so it never goes down in one or two: 6 plain hits, 5 on the weak point,
@@ -4675,7 +4675,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v280 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v281 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
