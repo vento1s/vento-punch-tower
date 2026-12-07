@@ -2896,14 +2896,22 @@ function drawSpace(fc){
    tiles in world space (they scroll with the tower), chunky shapes so they read big; a dark inner edge keeps the play
    area clear. */
 const WT=24;
+/* v257 EDGE WALLS: the floors still run the full width, but walk near either end and the view slides over a little (EDGE_W)
+   so the tower's stone wall comes into sight on that side. Only near the ends, eased - the middle never moves */
+const EDGE_ON=true,EDGE_W=14,EDGE_NEAR=34;let camX=0,camXT=0;
+function edgeCam(){const now_=performance.now()/1000,dt=Math.min(.05,Math.max(0,now_-(camXT||now_)));camXT=now_;
+  let tg=0;if(EDGE_ON&&!WALL&&(mode==='play'||mode==='count'||mode==='super')&&pl){const l=(EDGE_NEAR-pl.x)/EDGE_NEAR,r=(pl.x-(W-EDGE_NEAR))/EDGE_NEAR;
+    if(l>0)tg=-EDGE_W*Math.min(1,l);else if(r>0)tg=EDGE_W*Math.min(1,r);}
+  tg=tg<0?-EDGE_W*(1-Math.pow(1-Math.min(1,-tg/EDGE_W),2)):EDGE_W*(1-Math.pow(1-Math.min(1,tg/EDGE_W),2)); /* ease out: slides in early, settles soft */
+  camX+=(tg-camX)*(1-Math.exp(-dt*7));if(Math.abs(camX)<.05)camX=0;return Math.round(camX*SS)/SS;}
 /* v135: wall tiles are painted once and stamped (space keeps its twinkling stars live) */
 const _wallC=new Map();
 function wallTileC(z,x0,sy,tile,side){if(z.name==='SPACE'){wallTile(z,x0,sy,tile,side);return;}
   const k=z.name+'|'+tile+'|'+side;let c=_wallC.get(k);
-  if(!c){if(_wallC.size>400)_wallC.clear();c=document.createElement('canvas');c.width=WALL;c.height=WT;const sv=ctx;ctx=c.getContext('2d');try{wallTile(z,0,0,tile,side);}finally{ctx=sv;}_wallC.set(k,c);}
+  if(!c){if(_wallC.size>400)_wallC.clear();c=document.createElement('canvas');c.width=WALL||EDGE_W;c.height=WT;const sv=ctx;ctx=c.getContext('2d');try{wallTile(z,0,0,tile,side);}finally{ctx=sv;}_wallC.set(k,c);}
   ctx.drawImage(c,x0,Math.floor(sy));}
 function wallTile(z,x0,sy,tile,side){
-  const X=x0,Y=sy,Wd=WALL,h=(i)=>hash(tile*7+side*131,i),P=(x,y,w,hh,c)=>{const l=Math.max(X,x),r=Math.min(X+Wd,x+w);if(r>l)R(l,y,r-l,hh,c);};
+  const X=x0,Y=sy,Wd=WALL||EDGE_W,h=(i)=>hash(tile*7+side*131,i),P=(x,y,w,hh,c)=>{const l=Math.max(X,x),r=Math.min(X+Wd,x+w);if(r>l)R(l,y,r-l,hh,c);};
   const blob=(cx,cy,rad,c,cHi,cLo)=>{for(let dy=-rad;dy<=rad;dy++){const w=Math.round(Math.sqrt(rad*rad-dy*dy));P(cx-w,cy+dy,w*2+1,1,dy>rad*.35?cLo:dy<-rad*.45?cHi:c);}};
   if(z.name==='UNDERGROUND'){
     R(X,Y,Wd,WT,'#4a3324');
@@ -2932,7 +2940,7 @@ function wallTile(z,x0,sy,tile,side){
     if(h(40)>.88){const cx=X+((h(41)*Wd)|0),cy=Y+12;blob(cx,cy,4,'#e0a82a','#ffe27a','#8a5a0c');P(cx-7,cy,15,1,'#c8b8e8');} // a ringed planet
   }
 }
-function drawWalls(){if(!WALL)return; /* v246 */
+function drawWalls(){if(!WALL){if(camX)drawEdgeWalls();return;} /* v246 */
   const t0=Math.floor(camY/WT)-1,t1=Math.ceil((camY+H)/WT)+1;
   for(let tl=t0;tl<=t1;tl++){
     const wy=tl*WT,sy=wy-camY;if(wy<ROOF-WT)continue;
@@ -2941,6 +2949,11 @@ function drawWalls(){if(!WALL)return; /* v246 */
   }
   R(WALL-1,0,1,H,'rgba(0,0,0,.45)');R(W-WALL,0,1,H,'rgba(0,0,0,.45)'); // dark inner edge: the play area stays clear
 }
+function drawEdgeWalls(){const left=camX<0,x0=left?-EDGE_W:W; /* v257: only the side the view has slid toward */
+  const t0=Math.floor(camY/WT)-1,t1=Math.ceil((camY+H)/WT)+1;
+  for(let tl=t0;tl<=t1;tl++){const wy=tl*WT,sy=wy-camY;if(wy<ROOF-WT)continue;wallTileC(zoneAtY(wy+WT/2),x0,sy,tl,left?0:1);}
+  const ry=ROOF-WT-camY;if(ry>0)R(x0,0,EDGE_W,ry,'#0e0a26');
+  R(left?-1:W,0,1,H,'rgba(0,0,0,.45)');}
 function drawSky(){
   const sy=ROOF-camY;if(sy<=0)return;
   const bands=['#1a1240','#2a1a5a','#4a2a78','#7a3a88','#b04a80','#e06a6a','#ff9a5a'];
@@ -4409,7 +4422,7 @@ function render(){
   const ox=Math.round((Math.random()-.5)*sh*2),oy=Math.round((Math.random()-.5)*sh*2);
   const z=zoneAtY(camY+H/2);
   R(0,0,W,H,z.bg);
-  ctx.save();ctx.translate(ox,oy);
+  const cx_=edgeCam();ctx.save();ctx.translate(ox-cx_,oy);
   if(mode==='tut'){tutRender();ctx.restore();tutStrip();return;}
   drawScenery();drawSky();drawWalls();drawLavaFalls();drawDusk();
   drawInv(); /* v235: the item column is part of the wall - drawn right after it, so grades, pops and hints in the tower go over it */
@@ -4444,7 +4457,7 @@ function render(){
     ctx.globalAlpha=Math.min(1,p.life*3);R(p.x,p.y-camY,p.s,p.s,p.col);}ctx.globalAlpha=1;
   drawLv6Vignette();
   drawRings();drawBlast();
-  drawLava();
+  drawLava();if(camX){ctx.save();ctx.beginPath();const lx=camX<0?-EDGE_W:W;ctx.rect(lx,0,EDGE_W,H);ctx.clip();ctx.translate(camX<0?-EDGE_W:EDGE_W,0);drawLava();ctx.restore();} /* v257: lava fills the wall column too */
   drawComboFX();drawJudge();drawBreakFX();tickShowCnt();
   for(const p of pops){ctx.globalAlpha=Math.min(1,p.life*3);text(p.t,p.x,p.y-camY,p.sc,p.col,'c');}ctx.globalAlpha=1;
   ctx.restore();
@@ -4487,7 +4500,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v256 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v257 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -6169,7 +6182,7 @@ function showSplash(){launchCard();
   // once the logo is playing, a tap anywhere skips it
   ov.addEventListener('pointerdown',function h(){if(done){ov.removeEventListener('pointerdown',h);return;}if(stage2)finish();});
   addEventListener('keydown',onKey);}
-const gfxLabel=()=>!dlcHas('hd')?'90s 잠김':gfxMode==='hd'?'90s':'도트';
+const gfxLabel=()=>!dlcHas('hd')?'리마스터 잠김':gfxMode==='hd'?'리마스터':'도트';
 const togHTML=(id,act,label,on)=>`<button class="tog${on?'':' off'}" type="button" id="${id}" data-act="${act}" aria-pressed="${on}"><span>${label}</span><b>${on?'ON':'OFF'}</b></button>`;
 function setTog(id,on){const b=ov.querySelector('#'+id);if(!b)return;b.classList.toggle('off',!on);b.setAttribute('aria-pressed',on);b.querySelector('b').textContent=on?'ON':'OFF';}
 // title layout: one 296px column, everything on the same left/right edges.
@@ -6309,7 +6322,7 @@ function showSettings(){menuMusic();showOverlay(`
     <button class="tog setstory" id="instbtn" type="button" data-act="install" style="--d:2"${canInstall()?'':' hidden'}><span>앱으로 설치</span><b>설치</b></button>
     <span class="lbl" style="--d:3">그래픽</span>
     <button class="tog setstory" id="gfxbtn" type="button" data-act="gfx" style="--d:3"><span>그래픽 모드</span><b>${gfxLabel()}</b></button>
-    <p class="ddesc" id="gfxnote" style="--d:3">${dlcHas('hd')?'90s 아케이드 그래픽으로 바꿀 수 있어요':'90s 아케이드 그래픽 DLC · 준비 중'}</p>
+    <p class="ddesc" id="gfxnote" style="--d:3">${dlcHas('hd')?'리마스터 그래픽으로 바꿀 수 있어요':'리마스터 그래픽 DLC · 준비 중'}</p>
     <span class="lbl" style="--d:3">스토리</span>
     <button class="tog setstory" type="button" data-act="story" style="--d:3"><span>스토리 다시 보기</span><b>PLAY</b></button>
   </div>`,{back:showTitle,install:()=>doInstall(ov.querySelector('#instbtn')),
