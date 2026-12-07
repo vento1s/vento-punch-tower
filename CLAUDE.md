@@ -1,7 +1,7 @@
 # 상남자 김주먹: 펀치펀치 타워: 개발 인수인계 (Claude용)
 
 이 파일은 새 대화에서 이 프로젝트를 이어서 개발할 때 Claude가 가장 먼저 읽는 안내서야.
-**v276 (2026-12-08, 정식 배포 `main` = v271, 시험 `gem-test` = v276)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
+**v277 (2026-12-08, 정식 배포 `main` = v271, 시험 `gem-test` = v277)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
 
 ---
 
@@ -62,7 +62,7 @@
 - v237 양손 동작: `pairSwipe`(두 엄지 모두 `PAIR_UP=.08`·`PAIR_DN=.06` 화면 높이만큼 움직이면), 한 손 쓸기(소화기·다이너마이트)는 다른 손도 누르고 있으면 막음(`pairOn`). 로켓 `useRocket`/`rocketTick`(단계 `fly`→`lock`→`go`)/`rocketLaunch`/`rocketSmash`/`drawRocketFX`(`ROCKET_FLOORS=10`), 럭키 박스 `luckyGain`(콤보 `LUCKY_EVERY=100`)/`useLucky`/`boxTick`/`boxChip`(v270 밑에서 치기)/`openBox`(`LUCKY_POOL`), 낙하산 `CHUTE_PIX`. 아이템 주기는 `digItem`에서 떼어낸 `giveLoot(it,wx,wy)`. 그림 `drawRocket`/`drawCrate`(`pixArt`)
 - v242 착암기: `useDrill`/`drillTick`(단계 `toss`→`catch`→`go`)/`drawDrillFX`(날아올 때만)/`drawHeldDrill`(들고 있을 때, `drawPlayer` 안), `DRILL_MAX=2`·`DRILL_FLOORS=10`·`DRILL_STEP=.07`, 그림 `DR_UP`/`DR_SPIN`, 작은 아이콘 `DRILL_MINI`, 소리 `airHammer`/`airThud`/`airRelease`. 양손 위로는 `upN()`(봉인 스위치 `ROCKET_ON`에 따라 로켓/착암기)
 - v273 충격파(보라 보석): `hit()` 안 `hasGem('purple')` 줄 - 위층에 절반 데미지(`up.shk`에 쌓임, 보라 금 `drawSlab`), 물결 `shocks`/`shockTick`/`drawShocks`(v274부터 보라 점 4개씩 2번이 위로 올라감 `SHOCK_V=230`, `SHOCK_UP=.11`초에 위층 도착. v275부터 점이 위층 밑면으로 파고들어 7도트 깊이까지 구멍 자국을 남기며 사라지고, 도착할 때 위층이 번쩍·들썩·부스러기·톡 소리), 보라 숫자, `SHOCK_EVERY=10`번째마다 `shockBreak`로 위층을 부숨. `breakSlab`은 위에 이미 깨진 층이 있으면 그만큼 더 올라감
-- v276 곡괭이: `pickN`(남은 흙벽 수, `PICK_WALLS=2`), `PICK_DIG=3`(`digHit`에서 한 방 데미지), 흙벽 맨 위층이 깨질 때 `breakSlab`에서 1 줄고 0이면 `pickBreak`. 그림: 등에 멤 `drawPickBack`(휘어진 날 `PICK_HEAD`)+가슴 끈 `drawPickStrap`, 흙벽 밑에서는 `pickDig()`이면 손에 들고(`drawPickHand`) 칠 때 위로 찍음. 아이콘 `PICK_MINI`, 얻기 `giveLoot` 'pick'(흙벽 `DIG_ITEMS`·럭키 박스 `LUCKY_POOL`), 도감 `i_pick`. 점수 줄 아이템 칸에는 아직 없음(등에 멘 모습이 표시)
+- v276 곡괭이: `pickN`(남은 흙벽 수, `PICK_WALLS=2`), `PICK_DIG=3`(`digHit`에서 한 방 데미지), 흙벽 맨 위층이 깨질 때 `breakSlab`에서 1 줄고 0이면 `pickBreak`. 그림: 등에 멤 `drawPickBack`(휘어진 날 `PICK_HEAD`)+가슴 끈 `drawPickStrap`, 흙벽 밑에서는 `pickDig()`이면 손에 들고(`drawPickHand`), 칠 때는 v277부터 `drawPickSwing`으로 손을 축으로 옆(오른손 20°/왼손 160°)에서 위(-90°)로 돌려 휘두름(`PICK_SWING=.16`초, 펀치 시간과 따로 `pickSwAt`/`pickSwSide`, 앞 60%에 돌고 나머지는 박힌 채, 날 궤적 점). 아이콘 `PICK_MINI`, 얻기 `giveLoot` 'pick'(흙벽 `DIG_ITEMS`·럭키 박스 `LUCKY_POOL`), 도감 `i_pick`. 점수 줄 아이템 칸에는 아직 없음(등에 멘 모습이 표시)
 - 용암 닿음 `lavaBurn` (옷이 날아감, `BURN_LIVES`), 구급상자(v260 전에는 연고) `shieldN`, 그림 `drawOintment`.
 - 이스터에그: 시작 낙하 중 20번 연타하면 슬롯머신 `eggTap`/`eggTick` (v208부터 낙하산 없어도 됨).
 - 테스트 모드(v239, 들어가는 곳 2개: 첫 PUSH 버튼 10번 연타 `pushTaps`/`afterSmash`(v253) + 스킨샵 `SKIN SHOP` 간판 3초 안에 8번 연타 `testTap`/`SHOP_TAPS`(v271에 다시 살림)): `testMode`, `startTest`/`testFill`/`endTest`. `skillOn`은 테스트 모드면 전부 열림, `lavaBurn`은 테스트 모드면 안 죽음, `bagAdd`는 무시
@@ -127,7 +127,7 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 
 ---
 
-## 6. 최근 변경 (v190 → v276)
+## 6. 최근 변경 (v190 → v277)
 
 | 버전 | 내용 |
 |---|---|
@@ -204,6 +204,7 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 | v274 (시험, `gem-test`) | 충격파가 과하다고 해서 보라 기둥·좌우 띠·SHOCK BREAK 가로줄을 없애고, **보라 점 몇 개**(4개씩 2번, 매번 조금씩 다르게 흩어짐)가 때린 블럭 윗면에서 위로 올라가다 윗블럭 앞에서 사라지게. 와이파이 호 모양 안은 주인이 대놓고 와이파이 같다고 해서 안 씀. 보라 금·숫자·10번째마다 부수기는 그대로 |
 | v275 (시험, `gem-test`) | 충격파 점이 그냥 사라져서 위층 데미지 느낌이 없다고 해서: 점이 **윗블럭 밑면에 닿으면 블럭 안으로 파고듦**(느려지고 진해지며 최대 7도트 깊이, 지나간 자리에 진보라 구멍 자국, 0.3초쯤 뒤 사라짐). 점이 닿는 순간 윗블럭이 살짝 번쩍·들썩(때리는 순간이 아니라 도착할 때), 블럭 색 부스러기 몇 개가 떨어지고 작은 톡 소리 |
 | v276 (시험, `gem-test`) | **곡괭이 아이템**: 흙벽·럭키 박스에서 얻음(`PICKAXE!`, 이미 있으면 금화 15). 얻으면 **등에 메고 다님**(휘어진 쇠 날이 머리 뒤로 걸치고, 가슴에 가죽 끈과 놋쇠 버클, 오른쪽 허리에 손잡이 끝). **흙벽 밑에 서면 꺼내 오른손에 세워 들고, 칠 때마다 치는 손으로 위로 콱 찍음**(구멍이 깊으면 팔이 늘어남, 날 끝 불똥). 한 방에 흙 **3번** 친 만큼 파짐 + 묵직한 '퍽'·'깡' 소리. **흙벽 2개**를 다 파면 `PICKAXE BROKE!`로 부러짐. 테스트 모드에서는 항상 가득. 도감에 곡괭이 추가 |
+| v277 (시험, `gem-test`) | 곡괭이질이 펀치랑 똑같다고 해서 **돌려 휘두르기**로: 칠 때마다 곡괭이가 손을 축으로 옆에서부터 머리 위로 크게 돌아 올라가 흙에 콱 박힘(0.16초, 펀치 0.085초와 따로). 지나가는 날 자리에 흰·회색 궤적 점, 박힌 뒤 날 끝 불똥. 오른손은 오른쪽에서, 왼손은 왼쪽에서 돌아 올라감 |
 
 ---
 

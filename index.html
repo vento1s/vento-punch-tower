@@ -1714,7 +1714,7 @@ function digHit(s,side,charged,power,alt){
     s.digHits=(s.digHits||0)+1;}
   const pkU=pickN>0&&kingT<=0;const dmg=kingT>0?Math.ceil(s.max/2):pkU?PICK_DIG:1; /* v276: the pickaxe digs PICK_DIG a blow. earth takes one a punch - except in SHOW TIME (v190): two punches and it's through */
   s.hp=Math.max(0,s.hp-dmg);s.flash=.35;s.bump=1;s.digT=now();if(s.holes){const cur=s.holes.find(o=>o.x===s.digX);if(cur)cur.hp=s.hp;}
-  pl.punchT=PUNCH;pl.side=side;tapFX[side]=1;weakStreak=0;
+  pl.punchT=PUNCH;pl.side=side;tapFX[side]=1;weakStreak=0;if(pkU){pickSwAt=now();pickSwSide=side;} /* v277: the pick's own, longer swing */
   const dep=digDepth(s),fy=-s.n*FH+10-dep;
   const th=digTheme(s.n);for(let i=0;i<7;i++){const c=[th.a,th.b,th.c][i%3];parts.push({x:s.digX+(Math.random()-.5)*12,y:fy+2,vx:(Math.random()-.5)*70,vy:-10+Math.random()*50,life:.45+Math.random()*.3,col:i%4?c:th.ch,s:Math.random()<.4?2:1,g:420});}
   sfx.dig(1-s.hp/s.max,alt);if(pkU&&AC){const a=AC.currentTime;tone(a,.08,160,70,'triangle',.18);noise(a,.03,2600,1.4,.08,'bandpass');} /* the pick's heavy 'puk' + a clink */
@@ -3530,6 +3530,14 @@ function drawPickHand(cx,y0,fy,strike){const D='#22232c',M='#9aa2ae',L='#e4e9ef'
   for(let y=y0+2;y<fy;y++)R(cx,y,1,1,y%2?W:w);
   R(cx-3,y0,7,1,M);R(cx-2,y0,2,1,L);R(cx-3,y0+1,7,1,D);R(cx-4,y0+1,1,1,M);R(cx+4,y0+1,1,1,M);R(cx-4,y0+2,1,1,L);R(cx+4,y0+2,1,1,L);
   if(strike&&((gt*30)|0)%2){R(cx-1,y0-1,1,1,'#ffffff');R(cx+2,y0-2,1,1,'#ffd9a0');}}
+const PICK_L=8,PICK_SWING=.16;let pickSwAt=-9,pickSwSide=1; /* v277: haft length in dots */
+function drawPickSwing(gx,gy,deg,dir,trail,hit){const D='#22232c',M='#9aa2ae',L='#e4e9ef',W='#8a5428',w='#5a3418'; /* the pick at angle deg (screen degrees, -90 = straight up) gripped at gx,gy */
+  const at=(dg,r,j)=>{const a=dg*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return [Math.round(gx+c*r-s*j),Math.round(gy+s*r+c*j)];};
+  for(let k=trail;k>=1;k--){ctx.globalAlpha=.5-k*.1;const [tx,ty]=at(deg+dir*k*16,PICK_L,0);R(tx,ty,1,1,'#ffffff');const [ux,uy]=at(deg+dir*k*16,PICK_L-1,k%2?3:-3);R(ux,uy,1,1,'#c8ccd4');} /* the swoosh the head leaves */
+  ctx.globalAlpha=1;
+  for(let i=2;i<PICK_L;i++){const [x,y]=at(deg,i,0);R(x,y,1,1,i%2?W:w);}
+  for(let j=-3;j<=3;j++){const t=Math.abs(j)===3,[x,y]=at(deg,PICK_L-(t?1:0),j);R(x,y,1,1,t?L:M);const [x2,y2]=at(deg,PICK_L-1-(t?1:0),j);if(!t)R(x2,y2,1,1,D);}
+  if(hit&&((gt*30)|0)%2){const [x,y]=at(deg,PICK_L+1,0);R(x,y,1,1,'#ffffff');R(x+2,y-1,1,1,'#ffd9a0');R(x-2,y,1,1,'#ffd9a0');}}
 function drawPickStrap(px,top){const S='#7a4a22',s='#4a2a12';
   for(let i=0;i<6;i++){R(px+1+i,top+7+i,1,1,S);if(i<5)R(px+1+i,top+8+i,1,1,s);}R(px+6,top+12,1,1,'#c8a050');} // strap + a brass buckle at the hip
 function drawPlayer(){
@@ -3598,9 +3606,11 @@ function drawPlayer(){
   if(mode==='dead'){up(0);up(1);return;}
   if(pl.jt>=0||mode==='clear'||drillHeld()){up(0);up(1);} /* v243: both hands up on the jackhammer's handles */
   else if(pkd){const face=Math.round(-pkd.n*FH-camY+10-digDepth(pkd)); /* v276: swinging the pickaxe up into the dirt */
-    if(pl.punchT>0){const sd=pl.side,ax=sd?AXR:AXL,fy=Math.min(top-1,face+6),fx=sd?ax:ax-1;
+    const pp=(now()-pickSwAt)/PICK_SWING;
+    if(pp<1){const sd=pickSwSide,ax=sd?AXR:AXL,fy=Math.min(top-1,face+PICK_L+1),fx=sd?ax:ax-1; /* v277: a real swing - the pick wheels round the fist from his side, over the top, into the dirt */
       R(ax,top+4,2,4,slv);for(let y=fy+3;y<top-2;y+=2)R(ax,y,2,1,((y>>1)&1)?pal.s:pal.S);
-      drawPickHand(fx+1,face-1,fy,true);R(fx,fy,3,3,fs);R(sd?fx+2:fx,fy,1,1,fS);guard(sd^1);}
+      const u=Math.min(1,pp/.6),e=u*u*(3-2*u),a0=sd?20:160,a1=sd?-90:270,ang=a0+(a1-a0)*e;
+      drawPickSwing(fx+1,fy+1,ang,sd?-1:1,u<1?Math.min(4,Math.round(u*6)):0,u>=1);R(fx,fy,3,3,fs);R(sd?fx+2:fx,fy,1,1,fS);guard(sd^1);}
     else{guard(0);guard(1);const hx=AXR+3;drawPickHand(hx,top-3,top+10,false);R(AXR,top+10,3,2,fs);}}
   else if(pl.punchT>0){const ds=tgt(),dig1=mode==='play'&&digFirst(ds)&&ds.digX!=null&&digDepth(ds)>2;
     if(dig1){const fy=Math.round(-ds.n*FH-camY+10-digDepth(ds)),ax=pl.side?AXR:AXL;              /* v126: a rubbery arm up into the hole he's digging */
@@ -4650,7 +4660,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v276 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v277 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
