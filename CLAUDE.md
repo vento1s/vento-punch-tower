@@ -1,7 +1,7 @@
 # 상남자 김주먹: 펀치펀치 타워: 개발 인수인계 (Claude용)
 
 이 파일은 새 대화에서 이 프로젝트를 이어서 개발할 때 Claude가 가장 먼저 읽는 안내서야.
-**v272 (2026-12-07, 정식 배포 `main` = v271, 시험 `gem-test` = v272)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
+**v273 (2026-12-07, 정식 배포 `main` = v271, 시험 `gem-test` = v273)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
 
 ---
 
@@ -61,6 +61,7 @@
 - v235: 두 주먹 사이에 다이너마이트(왼쪽, 위로 끌기)와 소화기(오른쪽, 아래로 끌기)가 같이 놓임. 위치 `handleXs()`, 터치는 `dynTouch`에 `{y,which:'d'|'g'}`. 하나만 있으면 가운데. 오른쪽 벽 아이템 칸 `drawInv`는 `render()`에서 벽 바로 뒤에 그림(판정·힌트가 그 위에 덮음).
 - v237 양손 동작: `pairSwipe`(두 엄지 모두 `PAIR_UP=.08`·`PAIR_DN=.06` 화면 높이만큼 움직이면), 한 손 쓸기(소화기·다이너마이트)는 다른 손도 누르고 있으면 막음(`pairOn`). 로켓 `useRocket`/`rocketTick`(단계 `fly`→`lock`→`go`)/`rocketLaunch`/`rocketSmash`/`drawRocketFX`(`ROCKET_FLOORS=10`), 럭키 박스 `luckyGain`(콤보 `LUCKY_EVERY=100`)/`useLucky`/`boxTick`/`boxChip`(v270 밑에서 치기)/`openBox`(`LUCKY_POOL`), 낙하산 `CHUTE_PIX`. 아이템 주기는 `digItem`에서 떼어낸 `giveLoot(it,wx,wy)`. 그림 `drawRocket`/`drawCrate`(`pixArt`)
 - v242 착암기: `useDrill`/`drillTick`(단계 `toss`→`catch`→`go`)/`drawDrillFX`(날아올 때만)/`drawHeldDrill`(들고 있을 때, `drawPlayer` 안), `DRILL_MAX=2`·`DRILL_FLOORS=10`·`DRILL_STEP=.07`, 그림 `DR_UP`/`DR_SPIN`, 작은 아이콘 `DRILL_MINI`, 소리 `airHammer`/`airThud`/`airRelease`. 양손 위로는 `upN()`(봉인 스위치 `ROCKET_ON`에 따라 로켓/착암기)
+- v273 충격파(보라 보석): `hit()` 안 `hasGem('purple')` 줄 - 위층에 절반 데미지(`up.shk`에 쌓임, 보라 금 `drawSlab`), 물결 `shocks`/`shockTick`/`drawShocks`(`SHOCK_UP=.11`초에 위층 도착), 보라 숫자, `SHOCK_EVERY=10`번째마다 `shockBreak`로 위층을 부숨. `breakSlab`은 위에 이미 깨진 층이 있으면 그만큼 더 올라감
 - 용암 닿음 `lavaBurn` (옷이 날아감, `BURN_LIVES`), 구급상자(v260 전에는 연고) `shieldN`, 그림 `drawOintment`.
 - 이스터에그: 시작 낙하 중 20번 연타하면 슬롯머신 `eggTap`/`eggTick` (v208부터 낙하산 없어도 됨).
 - 테스트 모드(v239, 들어가는 곳 2개: 첫 PUSH 버튼 10번 연타 `pushTaps`/`afterSmash`(v253) + 스킨샵 `SKIN SHOP` 간판 3초 안에 8번 연타 `testTap`/`SHOP_TAPS`(v271에 다시 살림)): `testMode`, `startTest`/`testFill`/`endTest`. `skillOn`은 테스트 모드면 전부 열림, `lavaBurn`은 테스트 모드면 안 죽음, `bagAdd`는 무시
@@ -125,7 +126,7 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 
 ---
 
-## 6. 최근 변경 (v190 → v272)
+## 6. 최근 변경 (v190 → v273)
 
 | 버전 | 내용 |
 |---|---|
@@ -198,6 +199,7 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 | v270 | **럭키 박스가 쾅 떨어져 블럭에 반쯤 파묻힘**: 보통 블럭이면 낙하산 없이 가속해서 떨어져(`box.emb`, 중력 1100) 때리는 천장 윗면에 반쯤 박힘(쾅 소리·흔들림·파편·`HIT IT FROM BELOW!`). 보석처럼 밑에서 **5번**(`BOX_HITS`) 쳐서 꺼냄(`boxChip`, 칠수록 금 감, 맞으면 덜덜). 상자 밑 ±7도트(`BOX_HIT_R`) 안에서 친 펀치는 **약점을 친 것과 똑같이** 콤보·판정(가운데 3도트 안 PERFECT)·데미지 계산(`hit()`의 `bxX`), 범위 밖은 평소대로. 블럭이 먼저 깨지면 그냥 열림. 흙벽 위에는 예전처럼 낙하산 타고 흙 위에 앉음 |
 | v271 | 테스트 모드 입구 2개로: v253에서 없앴던 **스킨샵 `SKIN SHOP` 간판 연타**(3초 안에 8번, `SHOP_TAPS=8`, `testTap`)를 다시 살림. 첫 PUSH 버튼 10번 연타도 그대로 |
 | v272 (시험, `gem-test`) | **결과 화면 정리**: `GAME OVER` 제목, 가방/보석/금화 줄, `다시 하기`·`랭킹 보기` 버튼 없앰. 결과 카드가 화면 폭에 꽉 차고 등급은 RESULT 밑 가로 한 줄, 나머지 줄은 전부 가로 끝까지. 글씨는 확대(`zoom`) 대신 정수 픽셀 크기로 키워 도트 유지(갤럭시 약 1.7배). 아래 깜빡이는 `TOUCH ▶`, 아무 데나 터치(0.7초 뒤부터) → 다음 창: 처음이면 이름 등록, 아니면 `MY RANK`(이번 기록 + 순위 한 줄) + 다시 갈기기·처음으로·자랑하기. 랭킹표는 타이틀의 랭킹 보기에서만. 배틀 결과는 `배틀 방으로` 버튼 그대로 |
+| v273 (시험, `gem-test`) | **보라 보석 충격파를 눈에 보이게 + 더 세게**: ① 주먹에서 보라 도트 기둥이 위층으로 쭉 올라가(0.11초) 위층을 따라 좌우로 퍼지는 띠(방사형 아님) ② 위층에 쌓인 충격파 데미지가 보라색 금으로 보임(일반 금과 겹치지 않게 뒤집어 그림, 가득 차면 깜빡) ③ 위층에 작은 보라 데미지 숫자(`-12`) ④ **10번째 충격파마다 위층을 통째로 부숨**(`SHOCK BREAK!`, 보라 파편·흔들림·쿵, 시간 +절반, 보석은 주움, 흙벽·보스는 제외). 아래층을 깨면 이미 깨진 위층까지 한 번에 올라감 |
 
 ---
 

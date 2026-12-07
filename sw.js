@@ -1,7 +1,7 @@
 // PUNCH TOWER service worker: the game opens and plays offline.
 // Game files: network first (so updates show up), falling back to the cached copy.
 // Fonts: cache first. The ranking server (Supabase) is never cached.
-const CACHE = 'punch-tower-v272';
+const CACHE = 'punch-tower-v273';
 const CORE = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/art/marquee.webp', '/art/sfx/extinguisher.mp3', '/art/sfx/breaker.mp3', '/art/panel.webp', '/art/rocket_fist_fly.png?v=242', '/art/rocket_fist_up.png?v=242', '/art/drill_up.png?v=242', '/art/drill_spin.png?v=242', '/art/launch.png?v=229'];
 
 self.addEventListener('install', e => {
