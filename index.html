@@ -4500,7 +4500,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v257 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v258 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -8223,12 +8223,12 @@ let gemDescEl=null;
 const _koW={};function koW(txt){if(_koW[txt])return _koW[txt];const r=cv.getBoundingClientRect(),sc=r.width/W||1,s=document.createElement('span');
   s.style.cssText='position:absolute;visibility:hidden;white-space:nowrap;font-family:PunchTowerKR,sans-serif;font-size:'+(12*Math.max(1,Math.floor(9*sc/12)))+'px';s.textContent=txt;document.body.appendChild(s);
   const w=Math.ceil(s.offsetWidth/sc);s.remove();if(w>0)_koW[txt]=w;return w;} /* how wide the Korean line comes out, in canvas pixels */
-function gemDescDOM(txt,lx,ly,lw,alpha,rx){if(!gemDescEl){gemDescEl=document.createElement('div');gemDescEl.style.cssText='position:absolute;z-index:4;pointer-events:none;white-space:nowrap;color:#fff;font-family:PunchTowerKR,sans-serif;text-shadow:1px 1px 0 #0d0a08;-webkit-font-smoothing:none;font-smooth:never';document.body.appendChild(gemDescEl);}
+function gemDescDOM(txt,lx,ly,lw,alpha,rx,cx){if(!gemDescEl){gemDescEl=document.createElement('div');gemDescEl.style.cssText='position:absolute;z-index:4;pointer-events:none;white-space:nowrap;color:#fff;font-family:PunchTowerKR,sans-serif;text-shadow:1px 1px 0 #0d0a08;-webkit-font-smoothing:none;font-smooth:never';document.body.appendChild(gemDescEl);}
   if(!txt){gemDescEl.style.display='none';return;}
   const r=cv.getBoundingClientRect(),sc=r.width/W;gemDescEl.style.display='block';gemDescEl.textContent=txt;
   let fs=12*Math.max(1,Math.floor(9*sc/12));gemDescEl.style.fontSize=fs+'px';
   while(fs>12&&gemDescEl.offsetWidth>lw*sc){fs-=12;gemDescEl.style.fontSize=fs+'px';}
-  gemDescEl.style.left=Math.round(r.left+window.scrollX+(rx!=null?rx*sc-gemDescEl.offsetWidth:lx*sc))+'px';gemDescEl.style.top=Math.round(r.top+window.scrollY+ly*sc)+'px';gemDescEl.style.opacity=alpha;}
+  gemDescEl.style.left=Math.round(r.left+window.scrollX+(cx!=null?cx*sc-gemDescEl.offsetWidth/2:rx!=null?rx*sc-gemDescEl.offsetWidth:lx*sc))+'px';gemDescEl.style.top=Math.round(r.top+window.scrollY+ly*sc)+'px';gemDescEl.style.opacity=alpha;}
 function drawGemBanner(){if(!gemBanner){if(gemDescEl&&gemDescEl.style.display!=='none')gemDescDOM(null);return;}const age=now()-gemBanner.t0;if(age>GEM_BAN_T||mode!=='play'&&mode!=='super'){gemBanner=null;gemDescDOM(null);return;}
   const k=gemBanner.k,I=k==='shoes'?{c:'#3a8aff',d:'#1a3a9a',en:'SPEED SHOES',fx:'SPEED UP!'}:GEM_INFO[k],K='#0d0a08',blk=k==='black',edge=blk?'#c8c8e0':I.c;
   const inK=Math.min(1,age/.18),outK=age>GEM_BAN_T-.35?(GEM_BAN_T-age)/.35:1,ease=1-Math.pow(1-inK,3);
@@ -8237,7 +8237,7 @@ function drawGemBanner(){if(!gemBanner){if(gemDescEl&&gemDescEl.style.display!==
   R(bx,by,bw,bh,K);R(bx+1,by+1,bw-2,bh-2,blk?'#1a1a26':'#1e1428');R(bx+1,by+1,bw-2,2,edge);R(bx+1,by+bh-3,bw-2,2,edge);R(bx,by,2,bh,edge);R(bx+bw-2,by,2,bh,edge);
   /* v191: everything lines up with the big word at the bottom - the gem starts at its left end, the lines end at its right end */
   const fx0=I.fx.replace('!',''),fsc=tw(fx0,2)<=bw-6?2:1,t1=I.en+' GET!',t2=k==='shoes'?'UNTIL LAVA':GEM_AMMO[k]+' PUNCHES',
-    gw=k==='shoes'?41:34,span=Math.min(bw-10,Math.max(tw(fx0,fsc),gw+Math.max(tw(t1,1),tw(t2,1),koW(GEM_DESC[k])))),L=Math.round(bx+bw/2-span/2),Rr=L+span;
+    gw=k==='shoes'?41:34,span=Math.min(bw-10,Math.max(tw(fx0,fsc),gw+Math.max(tw(t1,1),tw(t2,1)),koW(GEM_DESC[k]))),L=Math.round(bx+bw/2-span/2),Rr=L+span;
   { /* the gem, 3x, with a pulsing glow */
     const s=3,cx=L+15,cy=by+20, /* v191: the gem centred on the three lines, clear of the rule */Wd=[3,7,9,7,5,3,1],pu=.5+.5*Math.sin(age*14);
     if(k==="shoes"){drawSneaker(cx-15,cy-15,3);}else{
@@ -8248,9 +8248,9 @@ function drawGemBanner(){if(!gemBanner){if(gemDescEl&&gemDescEl.style.display!==
     }if(((age*8)|0)%2){R(cx+12,cy-13,1,3,'#ffffff');R(cx+11,cy-12,3,1,'#ffffff');}}
   const tx=bx+42,shine=age<.5&&((age*12)|0)%2,fx=I.fx.replace('!','');
   text(t1,Rr,by+9,1,edge,'r',K);text(t2,Rr,by+18,1,'#ffd400','r',K);
-  gemDescDOM(GEM_DESC[k],L+gw,by+27,Rr-L-gw,Math.max(0,outK),Rr);
-  for(let x=L;x<Rr;x+=4)R(x,by+42,2,1,edge); /* a dotted rule as wide as the big word */ /* v156: the Korean line is real text over the canvas (Galmuri at its own pixel size) - canvas text on this tiny canvas came out blurry */
-  text(fx,bx+bw/2,by+51,tw(fx,2)<=bw-6?2:1,shine?'#ffffff':'#ffd400','c',K); /* the skill, big, across the card */
+  for(let x=L;x<Rr;x+=4)R(x,by+33,2,1,edge); /* v258: the skill word and what it does sit together under the rule - see the buff, read it, same glance */
+  gemDescDOM(GEM_DESC[k],0,by+52,bw-6,Math.max(0,outK),null,bx+bw/2); /* a dotted rule as wide as the big word */ /* v156: the Korean line is real text over the canvas (Galmuri at its own pixel size) - canvas text on this tiny canvas came out blurry */
+  text(fx,bx+bw/2,by+38,tw(fx,2)<=bw-6?2:1,shine?'#ffffff':'#ffd400','c',K); /* the skill, big, across the card */
   ctx.globalAlpha=1;}
 function drawBattleHUD(){const b=bt;if(!b||b.state!=='run'||!b.opp||!(mode==='play'||mode==='super'||mode==='count'))return;const o=b.opp,K='#0d0a08',dead=b.oppDead;
   const d=pl.level-o.f,col=dead?'#a597b8':d>0?'#7aff8a':d<0?'#ff7a8a':'#ffffff';
