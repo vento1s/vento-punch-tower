@@ -2056,11 +2056,12 @@ function unEarth(s){if(!s||s.type!=='thick'||s.broken)return;s.digX=null;s.holes
    every item, every gem's rounds, the speed shoes, the ointment, the SHOW TIME gauge at MAX. The lava still rises and
    pushes him up, but never kills. No credit is spent, nothing he earns is kept (gold and bag go back when he leaves),
    and the run is never put on the board. Leave from the pause menu. */
-let testMode=false,testGold=null,testTaps=[];const TEST_TAPS=10,TEST_WIN=3; /* v253: the door is the first PUSH button now */
+let testMode=false,testGold=null,testTaps=[];const TEST_TAPS=10,TEST_WIN=3,SHOP_TAPS=8; /* v253: first PUSH x10 / v271: SKIN SHOP sign x8 too */
 function testTap(){const t=now();testTaps=testTaps.filter(x=>t-x<TEST_WIN);testTaps.push(t);const n=testTaps.length;
   const sh=ov.querySelector('.sht[aria-label="SKIN SHOP"]');if(sh){sh.style.transform=`translate(${(n%2?-1:1)*Math.min(4,n/2)}px,0)`;setTimeout(()=>{sh.style.transform='';},60);}
   if(AC&&n>=3){const a=AC.currentTime;tone(a,.05,440+n*110,440+n*110,'square',.05);}
-  if(n>=TEST_TAPS){testTaps=[];startTest();}}
+  if(n>=SHOP_TAPS){testTaps=[];startTest();}}
+addEventListener('pointerdown',e=>{if(!ov.hidden&&e.target.closest&&e.target.closest('.sht[aria-label="SKIN SHOP"]'))testTap();},true);
 function startTest(){initAudio();testMode=true;testGold={gold:goldBank,bag:JSON.stringify(bag)};
   if(AC){const a=AC.currentTime;[523,784,1047,1568,2093].forEach((f,i)=>tone(a+i*.05,.1,f,f,'square',.07));}
   lockPortrait();ov.hidden=true;beginCountdown();}
