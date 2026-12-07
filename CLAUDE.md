@@ -1,7 +1,7 @@
 # 상남자 김주먹: 펀치펀치 타워: 개발 인수인계 (Claude용)
 
 이 파일은 새 대화에서 이 프로젝트를 이어서 개발할 때 Claude가 가장 먼저 읽는 안내서야.
-**v270 (2026-12-07, 정식 배포 `main` = `gem-test`)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
+**v271 (2026-12-07, 정식 배포 `main` = `gem-test`)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
 
 ---
 
@@ -63,7 +63,7 @@
 - v242 착암기: `useDrill`/`drillTick`(단계 `toss`→`catch`→`go`)/`drawDrillFX`(날아올 때만)/`drawHeldDrill`(들고 있을 때, `drawPlayer` 안), `DRILL_MAX=2`·`DRILL_FLOORS=10`·`DRILL_STEP=.07`, 그림 `DR_UP`/`DR_SPIN`, 작은 아이콘 `DRILL_MINI`, 소리 `airHammer`/`airThud`/`airRelease`. 양손 위로는 `upN()`(봉인 스위치 `ROCKET_ON`에 따라 로켓/착암기)
 - 용암 닿음 `lavaBurn` (옷이 날아감, `BURN_LIVES`), 구급상자(v260 전에는 연고) `shieldN`, 그림 `drawOintment`.
 - 이스터에그: 시작 낙하 중 20번 연타하면 슬롯머신 `eggTap`/`eggTick` (v208부터 낙하산 없어도 됨).
-- 테스트 모드(v239, v253부터 첫 PUSH 버튼 10번 연타로 들어감 `pushTaps`/`afterSmash`): `testMode`, `startTest`/`testFill`/`endTest`. `skillOn`은 테스트 모드면 전부 열림, `lavaBurn`은 테스트 모드면 안 죽음, `bagAdd`는 무시
+- 테스트 모드(v239, 들어가는 곳 2개: 첫 PUSH 버튼 10번 연타 `pushTaps`/`afterSmash`(v253) + 스킨샵 `SKIN SHOP` 간판 3초 안에 8번 연타 `testTap`/`SHOP_TAPS`(v271에 다시 살림)): `testMode`, `startTest`/`testFill`/`endTest`. `skillOn`은 테스트 모드면 전부 열림, `lavaBurn`은 테스트 모드면 안 죽음, `bagAdd`는 무시
 - 대시 버튼(걸을 때 반대쪽) `drawShoe`: v254부터 날개 달린 운동화(`drawSneaker` 3배). v250~253의 캐릭터 그림(`DASH_CV`/`dashBody`)은 남아 있음. 다른 그림판에 캐릭터를 그릴 땐 그 그림판 붓에 `__hi=1`을 붙여야 섞은 캐릭터로 그려짐
 - 크레딧: `credits` (기본 10), `startGame()`이 1 차감 → `startGame0()`.
 
@@ -124,7 +124,7 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 
 ---
 
-## 6. 최근 변경 (v190 → v270)
+## 6. 최근 변경 (v190 → v271)
 
 | 버전 | 내용 |
 |---|---|
@@ -195,6 +195,7 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 | v268 | **주인이 녹음한 효과음 2개**: 착암기(뿌레카) `art/sfx/breaker.mp3`(0.66~2.50초, 1.84초) - 벽을 뚫는 `go` 단계에 재생하고 끝나면 0.18초에 줄여 끔(`playSfx` 3번째 인자 `stopAt`), 날아올 때 합성 '오도도도'는 그대로. 다이너마이트 `art/sfx/dynamite.mp3`(0.76~1.55초) - `blastScreen`에서 `sfx.boom()` 대신. 둘 다 앞부분 조용한 구간을 잡음 견본으로 방 잡음 빼고 크기 맞춤. 못 불러오면 예전 합성 소리 |
 | v269 | 다이너마이트 녹음 소리가 어색해서 빼고(`art/sfx/dynamite.mp3` 삭제), 합성 4안(A 처음/B 딱+우르릉/C 펑퍼벙 후두둑/D 묵직하게) 중 주인이 고른 **D**를 `sfx.dynBoom`으로: 48→22Hz 사인 쿵 + 140Hz 삼각파 + 짧은 밝은 터짐 + 1.6초 저역 폭풍 감쇠 + 약한 고음 쉬익. `blastScreen`에서 재생. 착암기 녹음은 그대로 |
 | v270 | **럭키 박스가 쾅 떨어져 블럭에 반쯤 파묻힘**: 보통 블럭이면 낙하산 없이 가속해서 떨어져(`box.emb`, 중력 1100) 때리는 천장 윗면에 반쯤 박힘(쾅 소리·흔들림·파편·`HIT IT FROM BELOW!`). 보석처럼 밑에서 **5번**(`BOX_HITS`) 쳐서 꺼냄(`boxChip`, 칠수록 금 감, 맞으면 덜덜). 상자 밑 ±7도트(`BOX_HIT_R`) 안에서 친 펀치는 **약점을 친 것과 똑같이** 콤보·판정(가운데 3도트 안 PERFECT)·데미지 계산(`hit()`의 `bxX`), 범위 밖은 평소대로. 블럭이 먼저 깨지면 그냥 열림. 흙벽 위에는 예전처럼 낙하산 타고 흙 위에 앉음 |
+| v271 | 테스트 모드 입구 2개로: v253에서 없앴던 **스킨샵 `SKIN SHOP` 간판 연타**(3초 안에 8번, `SHOP_TAPS=8`, `testTap`)를 다시 살림. 첫 PUSH 버튼 10번 연타도 그대로 |
 
 ---
 
