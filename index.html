@@ -1427,7 +1427,7 @@ const GEM_INFO={red:{c:'#ff3a5a',d:'#a01030',en:'RED GEM',fx:'DOUBLE PUNCH!',ko:
   yellow:{c:'#ffd400',d:'#b08a00',en:'YELLOW GEM',fx:'WIDE WEAK POINT!',ko:'약점 넓어짐'},purple:{c:'#b04aff',d:'#5a1a9a',en:'PURPLE GEM',fx:'SHOCK WAVE!',ko:'윗층까지 데미지'},
   black:{c:'#3a3a4a',d:'#12121a',en:'BLACK GEM',fx:'TRIPLE DAMAGE!',ko:'데미지 3배'}};
 /* v150 GEM AMMO (Metal Slug style): a gem works for a number of punches, then it's spent. Picking the same colour again refills it */
-const GEM_AMMO={red:200,blue:150,yellow:150,purple:100,black:60},GEM_FIRST=12,GEM_EVERY=18,BLACK_FROM=85;
+const GEM_AMMO={red:300,blue:225,yellow:225,purple:150,black:90} /* v259: x1.5 (was 200/150/150/100/60) */,GEM_FIRST=12,GEM_EVERY=18,BLACK_FROM=85;
 /* v158 DEX (주먹왕 김주먹 도감): what he has met or done at least once, kept on this phone */
 let dex={};try{dex=JSON.parse(localStorage.getItem('punchtower.dex')||'{}')||{};}catch(e){dex={};}
 function dexSee(k){if(dex[k])return;dex[k]=1;try{localStorage.setItem('punchtower.dex',JSON.stringify(dex));}catch(e){}}
@@ -4500,7 +4500,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v258 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v259 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -6381,10 +6381,10 @@ const DEX=[
  {c:'item',k:'i_lucky',nm:'럭키 박스',d:'콤보 100마다 1개(최대 3개). 양손 엄지를 같이 누르고 아래로 쭉 내리면 나무 상자가 지금 때리는 천장 위에 떨어져요. 그 천장을 깨면 아이템이 랜덤으로 나와요.',ic:{item:'lucky'}},
  {c:'item',k:'i_king',nm:'KING 구슬',d:'KING 게이지가 한 칸 올라가요.',ic:{king:1}},
  {c:'item',k:'i_skin',nm:'보물상자',d:'아주 가끔. 열면 새 스킨이 나와요.',ic:{chest:1}},
- {c:'gem',k:'g_red',nm:'빨간 보석',d:'더블 펀치: 한 번에 두 번 들어가요. 펀치 200번.',ic:{gem:'red'}},
- {c:'gem',k:'g_yellow',nm:'노란 보석',d:'약점이 1.5배 넓어져요. 펀치 150번.',ic:{gem:'yellow'}},
- {c:'gem',k:'g_purple',nm:'보라 보석',d:'칠 때마다 윗층에도 데미지. 펀치 100번.',ic:{gem:'purple'}},
- {c:'gem',k:'g_black',nm:'검은 보석',d:'모든 데미지 3배. 세 색을 다 모은 뒤 85층부터. 펀치 60번.',ic:{gem:'black'}},
+ {c:'gem',k:'g_red',nm:'빨간 보석',d:'더블 펀치: 한 번에 두 번 들어가요. 펀치 300번.',ic:{gem:'red'}},
+ {c:'gem',k:'g_yellow',nm:'노란 보석',d:'약점이 1.5배 넓어져요. 펀치 225번.',ic:{gem:'yellow'}},
+ {c:'gem',k:'g_purple',nm:'보라 보석',d:'칠 때마다 윗층에도 데미지. 펀치 150번.',ic:{gem:'purple'}},
+ {c:'gem',k:'g_black',nm:'검은 보석',d:'모든 데미지 3배. 세 색을 다 모은 뒤 85층부터. 펀치 90번.',ic:{gem:'black'}},
  {c:'lava',k:'lava',nm:'용암',d:'아래서 계속 차올라요. TIME 0이 되면 발에 닿아요. 세 번 닿으면 끝!',ic:{lava:1}},
  {c:'lava',k:'time',nm:'TIME',d:'용암이 닿기까지 남은 시간. 블록을 깨고 약점을 맞히면 늘어나요.',ic:{txt:'9.0',col:'#7af0ff'}}];
 const dexHas=e=>!!(dex[e.k]||(e.k==='walk'&&learned.got.walk)||(e.k==='dash'&&learned.got.dash)||(e.k==='king'&&learned.got.king)||e.k==='time');
