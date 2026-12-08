@@ -577,6 +577,8 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
 .pausebtn::before{left:28%}.pausebtn::after{right:28%}
 .pausebtn:active{background:var(--gold)}
 .pausebtn:focus-visible{outline:2px dashed var(--gold);outline-offset:3px}
+.ezbtns.one{grid-template-columns:1fr}
+.psp .nrec{margin:6px 0 2px}.psp .psinfo{margin:4px 0 6px;text-align:center}.psp .psinfo em{font-style:normal;color:#7af0ff}.psp .pstest{color:#ff5a5a}
 .pmenu{width:calc(100% - 16px);max-width:260px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .cutin{position:absolute;inset:0;display:flex;align-items:center;pointer-events:none;z-index:2;overflow:hidden}
 .cutin[hidden]{display:none}
@@ -4679,7 +4681,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v282 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v283 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -5029,22 +5031,22 @@ function startGame0(){if(!TUT_SEALED&&!tutSeen()){startTutorial(()=>{lockPortrai
 const pauseBtn=document.getElementById('pausebtn');
 let pausedFrom=null,pausedAt=0;
 function syncPauseBtn(){const show=ov.hidden&&(mode==='play'||mode==='super'||mode==='count');if(pauseBtn.hidden===show)pauseBtn.hidden=!show;}
+/* v283: the pause menu wears the same neon window as every other menu (neoify): flame PAUSE banner, the floor you are on, gold resume on top */
+function pauseCard(note){const tl=Math.max(0,Math.ceil(timeLeft||0));
+  return `<div class="ezr psp">${hdr('PAUSE','resume')}<div class="nrec"><i>지금 기록</i><b>${String(pl.level).padStart(2,'0')}F</b></div>
+    <p class="ddesc psinfo">${testMode?'<span class="pstest">TEST</span> · ':''}남은 시간 ${tl}초${note?'<br><em>'+note+'</em>':''}</p></div>`;}
 function pauseGame(){
   if(!(mode==='play'||mode==='super'||mode==='count'))return;
   pausedFrom=mode;pausedAt=now();mode='pause';
   holds.clear();bothT=0;hum(-1);kingGrowl(false);bgmStop();sfx.select();
-  if(bt&&bt.state==='run'&&!bt.meDead){const b=bt;showOverlay(`<h2 class="big over">PAUSE</h2>
-    <p class="ddesc" style="color:#7af0ff;margin:0 0 8px">배틀 중이에요 · 멈춰 있어도 상대는 계속 올라가요</p>
-    <div class="pmenu"><button class="btn primary" id="go" data-act="resume"><i aria-hidden="true">▶</i>계속하기</button>
-      <button class="btn2" type="button" data-act="give">기권하기</button></div>${CREDIT}`,
+  if(bt&&bt.state==='run'&&!bt.meDead){const b=bt;showOverlay(`${pauseCard('배틀 중이에요 · 멈춰 있어도 상대는 계속 올라가요')}
+    <div class="ezbtns one"><button class="ezb go" type="button" id="go" data-act="resume">▶ 계속하기</button>
+      <button class="ezb" type="button" data-act="give">기권하기</button></div>${CREDIT}`,
     {resume:resumeGame,give:()=>{const d=document.createElement('div');d.className='shconf';d.innerHTML=`<div class="shconfbox"><p class="q1">기권할까요?</p><p class="q2">배틀에서 지게 돼요</p><div class="ezbtns"><button class="ezb" type="button" data-x="no">취소</button><button class="ezb go" type="button" data-x="yes">기권</button></div></div>`;
       ov.appendChild(d);d.querySelector('[data-x="no"]').onclick=()=>{sfx.select();d.remove();};d.querySelector('[data-x="yes"]').onclick=()=>{d.remove();if(bt===b){b.res=b.oppDead?b.res:'lose';btFinish(b);}};sfx.select();}});
     return;}
-  showOverlay(`<h2 class="big over">PAUSE</h2>
-    <div class="pmenu">
-      <button class="btn primary" id="go" data-act="resume"><i aria-hidden="true">▶</i>계속하기</button>
-      <div class="pair"><button class="btn2" type="button" data-act="restart">재시작</button><button class="btn2" type="button" data-act="menu">메뉴로</button></div>
-    </div>
+  showOverlay(`${pauseCard()}
+    <div class="ezbtns three"><button class="ezb" type="button" data-act="restart">재시작</button><button class="ezb" type="button" data-act="menu">메뉴로</button><button class="ezb go" type="button" id="go" data-act="resume">▶ 계속하기</button></div>
     ${CREDIT}`,{resume:resumeGame,restart:()=>{mode='title';ov.hidden=true;beginCountdown();},menu:()=>{mode='title';showTitle();}});
 }
 function resumeGame(){
