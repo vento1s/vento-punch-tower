@@ -1,7 +1,7 @@
 # 상남자 김주먹: 펀치펀치 타워: 개발 인수인계 (Claude용)
 
 이 파일은 새 대화에서 이 프로젝트를 이어서 개발할 때 Claude가 가장 먼저 읽는 안내서야.
-**v281 (2026-12-08, 정식 배포 `main` = v271, 시험 `gem-test` = v281)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
+**v282 (2026-12-08, 정식 배포 `main` = v271, 시험 `gem-test` = v282)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
 
 ---
 
@@ -61,7 +61,7 @@
 - v235: 두 주먹 사이에 다이너마이트(왼쪽, 위로 끌기)와 소화기(오른쪽, 아래로 끌기)가 같이 놓임. 위치 `handleXs()`, 터치는 `dynTouch`에 `{y,which:'d'|'g'}`. 하나만 있으면 가운데. 오른쪽 벽 아이템 칸 `drawInv`는 `render()`에서 벽 바로 뒤에 그림(판정·힌트가 그 위에 덮음).
 - v237 양손 동작: `pairSwipe`(두 엄지 모두 `PAIR_UP=.08`·`PAIR_DN=.06` 화면 높이만큼 움직이면), 한 손 쓸기(소화기·다이너마이트)는 다른 손도 누르고 있으면 막음(`pairOn`). 로켓 `useRocket`/`rocketTick`(단계 `fly`→`lock`→`go`)/`rocketLaunch`/`rocketSmash`/`drawRocketFX`(`ROCKET_FLOORS=10`), 럭키 박스 `luckyGain`(콤보 `LUCKY_EVERY=100`)/`useLucky`/`boxTick`/`boxChip`(v270 밑에서 치기)/`openBox`(`LUCKY_POOL`), 낙하산 `CHUTE_PIX`. 아이템 주기는 `digItem`에서 떼어낸 `giveLoot(it,wx,wy)`. 그림 `drawRocket`/`drawCrate`(`pixArt`)
 - v242 착암기: `useDrill`/`drillTick`(단계 `toss`→`catch`→`go`)/`drawDrillFX`(날아올 때만)/`drawHeldDrill`(들고 있을 때, `drawPlayer` 안), `DRILL_MAX=2`·`DRILL_FLOORS=10`·`DRILL_STEP=.07`, 그림 `DR_UP`/`DR_SPIN`, 작은 아이콘 `DRILL_MINI`, 소리 `airHammer`/`airThud`/`airRelease`. 양손 위로는 `upN()`(봉인 스위치 `ROCKET_ON`에 따라 로켓/착암기)
-- v273 충격파(보라 보석): `hit()` 안 `hasGem('purple')` 줄 - 위층에 절반 데미지(`up.shk`에 쌓임, 보라 금 `drawSlab`), 물결 `shocks`/`shockTick`/`drawShocks`(v274부터 보라 점 4개씩 2번이 위로 올라감 `SHOCK_V=230`, `SHOCK_UP=.11`초에 위층 도착. v275부터 점이 위층 밑면으로 파고들어 7도트 깊이까지 구멍 자국을 남기며 사라지고, 도착할 때 위층이 번쩍·들썩·부스러기·톡 소리), 보라 숫자, `SHOCK_EVERY=10`번째마다 `shockBreak`로 위층을 부숨. `breakSlab`은 위에 이미 깨진 층이 있으면 그만큼 더 올라감
+- v273 충격파(보라 보석): `hit()` 안 `hasGem('purple')` 줄 - 위층에 절반 데미지(`up.shk`에 쌓임, 보라 금 `drawSlab`), 물결 `shocks`/`shockTick`/`drawShocks`(v274부터 보라 점 4개씩 2번이 위로 올라감 `SHOCK_V=230`, `SHOCK_UP=.11`초에 위층 도착. v275부터 점이 위층 밑면으로 파고들어 7도트 깊이까지 구멍 자국을 남기며 사라지고, 도착할 때 위층이 번쩍·들썩·부스러기·톡 소리), 보라 숫자, `SHOCK_EVERY=10`번째마다 위층을 **충전**(v282부터 `up.chg=true`, 보라 금 가득·깜빡, `CHARGED!`)만 하고, 아래 블럭이 `breakSlab`으로 깨지는 순간 충전된 위층을 `shockBreak`로 이어서 터뜨림(연쇄, 2층 한 번에). `breakSlab`은 위에 이미 깨진 층이 있으면 그만큼 더 올라감
 - v276 곡괭이 (**v279부터 보류·봉인**: `PICK_ITEM=false`라 흙벽·럭키 박스·테스트 모드·도감에 안 나옴, 코드는 그대로. `true`로 바꾸면 되살아남): `pickN`(남은 흙벽 수, `PICK_WALLS=2`), `PICK_DIG=3`(`digHit`에서 한 방 데미지), 흙벽 맨 위층이 깨질 때 `breakSlab`에서 1 줄고 0이면 `pickBreak`. 그림: 등에 멤 `drawPickBack`(휘어진 날 `PICK_HEAD`)+가슴 끈 `drawPickStrap`, 흙벽 밑에서는 `pickDig()`이면 손에 들고(`drawPickHand`), 칠 때는 `drawPickSwing`으로 돌려 휘두름: v278부터 **양손**으로 자루를 잡고(두 팔이 어깨에서 손잡이로, 머리 자리는 건너뜀) 손잡이가 허리 옆(오른손 차례면 오른쪽)에서 머리 위로 올라가며 날이 25°→-90°로 돎(`PICK_SWING=.2`초, `pickSwAt`/`pickSwSide`, 앞 60%에 돌고 나머지는 박힌 채, 날 궤적 점). 찍히기 전 연타는 휘두르기를 다시 시작하지 않음. 아이콘 `PICK_MINI`, 얻기 `giveLoot` 'pick'(흙벽 `DIG_ITEMS`·럭키 박스 `LUCKY_POOL`), 도감 `i_pick`. 점수 줄 아이템 칸에는 아직 없음(등에 멘 모습이 표시)
 - 용암 닿음 `lavaBurn` (옷이 날아감, `BURN_LIVES`), 구급상자(v260 전에는 연고) `shieldN`, 그림 `drawOintment`.
 - 이스터에그: 시작 낙하 중 20번 연타하면 슬롯머신 `eggTap`/`eggTick` (v208부터 낙하산 없어도 됨).
@@ -127,7 +127,7 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 
 ---
 
-## 6. 최근 변경 (v190 → v281)
+## 6. 최근 변경 (v190 → v282)
 
 | 버전 | 내용 |
 |---|---|
@@ -209,6 +209,7 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 | v279 (시험, `gem-test`) | **곡괭이 보류**(주인 결정): 스위치 `PICK_ITEM=false`로 봉인. 흙벽·럭키 박스에서 안 나오고, 테스트 모드에서도 안 채워지고, 도감에서도 빠짐. 등에 메기·양손 휘두르기·흙 3배 코드는 그대로 남겨 둠 |
 | v280 (시험, `gem-test`) | **테스트 모드는 스킨샵을 먼저 거침**: PUSH 10번 연타나 SKIN SHOP 간판 8번 연타 → 테스트 스킨샵(골드 999,999, 스킨 아무거나 사서 입어 보기) → 간판 밑 노란 **`▶ START TEST`** 버튼으로 바로 테스트 게임 시작(입은 스킨 그대로). 테스트가 끝나 타이틀로 가거나 샵에서 뒤로 나가면 골드·가방·스킨이 들어가기 전 그대로 돌아옴. 테스트 중에 앱을 꺼도 다음에 켤 때 원래대로 |
 | v281 (시험, `gem-test`) | 테스트 모드 SHOW TIME 게이지: 처음부터 MAX로 채우던 것을 없애고, 0에서 시작해 **평소보다 10배 빨리** 참(약점 1번 = 10칸, `TEST_GAUGE=10`). 약점 60번쯤이면 MAX |
+| v282 (시험, `gem-test`) | 충격파로 윗블럭이 먼저 깨져 순서가 거꾸로 보이던 문제(주인이 B안 선택): 10번째 충격파는 윗블럭을 **보라색으로 충전**만 함(`CHARGED!`, 보라 금 가득 + 깜빡, 반짝이·삑 소리). 지금 치는 블럭이 깨지는 순간 충전된 윗블럭이 **바로 이어서 펑**(SHOCK BREAK!) 터지고 2층을 한 번에 올라감 |
 
 ---
 

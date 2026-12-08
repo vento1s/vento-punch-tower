@@ -1887,7 +1887,10 @@ function blastTick(dt){const b=blast;if(!b)return;if(mode!=='play'){blast=null;r
    (left and right only, never a sunburst). Every SHOCK_EVERY-th wave breaks that wall outright */
 function shockTick(dt){if(!shocks.length)return;if(mode!=='play'){shocks=[];return;}
   for(const w of shocks){w.t+=dt;if(!w.hit&&w.t>=SHOCK_UP){w.hit=true;const up=slabs[w.n];if(!up||up.broken)continue;
-    if(w.brk){shockBreak(up,w.x);continue;}
+    if(w.brk){up.chg=true;up.shk=up.max;up.flash=Math.max(up.flash,.5);up.bump=1;shake=Math.max(shake,3); /* v282: the 10th wave only CHARGES the wall above - it bursts the moment the wall under it breaks */
+      pop(clamp(w.x,30,W-30),w.y1-14,'CHARGED!','#d890ff',1);
+      for(let i=0;i<8;i++)parts.push({x:w.x+(Math.random()-.5)*20,y:w.y1-4,vx:(Math.random()-.5)*40,vy:-20-Math.random()*30,life:.4,col:i%2?'#d890ff':'#ffffff',s:1,g:60});
+      if(AC){const a=AC.currentTime;tone(a,.18,300,900,'square',.05);tone(a+.08,.12,900,1400,'square',.04);}continue;}
     up.flash=Math.max(up.flash,.3);up.bump=1; /* the dots land: the wall jolts, a pinch of its own grit drops out of the holes */
     const c=slabCol(up);for(let i=0;i<4;i++)parts.push({x:w.x+(Math.random()-.5)*14,y:w.y1,vx:(Math.random()-.5)*30,vy:10+Math.random()*30,life:.35,col:i%2?c[0]:c[2],s:1,g:200});
     if(AC){const a=AC.currentTime;noise(a,.05,1400,1.2,.06,'bandpass');}}}
@@ -2313,6 +2316,7 @@ function breakSlab(s){
     for(let k=1;k<=2;k++){const n2=slabs[s.n+k];if(n2&&!n2.broken&&n2.type!=='boss'&&n2.type!=='vibranium'&&n2.type!=='thick'){ /* v123: a blast stops at earth */n2.broken=true;debris(n2);dest=n2.n;}else break;}}
   if(s.type==='gold'){lavaY+=D.gold;sfx.coin();pop(popX(36),pl.feet-30,'LAVA DOWN','#ffe27a',1);}
   if(s.type==='boss'||s.type==='vibranium')pop(popX(44),pl.feet-30,s.type==='boss'?'GATE BROKEN':'SMASHED!',s.type==='boss'?'#a4b5c6':'#b7a8ff',1);
+  {const u=slabs[s.n+1];if(u&&u.chg&&!u.broken)shockBreak(u,pl.x);} /* v282: a charged wall above bursts right after this one - chain break */
   while(slabs[dest+1]&&slabs[dest+1].broken&&slabs[dest+1].type!=='thick')dest++; /* v273: a shock wave may have broken the wall above already */
   const nx=slabs[dest+1];ensureSlabs(dest+31);
   if(kingT<=0&&skillOn('walk')&&s.type!=='tnt'&&s.type!=='thick'&&pl.jt<0&&(pl.reach||0)<REACH_MAX&&dest+1>=practiceTo&&slabs[dest+1].type!=='thick'&&alignedUnder(slabs[dest+1])){ // (no stretching arm during SHOW TIME) // stretch to the next floor, stay put
@@ -4675,7 +4679,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v281 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v282 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
