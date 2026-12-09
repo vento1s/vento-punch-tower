@@ -1660,6 +1660,82 @@ function newWeakX(prev,prev2){const mw=D.weakW*WEAK_WIDEN*(1+WEAK_PER_LV*6),lo=W
 const EARTH_GAP=[5,8]; /* v190: earth walls more often - more items */
 function earthDue(n){for(let k=n-1;k>=Math.max(1,n-EARTH_GAP[1]-4);k--){const s=slabs[k];if(s&&s.dig&&s.dig.idx===0)return n-k>=(s.dig.gap||EARTH_GAP[0]);} /* floors since the last earth wall started */
   return true;}
+/* v286 BOSS MONSTERS: every 20th floor the iron gate carries a boss standing on it (10, 30, 50 ... stay plain gates).
+   The boss walks left and right on top of the block and the weak point (the crack of light) moves with it, right under its feet:
+   follow it with walk / dash. Same block rules as the gate (hard, lava rest, +time). Beat it = BOSS DOWN: a gold bundle,
+   one sure item, a dex card and a kill count (result card + stats). Four bosses take turns: golem, lava beast, steel robot, the pterosaur. */
+const MON_EVERY=20,MON_KINDS=['golem','lava','robot','ptero'];
+const MON_INFO={golem:{en:'STONE GOLEM',ko:'돌 골렘',col:'#a8a4b4'},lava:{en:'LAVA BEAST',ko:'용암 괴물',col:'#ff8a3a'},robot:{en:'STEEL ROBOT',ko:'강철 로봇',col:'#7ac8ff'},ptero:{en:'PTERO KING',ko:'익룡 대왕',col:'#5ac878'}};
+let bossK=0,monDying=[];
+function monKind(n){return MON_KINDS[((n/MON_EVERY|0)-1)%MON_KINDS.length];}
+function monNew(n){const lo=WALL+24,hi=W-WALL-24;return {k:monKind(n),x:Math.round(lo+Math.random()*(hi-lo)),dir:Math.random()<.5?-1:1,v:0,rest:.8,hurt:0,seen:false,ph:Math.random()*6};}
+const monSpeed=n=>Math.min(44,16+n*.22);
+function monTick(dt){
+  for(let n=tgtN();n<=tgtN()+3;n++){const s=slabs[n];if(!s||s.broken||!s.mon)continue;const m=s.mon,lo=WALL+24,hi=W-WALL-24;
+    m.hurt=Math.max(0,m.hurt-dt);m.ph+=dt;
+    if(n===tgtN()&&!m.seen&&mode==='play'){m.seen=true;dexSee('m_'+m.k);monRoar(s);}
+    if(kingT>0){s.wx=Math.round(m.x);s.wFrom=null;s.wT=1;continue;}      /* SHOW TIME: it just stands there and takes it */
+    if(m.rest>0){m.rest-=dt;m.v*=.8;}
+    else{m.v=m.dir*monSpeed(n)*(m.hurt>0?.35:1);m.x+=m.v*dt;
+      if(m.x<lo){m.x=lo;m.dir=1;}if(m.x>hi){m.x=hi;m.dir=-1;}
+      if(Math.random()<dt*.55){m.rest=.35+Math.random()*.6;if(Math.random()<.45)m.dir=-m.dir;}}  /* stops now and then: a chance to line up */
+    s.wx=Math.round(m.x);s.wFrom=null;s.wT=1;}
+  for(let i=monDying.length-1;i>=0;i--){const d=monDying[i];d.t+=dt;d.vy+=420*dt;d.y+=d.vy*dt;if(d.t>1.1)monDying.splice(i,1);}}
+function monRoar(s){const m=s.mon,I=MON_INFO[m.k];shake=Math.max(shake,5);vibe([30,30,60]);
+  pop(W/2,-s.n*FH-30,'BOSS!','#ff3a5a',2,true);pop(W/2,-s.n*FH-16,I.en,I.col,1,true);
+  if(AC){const a=AC.currentTime;noise(a,.7,500,.9,.45,'lowpass',90);tone(a,.6,160,60,'sawtooth',.09);tone(a+.05,.5,120,48,'square',.06);}}
+function monHit(s,weak){const m=s.mon;if(!m)return;m.hurt=weak?.16:.07;if(weak&&AC&&Math.random()<.35){const a=AC.currentTime;tone(a,.08,260+Math.random()*80,140,'square',.04);}}
+function monDown(s){const m=s.mon,I=MON_INFO[m.k],x=m.x,y=-s.n*FH;bossK++;try{pstats.boss=(pstats.boss||0)+1;saveStats();}catch(e){}
+  monDying.push({k:m.k,x,y,vy:-120,t:0,dir:m.dir});s.mon=null;
+  pop(clamp(x,WALL+44,W-WALL-44),y-34,'BOSS DOWN!','#ffd400',2,true);
+  flashO=Math.max(flashO,.45);flashCol='#ffffff';shake=Math.max(shake,9);hitstop=Math.max(hitstop,.18);vibe([40,30,80]);
+  for(let i=0;i<34;i++){const a=Math.random()*Math.PI*2,sp=50+Math.random()*120;parts.push({x,y:y-10,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-50,life:.6+Math.random()*.5,col:i%3?I.col:'#ffffff',s:i%3?1:2,g:220});}
+  rings.push({x,y:y-8,life:.45,max:.45,big:true,col:'#ffd400'});
+  if(AC){const a=AC.currentTime;sfx.boom();[523,659,784,1047,1319].forEach((f,i)=>tone(a+.25+i*.08,.16,f,f,'square',.07));}
+  /* the reward: a gold bundle (more the higher it was) and one sure item */
+  if(!testMode){const c=60+s.n*2;runGold+=c;goldBank+=c;saveGold();setTimeout(()=>{if(mode==='play'){sfx.coin();pop(clamp(x,WALL+44,W-WALL-44),y-48,'GOLD +'+c,'#ffd400',2,true);}},350);}
+  const pool=LUCKY_POOL.filter(p=>p[0]!=='coins');let r=Math.random()*pool.reduce((a,b)=>a+b[1],0),k=pool[0][0];for(const [kk,w] of pool){if((r-=w)<0){k=kk;break;}}
+  setTimeout(()=>{if(mode==='play')giveLoot({k},x,y-6);},700);}
+/* ---- the four bosses, drawn in fine dots (1 dot = 1 game pixel) standing on the block: cx = centre, by = the block's top ---- */
+function monBox(x,y,w,h,f,l,d){R(x-1,y-1,w+2,h+2,'#0d0a08');R(x,y,w,h,f);if(l)R(x,y,w,1,l);if(d)R(x+w-1,y+1,1,h-1,d);}
+function drawMon(k,cx,by,t,hurt,dir,dead){cx=Math.round(cx);by=Math.round(by);const step=((t*6)|0)%2,bob=Math.sin(t*4)>.3?1:0,fl=hurt>0&&((t*40)|0)%2;
+  if(k==='golem'){const S='#7c7886',SL='#a8a4b4',SD='#4e4a58',y=by-22+bob;
+    monBox(cx-9,by-5,5,5-bob+(step?0:1),SD,SL);monBox(cx+4,by-5,5,5-bob+(step?1:0),SD,SL);                 /* legs */
+    monBox(cx-12,y+8,24,12,S,SL,SD);                                                                       /* the body */
+    monBox(cx-17,y+9+(step?1:0),5,9,S,SL,SD);monBox(cx+12,y+9+(step?0:1),5,9,S,SL,SD);                    /* arms */
+    monBox(cx-18,y+17+(step?1:0),7,5,SD,S);monBox(cx+11,y+17+(step?0:1),7,5,SD,S);                         /* fists */
+    monBox(cx-7,y,14,9,S,SL,SD);                                                                           /* the head */
+    R(cx-6,y+3,12,1,SD);const e=dead?'#2a2630':fl?'#ffffff':(Math.sin(t*5)>0?'#ffb030':'#ff7a10');
+    if(dead){R(cx-5,y+4,3,1,e);R(cx+2,y+4,3,1,e);}else{R(cx-5,y+4,3,2,e);R(cx+2,y+4,3,2,e);}R(cx-3,y+7,6,1,SD);
+    R(cx-10,y+11,1,4,SD);R(cx-9,y+14,3,1,SD);R(cx+5,y+10,1,3,SD);R(cx+6,y+12,2,1,SD);R(cx-1,y+15,1,3,SD);  /* cracks */
+    R(cx-12,y+8,3,1,'#5aa848');R(cx+8,y+8,2,1,'#5aa848');R(cx-7,y,2,1,'#5aa848');R(cx+3,y,3,1,'#5aa848');}  /* moss */
+  else if(k==='lava'){const C='#3a2626',CL='#5a3a34',y=by-20+bob;const gl=Math.sin(t*3)*.5+.5,G=fl?'#ffffff':gl>.5?'#ffd04a':'#ff8a1a';
+    for(let r=0;r<20;r++){const ry=(r-11)/11,hw=Math.round(15*Math.sqrt(Math.max(0,1-ry*ry*(r<11?1:.25))))+(r>15?1:0);R(cx-hw-1,y+r,hw*2+2,1,'#0d0a08');}
+    for(let r=1;r<19;r++){const ry=(r-11)/11,hw=Math.round(15*Math.sqrt(Math.max(0,1-ry*ry*(r<11?1:.25))))+(r>15?1:0)-1;R(cx-hw,y+r,hw*2,1,r<4?CL:C);}
+    for(const [dx,dy,l] of [[-11,8,5],[-6,14,4],[7,6,6],[10,13,3],[-2,3,3]]){for(let i=0;i<l;i++)R(cx+dx+(i%2),y+dy+i,1,1,G);}       /* glowing seams */
+    R(cx-8,y+7,4,3,'#0d0a08');R(cx+4,y+7,4,3,'#0d0a08');if(!dead){R(cx-7,y+8,2,1,fl?'#fff':'#ffe060');R(cx+5,y+8,2,1,fl?'#fff':'#ffe060');}  /* eyes */
+    const mo=dead?1:2+((t*3|0)%2);R(cx-5,y+12,10,mo+1,'#0d0a08');R(cx-4,y+12,8,mo,'#ff4a10');R(cx-3,y+12,6,1,'#ffd04a');                   /* the mouth */
+    for(let i=0;i<4;i++){const u=(t*.9+i*.27)%1;if(u<.7)R(cx-12+i*8,y+18+u*6,1,2,'#ff8a1a');}}                                          /* drips */
+  else if(k==='robot'){const M='#8a96a4',ML='#c4d0dc',MD='#4a5664',y=by-24+bob;
+    monBox(cx-7,by-5,4,5,MD,M);monBox(cx+3,by-5,4,5,MD,M);
+    monBox(cx-11,y+9,22,11,M,ML,MD);for(const [dx,dy] of [[-10,10],[9,10],[-10,18],[9,18]])R(cx+dx,y+dy,1,1,ML);
+    R(cx-4,y+12,8,6,'#0d0a08');const core=fl?'#ffffff':Math.sin(t*6)>0?'#7af0ff':'#3a8aff';R(cx-3,y+13,6,4,core);R(cx-2,y+14,2,1,'#ffffff');
+    const a=step?1:0;monBox(cx-15,y+10+a,4,7,M,ML,MD);monBox(cx+11,y+10+(1-a),4,7,M,ML,MD);
+    monBox(cx-17,y+17+a,7,6,'#3a6ae8','#7aa8ff','#1a3aa0');monBox(cx+10,y+17+(1-a),7,6,'#3a6ae8','#7aa8ff','#1a3aa0');  /* blue boxing fists */
+    monBox(cx-7,y+1,14,8,M,ML,MD);R(cx,y-3,1,4,MD);R(cx-1,y-4,3,2,((t*3)|0)%2?'#ff3a5a':'#6a1020');
+    R(cx-6,y+4,12,2,'#0d0a08');if(!dead){const sx=Math.round(Math.sin(t*2.5)*4);R(cx-1+sx,y+4,3,2,fl?'#ffffff':'#ff3a5a');}R(cx-4,y+7,8,1,MD);}
+  else if(k==='ptero'){const u=1,G='#3f9a58',Dk='#2a6e44',up=((t*5)|0)%2===0,x=cx,y=by-14+(up?-1:1);ctx.save();
+    if(dir>0){ctx.translate(x*2,0);ctx.scale(-1,1);}  /* it faces left; flipped when it goes right */
+    const Q=(dx,dy,w,h,col)=>R(x+dx*u,y+dy*u,w*u,h*u,col);
+    if(up){Q(-5,-13,13,11,Dk);Q(-2,-21,9,8,Dk);Q(2,-26,5,5,Dk);Q(-5,-13,13,1,'#5ac878');}
+    else{Q(-5,3,13,6,Dk);Q(-1,9,9,3,Dk);Q(-5,8,13,1,'#1e5234');}
+    Q(-8,-3,17,7,fl?'#ffffff':G);Q(-8,2,17,2,Dk);Q(-17,-6,10,5,fl?'#ffffff':G);Q(-29,-5,13,2,'#ffd04a');Q(-27,-3,10,1,'#d8a800');Q(-11,-9,7,3,'#e8344a');
+    if(dead){Q(-15,-5,2,1,'#0d0a08');}else Q(-14,-5,1,1,'#fff');
+    Q(9,-1,8,2,G);Q(16,-2,4,1,G);Q(-3,4,2,5,'#ffd04a');Q(3,4,2,5,'#ffd04a');ctx.restore();}}
+function drawMons(){
+  for(let n=tgtN();n<=tgtN()+4;n++){const s=slabs[n];if(!s||s.broken||!s.mon)continue;const top=Math.round(-n*FH-camY-(s.bump||0));if(top<-40||top>H+10)continue;
+    drawMon(s.mon.k,s.mon.x,top,s.mon.ph,s.mon.hurt,s.mon.v>0?1:s.mon.v<0?-1:s.mon.dir);}
+  for(const d of monDying){const a=1-Math.max(0,d.t-.6)/.5;if(a<=0||((d.t*16)|0)%3===0)continue;ctx.globalAlpha=a;drawMon(d.k,d.x,Math.round(d.y-camY),d.t,0,d.dir,true);ctx.globalAlpha=1;}}
 function makeSlab(n){
   let type='brick';const r=Math.random();
   const vibFrom=learned.got.walk&&learned.got.dash?4:SKILL_AT.walk+5; /* still learning to walk + dash: no vibranium until 5 floors after that card */
@@ -1679,7 +1755,7 @@ function makeSlab(n){
   const base=10+Math.floor(n*.8);
   const raw=type==='thick'?(dig.h<36?DIG_HP_HALF:dig.run>1?DIG_HP_RUN:DIG_HP)*(.8+.2*D.hp)/D.hp:type==='stone'?base*1.6:type==='vibranium'?base*2:type==='tnt'?6:type==='boss'?40+n*2:base;
   const hp=Math.max(6,Math.round(raw*(type==='tnt'?1:D.hp))); // at least 6 plain punches for any block
-  return {n,type,hp,max:hp,broken:false,flash:0,bump:0,cracks:genCracks(),wx:n<SKILL_AT.walk&&!skillOn('walk')?Math.round(W/2):newWeakX(null),ww:D.weakW*WEAK_WIDEN,weakHits:0,wflash:0,wFrom:null,wT:1,dig};
+  return {n,type,hp,max:hp,broken:false,flash:0,bump:0,cracks:genCracks(),wx:n<SKILL_AT.walk&&!skillOn('walk')?Math.round(W/2):newWeakX(null),ww:D.weakW*WEAK_WIDEN,weakHits:0,wflash:0,wFrom:null,wT:1,dig,mon:type==='boss'&&n%MON_EVERY===0?monNew(n):null};
 }
 /* v70 THICK WALL (DIG): a whole storey of packed earth. Any punch anywhere digs; alternating hands dig twice as fast.
    A tunnel bores up into it and the boxer climbs in after it, until he breaks through the top. No weak point, no misses. */
@@ -2139,7 +2215,7 @@ function newGame(){
   pl={level:0,reach:0,feet:0,from:0,to:0,jt:-1,jd:.15,punchT:0,side:0,sink:0,x:W/2,tx:W/2,weakT:0};
   started=false;endShown=false;lavaY=70;lavaOff=null;lavaSurged=false;combo=0;maxCombo=0;lastTap=-9;lastSide=-1;fever=0;camY=-190-HX;shake=0;hitstop=0;hsLag=0;
   parts=[];pops=[];rings=[];tStart=0;tNow=0;warnT=0;endT=0;tapFX=[0,0];impact=0;impactK=0;zoom=0;weakCount=0;weakStreak=0;
-  altStreak=0;shocks=[];shockN=0;pickN=0;superReady=false;kingLevel=0;maxHits=0;lootFX=[];coolT=0;sprayT=0;egg=null;eggTaps=0;eggDone=false;dynN=0;dynFly=null;blast=null;rocketN=0;rocketFly=null;drillN=0;drillFly=null;luckyN=0;box=null;rocketHintT=0;luckyHintT=0;gemBands=new Set();redRun=0;redLv=0;orbs=[];sup=null;hint=null;sameSide=0;offHits=0;superCount=0;flashO=0;holds.clear();bothT=0;comboFX={dx:12,at:-9};hum(-1);ghosts=[];riseT=0;bolts=[];megaLv=-1;dashCD=0;dashT=0;powerLv=0;powAmmo=0;lastPowN=0;gems={};gemsEver={};lastGemAt=0;gemSeen=false;shoesOn=false;gemBanner=null;gemSlotT=0;gemGotK=null;magT=0;shieldN=0;gemPts=0;runGold=0;runBag=0;glassN=0;echoFX=[0,0];kingSlowT=0;timeScale=1;timeLeft=TIME_START;hudSc=0;vsBeat=false;hudScT=0;judge=null;jCount=[0,0,0,0];kingT=0;showIntro=0;confs=[];crowdK=0;tGains=[];gainSum=0;gainT=0;chill=0;timeUp=false;lavaHold=0;burns=0;burnT=0;cloth=[];timeFlash=0;timeBeep=0;lastZone=null;
+  altStreak=0;shocks=[];shockN=0;bossK=0;monDying=[];pickN=0;superReady=false;kingLevel=0;maxHits=0;lootFX=[];coolT=0;sprayT=0;egg=null;eggTaps=0;eggDone=false;dynN=0;dynFly=null;blast=null;rocketN=0;rocketFly=null;drillN=0;drillFly=null;luckyN=0;box=null;rocketHintT=0;luckyHintT=0;gemBands=new Set();redRun=0;redLv=0;orbs=[];sup=null;hint=null;sameSide=0;offHits=0;superCount=0;flashO=0;holds.clear();bothT=0;comboFX={dx:12,at:-9};hum(-1);ghosts=[];riseT=0;bolts=[];megaLv=-1;dashCD=0;dashT=0;powerLv=0;powAmmo=0;lastPowN=0;gems={};gemsEver={};lastGemAt=0;gemSeen=false;shoesOn=false;gemBanner=null;gemSlotT=0;gemGotK=null;magT=0;shieldN=0;gemPts=0;runGold=0;runBag=0;glassN=0;echoFX=[0,0];kingSlowT=0;timeScale=1;timeLeft=TIME_START;hudSc=0;vsBeat=false;hudScT=0;judge=null;jCount=[0,0,0,0];kingT=0;showIntro=0;confs=[];crowdK=0;tGains=[];gainSum=0;gainT=0;chill=0;timeUp=false;lavaHold=0;burns=0;burnT=0;cloth=[];timeFlash=0;timeBeep=0;lastZone=null;
 }
 newGame();
 
@@ -2176,7 +2252,7 @@ function hopTo(dest){pl.from=pl.feet;pl.to=-dest*FH;pl.jt=0;pl.jd=.13+.07*Math.m
   if(!skillOn('walk'))for(let n=dest+1;n<SKILL_AT.walk;n++){const s=slabs[n];if(s&&!s.broken)s.wx=Math.round(pl.tx);}} /* taps only: the weak point stays over his head */
 
 const edgeX=(s,right)=>{const h=wkW(s)/2;return Math.round(right?W-WALL-4-h:WALL+4+h);};
-function relocateWeak(s){if(s.practice&&s.n<practiceTo){s.weakHits=0;return;} /* practice floors: the weak point stays put at its end (moving it lined it up with the floor above) */
+function relocateWeak(s){if(s.mon){s.weakHits=0;return;} /* v286: a boss carries its weak point */if(s.practice&&s.n<practiceTo){s.weakHits=0;return;} /* practice floors: the weak point stays put at its end (moving it lined it up with the floor above) */
   s.wFrom=s.wx;s.wx=newWeakX(s.wx);s.wT=0;s.weakHits=0;sfx.shift();}
 
 /* v234 PUNCH EFFECT (skin): what bursts off the wall where the fist lands. 'fx_fire' = the plain hit he always had */
@@ -2229,6 +2305,7 @@ function hit(side,power,echo){
   const bxX=box&&box.emb&&box.land&&box.n===s.n&&kingT<=0&&Math.abs(pl.x-box.x)<=BOX_HIT_R?box.x:null;if(bxX!==null&&!echo)boxChip();
   // weak point = the boxer's body lined up under it, hit with alternating hands
   const onWeak=bxX!==null||(s.wT>=1&&Math.abs(pl.x-s.wx)<=wkW(s)/2+1);
+  if(s.mon&&!echo)monHit(s,onWeak);
   /* every punch off the weak point knocks a cell out of the 12-cell gauge, every weak hit wins one back; empty = the combo shatters */
   if(onWeak)offStreak=Math.max(0,offStreak-1); /* v60: a weak hit wins back one cell (it used to refill the whole gauge) */
   else if(kingT>0||s.wT<1){} /* SHOW TIME, or the weak point is moving: no cell lost */
@@ -2318,7 +2395,7 @@ function breakSlab(s){
   if(s.type==='tnt'){sfx.boom();shake=8;pop(popX(38),pl.feet-30,'BOOM!','#ff6a50',2);
     for(let k=1;k<=2;k++){const n2=slabs[s.n+k];if(n2&&!n2.broken&&n2.type!=='boss'&&n2.type!=='vibranium'&&n2.type!=='thick'){ /* v123: a blast stops at earth */n2.broken=true;debris(n2);dest=n2.n;}else break;}}
   if(s.type==='gold'){lavaY+=D.gold;sfx.coin();pop(popX(36),pl.feet-30,'LAVA DOWN','#ffe27a',1);}
-  if(s.type==='boss'||s.type==='vibranium')pop(popX(44),pl.feet-30,s.type==='boss'?'GATE BROKEN':'SMASHED!',s.type==='boss'?'#a4b5c6':'#b7a8ff',1);
+  if(s.mon)monDown(s);else if(s.type==='boss'||s.type==='vibranium')pop(popX(44),pl.feet-30,s.type==='boss'?'GATE BROKEN':'SMASHED!',s.type==='boss'?'#a4b5c6':'#b7a8ff',1);
   {const u=slabs[s.n+1];if(u&&u.chg&&!u.broken)shockBreak(u,pl.x);} /* v282: a charged wall above bursts right after this one - chain break */
   while(slabs[dest+1]&&slabs[dest+1].broken&&slabs[dest+1].type!=='thick')dest++; /* v273: a shock wave may have broken the wall above already */
   const nx=slabs[dest+1];ensureSlabs(dest+31);
@@ -2776,7 +2853,7 @@ function update(dt){
     for(let i=0;i<n;i++){const a=aim+(Math.random()-.5)*.35,sp=150+Math.random()*110;parts.push({x:pl.x+sw*3+(Math.random()-.5)*4,y:pl.feet-6,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.45,col:Math.random()<.33?'#d8e8f4':'#ffffff',s:2,g:60});}
     const w=Math.floor(u*SPRAY_SW*2+.5);if(w>sprayW&&sprayT>.05){sprayW=w;shake=Math.max(shake,3);vibe(15);if(AC){const a=AC.currentTime;noise(a,.18,2800,.5,.07,'bandpass',1100);}}} /* a whoosh at each turn */
   if(coolT>0){coolT=Math.max(0,coolT-ldt);if(Math.random()<.3)parts.push({x:WALL+Math.random()*IN,y:lavaY-2,vx:(Math.random()-.5)*10,vy:-20-Math.random()*20,life:.8,col:'#c8d0dc',s:2,g:-10});}
-  gemPlaceT-=ldt;if(gemPlaceT<=0){gemPlaceT=.5;placeGem();}redKeep();dynTick(ldt);blastTick(ldt);shockTick(ldt);rocketTick(ldt);drillTick(ldt);boxTick(ldt);eggTick();testFill();
+  gemPlaceT-=ldt;if(gemPlaceT<=0){gemPlaceT=.5;placeGem();}redKeep();dynTick(ldt);blastTick(ldt);shockTick(ldt);rocketTick(ldt);drillTick(ldt);boxTick(ldt);monTick(ldt);eggTick();testFill();
   if(magT>0){magT=Math.max(0,magT-ldt); /* v137 MAGNET: the weak point drifts toward him */
     const tg=mode==='play'&&kingT<=0?tgt():null;if(tg&&!tg.broken&&tg.type!=='thick'){const hw=wkW(tg)/2,lo=WALL+4+hw,hi=W-WALL-4-hw;tg.wx=clamp(tg.wx+clamp(pl.x-tg.wx,-MAG_PULL*ldt,MAG_PULL*ldt),Math.min(lo,hi),Math.max(lo,hi));}}
   const t=now();
@@ -4519,7 +4596,7 @@ function drawHint(){
     else{hold(toWeak());hintMsg='꾹 눌러서 여기 밑으로!';}return;}}
   if(earlyAim(tgt()))hold(toWeak()); /* v68: first 5 floors, every run: HOLD over the fist that walks him there */
   if(mode==='play'&&started&&!knows('tap')){showHint('tap');if(hintsOn)hitMark();} // the very first run: tap a fist = punch the floor above
-  if(dashFar&&tryK==='dash'&&mode==='play'){const s=tgt();if(s&&s.practice){dashFar=false;}else if(s&&!s.broken&&s.hp===s.max){const h=wkW(s)/2;s.wFrom=null;s.wT=1;s.wx=Math.round(pl.x<W/2?W-WALL-4-h:WALL+4+h);dashFar=false;}}
+  if(dashFar&&tryK==='dash'&&mode==='play'){const s=tgt();if(s&&s.practice){dashFar=false;}else if(s&&!s.broken&&!s.mon&&s.hp===s.max){const h=wkW(s)/2;s.wFrom=null;s.wT=1;s.wx=Math.round(pl.x<W/2?W-WALL-4-h:WALL+4+h);dashFar=false;}}
   if(tryK&&tryK!=='king'&&mode==='play')showHint(tryK); // a move that just opened: the arrows stay until it's done once
   if(superReady&&kingLevel>=1)showHint('king'); // stays up until the first KING PUNCH
   if(hintsOn&&practicing()&&tryK!=='walk'&&tryK!=='ki'){ /* practice floors: the tip never goes away until 10F */
@@ -4612,7 +4689,7 @@ function render(){
     const y=-n*FH-camY;if(WALL&&y>-10&&y<H)text(String(n),WALL-2,y-8,1,zoneOfLevel(n).wallL,'r',false);}
   for(let n=nLo;n<=nHi+1;n++){const y=-(n-1)*FH-camY;if(y>-30&&y<H+40&&n%3===1&&n<=SURF)drawTorch(n);}
   const gy=-camY;if(gy<H){const z0=ZONES[0];R(WALL,gy,IN,H,z0.wallD);for(let x=0;x<IN;x+=6)R(WALL+x,gy,5,1,z0.wall);drawGroundCrack(gy);}
-  for(let n=nLo;n<=nHi;n++){const y=-n*FH-camY;if(y>-16&&y<H+28)drawSlab(slabs[n]);}
+  for(let n=nLo;n<=nHi;n++){const y=-n*FH-camY;if(y>-16&&y<H+28)drawSlab(slabs[n]);}drawMons();
   if(INV_LAYOUT==='col'||INV_LAYOUT==='top'){ctx.save();ctx.translate(cx_,0);drawInv();ctx.restore();} /* v260: the item column goes over the floors (they hid the gems) but under grades, pops and hints; it stays put when the view slides */
   if(vsOn()){const y=-vs.floor*FH-camY,c=vsBeat?'#6e6480':'#ffd400';if(y>-12&&y<H+2){for(let x=WALL;x<W-WALL;x+=6)R(x,y,3,1,c);text('VS',W-WALL-2,y-7,1,c,'r');}} /* the friend's floor: a dashed line across the tower */
   drawImpactFrame();
@@ -4682,7 +4759,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v285 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v286 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -6604,7 +6681,11 @@ const DEX=[
  {c:'block',k:'b_stone',nm:'돌',d:'벽돌보다 1.6배 단단해요.',ic:{block:'stone'}},
  {c:'block',k:'b_gold',nm:'금 블록',d:'깨면 용암이 아래로 내려가요.',ic:{block:'gold'}},
  {c:'block',k:'b_vibranium',nm:'비브라늄',d:'약점으로만 깨져요. 검정 보석이 있으면 아무 데나 깨져요.',ic:{block:'vibranium'}},
- {c:'block',k:'b_boss',nm:'보스 관문',d:'10층마다 나오는 아주 단단한 문. 깨면 잠깐 쉴 수 있어요.',ic:{block:'boss'}},
+ {c:'block',k:'b_boss',nm:'보스 관문',d:'10층마다 나오는 아주 단단한 문. 깨면 잠깐 쉴 수 있어요. 20층마다는 위에 보스가 서 있어요.',ic:{block:'boss'}},
+ {c:'block',k:'m_golem',nm:'보스: 돌 골렘',d:'20층 보스. 문 위를 걸어 다니고, 약점이 발밑을 따라가요. 따라가며 쳐서 쓰러뜨리면 금화와 아이템!',ic:{mon:'golem'}},
+ {c:'block',k:'m_lava',nm:'보스: 용암 괴물',d:'40층 보스. 녹은 바위 덩어리. 발밑 약점을 따라가며 치세요.',ic:{mon:'lava'}},
+ {c:'block',k:'m_robot',nm:'보스: 강철 로봇',d:'60층 보스. 파란 주먹을 흔들며 걸어요. 높을수록 빨라져요.',ic:{mon:'robot'}},
+ {c:'block',k:'m_ptero',nm:'보스: 익룡 대왕',d:'80층 보스. 가족을 데려간 그 공룡! 문 위를 날아다녀요.',ic:{mon:'ptero'}},
  {c:'item',k:'i_coins',nm:'금화 주머니',d:'금화 40~80개. 샵에서 스킨을 살 수 있어요.',ic:{item:'coins'}},
  {c:'item',k:'i_shoes',nm:'스피드 신발',d:'용암에 닿기 전까지 걷기·대시가 빨라져요.',ic:{sneaker:1}},
  {c:'item',k:'i_shield',nm:'구급상자',d:'용암에 한 번 닿아도 화상을 입지 않아요.',ic:{item:'shield'}},
@@ -6629,6 +6710,7 @@ function dexIcon(ic){const c=document.createElement('canvas');c.width=24;c.heigh
     else if(ic.king){R(8,4,8,8,'#0d0a08');R(9,5,6,6,'#ffd400');R(10,6,2,2,'#ffffff');}
     else if(ic.chest){R(6,4,12,9,'#0d0a08');R(7,5,10,7,'#c86aa8');R(7,7,10,1,'#ffd400');R(11,6,2,3,'#ffd400');}
     else if(ic.lava){for(let x=0;x<24;x++){const y=7+Math.round(Math.sin(x*.7)*1.2);R(x,y,1,16-y,'#ff4a10');R(x,y,1,1,'#ffd04a');}}
+    else if(ic.mon){drawMon(ic.mon,ic.mon==='ptero'?20:12,ic.mon==='ptero'?24:25,1,0,-1);}
     else if(ic.block){const B={brick:['#b0483a','#7a2a20'],stone:['#8a8a96','#5a5a66'],gold:['#ffd400','#b08a00'],tnt:['#d8341a','#7a1008'],vibranium:['#6a5ab0','#3a2a70'],boss:['#4a4a5a','#22222c'],thick:['#8a5a2a','#5a3818']}[ic.block];
       R(2,3,20,10,'#0d0a08');R(3,4,18,8,B[0]);R(3,8,18,1,B[1]);R(9,4,1,4,B[1]);R(15,8,1,4,B[1]);R(3,4,18,1,'rgba(255,255,255,.35)');
       if(ic.block==='tnt'){R(8,6,8,3,'#ffffff');}if(ic.block==='boss'){R(5,6,2,2,'#c4bccd');R(17,6,2,2,'#c4bccd');R(5,9,2,2,'#c4bccd');R(17,9,2,2,'#c4bccd');}}
@@ -8769,7 +8851,7 @@ function ezResult(floor,score,time){const acc=accOf(),tot=jCount.reduce((a,b)=>a
   const bar=(cls,v,label)=>`<div class="ezbar ${cls}" style="--d:${d++}">${n(v,4)}<i>${label}</i></div>`;
   const top=bar('tot',tot,'TOTAL PUNCH');
   const list=bar('jp',jCount[0],'PERFECT!')+bar('jc',jCount[1],'COOOOL!')+bar('j9',jCount[2],'GOOD')+bar('jm',jCount[3],'MOVE! MOVE!');
-  const cmb=bar('cmb',maxCombo,'MAX COMBO');
+  const cmb=bar('cmb',maxCombo,'MAX COMBO')+(bossK?bar('cmb',bossK,'BOSS DOWN'):'');
   return `<div class="ezr" aria-label="결과">
     <div class="ezhead" style="--d:0">RESULT</div>${top}
     <div class="ezmid" style="--d:1"><div class="ezgrade">
