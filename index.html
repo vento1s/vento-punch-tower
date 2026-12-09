@@ -358,6 +358,7 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
 .ezbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:calc(100% - 10px);max-width:340px;margin-top:4px}
 .ezbtns>button{width:auto;margin:0;min-width:0;white-space:nowrap}
 .ezbtns.one{grid-template-columns:1fr}
+.ezbtns.pstop{margin:0 0 26px}.ezbtns.pstop .ezb{font-size:15px;padding:8px 10px 7px} /* v284: restart/menu sit above the window, far from the big resume */
 .ezbtns.three .go{grid-column:1/-1;order:-1} /* ranking page: the big retry on top, home + share under it */
 /* buttons in the ranking panel's language: dark cell, purple rim; the main one gets the orange banner rim and gold dot text */
 .ezb{font-family:var(--f-display);font-size:22px;line-height:1;padding:13px 4px 11px;border:0;border-radius:0;cursor:pointer;
@@ -4681,7 +4682,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v283 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v284 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -5045,8 +5046,9 @@ function pauseGame(){
     {resume:resumeGame,give:()=>{const d=document.createElement('div');d.className='shconf';d.innerHTML=`<div class="shconfbox"><p class="q1">기권할까요?</p><p class="q2">배틀에서 지게 돼요</p><div class="ezbtns"><button class="ezb" type="button" data-x="no">취소</button><button class="ezb go" type="button" data-x="yes">기권</button></div></div>`;
       ov.appendChild(d);d.querySelector('[data-x="no"]').onclick=()=>{sfx.select();d.remove();};d.querySelector('[data-x="yes"]').onclick=()=>{d.remove();if(bt===b){b.res=b.oppDead?b.res:'lose';btFinish(b);}};sfx.select();}});
     return;}
-  showOverlay(`${pauseCard()}
-    <div class="ezbtns three"><button class="ezb" type="button" data-act="restart">재시작</button><button class="ezb" type="button" data-act="menu">메뉴로</button><button class="ezb go" type="button" id="go" data-act="resume">▶ 계속하기</button></div>
+  showOverlay(`<div class="ezbtns pstop"><button class="ezb" type="button" data-act="restart">재시작</button><button class="ezb" type="button" data-act="menu">메뉴로</button></div>
+    ${pauseCard()}
+    <div class="ezbtns one"><button class="ezb go" type="button" id="go" data-act="resume">▶ 계속하기</button></div>
     ${CREDIT}`,{resume:resumeGame,restart:()=>{mode='title';ov.hidden=true;beginCountdown();},menu:()=>{mode='title';showTitle();}});
 }
 function resumeGame(){
