@@ -1947,7 +1947,7 @@ const BLAST_V=260;
 function blastScreen(bx,mult){mult=mult||1;const n0=tgtN(),last=Math.floor((14-camY)/FH);let cnt=0;
   let base=0;for(let n=n0;n<=Math.max(last,n0);n++){const s=slabs[n];if(s&&!s.broken)base++;} /* one stick: every wall on the screen */
   const want=Math.max(1,base)*mult;ensureSlabs(n0+want+60);const by=camY+H*.32,q=[];
-  for(let n=n0;cnt<want&&n<n0+want+60;n++){const s=slabs[n];if(!s||s.broken)continue;const y=-n*FH+5;q.push({s,y,at:Math.min(Math.abs(y-by)/BLAST_V,.5+cnt*.012)});cnt++;}
+  for(let n=n0;cnt<want&&n<n0+want+60;n++){const s=slabs[n];if(s&&s.mon&&!s.broken)break; /* v287: a blast stops under a boss */if(!s||s.broken)continue;const y=-n*FH+5;q.push({s,y,at:Math.min(Math.abs(y-by)/BLAST_V,.5+cnt*.012)});cnt++;}
   blast={t:0,x:bx,y:by,q,mult,cnt:0,dest:-1};
   sfx.dynBoom();shake=Math.max(shake,12);flashO=Math.max(flashO,.55);flashCol='#ffe0a0';vibe([60,30,120]);hitstop=Math.max(hitstop,.05); /* v268: recorded blast */
   for(let i=0;i<26;i++){const a=Math.random()*Math.PI*2,sp=60+Math.random()*140;parts.push({x:bx,y:by,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.5+Math.random()*.3,col:['#ffffff','#ffd400','#ff6a1a','#c8301a'][i%4],s:2,g:60});}
@@ -2094,6 +2094,7 @@ function drillTick(dt){if(!drillFly)return;const f=drillFly;f.t+=dt;
     addTime(T_BREAK*f.done*.5*tMul(),'+'+(T_BREAK*f.done*.5*tMul()).toFixed(1)+'s');pop(W/2,pl.feet-40,'x'+f.done+' FLOORS!','#ffd400',2);
     if(pl.level>=TOP)doClear();return;}
   const n=tgtN();ensureSlabs(n+40);const s=slabs[n];if(!s)return;
+  if(s.mon&&!s.broken){drillFly=null;shake=Math.max(shake,6);vibe([30,30,60]);pop(W/2,pl.feet-40,'BOSS AHEAD!','#ff3a5a',2,true);if(f.done)addTime(T_BREAK*f.done*.5*tMul());return;} /* v287: the hammer stops under a boss - it has to be fought */
   if(!s.broken)rocketSmash(s);f.done++;
   pl.from=pl.feet;pl.to=-n*FH;pl.jt=0;pl.jd=DRILL_STEP*.9;pl.level=n;pl.reach=0; /* up one storey, no jump sound: the hammer is the sound */
   for(let i=0;i<8;i++){const a=-Math.PI*Math.random(),sp=60+Math.random()*90;parts.push({x:pl.x+(Math.random()-.5)*6,y:-n*FH+10,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.35,col:i%3?'#c8b8a0':'#ffd400',s:i%4?1:2,g:200});}
@@ -4759,7 +4760,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v286 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v287 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
