@@ -1,7 +1,7 @@
 # 상남자 김주먹: 펀치펀치 타워: 개발 인수인계 (Claude용)
 
 이 파일은 새 대화에서 이 프로젝트를 이어서 개발할 때 Claude가 가장 먼저 읽는 안내서야.
-**v287 (2026-12-10, 정식 배포 `main` = v285, 시험 `gem-test` = v287)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
+**v288 (2026-12-10, 정식 배포 `main` = v285, 시험 `gem-test` = v288)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
 
 ---
 
@@ -63,7 +63,7 @@
 - v242 착암기: `useDrill`/`drillTick`(단계 `toss`→`catch`→`go`)/`drawDrillFX`(날아올 때만)/`drawHeldDrill`(들고 있을 때, `drawPlayer` 안), `DRILL_MAX=2`·`DRILL_FLOORS=10`·`DRILL_STEP=.07`, 그림 `DR_UP`/`DR_SPIN`, 작은 아이콘 `DRILL_MINI`, 소리 `airHammer`/`airThud`/`airRelease`. 양손 위로는 `upN()`(봉인 스위치 `ROCKET_ON`에 따라 로켓/착암기)
 - v273 충격파(보라 보석): `hit()` 안 `hasGem('purple')` 줄 - 위층에 절반 데미지(`up.shk`에 쌓임, 보라 금 `drawSlab`), 물결 `shocks`/`shockTick`/`drawShocks`(v274부터 보라 점 4개씩 2번이 위로 올라감 `SHOCK_V=230`, `SHOCK_UP=.11`초에 위층 도착. v275부터 점이 위층 밑면으로 파고들어 7도트 깊이까지 구멍 자국을 남기며 사라지고, 도착할 때 위층이 번쩍·들썩·부스러기·톡 소리), 보라 숫자, `SHOCK_EVERY=10`번째마다 위층을 **충전**(v282부터 `up.chg=true`, 보라 금 가득·깜빡, `CHARGED!`)만 하고, 아래 블럭이 `breakSlab`으로 깨지는 순간 충전된 위층을 `shockBreak`로 이어서 터뜨림(연쇄, 2층 한 번에). `breakSlab`은 위에 이미 깨진 층이 있으면 그만큼 더 올라감
 - v276 곡괭이 (**v279부터 보류·봉인**: `PICK_ITEM=false`라 흙벽·럭키 박스·테스트 모드·도감에 안 나옴, 코드는 그대로. `true`로 바꾸면 되살아남): `pickN`(남은 흙벽 수, `PICK_WALLS=2`), `PICK_DIG=3`(`digHit`에서 한 방 데미지), 흙벽 맨 위층이 깨질 때 `breakSlab`에서 1 줄고 0이면 `pickBreak`. 그림: 등에 멤 `drawPickBack`(휘어진 날 `PICK_HEAD`)+가슴 끈 `drawPickStrap`, 흙벽 밑에서는 `pickDig()`이면 손에 들고(`drawPickHand`), 칠 때는 `drawPickSwing`으로 돌려 휘두름: v278부터 **양손**으로 자루를 잡고(두 팔이 어깨에서 손잡이로, 머리 자리는 건너뜀) 손잡이가 허리 옆(오른손 차례면 오른쪽)에서 머리 위로 올라가며 날이 25°→-90°로 돎(`PICK_SWING=.2`초, `pickSwAt`/`pickSwSide`, 앞 60%에 돌고 나머지는 박힌 채, 날 궤적 점). 찍히기 전 연타는 휘두르기를 다시 시작하지 않음. 아이콘 `PICK_MINI`, 얻기 `giveLoot` 'pick'(흙벽 `DIG_ITEMS`·럭키 박스 `LUCKY_POOL`), 도감 `i_pick`. 점수 줄 아이템 칸에는 아직 없음(등에 멘 모습이 표시)
-- v286 보스 몬스터: `MON_EVERY=20`, `MON_KINDS`(golem·lava·robot·ptero)/`MON_INFO`, `makeSlab`이 철문(`type='boss'`)에 `s.mon=monNew(n)`을 붙임. `monTick`(걷기·멈춤, 매 프레임 `s.wx=mon.x`), `relocateWeak`·대시 끝 약점 옮기기는 보스면 안 함, `hit()`의 `monHit`(맞으면 번쩍), `breakSlab`에서 `monDown`(보상·`bossK`·`monDying` 떨어지는 연출), 그림 `drawMon(k,cx,by,t,hurt,dir,dead)`(1도트=게임 1픽셀, 블럭 윗면에 섬), `drawMons()`는 블럭 다음에 그림. 도감 `m_golem` 등 4장(`ic.mon`). 시험할 땐 `testMode=true;newCard=null;hopTo(19)`로 바로 갈 수 있음
+- v286 보스 몬스터: `MON_EVERY=20`, `MON_KINDS`(golem·lava·robot·ptero)/`MON_INFO`, `makeSlab`이 철문(`type='boss'`)에 `s.mon=monNew(n)`을 붙임. `monTick`(걷기·멈춤, 매 프레임 `s.wx=mon.x`), `relocateWeak`·대시 끝 약점 옮기기는 보스면 안 함, `hit()`의 `monHit`(맞으면 번쩍), `breakSlab`에서 `monDown`(보상·`bossK`·`monDying` 떨어지는 연출), 그림 `drawMon(k,cx,by,t,hurt,dir,dead)`(1도트=게임 1픽셀, 블럭 윗면에 섬), `drawMons()`는 블럭 다음에 그림. 도감 `m_golem` 등 4장(`ic.mon`). v288 공격: `monShots`/`monAttack`/`monShotTick`/`drawMonShots`, 경고 `MON_WARN=.7`, 기절 `monStun`(`MON_STUN=.65`, `hit()` 맨 앞에서 막음), 간격 `monAtkGap`. 시험할 땐 `testMode=true;newCard=null;hopTo(19)`로 바로 갈 수 있음
 - 용암 닿음 `lavaBurn` (옷이 날아감, `BURN_LIVES`), 구급상자(v260 전에는 연고) `shieldN`, 그림 `drawOintment`.
 - 이스터에그: 시작 낙하 중 20번 연타하면 슬롯머신 `eggTap`/`eggTick` (v208부터 낙하산 없어도 됨).
 - 테스트 모드(v280부터 두 입구 모두 **먼저 테스트 스킨샵** `testShopOpen`: 골드 999,999(`TEST_GOLD`)로 스킨을 마음대로 사 보고, 간판 밑 `▶ START TEST`(`data-tstart`)로 `startTest`. 끝나면(타이틀로 가면 `endTest`→`testRestore`) 골드·가방·스킨 전부 원래대로, 중간에 앱을 꺼도 `punchtower.testbak`으로 다음 실행 때 되돌림. v239, 들어가는 곳 2개: 첫 PUSH 버튼 10번 연타 `pushTaps`/`afterSmash`(v253) + 스킨샵 `SKIN SHOP` 간판 3초 안에 8번 연타 `testTap`/`SHOP_TAPS`(v271에 다시 살림)): `testMode`, `startTest`/`testFill`/`endTest`. `skillOn`은 테스트 모드면 전부 열림, SHOW TIME 게이지는 v281부터 처음부터 MAX가 아니라 0에서 **10배 빨리** 참(`TEST_GAUGE=10`, `hit()`의 `altStreak`), `lavaBurn`은 테스트 모드면 안 죽음, `bagAdd`는 무시
@@ -129,7 +129,7 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 
 ---
 
-## 6. 최근 변경 (v190 → v287)
+## 6. 최근 변경 (v190 → v288)
 
 | 버전 | 내용 |
 |---|---|
@@ -217,6 +217,7 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 | v285 | **타이틀 배경을 주먹 구멍 벽으로**(시안 4개 중 주인이 C 선택, 공룡은 뺌): 화면 가득 벽돌 벽, 위쪽에 주먹으로 뚫은 들쭉날쭉한 구멍(너머로 밤하늘·반짝이는 별·가끔 별똥별), 구멍에서 뻗는 금, 구멍 아래 테두리에서 벽돌 부스러기가 떨어짐, 아래 바위 위에 **지금 스킨을 입은 김주먹**(`lookCanvas(myLook())`, 주먹 든 자세, 가끔 들썩)과 용암. 예전 화산·산 배경은 `drawCabBgVolcano`로 남김(`TITLE_BG='volcano'`면 되돌아감) |
 | v286 (시험, `gem-test`) | **20층마다 보스 몬스터**(주인이 4종 모두·움직이는 약점·금화+아이템+도감/기록 선택): 20·40·60·80층… 철문 위에 보스가 서서 좌우로 걸어 다니고(가끔 멈추거나 돌아섬, 높을수록 빠름 최대 44), **약점이 보스 발밑을 따라 움직임** → 걷기·대시로 따라가며 쳐야 함. 10·30·50층은 그냥 철문. 4종이 차례로: 돌 골렘(20) → 용암 괴물(40) → 강철 로봇(60) → 익룡 대왕(80) → 다시 골렘. 처음 만나면 `BOSS!` + 이름·으르렁 소리, 맞으면 번쩍. 깨면 `BOSS DOWN!`(날아가며 떨어짐) + 금화 `60+층×2` + 아이템 1개 확정(럭키 박스 목록에서 금화 빼고) + 도감 보스 카드 4장 + 결과 카드 `BOSS DOWN` 줄 + 누적 `pstats.boss`. 철문 규칙(체력·용암 쉬기·시간 +4초)은 그대로 |
 | v287 (시험, `gem-test`) | 착암기·다이너마이트가 보스를 그냥 뚫고 지나가던 문제: **보스 바로 아래에서 멈춤**(착암기는 `BOSS AHEAD!` + 그때까지 뚫은 만큼 시간, 다이너마이트 폭발 대기열도 보스 층에서 끊김). 테스트 모드에서 착암기 2번(양손 위로 밀기 ×2)이면 19층 = 20층 보스 바로 밑 |
+| v288 (시험, `gem-test`) | **보스 공격**: 처음 만난 뒤 약 2.4~4초마다(층이 높을수록 자주, 최소 1.6초) 문 아래 층으로 공격. 0.7초 동안 빨간 경고(문 밑 ▼ + 바닥 표시, 레이저는 점선)가 깜빡인 뒤 떨어짐. 맞으면 **0.65초 기절**(펀치 안 됨, 콤보 0, `OUCH!`, 머리 위 별) - 죽지는 않음. 골렘: 쿵 밟고 돌 2개(60층부터 3개) / 용암 괴물: 용암 방울 3개 / 로봇: 서 있는 자리에 레이저(100층부터 2줄) / 익룡: 근처에 알(60층부터 2개). SHOW TIME·착암기·다이너마이트 중에는 공격 안 함. 도감 보스 설명에 공격 추가 |
 
 ---
 
