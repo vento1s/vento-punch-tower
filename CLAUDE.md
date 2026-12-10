@@ -1,7 +1,7 @@
 # 상남자 김주먹: 펀치펀치 타워: 개발 인수인계 (Claude용)
 
 이 파일은 새 대화에서 이 프로젝트를 이어서 개발할 때 Claude가 가장 먼저 읽는 안내서야.
-**v289 (2026-12-10, 정식 배포 `main` = v285, 시험 `gem-test` = v289)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
+**v290 (2026-12-10, 정식 배포 `main` = v285, 시험 `gem-test` = v290)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
 
 ---
 
@@ -66,7 +66,7 @@
 - v286 보스 몬스터: `MON_EVERY=20`, `MON_KINDS`(golem·lava·robot·ptero)/`MON_INFO`, `makeSlab`이 철문(`type='boss'`)에 `s.mon=monNew(n)`을 붙임. `monTick`(걷기·멈춤, 매 프레임 `s.wx=mon.x`), `relocateWeak`·대시 끝 약점 옮기기는 보스면 안 함, `hit()`의 `monHit`(맞으면 번쩍), `breakSlab`에서 `monDown`(보상·`bossK`·`monDying` 떨어지는 연출), 그림 `drawMon(k,cx,by,t,hurt,dir,dead)`(1도트=게임 1픽셀, 블럭 윗면에 섬), `drawMons()`는 블럭 다음에 그림. 도감 `m_golem` 등 4장(`ic.mon`). v288 공격: `monShots`/`monAttack`/`monShotTick`/`drawMonShots`, 경고 `MON_WARN=.7`, 기절 `monStun`(`MON_STUN=.65`, `hit()` 맨 앞에서 막음), 간격 `monAtkGap`. 시험할 땐 `testMode=true;newCard=null;hopTo(19)`로 바로 갈 수 있음
 - 용암 닿음 `lavaBurn` (옷이 날아감, `BURN_LIVES`), 구급상자(v260 전에는 연고) `shieldN`, 그림 `drawOintment`.
 - 이스터에그: 시작 낙하 중 20번 연타하면 슬롯머신 `eggTap`/`eggTick` (v208부터 낙하산 없어도 됨).
-- 테스트 모드(v280부터 두 입구 모두 **먼저 테스트 스킨샵** `testShopOpen`: 골드 999,999(`TEST_GOLD`)로 스킨을 마음대로 사 보고, 간판 밑 `▶ START TEST`(`data-tstart`)로 `startTest`. 끝나면(타이틀로 가면 `endTest`→`testRestore`) 골드·가방·스킨 전부 원래대로, 중간에 앱을 꺼도 `punchtower.testbak`으로 다음 실행 때 되돌림. v239, 들어가는 곳 2개: 첫 PUSH 버튼 10번 연타 `pushTaps`/`afterSmash`(v253) + 스킨샵 `SKIN SHOP` 간판 3초 안에 8번 연타 `testTap`/`SHOP_TAPS`(v271에 다시 살림)): `testMode`, `startTest`/`testFill`/`endTest`. `skillOn`은 테스트 모드면 전부 열림, SHOW TIME 게이지는 v281부터 처음부터 MAX가 아니라 0에서 **10배 빨리** 참(`TEST_GAUGE=10`, `hit()`의 `altStreak`), `lavaBurn`은 테스트 모드면 안 죽음, `bagAdd`는 무시
+- 테스트 모드(v280부터 두 입구 모두 **먼저 테스트 스킨샵** `testShopOpen`: 골드 999,999(`TEST_GOLD`)로 스킨을 마음대로 사 보고, 간판 밑 `▶ START TEST`(`data-tstart`)로 `startTest`. 끝나면(타이틀로 가면 `endTest`→`testRestore`) 골드·가방·스킨 전부 원래대로, 중간에 앱을 꺼도 `punchtower.testbak`으로 다음 실행 때 되돌림. v239, 들어가는 곳 2개: 첫 PUSH 버튼 10번 연타 `pushTaps`/`afterSmash`(v253) + 스킨샵 `SKIN SHOP` 간판 3초 안에 8번 연타 `testTap`/`SHOP_TAPS`(v271에 다시 살림)): `testMode`, `startTest`/`testFill`/`endTest`. `skillOn`은 테스트 모드면 전부 열림, SHOW TIME 게이지는 v281부터 처음부터 MAX가 아니라 0에서 **10배 빨리** 참(`TEST_GAUGE=10`, `hit()`의 `altStreak`), `lavaBurn`은 테스트 모드면 안 죽음, `bagAdd`는 무시. v290 버프 토글 `testBuff`/`testBuffSet`/`syncBuffBtn`(버튼 `#buffbtn`, 키 Z·ㅋ), 끄면 `testFill`이 안 채움
 - 대시 버튼(걸을 때 반대쪽) `drawShoe`: v254부터 날개 달린 운동화(`drawSneaker` 3배). v250~253의 캐릭터 그림(`DASH_CV`/`dashBody`)은 남아 있음. 다른 그림판에 캐릭터를 그릴 땐 그 그림판 붓에 `__hi=1`을 붙여야 섞은 캐릭터로 그려짐
 - 크레딧: `credits` (기본 10), `startGame()`이 1 차감 → `startGame0()`.
 
@@ -129,7 +129,7 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 
 ---
 
-## 6. 최근 변경 (v190 → v289)
+## 6. 최근 변경 (v190 → v290)
 
 | 버전 | 내용 |
 |---|---|
@@ -219,6 +219,7 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 | v287 (시험, `gem-test`) | 착암기·다이너마이트가 보스를 그냥 뚫고 지나가던 문제: **보스 바로 아래에서 멈춤**(착암기는 `BOSS AHEAD!` + 그때까지 뚫은 만큼 시간, 다이너마이트 폭발 대기열도 보스 층에서 끊김). 테스트 모드에서 착암기 2번(양손 위로 밀기 ×2)이면 19층 = 20층 보스 바로 밑 |
 | v288 (시험, `gem-test`) | **보스 공격**: 처음 만난 뒤 약 2.4~4초마다(층이 높을수록 자주, 최소 1.6초) 문 아래 층으로 공격. 0.7초 동안 빨간 경고(문 밑 ▼ + 바닥 표시, 레이저는 점선)가 깜빡인 뒤 떨어짐. 맞으면 **0.65초 기절**(펀치 안 됨, 콤보 0, `OUCH!`, 머리 위 별) - 죽지는 않음. 골렘: 쿵 밟고 돌 2개(60층부터 3개) / 용암 괴물: 용암 방울 3개 / 로봇: 서 있는 자리에 레이저(100층부터 2줄) / 익룡: 근처에 알(60층부터 2개). SHOW TIME·착암기·다이너마이트 중에는 공격 안 함. 도감 보스 설명에 공격 추가 |
 | v289 (시험, `gem-test`) | **PC 키 다시 배치**(주인 요청): `↑` = 다이너마이트(전에는 SHOW TIME), `↓`(또는 S) = 소화기, `D` = 착암기(한글 자판 `ㅇ`도 됨 - 글자 대신 `e.code`로 물리 키를 봄, Q도 그대로), `E` = 럭키 박스, `W` 또는 양쪽 같이 꾹 = SHOW TIME. `d`는 오른손 펀치 키에서 뺌(← → / A F J 펀치). 도감 아래 PC 안내 줄도 바꿈 |
+| v290 (시험, `gem-test`) | **테스트 모드 버프 끄기/켜기**: 게임 중 점수 줄 바로 아래 오른쪽 끝에 `BUFF ON`(초록)/`BUFF OFF`(빨강) 토글 버튼(터치해도 펀치로 안 셈), PC는 `Z`(한글 `ㅋ`도). 끄면 다이너마이트·소화기·착암기·럭키 박스·구급상자·보석 4개·스피드 신발이 전부 0이 되고 다시 안 채워짐, SHOW TIME 게이지도 평소 속도. 켜면 다시 가득. 테스트 시작할 때마다 켜진 상태로 시작. 용암에 안 죽는 건 그대로 |
 
 ---
 

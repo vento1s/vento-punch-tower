@@ -574,6 +574,9 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
   z-index:4;border:0;border-radius:0;padding:0;cursor:pointer;background:rgba(13,10,8,.7);
   box-shadow:0 -2px 0 0 var(--edge),0 2px 0 0 var(--edge),-2px 0 0 0 var(--edge),2px 0 0 0 var(--edge)}
 .pausebtn[hidden]{display:none}
+.buffbtn{position:absolute;right:calc(2 / 144 * 100%);top:calc((34 + var(--hudy,0)) / var(--H,256) * 100%);z-index:4;border:0;padding:3px 6px 2px;cursor:pointer;
+  font:700 11px/1 "PunchTowerKR",monospace;letter-spacing:1px;color:#0d0a08;background:#7aff8a;box-shadow:0 -2px 0 0 #0d0a08,0 2px 0 0 #0d0a08,-2px 0 0 0 #0d0a08,2px 0 0 0 #0d0a08,inset 0 -2px 0 0 rgba(0,0,0,.25)}
+.buffbtn.off{background:#ff5a5a;color:#fff}.buffbtn[hidden]{display:none}.buffbtn:active{transform:translateY(1px)}
 .pausebtn::before,.pausebtn::after{content:"";position:absolute;top:28%;height:44%;width:16%;background:var(--gi)}
 .pausebtn::before{left:28%}.pausebtn::after{right:28%}
 .pausebtn:active{background:var(--gold)}
@@ -857,6 +860,7 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
   <div id="stage">
     <canvas id="c" width="144" height="256" aria-label="상남자 김주먹 게임 화면"></canvas>
     <button id="pausebtn" class="pausebtn" type="button" aria-label="일시정지" hidden></button>
+    <button id="buffbtn" class="buffbtn" type="button" aria-label="테스트 버프 켜기 끄기" hidden>BUFF ON</button>
     <div id="mash" class="mash" hidden>갈겨!!<small></small></div>
     <div id="finale" class="finale" hidden><em class="fst" aria-hidden="true">SHOW TIME</em><b></b><i></i></div>
     <div id="newsk" class="newsk" hidden><em>NEW!</em><b></b><i></i><canvas class="demo" width="120" height="64" hidden aria-hidden="true"></canvas><small>화면을 탭하면 계속</small></div>
@@ -2234,12 +2238,19 @@ function testShopOpen(){initAudio();if(!testShop){testShop={gold:goldBank,bag:JS
 function testRestore(){const t=testShop;testShop=null;try{localStorage.removeItem('punchtower.testbak');}catch(e){}if(!t)return;
   goldBank=t.gold;saveGold();try{bag=JSON.parse(t.bag);saveBag();}catch(e){}try{skins=JSON.parse(t.skins);saveSkins();}catch(e){}}
 addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tstart]');if(b&&testShop){e.preventDefault();startTest();}},true);
-function startTest(){initAudio();testMode=true;testGold=testShop?{gold:testShop.gold,bag:testShop.bag}:{gold:goldBank,bag:JSON.stringify(bag)};
+function startTest(){initAudio();testMode=true;testBuff=true;testGold=testShop?{gold:testShop.gold,bag:testShop.bag}:{gold:goldBank,bag:JSON.stringify(bag)};
   if(AC){const a=AC.currentTime;[523,784,1047,1568,2093].forEach((f,i)=>tone(a+i*.05,.1,f,f,'square',.07));}
   lockPortrait();ov.hidden=true;beginCountdown();}
 function endTest(){if(testShop){testMode=false;testGold=null;testRestore();return;}if(!testMode)return;testMode=false;
   if(testGold){goldBank=testGold.gold;saveGold();try{bag=JSON.parse(testGold.bag);saveBag();}catch(e){}testGold=null;}}
-function testFill(){if(!testMode||mode!=='play')return;
+/* v290: test mode buff switch - Z (ㅋ) or the BUFF button under the score row, top right. OFF = every item, gem and the speed shoes
+   are emptied and stop refilling, and SHOW TIME fills at the normal speed (the lava still can't kill you in test mode) */
+let testBuff=true;
+function testBuffSet(on){testBuff=on;if(!on){dynN=0;glassN=0;drillN=0;rocketN=0;luckyN=0;shieldN=0;pickN=0;shoesOn=false;for(const k of GEM_ORDER)gems[k]=0;}
+  pop(W/2,pl.feet-40,on?'BUFF ON':'BUFF OFF',on?'#7aff8a':'#ff5a5a',2,true);if(AC){const a=AC.currentTime;tone(a,.09,on?660:440,on?990:220,'square',.05);}syncBuffBtn();}
+function syncBuffBtn(){const show=testMode&&ov.hidden&&(mode==='play'||mode==='super'||mode==='count');if(buffBtn.hidden===show)buffBtn.hidden=!show;
+  const t=testBuff?'BUFF ON':'BUFF OFF';if(buffBtn.textContent!==t){buffBtn.textContent=t;buffBtn.classList.toggle('off',!testBuff);}}
+function testFill(){if(!testMode||mode!=='play'||!testBuff)return;
   dynN=DYN_MAX;glassN=GLASS_MAX;if(PICK_ITEM)pickN=PICK_WALLS;if(ROCKET_ON)rocketN=ROCKET_MAX;else drillN=DRILL_MAX;luckyN=LUCKY_MAX;shieldN=1;shoesOn=true;
   for(const k of GEM_ORDER){gems[k]=GEM_AMMO[k];gemsEver[k]=true;}
 }
@@ -2371,7 +2382,7 @@ function hit(side,power,echo){
   if(orbs.length&&dmg>0){const v=dmg*(1+PET_ATK*orbs.length);dmg=Math.floor(v)+(Math.random()<v-Math.floor(v)?1:0);} // fire pets: +5% each (rounded by chance, exact on average)
   // KING FIST gauge fills only from weak-point hits
   if(weak&&kingT<=0&&kingLevel>=KL_NEED.length&&!secretSkin){maxHits+=charged?3:1;if(maxHits>=SECRET_NEED)unlockSecret();} // hidden: hoard at MAX
-  if(weak&&kingT<=0&&kingLevel<KL_NEED.length&&skillOn('king')){altStreak+=(charged?3:1)*(testMode?TEST_GAUGE:1); /* v281: test mode fills it 10x faster instead of starting at MAX */
+  if(weak&&kingT<=0&&kingLevel<KL_NEED.length&&skillOn('king')){altStreak+=(charged?3:1)*(testMode&&testBuff?TEST_GAUGE:1); /* v281: test mode fills it 10x faster instead of starting at MAX */
     if(altStreak>=kingNeed()){altStreak-=kingNeed();kingLevel++;superReady=true;if(kingLevel>=KL_NEED.length)altStreak=0;
       sfx.ready();kingLevelUp(kingLevel);fire(W/2,H+camY-20,14+kingLevel*4,50,-40);}}
   // minimum punches per block, so it never goes down in one or two: 6 plain hits, 5 on the weak point,
@@ -2786,6 +2797,7 @@ addEventListener('keydown',e=>{
   /* v289 PC keys: UP = dynamite, DOWN = extinguisher, D (or ㅇ on a Korean keyboard - matched by e.code) = jackhammer, E = lucky box,
      W / both fists held = SHOW TIME. Letters go by the physical key so the Korean IME does not change them */
   const c=e.code||'';
+  if((c==='KeyZ'||k==='z'||k==='ㅋ')&&testMode&&!e.repeat&&(mode==='play'||mode==='super')){e.preventDefault();testBuffSet(!testBuff);return;}
   if((k==='arrowdown'||c==='KeyS')&&!e.repeat&&mode==='play'){e.preventDefault();useGlass();return;}
   if(k==='arrowup'&&mode==='play'){e.preventDefault();if(!e.repeat)useDyn();return;}
   if((c==='KeyD'||c==='KeyQ'||k==='d'||k==='ㅇ')&&!e.repeat&&mode==='play'){e.preventDefault();ROCKET_ON?useRocket():useDrill();return;}
@@ -4691,7 +4703,7 @@ function drawKingFire(){
     for(let i=0;i<lv*2;i++){const sx=x0+((hash(i,(gt*6)|0)*w)|0),sy=base-full-((gt*40+i*17)%(14+lv*3));R(sx,sy,1,1,PAL(.7));} // sparks
 }
 function drawStrip(){
-  syncMash();syncPauseBtn();syncNewCard();syncCoach();syncHintBar();
+  syncMash();syncPauseBtn();syncBuffBtn();syncNewCard();syncCoach();syncHintBar();
   drawKingHud(1/60);
   drawCountdown();
   drawSlowMo();
@@ -4801,7 +4813,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v289 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v290 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -5148,7 +5160,8 @@ function noCredit(){initAudio();sfx.same();const d=document.createElement('div')
   ov.appendChild(d);d.querySelector('[data-x="no"]').onclick=()=>{sfx.select();d.remove();};d.querySelector('[data-x="yes"]').onclick=()=>{credits+=5;saveCredits();d.remove();sfx.coin();if(mode==='title'||ov.querySelector('.cab'))showTitle();};}
 function startGame0(){if(!TUT_SEALED&&!tutSeen()){startTutorial(()=>{lockPortrait();ov.hidden=true;beginCountdown();});return;}lockPortrait();ov.hidden=true;beginCountdown();} /* v104: the very first start goes through the tutorial */ /* no nickname gate: it is asked on the result page */
 // ---- pause / restart / back to menu ----
-const pauseBtn=document.getElementById('pausebtn');
+const pauseBtn=document.getElementById('pausebtn'),buffBtn=document.getElementById('buffbtn');
+buffBtn.addEventListener('pointerdown',e=>{e.stopPropagation();});buffBtn.addEventListener('click',e=>{e.stopPropagation();initAudio();testBuffSet(!testBuff);});
 let pausedFrom=null,pausedAt=0;
 function syncPauseBtn(){const show=ov.hidden&&(mode==='play'||mode==='super'||mode==='count');if(pauseBtn.hidden===show)pauseBtn.hidden=!show;}
 /* v283: the pause menu wears the same neon window as every other menu (neoify): flame PAUSE banner, the floor you are on, gold resume on top */
@@ -6764,7 +6777,7 @@ function showHowto(){menuMusic();cancelAnimationFrame(dexRAF);
     <p class="ddesc" style="margin:0 0 8px">만난 것 <b style="color:var(--gold)">${seen}</b> / ${DEX.length}</p>
     <div class="shoptabs dextabs">${DEX_CATS.map(([k,n])=>`<button type="button" class="${k===dexCat?'on':''}" data-act="cat_${k}">${n} ${DEX.filter(e=>e.c===k&&dexHas(e)).length}/${DEX.filter(e=>e.c===k).length}</button>`).join('')}</div>
     <div class="dexlist">${list.map(e=>`<div class="dexrow${dexHas(e)?' got':''}"><i class="dxslot" data-k="${e.k}"></i><div><b>${esc(e.nm)}${dexHas(e)?' <em>✓</em>':''}</b><span>${esc(e.d)}</span></div></div>`).join('')}</div>
-    <div class="hint">PC: ← → 펀치 · 꾹 = 걷기 · 걷다가 SPACE = 대시 · ↑ = 다이너마이트 · ↓ = 소화기 · D = 착암기 · E = 럭키 박스 · W / 양쪽 같이 꾹 = SHOW TIME</div>
+    <div class="hint">PC: ← → 펀치 · 꾹 = 걷기 · 테스트 모드 Z = 버프 끄기/켜기 · 걷다가 SPACE = 대시 · ↑ = 다이너마이트 · ↓ = 소화기 · D = 착암기 · E = 럭키 박스 · W / 양쪽 같이 꾹 = SHOW TIME</div>
     <button class="ghost" type="button" data-act="rehint">게임 중 힌트 처음부터 다시 받기</button></div>`,
     {back:()=>{cancelAnimationFrame(dexRAF);showTitle();},
      ...Object.fromEntries(DEX_CATS.map(([k])=>['cat_'+k,()=>{dexCat=k;sfx.select();showHowto();}])),
