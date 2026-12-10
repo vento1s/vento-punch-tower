@@ -2773,7 +2773,7 @@ stage.addEventListener('pointerup',e=>{dynTouch.delete(e.pointerId);release(e.po
 addEventListener('touchend',e=>{if(e.touches&&e.touches.length===0&&holds.size){for(const id of [...holds.keys()])release(id);holds.clear();}},{passive:true});
 stage.addEventListener('pointercancel',e=>{dynTouch.delete(e.pointerId);holds.delete(e.pointerId);cardHolds.delete(e.pointerId);});
 stage.addEventListener('contextmenu',e=>e.preventDefault());
-const LKEYS=['arrowleft','f','a'],RKEYS=['arrowright','j','d'];
+const LKEYS=['arrowleft','f','a'],RKEYS=['arrowright','j']; /* v289: d is the jackhammer key now */
 let keyMode=false; // last input came from a keyboard (for the on-screen hint)
 addEventListener('pointerdown',()=>{keyMode=false;},true);
 addEventListener('keydown',e=>{
@@ -2783,16 +2783,19 @@ addEventListener('keydown',e=>{
   // KING climb on a computer: alternate UP and DOWN; each press counts as one full-size sweep (same key twice = nothing)
   if(mode==='super'&&sup&&['arrowup','arrowdown','w','s'].includes(k)){e.preventDefault();
     if(!e.repeat){const up=k==='arrowup'||k==='w';superRub(up?-STROKE_FULL:STROKE_FULL,up?1:0);}return;}
-  if((k==='arrowdown'||k==='s')&&!e.repeat&&mode==='play'){e.preventDefault();useGlass();return;}
-  if(k==='q'&&!e.repeat&&mode==='play'){ROCKET_ON?useRocket():useDrill();return;} /* v237 */
-  if(k==='e'&&!e.repeat&&mode==='play'){useLucky();return;}
-  if((k==='e'||k==='d')&&!e.repeat&&mode==='play'){e.preventDefault();useDyn();return;} /* v176: dynamite on the keyboard */ /* v138: hourglass on the keyboard */
+  /* v289 PC keys: UP = dynamite, DOWN = extinguisher, D (or ㅇ on a Korean keyboard - matched by e.code) = jackhammer, E = lucky box,
+     W / both fists held = SHOW TIME. Letters go by the physical key so the Korean IME does not change them */
+  const c=e.code||'';
+  if((k==='arrowdown'||c==='KeyS')&&!e.repeat&&mode==='play'){e.preventDefault();useGlass();return;}
+  if(k==='arrowup'&&mode==='play'){e.preventDefault();if(!e.repeat)useDyn();return;}
+  if((c==='KeyD'||c==='KeyQ'||k==='d'||k==='ㅇ')&&!e.repeat&&mode==='play'){e.preventDefault();ROCKET_ON?useRocket():useDrill();return;}
+  if((c==='KeyE'||k==='e')&&!e.repeat&&mode==='play'){e.preventDefault();useLucky();return;}
   if(LKEYS.includes(k)||RKEYS.includes(k)){e.preventDefault();if(!e.repeat)press('k'+k,RKEYS.includes(k)?1:0);return;}
   if(k===' '){e.preventDefault(); /* SPACE is the dash key only (never SHOW TIME): with a fist key held, even one pressed a moment ago, it dashes that way */
     if(mode==='play'&&skillOn('dash')&&!e.repeat){let ws=-1,born=-1;for(const h of holds.values())if(!h.used&&!h.drag&&(h.born||0)>=born){born=h.born||0;ws=h.side;}
       if(ws>=0){for(const h of holds.values())if(!h.used&&h.side===ws&&h.t<HOLD_T)h.t=HOLD_T;dash(ws);}}return;}
   if(e.repeat)return;
-  if(['arrowup','w'].includes(k)){e.preventDefault();doSuper();}});
+  if(c==='KeyW'||k==='w'){e.preventDefault();doSuper();}});
 addEventListener('keyup',e=>release('k'+e.key.toLowerCase()));
 addEventListener('blur',()=>{holds.clear();cardHolds.clear();});
 
@@ -4798,7 +4801,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v288 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v289 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -6761,7 +6764,7 @@ function showHowto(){menuMusic();cancelAnimationFrame(dexRAF);
     <p class="ddesc" style="margin:0 0 8px">만난 것 <b style="color:var(--gold)">${seen}</b> / ${DEX.length}</p>
     <div class="shoptabs dextabs">${DEX_CATS.map(([k,n])=>`<button type="button" class="${k===dexCat?'on':''}" data-act="cat_${k}">${n} ${DEX.filter(e=>e.c===k&&dexHas(e)).length}/${DEX.filter(e=>e.c===k).length}</button>`).join('')}</div>
     <div class="dexlist">${list.map(e=>`<div class="dexrow${dexHas(e)?' got':''}"><i class="dxslot" data-k="${e.k}"></i><div><b>${esc(e.nm)}${dexHas(e)?' <em>✓</em>':''}</b><span>${esc(e.d)}</span></div></div>`).join('')}</div>
-    <div class="hint">PC: ← → 펀치 · 꾹 = 걷기 · 걷다가 SPACE = 대시 · ↑ / 양쪽 같이 꾹 = SHOW TIME · ↓ = 소화기</div>
+    <div class="hint">PC: ← → 펀치 · 꾹 = 걷기 · 걷다가 SPACE = 대시 · ↑ = 다이너마이트 · ↓ = 소화기 · D = 착암기 · E = 럭키 박스 · W / 양쪽 같이 꾹 = SHOW TIME</div>
     <button class="ghost" type="button" data-act="rehint">게임 중 힌트 처음부터 다시 받기</button></div>`,
     {back:()=>{cancelAnimationFrame(dexRAF);showTitle();},
      ...Object.fromEntries(DEX_CATS.map(([k])=>['cat_'+k,()=>{dexCat=k;sfx.select();showHowto();}])),
