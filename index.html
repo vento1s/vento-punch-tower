@@ -4339,6 +4339,12 @@ function sprCanvas(SP,pal,solid){let m=SPR_CACHE.get(SP);if(!m){m=new Map();SPR_
   const w=SP[0].length,h=SP.length;c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
   for(let r=0;r<h;r++){const row=SP[r];for(let q=0;q<w;q++){const ch=row[q];if(ch==='.')continue;g.fillStyle=solid||pal[ch];g.fillRect(q,r,1,1);}}
   m.set(key,c);return c;}
+/* v292: on the START drop the gloves are out of sight; just before he lands they shoot up from below the screen (fast, a small overshoot, a swish) */
+const FIST_RISE_AT=.45,FIST_RISE_T=.32;let fistSwish=false;
+function fistRise(){if(mode!=='count'){fistSwish=false;return 0;}const left=countT-0;      /* seconds until he lands */
+  const k=(FIST_RISE_AT-left)/FIST_RISE_T;if(k<=0){fistSwish=false;return 90;}
+  if(!fistSwish){fistSwish=true;if(AC){const a=AC.currentTime;noise(a,.22,900,.8,.22,'bandpass',2600);tone(a+.18,.06,180,90,'square',.05);}}
+  if(k>=1)return 0;const b=1.70158,u=k-1;return Math.round(90*(1-(1+(b+1)*u*u*u+b*u*u)));} /* easeOutBack: up past the spot, then settles */
 function drawClassicFists(){
   sprFlushT+=1/60;if(sprFlushT>6)sprFlush();
   // which side (if any) is walking: then the other button becomes a dash shoe pointing that way
@@ -4349,7 +4355,7 @@ function drawClassicFists(){
     let held=false,charge=0;for(const h of holds.values())if(h.side===sd&&!h.used){held=true;charge=Math.max(charge,h.c);}
     if(walkSide>=0&&sd!==walkSide&&!held&&(skillOn('dash')||mode==='tut')){drawShoe(sd?W-FIST_CX:FIST_CX,H-26-GAUGE_ROW,walkSide===1,dashT>0);continue;}
     const hit=tapFX[sd]>.45, up=hit?7:held?3:0;          // a punch jabs the arm upward
-    const x0=Math.round((sd?W-FIST_CX:FIST_CX)-w*sc/2), y0=H-46-GAUGE_ROW-up;   // raised one layer: the big KING gauge runs along the bottom
+    const x0=Math.round((sd?W-FIST_CX:FIST_CX)-w*sc/2), y0=H-46-GAUGE_ROW-up+fistRise();   // raised one layer: the big KING gauge runs along the bottom
     const showing=kingT>0&&mode==='play',fireLv=showing?kingShowLv:kingLevel; /* SHOW TIME: keep the fire (or the ice-blue MAX) it was fired with until it ends */
     const maxed=fireLv>=6&&mode==='play';
     let pal=maxed?(hit||held?ICE_HOT:ICE_PAL):hit||held||((superReady||showing)&&fireLv>=1&&mode==='play')?ARM_HOT:ARM_PAL;
@@ -4834,7 +4840,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v291 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v292 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
