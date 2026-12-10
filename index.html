@@ -574,9 +574,8 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
   z-index:4;border:0;border-radius:0;padding:0;cursor:pointer;background:rgba(13,10,8,.7);
   box-shadow:0 -2px 0 0 var(--edge),0 2px 0 0 var(--edge),-2px 0 0 0 var(--edge),2px 0 0 0 var(--edge)}
 .pausebtn[hidden]{display:none}
-.buffbtn{position:absolute;right:calc(2 / 144 * 100%);top:calc((34 + var(--hudy,0)) / var(--H,256) * 100%);z-index:4;border:0;padding:3px 6px 2px;cursor:pointer;
-  font:700 11px/1 "PunchTowerKR",monospace;letter-spacing:1px;color:#0d0a08;background:#7aff8a;box-shadow:0 -2px 0 0 #0d0a08,0 2px 0 0 #0d0a08,-2px 0 0 0 #0d0a08,2px 0 0 0 #0d0a08,inset 0 -2px 0 0 rgba(0,0,0,.25)}
-.buffbtn.off{background:#ff5a5a;color:#fff}.buffbtn[hidden]{display:none}.buffbtn:active{transform:translateY(1px)}
+.buffbtn{position:absolute;right:calc(1 / 144 * 100%);top:calc((33 + var(--hudy,0)) / var(--H,256) * 100%);width:calc(18 / 144 * 100%);z-index:4;border:0;padding:0;margin:0;background:none;cursor:pointer;line-height:0}
+.buffbtn canvas{width:100%;height:auto;image-rendering:pixelated;display:block}.buffbtn[hidden]{display:none}.buffbtn:active{transform:translateY(1px)}
 .pausebtn::before,.pausebtn::after{content:"";position:absolute;top:28%;height:44%;width:16%;background:var(--gi)}
 .pausebtn::before{left:28%}.pausebtn::after{right:28%}
 .pausebtn:active{background:var(--gold)}
@@ -860,7 +859,7 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
   <div id="stage">
     <canvas id="c" width="144" height="256" aria-label="상남자 김주먹 게임 화면"></canvas>
     <button id="pausebtn" class="pausebtn" type="button" aria-label="일시정지" hidden></button>
-    <button id="buffbtn" class="buffbtn" type="button" aria-label="테스트 버프 켜기 끄기" hidden>BUFF ON</button>
+    <button id="buffbtn" class="buffbtn" type="button" aria-label="테스트 버프 켜기 끄기" hidden><canvas width="18" height="26"></canvas></button>
     <div id="mash" class="mash" hidden>갈겨!!<small></small></div>
     <div id="finale" class="finale" hidden><em class="fst" aria-hidden="true">SHOW TIME</em><b></b><i></i></div>
     <div id="newsk" class="newsk" hidden><em>NEW!</em><b></b><i></i><canvas class="demo" width="120" height="64" hidden aria-hidden="true"></canvas><small>화면을 탭하면 계속</small></div>
@@ -1671,6 +1670,7 @@ function earthDue(n){for(let k=n-1;k>=Math.max(1,n-EARTH_GAP[1]-4);k--){const s=
 const MON_EVERY=20,MON_KINDS=['golem','lava','robot','ptero'];
 const MON_INFO={golem:{en:'STONE GOLEM',ko:'돌 골렘',col:'#a8a4b4'},lava:{en:'LAVA BEAST',ko:'용암 괴물',col:'#ff8a3a'},robot:{en:'STEEL ROBOT',ko:'강철 로봇',col:'#7ac8ff'},ptero:{en:'PTERO KING',ko:'익룡 대왕',col:'#5ac878'}};
 let bossK=0,monDying=[];
+const MON_HALF={golem:13,lava:15,robot:12,ptero:11};const monHP=n=>Math.round(30+n*.25); /* v291: punches it takes: 35 at 20F, 40 at 40F, 50 at 80F */
 function monKind(n){return MON_KINDS[((n/MON_EVERY|0)-1)%MON_KINDS.length];}
 function monNew(n){const lo=WALL+24,hi=W-WALL-24;return {k:monKind(n),x:Math.round(lo+Math.random()*(hi-lo)),dir:Math.random()<.5?-1:1,v:0,rest:.8,hurt:0,seen:false,ph:Math.random()*6};}
 const monSpeed=n=>Math.min(44,16+n*.22);
@@ -1796,7 +1796,8 @@ function makeSlab(n){
   const base=10+Math.floor(n*.8);
   const raw=type==='thick'?(dig.h<36?DIG_HP_HALF:dig.run>1?DIG_HP_RUN:DIG_HP)*(.8+.2*D.hp)/D.hp:type==='stone'?base*1.6:type==='vibranium'?base*2:type==='tnt'?6:type==='boss'?40+n*2:base;
   const hp=Math.max(6,Math.round(raw*(type==='tnt'?1:D.hp))); // at least 6 plain punches for any block
-  return {n,type,hp,max:hp,broken:false,flash:0,bump:0,cracks:genCracks(),wx:n<SKILL_AT.walk&&!skillOn('walk')?Math.round(W/2):newWeakX(null),ww:D.weakW*WEAK_WIDEN,weakHits:0,wflash:0,wFrom:null,wT:1,dig,mon:type==='boss'&&n%MON_EVERY===0?monNew(n):null};
+  const mon=type==='boss'&&n%MON_EVERY===0?monNew(n):null,mh=mon?monHP(n):hp; /* v291: a boss gate's HP counts body punches */
+  return {n,type,hp:mh,max:mh,broken:false,flash:0,bump:0,cracks:genCracks(),wx:n<SKILL_AT.walk&&!skillOn('walk')?Math.round(W/2):newWeakX(null),ww:D.weakW*WEAK_WIDEN,weakHits:0,wflash:0,wFrom:null,wT:1,dig,mon};
 }
 /* v70 THICK WALL (DIG): a whole storey of packed earth. Any punch anywhere digs; alternating hands dig twice as fast.
    A tunnel bores up into it and the boxer climbs in after it, until he breaks through the top. No weak point, no misses. */
@@ -2204,7 +2205,7 @@ function drawBox(){if(!box)return;const x=box.x-4,y=Math.round(box.y-camY);
     drawCrate(x,y);
     if(((gt*4)|0)%2)text('!',x+4,y-22,1,'#ffd400','c','#0d0a08');}
   else{const sq=box.lt<.08?1:0;const chute=box.lt<.3;
-    if(sq){pixArt(CRATE_PIX.slice(0,8),x,y+1,1,{K:'#0d0a08',h:'#d8a050',f:'#6a3c1a',p:'#b0702e',y:'#ffd400'});}else drawCrate(x,y-(box.lt>.08&&box.lt<.2?1:0));
+    if(sq){pixArt(CRATE_PIX.slice(0,8),x-1,y+1,1,CHEST_PAL);}else drawCrate(x,y-(box.lt>.08&&box.lt<.2?1:0));
     if(chute)pixArt(box.lt<.15?['..KKKKKKK..','.KrrwwwrrK.','KKKKKKKKKKK']:['KKKKKKKKKKK','KrrwwwwwrrK','KKKKKKKKKKK'],x-1,y-3+(box.lt<.15?-2:0),1,{K:'#0d0a08',r:'#e8344a',w:'#f4efe8'});}} /* the chute folds down onto the lid */
 function useGlass(){if(glassN<=0||mode!=='play'||timeUp)return false;glassN--;dexSee('a_glass'); /* v138: time, and the lava stops and drops back a little */
   lavaY+=GLASS_PUSH;addTime(GLASS_T);lavaHold=Math.max(lavaHold,GLASS_HOLD);glassHintT=0;
@@ -2249,7 +2250,21 @@ let testBuff=true;
 function testBuffSet(on){testBuff=on;if(!on){dynN=0;glassN=0;drillN=0;rocketN=0;luckyN=0;shieldN=0;pickN=0;shoesOn=false;for(const k of GEM_ORDER)gems[k]=0;}
   pop(W/2,pl.feet-40,on?'BUFF ON':'BUFF OFF',on?'#7aff8a':'#ff5a5a',2,true);if(AC){const a=AC.currentTime;tone(a,.09,on?660:440,on?990:220,'square',.05);}syncBuffBtn();}
 function syncBuffBtn(){const show=testMode&&ov.hidden&&(mode==='play'||mode==='super'||mode==='count');if(buffBtn.hidden===show)buffBtn.hidden=!show;
-  const t=testBuff?'BUFF ON':'BUFF OFF';if(buffBtn.textContent!==t){buffBtn.textContent=t;buffBtn.classList.toggle('off',!testBuff);}}
+  if(buffBtn._on!==testBuff){buffBtn._on=testBuff;drawBuffSwitch(buffBtn.querySelector('canvas'),testBuff);}}
+/* v291: the buff switch is a red rocker switch (owner's photo): black housing, the red rocker with O on top and I below - ON = rocked to I and lit,
+   OFF = rocked to O and dark. Under it 버프 in hand-made dots drawn the way the MAXIMUM sign is (pale cyan, black rim) */
+const BUFF_GLYPH=['#.#..#','###..#','#.#.##','###..#','.....#'],PEU_GLYPH=['#####','.#.#.','#####','.....','#####'];
+function drawBuffSwitch(c,on){const g=c.getContext('2d'),P=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h);};g.clearRect(0,0,18,26);
+  P(1,0,16,18,'#0d0a08');P(2,1,14,16,'#2a2630');P(3,2,12,14,'#0d0a08');                         /* housing */
+  const red=on?'#ff2a2a':'#8a1a1a',hi=on?'#ff8a7a':'#b03030',dk=on?'#c01010':'#4a0a0a';
+  if(on){P(4,3,10,5,dk);P(4,8,10,7,red);P(4,8,10,1,hi);P(13,8,1,7,dk);}                          /* rocked down to I: the bottom half stands out, lit */
+  else{P(4,3,10,7,red);P(4,3,10,1,hi);P(13,3,1,7,dk);P(4,10,10,5,dk);}                            /* rocked up to O: the top half stands out */
+  const wc=on?'#ffe8e0':'#d8a0a0';P(8,4,2,1,wc);P(7,5,1,2,wc);P(10,5,1,2,wc);P(8,7,2,1,wc);        /* O */
+  P(8,10,2,4,wc);                                                                                 /* I */
+  if(on){g.globalAlpha=.35;P(4,8,10,7,'#ffd0c0');g.globalAlpha=1;P(5,9,2,1,'#ffffff');}
+  const glyph=(rows,x,y)=>{for(const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1],[1,1]])rows.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]==='#')P(x+i+ox,y+j+oy,1,1,'#0d0a08');});
+    rows.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]==='#')P(x+i,y+j,1,1,on?'#cff6ff':'#8aa0a8');});};
+  glyph(BUFF_GLYPH,2,20);glyph(PEU_GLYPH,10,20);}
 function testFill(){if(!testMode||mode!=='play'||!testBuff)return;
   dynN=DYN_MAX;glassN=GLASS_MAX;if(PICK_ITEM)pickN=PICK_WALLS;if(ROCKET_ON)rocketN=ROCKET_MAX;else drillN=DRILL_MAX;luckyN=LUCKY_MAX;shieldN=1;shoesOn=true;
   for(const k of GEM_ORDER){gems[k]=GEM_AMMO[k];gemsEver[k]=true;}
@@ -2277,7 +2292,7 @@ const popX=w=>{const half=(w||20)/2+10;return pl.x<W/2?Math.min(W-WALL-half,pl.x
 const fistX=side=>pl.x+(side?4:-4);
 // STRETCH PUNCH: when the next floor's weak point sits right above the one you just broke, the boxer stays put
 // and his arm stretches up to punch that floor too (bababa!), up to REACH_MAX floors; then he hops up all at once.
-const REACH_MAX=3,REACH_MOVE=5; /* px walked away from where the stretch began that ends it */
+const REACH_MAX=3,REACH_MOVE=5,STRETCH_ON=false; /* v291: the stretch punch is switched off (owner: an arm shooting up from below reads wrong) - true brings it back */ /* px walked away from where the stretch began that ends it */
 const tgtN=()=>pl.level+1+(pl.reach||0),tgt=()=>slabs[tgtN()];
 const alignedUnder=s=>s&&!s.broken&&s.wT>=1&&Math.abs(pl.x-s.wx)<=wkW(s)/2+1;
 /* v65 FIRST AIM (A): the first time a weak point sits away from the boxer (walking open, no practice floor, no move being
@@ -2354,7 +2369,7 @@ function hit(side,power,echo){
   /* v270: right under a buried lucky box counts exactly like the weak point (combo, grade, damage); way off it is just a miss */
   const bxX=box&&box.emb&&box.land&&box.n===s.n&&kingT<=0&&Math.abs(pl.x-box.x)<=BOX_HIT_R?box.x:null;if(bxX!==null&&!echo)boxChip();
   // weak point = the boxer's body lined up under it, hit with alternating hands
-  const onWeak=bxX!==null||(s.wT>=1&&Math.abs(pl.x-s.wx)<=wkW(s)/2+1);
+  const onWeak=bxX!==null||(s.mon?Math.abs(pl.x-s.mon.x)<=MON_HALF[s.mon.k]:(s.wT>=1&&Math.abs(pl.x-s.wx)<=wkW(s)/2+1)); /* v291: a boss = anywhere under its body */
   if(s.mon&&!echo)monHit(s,onWeak);
   /* every punch off the weak point knocks a cell out of the 12-cell gauge, every weak hit wins one back; empty = the combo shatters */
   if(onWeak)offStreak=Math.max(0,offStreak-1); /* v60: a weak hit wins back one cell (it used to refill the whole gauge) */
@@ -2398,6 +2413,7 @@ function hit(side,power,echo){
     shocks.push({x:fx,y0:fy-10,y1:-up.n*FH+10,t:0,n:up.n,brk,hit:false,sd:(Math.random()*999)|0});
     if(kingT<=0&&(brk||now()-shockPopT>.09)){shockPopT=now();pops.push({x:clamp(fx,14,W-14),y:-up.n*FH-3,t:'-'+sd,col:'#d890ff',sc:1,life:.5});}}}
   if(hasGem('black')&&!echo)for(let i=0;i<5;i++)parts.push({x:fx+(Math.random()-.5)*8,y:fy+4,vx:(Math.random()-.5)*50,vy:-20-Math.random()*50,life:.35,max:.35,s:2,g:-30,fire:true});
+  if(s.mon)dmg=onWeak?(kingT>0?3:charged?2:1):0; /* v291: boss = 1 per body punch (ki 2, SHOW TIME 3), off its body nothing */
   s.hp-=dmg;s.flash=weak||charged?1:.6;s.bump=weak?4:charged?2+2*power:crit?3:1;
   pl.punchT=PUNCH;pl.side=side;tapFX[side]=1;
   const c=slabCol(s);
@@ -2449,7 +2465,7 @@ function breakSlab(s){
   {const u=slabs[s.n+1];if(u&&u.chg&&!u.broken)shockBreak(u,pl.x);} /* v282: a charged wall above bursts right after this one - chain break */
   while(slabs[dest+1]&&slabs[dest+1].broken&&slabs[dest+1].type!=='thick')dest++; /* v273: a shock wave may have broken the wall above already */
   const nx=slabs[dest+1];ensureSlabs(dest+31);
-  if(kingT<=0&&skillOn('walk')&&s.type!=='tnt'&&s.type!=='thick'&&pl.jt<0&&(pl.reach||0)<REACH_MAX&&dest+1>=practiceTo&&slabs[dest+1].type!=='thick'&&alignedUnder(slabs[dest+1])){ // (no stretching arm during SHOW TIME) // stretch to the next floor, stay put
+  if(STRETCH_ON&&kingT<=0&&skillOn('walk')&&s.type!=='tnt'&&s.type!=='thick'&&pl.jt<0&&(pl.reach||0)<REACH_MAX&&dest+1>=practiceTo&&slabs[dest+1].type!=='thick'&&alignedUnder(slabs[dest+1])){ // (no stretching arm during SHOW TIME) // stretch to the next floor, stay put
     if(!pl.reach)pl.reachX=pl.x; /* where the stretch began: walking off it ends the stretch (v58) */
     pl.reach=dest+1-(pl.level+1);
     pop(popX(46),pl.feet-30,'x'+(pl.reach+1)+' STRETCH!','#ffd400',pl.reach>=2?2:1);
@@ -3352,7 +3368,7 @@ function drawDigItem(it,ox,oy,sn){const pu=.5+.5*Math.sin(gt*5+sn),K='#0d0a08';
   else if(it.k==='drill'){pixArt(DRILL_MINI,ox-3,oy-5,1,DRILL_PAL);}
   else if(it.k==='pick'){pixArt(PICK_MINI,ox-4,oy-4,1,PICK_PAL);}
   else if(it.k==='lucky'){drawCrate(ox-4,oy-4);}
-  else if(it.k==='shield'){R(ox-6,oy-4,13,9,K);drawOintment(ox-4,oy-3);R(ox-3,oy-4,1,1,'#ffffff');} /* v152 ointment tube */
+  else if(it.k==='shield'){drawOintment(ox-4,oy-3);} /* v152 ointment tube */
   if(((gt*4+sn)|0)%5===0){R(ox+6,oy-6,1,1,'#ffffff');R(ox-7,oy+4,1,1,'#ffffff');}}
 /* v138: under the top bar - the 5 gem slots (kept between runs) and the hourglasses in hand */
 /* v152 the BELT, Diablo potion-belt style, in the top bar under the score: 4 gem slots with rounds left, then shoes, hourglasses, ointment */
@@ -3389,7 +3405,7 @@ function drawInv(){const K='#0d0a08';gemSlotT=Math.max(0,gemSlotT-1/60);
   beltSlot(x,y,12,dynN>0);if(dynN>0){drawDyn(x+2,y,false);text(String(dynN),x+9,y+2,1,'#ff6a50','l',K);}else R(x+5,y+4,2,1,'#2a2040');step(1);
   if(ROCKET_ON){beltSlot(x,y,12,rocketN>0);if(rocketN>0){pixArt(ROCKET_PIX.slice(0,8),x+2,y,1,{K,s:'#f0b48a',S:'#c07a50',T:'#ffd8b8',g:'#a8a8b8',G:'#e8e8f0'});text(String(rocketN),x+9,y+2,1,'#ff9a3a','l',K);}else R(x+5,y+4,2,1,'#2a2040');}
   else{beltSlot(x,y,12,drillN>0);if(drillN>0){pixArt(DRILL_MINI.slice(1,9),x+2,y,1,DRILL_PAL);text(String(drillN),x+9,y+2,1,'#ffc828','l',K);}else R(x+5,y+4,2,1,'#2a2040');}step(1);
-  beltSlot(x,y,12,luckyN>0);if(luckyN>0){pixArt(CRATE_PIX.slice(1,8).map(r=>r.slice(1,8)),x+2,y+1,1,{K,h:'#d8a050',f:'#6a3c1a',p:'#b0702e',y:'#ffd400'});text(String(luckyN),x+9,y+2,1,'#ffd400','l',K);}else R(x+5,y+4,2,1,'#2a2040');ctx.restore();
+  beltSlot(x,y,12,luckyN>0);if(luckyN>0){pixArt(CHEST_OPEN,x+1,y+1,1,{K,G:'#ffd400',g:'#fff3a0',o:'#c88a00',w:'#8a5428',d:'#5a3418',i:'#4a4a56',Y:'#ffd400'});text(String(luckyN),x+10,y+2,1,'#ffd400','l',K);}else R(x+5,y+4,2,1,'#2a2040');ctx.restore();
   if(dynN>0&&dynHintT>0){dynHintT=Math.max(0,dynHintT-1/60);if(((gt*3)|0)%2)text('SWIPE UP',W/2,H-60,1,'#ff6a50','c',K);}
   if(glassN>0&&glassHintT>0){glassHintT=Math.max(0,glassHintT-1/60);if(((gt*3)|0)%2)text('PULL DOWN',W/2,H-60,1,'#7af0ff','c',K);}
   if(upN()>0&&rocketHintT>0){rocketHintT=Math.max(0,rocketHintT-1/60);if(((gt*3)|0)%2)text('BOTH THUMBS UP',W/2,H-70,1,'#ff9a3a','c',K);}
@@ -3405,14 +3421,18 @@ const ROCKET_PIX=['.KKKKKK.','KsSsSsSK','KsSsSsSK','KssssssK','KTTTsssK','KKKKsS
 function pixArt(rows,x,y,s,pal){for(let r=0;r<rows.length;r++){const row=rows[r];for(let c=0;c<row.length;c++){const ch=row[c];if(ch==='.')continue;R(x+c*s,y+r*s,s,s,pal[ch]);}}}
 function drawRocket(x,y,s){const f=((gt*16)|0)%2;pixArt(ROCKET_PIX,x,y,s,{K:'#0d0a08',s:'#f0b48a',S:'#c07a50',g:'#a8a8b8',G:'#e8e8f0',T:'#ffd8b8',o:f?'#ff6a1a':'#ffd400',y:f?'#ffd400':'#ffffff'});}
 /* v237 LUCKY BOX: a wooden crate with a yellow '?' (9x9) */
-const CRATE_PIX=['KKKKKKKKK','KhhhhhhhK','KfpyyypfK','KfpppypfK','KfppyppfK','KfpppppfK','KfppyppfK','KfffffffK','KKKKKKKKK'];
-function drawCrate(x,y){pixArt(CRATE_PIX,x,y,1,{K:'#0d0a08',h:'#d8a050',f:'#6a3c1a',p:'#b0702e',y:((gt*4)|0)%2?'#ffd400':'#fff3a0'});}
+/* v291 TREASURE CHEST (owner's reference) for the lucky box: planks, dark iron bands, a gold lock. Closed while it waits, open and full of gold in the belt */
+const CRATE_PIX=['.KKKKKKKKK.','KlllllllllK','KwwiwwwiwwK','KKKKKKKKKKK','KwiwwGwwiwK','KwiwwKwwiwK','KwiwwwwwiwK','KdidddddidK','KKKKKKKKKKK'];
+const CHEST_PAL={K:'#0d0a08',l:'#b07a3a',w:'#8a5428',d:'#5a3418',i:'#4a4a56',G:'#ffd400'};
+const CHEST_OPEN=['.KKKKKKK.','KdwwwwwdK','KdwwwwwdK','KGgGoGgGK','KKKKKKKKK','KwiwYwiwK','KdidYdidK','KKKKKKKKK'];
+function drawCrate(x,y){pixArt(CRATE_PIX,x-1,y,1,{...CHEST_PAL,G:((gt*4)|0)%2?'#ffd400':'#fff3a0'});}
 function drawDyn(x,y,big){const K='#0d0a08';if(big){R(x-1,y+1,10,9,K);for(const dx of [0,3,6]){R(x+dx,y+2,2,7,'#d8283a');R(x+dx,y+2,1,7,'#ff6a6a');}R(x,y+5,8,1,'#2a2034');
   R(x+3,y-1,1,3,'#c8a060');if(((gt*12)|0)%2){R(x+4,y-2,1,1,'#ffd400');R(x+2,y-2,1,1,'#ff6a1a');}}
   else{for(const dx of [0,2,4]){R(x+dx,y+2,2,5,'#d8283a');R(x+dx,y+2,1,5,'#ff6a6a');}R(x,y+4,6,1,'#2a2034');R(x+3,y,1,2,'#c8a060');if(((gt*12)|0)%2)R(x+4,y-1,1,1,'#ffd400');}}
 /* v152 OINTMENT (was the shield charm): a little tube - burns need ointment */
-function drawOintment(x,y){const K='#0d0a08'; /* v260: a FIRST AID KIT (was an ointment tube): red box, white cross, handle on top */
-  R(x+2,y-1,4,1,K);R(x+2,y,1,1,K);R(x+5,y,1,1,K);R(x,y+1,8,6,K);R(x+1,y+2,6,4,'#e0283a');R(x+1,y+2,6,1,'#ff6a6a');R(x+1,y+5,6,1,'#a8141e');R(x+3,y+2,2,4,'#ffffff');R(x+2,y+3,4,2,'#ffffff');}
+/* v291 FIRST AID KIT after the owner's photo: a red zip pouch, black carry loop on top, a big white cross; outlined in dark red, nothing behind it */
+const AID_PIX=['..KKKKK..','..K...K..','.dLLLLLd.','dRRRWRRRd','dRRRWRRRd','dRWWWWWRd','dRRRWRRRd','dRRRWRRRd','dRRRRRRSd','.dSSSSSd.'];
+function drawOintment(x,y){pixArt(AID_PIX,x,y-2,1,{K:'#1a1416',d:'#6a0c14',R:'#e0283a',L:'#ff5a5a',S:'#a8141e',W:'#ffffff'});}
 /* v137: what he is carrying - a shield bubble, a magnet with its time left */
 function drawBuffs(){if(mode!=='play'&&mode!=='count')return;const fx=Math.round(pl.x),fy=Math.round(pl.feet-camY);
   if(shieldN>0){const a=.3+.12*Math.sin(gt*6);ctx.globalAlpha=a;ctx.strokeStyle='#9aff7a';ctx.lineWidth=1;ctx.beginPath();ctx.arc(fx+.5,fy-9.5,12,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;} /* v152: a soothing green ring while the ointment is on (the tube itself is in the belt) */
@@ -3468,7 +3488,8 @@ function drawSlab(s){
     R(x0,sy-4,cut,2,col);                            // remaining HP
     if(cut>0&&cut<IN){ctx.globalAlpha=.7;R(x0+cut-1,sy,1,10,'#ffffff');ctx.globalAlpha=1;}}
   if(s.gem&&!s.gem.got)drawSlabGem(s,sy);
-  if(s.n<=tgtN()+2)drawWeak(s,sy);
+  if(s.n<=tgtN()+2&&!s.mon)drawWeak(s,sy); /* v291: no weak-point mark on a boss - hit its body */
+  if(s.mon){const bw=30,bx=Math.round(clamp(s.mon.x-bw/2,1,W-bw-1)),f=Math.max(0,Math.ceil(bw*s.hp/s.max));R(bx-1,sy+3,bw+2,5,'#0d0a08');R(bx,sy+4,bw,3,'#3a1018');R(bx,sy+4,f,3,s.hp/s.max<.3?'#ffd400':'#ff3a5a');R(bx,sy+4,f,1,'#ff9aaa');}
   if(typeof kingT==='number'&&kingT>0)weakMarquee(s,sy);
 }
 // KING TIME: every block turns into one big weak point, so 'WEAK POINT' runs across each of them like
@@ -4760,7 +4781,7 @@ function render(){
   drawOrbs();drawBox();
   if(!WALL){const nLo=Math.max(1,Math.floor(-(camY+H)/FH)-1),nHi=Math.ceil(-camY/FH)+2; /* v246: the floor number sits inside its own block, at the left end */
     for(let n=nLo;n<=nHi;n++){const sl=slabs[n];if(!sl||sl.broken)continue;const y=Math.round(-n*FH-camY);if(y<-10||y>H)continue;
-      ctx.globalAlpha=.55;text(String(n),3,y+3,1,'#ffffff','l','#0d0a08');ctx.globalAlpha=1;}}
+      if(n%10===0){ctx.globalAlpha=.55;text(String(n),3,y+3,1,'#ffffff','l','#0d0a08');ctx.globalAlpha=1;}}} /* v291: only every 10th floor */
   drawPlayer();drawRocketFX();drawDrillFX();drawBuffs();drawBattle();
   for(const c of cloth){ctx.globalAlpha=Math.min(1,c.life*2);sprite(c.rows,Math.round(c.x)-4,Math.round(c.y-camY),skinPal(CLOTH_PAL,'cloth'),((c.life*12)|0)%2===1);}ctx.globalAlpha=1; /* tumbling clothes */
   drawShield();
@@ -4813,7 +4834,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v290 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v291 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
