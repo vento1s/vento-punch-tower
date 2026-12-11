@@ -68,6 +68,38 @@
 .ezr.shop.sx .shoptabs button.sell{display:flex;align-items:center;justify-content:center;gap:8px}
 @media (max-width:340px){.ezr.shop.sx .shoptabs button{font-size:11px}.ezr.shop.sx .shopit{grid-template-rows:62px 16px 22px;height:122px}.ezr.shop.sx .shopit .shimg{height:62px}
   .ezr.shop.sx .shopit .shnm{font-size:11px}.ezr.shop.sx .shopit .sst{font-size:11px}.ezr.shop.sx .shme canvas.mecv{height:140px!important}.ezr.shop.sx .shme{min-height:160px!important}}
+
+/* ===== v300 SKIN SHOP polish (still only .ezr.shop.sx) ===== */
+/* 1 preview panel: ~12% lower, same height on every tab (sell too) */
+.ezr.shop.sx .shpanel{height:168px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.ezr.shop.sx .shme{min-height:0!important;height:168px;padding:6px 4px 8px}
+.ezr.shop.sx .shme canvas.mecv{height:150px!important}
+.ezr.shop.sx .shside{justify-content:space-between;gap:6px;padding:7px}
+.ezr.shop.sx .shstat{gap:3px;padding:5px 7px}
+.ezr.shop.sx .shsets{grid-template-columns:1fr 1fr;grid-auto-rows:30px;gap:5px}
+.ezr.shop.sx .shsets button{height:30px;padding:0 2px!important;line-height:30px}
+/* 2 cards: fixed rows - picture 72 / name 18 / button 24, button always the same size */
+.ezr.shop.sx .shopit .sst{width:86%;min-width:0;height:24px;line-height:24px;justify-self:center;box-sizing:border-box}
+.ezr.shop.sx .shopit.on{background:linear-gradient(180deg,#3a2c0c,#241806 70%)!important}
+.ezr.shop.sx .shopit.on .shimg{background:#1a1204;box-shadow:inset 0 0 0 2px #6a5010}
+.ezr.shop.sx .shopit.on .shnm{color:#ffe9a0}
+/* 3 sell: same purple as the other tabs, gold when chosen */
+.ezr.shop.sx .shoptabs button.sell{background:#1e1450!important;color:#d8d0ff!important;box-shadow:0 0 0 2px var(--sxf),inset 0 0 0 2px #4a3aa8,inset 0 -4px 0 0 #120a36!important}
+.ezr.shop.sx .shoptabs button.sell small{color:#9a90d8}
+.ezr.shop.sx .shoptabs button.sell.on{background:linear-gradient(#ffe36a,#ffb21a)!important;color:#2a1200!important;box-shadow:0 0 0 2px var(--sxf),inset 0 0 0 2px #fff3b0,inset 0 -4px 0 0 #c88a00,0 0 10px rgba(255,200,60,.55)!important}
+.ezr.shop.sx .shoptabs button.sell.on small{color:#5a3200}
+.ezr.shop.sx .selllist{gap:8px;max-height:none;overflow:visible;padding:2px}
+.ezr.shop.sx .sellrow{min-height:46px;padding:6px 8px!important;gap:6px;background:#1a1048!important;border:0!important;box-shadow:0 0 0 2px var(--sxf),inset 0 0 0 2px #4a3aa8,inset 0 -4px 0 0 #0e0830!important}
+.ezr.shop.sx .sellrow canvas{background:#0e0830;box-shadow:inset 0 0 0 2px #2a1e6a;padding:2px}
+.ezr.shop.sx .sellrow span{font-size:13px}
+.ezr.shop.sx .sellrow em{font-size:11px;color:var(--sxg);min-width:44px;text-align:right}
+.ezr.shop.sx .sellrow .sst{height:28px;min-width:44px;padding:0 6px!important;font-size:12px;background:#3a2a8a!important;color:#fff!important;box-shadow:inset 0 0 0 2px #9a8aff!important}
+.ezr.shop.sx .sellrow .sst.pr{background:#0e0830!important;color:var(--sxg)!important;box-shadow:inset 0 0 0 2px var(--sxg)!important}
+.ezr.shop.sx .selltot{display:flex;align-items:center;justify-content:space-between;margin:10px 2px 0;padding:8px 10px;font-family:var(--f-display);font-size:14px;color:#d8d0ff;
+  background:#0e0830;box-shadow:0 0 0 2px var(--sxf),inset 0 0 0 2px var(--sxg)}
+.ezr.shop.sx .selltot b{font-weight:400;color:#7af0ff}
+.ezr.shop.sx .selltot em{font-style:normal;font-family:var(--f-pixel);font-size:18px;color:var(--sxg);text-shadow:2px 2px 0 #8a2a00}
+@media (max-width:340px){.ezr.shop.sx .shpanel,.ezr.shop.sx .shme{height:150px}.ezr.shop.sx .shme canvas.mecv{height:132px!important}.ezr.shop.sx .shopit .sst{height:22px;line-height:22px}}
 </style></head><body><title>상남자 김주먹: 펀치펀치 타워</title>
 <meta name="author" content="VENTO AI STUDIO">
 <meta property="og:type" content="website">
@@ -4911,7 +4943,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v299 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v300 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -8871,10 +8903,10 @@ function gloveModal(st){let arm=null;const S0=SKINS.glove.find(x=>x.id===st)||SK
 function showSell(cats){cats=['top','bot','shoe','char','beard','hat','acc','fx','sell'];const keys=Object.keys(BAG_PRICE).filter(k=>bag[k]>0);
   const rows=keys.length?keys.map(k=>`<div class="sellrow"><i class="bicon" data-k="${k}"></i><span>${BAG_KO[k]} <b>×${bag[k]}</b></span><em>💰${BAG_PRICE[k]}</em><button type="button" class="sst" data-act="s1_${k}">1개</button><button type="button" class="sst pr" data-act="sa_${k}">전부</button></div>`).join('')
     :`<p class="ddesc" style="margin:14px 0">가방이 비었어요. 흙벽을 파서 아이템을 모아 오세요!</p>`;
-  const full=shopShow(`<div class="ezr setp shop neo sx">${shopHeadHTML(false)}
+  const full=shopShow(`<div class="ezr setp shop neo sx">${shopHeadHTML(true)}
     ${shopTabs(cats)}<div class="selllist">${rows}</div>
-    ${keys.length?`<div class="ezbtns one"><button class="ezb" type="button" data-act="sellall">전부 팔기 · 💰${num(bagValue())}</button></div>`:''}</div>`,
-    {back:()=>{shopArm=null;shopTry=null;showTitle();},
+    ${keys.length?`<div class="selltot"><span>판매 합계 <b>${keys.reduce((a,k)=>a+bag[k],0)}개</b></span><em>💰 ${num(bagValue())}</em></div><div class="ezbtns one"><button class="ezb" type="button" data-act="sellall">전부 팔기 · 💰${num(bagValue())}</button></div>`:''}</div>`,
+    {...setActs(),back:()=>{shopArm=null;shopTry=null;showTitle();},
      ...Object.fromEntries(cats.map(c=>['cat_'+c,()=>{shopCat=c;shopArm=null;shopTry=null;sfx.select();showShop();}])),
      ...Object.fromEntries(keys.flatMap(k=>[['s1_'+k,()=>sell(k,1)],['sa_'+k,()=>sell(k,bag[k])]])),
      sellall:()=>{let g=0;for(const k of keys){g+=(bag[k]||0)*BAG_PRICE[k];bag[k]=0;}sold(g);}});
