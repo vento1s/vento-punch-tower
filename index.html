@@ -120,6 +120,15 @@
 .shconfbox.sellconf .sclist{list-style:none;margin:6px 0;padding:6px 8px;max-height:36vh;overflow:auto;background:#0e0830;box-shadow:inset 0 0 0 2px #3a2a8a}
 .shconfbox.sellconf .sclist li{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-family:var(--f-display);font-size:13px;color:#d8d0ff}
 .shconfbox.sellconf .sclist em{font-style:normal;font-family:var(--f-pixel);font-size:12px;color:#ffd23a}
+
+/* ===== v302: stats stay inside their box, no back arrow in the shop (X closes) ===== */
+.ezr.shop.sx .neoh .shx.l{visibility:hidden;pointer-events:none}
+.ezr.shop.sx .shstat{overflow:hidden;padding:6px 7px}
+.ezr.shop.sx .shstat div{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:6px;min-width:0}
+.ezr.shop.sx .shstat i{font-size:11px}
+.ezr.shop.sx .shstat b{font-size:12px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:clip;min-width:0;letter-spacing:-.5px}
+.ezr.shop.sx .shstat b small{font-size:10px;margin:0 1px}
+@media (max-width:340px){.ezr.shop.sx .shstat i{font-size:10px}.ezr.shop.sx .shstat b{font-size:10px}.ezr.shop.sx .shstat b small{font-size:9px}}
 </style></head><body><title>상남자 김주먹: 펀치펀치 타워</title>
 <meta name="author" content="VENTO AI STUDIO">
 <meta property="og:type" content="website">
@@ -4963,7 +4972,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v301 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v302 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -8842,7 +8851,7 @@ if(!pstats||typeof pstats!=='object'){const lb=localBoard();pstats={plays:lb.len
 const saveStats=()=>{try{localStorage.setItem('punchtower.stats',JSON.stringify(pstats));}catch(e){}};saveStats();
 const fmtPlay=t=>{t=Math.round(t);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),sc=t%60;return h?`${h}<small>시간</small> ${m}<small>분</small>`:m?`${m}<small>분</small> ${sc}<small>초</small>`:`${sc}<small>초</small>`;};
 function statHTML(){const avg=pstats.rkN?Math.round(pstats.rkSum/pstats.rkN):0;
-  return `<div><i>플레이</i><b>${num(pstats.plays)}<small>판</small></b></div><div><i>플레이 타임</i><b>${fmtPlay(pstats.secs)}</b></div><div><i>평균 랭킹</i><b>${avg?'#'+num(avg):'-'}</b></div>`;}
+  return `<div><i>플레이</i><b>${num(pstats.plays)}<small>판</small></b></div><div><i>시간</i><b>${fmtPlay(pstats.secs)}</b></div><div><i>평균 랭킹</i><b>${avg?'#'+num(avg):'-'}</b></div>`;}
 /* v205: the shop re-draws in place (only the parts below the banner), so a tap doesn't feel like the whole menu reloading */
 function shopShow(html,acts,scr){const old=ov.querySelector(scr?`.ezr.neo[data-scr="${scr}"]`:'.ezr.shop.neo');
   if(!old||ov.hidden){showOverlay(html,acts);return true;}
@@ -8955,7 +8964,9 @@ function shopShake(act){const b=ov.querySelector(`[data-act="${act}"]`);if(b){b.
 function shopConfirm(name,pr,yes){const d=document.createElement('div');d.className='shconf';
   d.innerHTML=`<div class="shconfbox"><p class="q1">${esc(name)}</p><p class="q2">💰${num(pr)}에 구입하시겠습니까?</p><div class="ezbtns"><button class="ezb" type="button" data-x="no">취소</button><button class="ezb go" type="button" data-x="yes">구입</button></div></div>`;
   ov.appendChild(d);d.querySelector('[data-x="no"]').onclick=()=>{sfx.select();d.remove();};d.querySelector('[data-x="yes"]').onclick=()=>{d.remove();yes();};sfx.select();}
-function shopMe(){const me=ov.querySelector('#shopme');if(!me)return;const T=shopTry;meWith(T,me);
+/* v302: on phones whose fonts run wide, step each stat number down a pixel at a time until it fits its box */
+function fitStats(){ov.querySelectorAll('.ezr.shop.sx .shstat b').forEach(b=>{b.style.fontSize='';let f=parseFloat(getComputedStyle(b).fontSize)||12;for(let i=0;i<8&&b.scrollWidth>b.clientWidth+.5&&f>7;i++){f--;b.style.fontSize=f+'px';}});}
+function shopMe(){fitStats();try{document.fonts.ready.then(fitStats);}catch(e){}const me=ov.querySelector('#shopme');if(!me)return;const T=shopTry;meWith(T,me);
   if(T){const tag=document.createElement('b');tag.className='trytag';tag.textContent='미리보기';ov.querySelector('.shme').appendChild(tag);}}
 function shopMe0(me){const sv=ctx,pc0=paraOn(),lw=pc0?28:18,lh=pc0?32:21,cvs=hiCanvas(lw,lh);cvs.className='mecv';cvs.style.width=(lw*(pc0?4:6))+'px';cvs.style.height=(lh*(pc0?4:6))+'px';ctx=cvs.getContext('2d');
   try{const pal={k:'#2a1a14',r:'#e8344a',s:'#f2b68a',S:'#c88a60',e:'#1a1020',g:'#f4efe8',G:'#c4bccd',b:'#1e1a24',d:'#3a2a24',u:'#e8344a'};applySkin(pal,false);
