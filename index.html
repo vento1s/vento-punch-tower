@@ -100,6 +100,26 @@
 .ezr.shop.sx .selltot b{font-weight:400;color:#7af0ff}
 .ezr.shop.sx .selltot em{font-style:normal;font-family:var(--f-pixel);font-size:18px;color:var(--sxg);text-shadow:2px 2px 0 #8a2a00}
 @media (max-width:340px){.ezr.shop.sx .shpanel,.ezr.shop.sx .shme{height:150px}.ezr.shop.sx .shme canvas.mecv{height:132px!important}.ezr.shop.sx .shopit .sst{height:22px;line-height:22px}}
+
+/* ===== v301 SKIN SHOP finish (only .ezr.shop.sx / sell confirm) ===== */
+.ezr.shop.sx .shpanel .shme,.ezr.shop.sx .shpanel .shside{box-sizing:border-box;height:168px;min-height:0!important;overflow:hidden}
+.ezr.shop.sx .shpanel .shside{align-self:stretch;justify-content:space-between}
+.ezr.shop.sx .shopit.try{box-shadow:0 0 0 2px var(--sxf),0 0 0 4px #7fa8c8,0 0 0 6px var(--sxf)!important}
+.ezr.shop.sx .shopgrid{align-items:start;grid-auto-rows:136px}
+.ezr.shop.sx .shopit{box-sizing:border-box;height:136px;row-gap:5px;padding:6px 5px 7px!important}
+.ezr.shop.sx .sellrow{display:grid!important;grid-template-rows:auto auto;gap:6px;padding:7px 8px 9px!important}
+.ezr.shop.sx .sellrow .sr1,.ezr.shop.sx .sellrow .sr2{display:flex;align-items:center;gap:6px}
+.ezr.shop.sx .sellrow .sr1 span{flex:1;text-align:left}
+.ezr.shop.sx .sellrow .sr2{justify-content:space-between}
+.ezr.shop.sx .sellrow .sqty{display:flex;align-items:center;gap:4px}
+.ezr.shop.sx .sellrow .sqty .sst{min-width:32px;height:30px}
+.ezr.shop.sx .sellrow .sqn{min-width:30px;text-align:center;font-weight:400;font-family:var(--f-pixel);font-size:14px;color:#fff}
+.ezr.shop.sx .sellrow .sqg{flex:1;text-align:right;font-size:13px}
+.ezr.shop.sx .sellrow .sst.pr{min-width:54px;height:30px}
+.ezr.shop.sx .sellbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.shconfbox.sellconf .sclist{list-style:none;margin:6px 0;padding:6px 8px;max-height:36vh;overflow:auto;background:#0e0830;box-shadow:inset 0 0 0 2px #3a2a8a}
+.shconfbox.sellconf .sclist li{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-family:var(--f-display);font-size:13px;color:#d8d0ff}
+.shconfbox.sellconf .sclist em{font-style:normal;font-family:var(--f-pixel);font-size:12px;color:#ffd23a}
 </style></head><body><title>상남자 김주먹: 펀치펀치 타워</title>
 <meta name="author" content="VENTO AI STUDIO">
 <meta property="og:type" content="website">
@@ -4943,7 +4963,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v300 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v301 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -8900,22 +8920,36 @@ function gloveModal(st){let arm=null;const S0=SKINS.glove.find(x=>x.id===st)||SK
       shopConfirm((isBand?'붕대 ':S0.ko+' ')+h.ko,pr,()=>{goldBank-=pr;saveGold();skins.cGot.push(isBand?'band|'+id:'glove|'+st+'|'+id);set();saveSkins();arm=null;sfx.coin();draw();});});};
   d.addEventListener('click',e=>{if(e.target===d)close();});draw();sfx.select();}
 /* the SELL tab: what's in the bag, its price, sell one or the lot */
+/* v301 SELL: picking how many (− N + / 최대) only changes the numbers on screen; gold is paid only by a 팔기 button.
+   The total line follows the picked counts live; 전부 팔기 asks first with the full list and the payout. */
+let sellQ={};
 function showSell(cats){cats=['top','bot','shoe','char','beard','hat','acc','fx','sell'];const keys=Object.keys(BAG_PRICE).filter(k=>bag[k]>0);
-  const rows=keys.length?keys.map(k=>`<div class="sellrow"><i class="bicon" data-k="${k}"></i><span>${BAG_KO[k]} <b>×${bag[k]}</b></span><em>💰${BAG_PRICE[k]}</em><button type="button" class="sst" data-act="s1_${k}">1개</button><button type="button" class="sst pr" data-act="sa_${k}">전부</button></div>`).join('')
+  for(const k in sellQ)if(!keys.includes(k))delete sellQ[k];
+  for(const k of keys)sellQ[k]=Math.max(0,Math.min(bag[k],sellQ[k]==null?1:sellQ[k]));
+  const rows=keys.length?keys.map(k=>`<div class="sellrow" data-k="${k}"><div class="sr1"><i class="bicon" data-k="${k}"></i><span>${BAG_KO[k]} <b>×${bag[k]}</b></span><em>개당 💰${BAG_PRICE[k]}</em></div>
+      <div class="sr2"><div class="sqty"><button type="button" class="sst" data-q="-1" aria-label="하나 빼기">−</button><b class="sqn">${sellQ[k]}</b><button type="button" class="sst" data-q="1" aria-label="하나 더">+</button><button type="button" class="sst" data-q="max">최대</button></div>
+      <em class="sqg">💰${num(sellQ[k]*BAG_PRICE[k])}</em><button type="button" class="sst pr" data-act="s1_${k}">팔기</button></div></div>`).join('')
     :`<p class="ddesc" style="margin:14px 0">가방이 비었어요. 흙벽을 파서 아이템을 모아 오세요!</p>`;
   const full=shopShow(`<div class="ezr setp shop neo sx">${shopHeadHTML(true)}
     ${shopTabs(cats)}<div class="selllist">${rows}</div>
-    ${keys.length?`<div class="selltot"><span>판매 합계 <b>${keys.reduce((a,k)=>a+bag[k],0)}개</b></span><em>💰 ${num(bagValue())}</em></div><div class="ezbtns one"><button class="ezb" type="button" data-act="sellall">전부 팔기 · 💰${num(bagValue())}</button></div>`:''}</div>`,
+    ${keys.length?`<div class="selltot"><span>선택 합계 <b class="stn">0개</b></span><em class="stg">💰 0</em></div><div class="ezbtns sellbtns"><button class="ezb go" type="button" data-act="sellpick">선택 판매</button><button class="ezb" type="button" data-act="sellall">전부 팔기</button></div>`:''}</div>`,
     {...setActs(),back:()=>{shopArm=null;shopTry=null;showTitle();},
      ...Object.fromEntries(cats.map(c=>['cat_'+c,()=>{shopCat=c;shopArm=null;shopTry=null;sfx.select();showShop();}])),
-     ...Object.fromEntries(keys.flatMap(k=>[['s1_'+k,()=>sell(k,1)],['sa_'+k,()=>sell(k,bag[k])]])),
-     sellall:()=>{let g=0;for(const k of keys){g+=(bag[k]||0)*BAG_PRICE[k];bag[k]=0;}sold(g);}});
+     ...Object.fromEntries(keys.map(k=>['s1_'+k,()=>{if(!sellQ[k]){sfx.same();shopShake('s1_'+k);return;}sell(k,sellQ[k]);}])),
+     sellpick:()=>{const n=keys.reduce((a,k)=>a+sellQ[k],0);if(!n){sfx.same();shopShake('sellpick');return;}let g=0;for(const k of keys){const q=Math.min(sellQ[k],bag[k]||0);bag[k]-=q;g+=q*BAG_PRICE[k];}sold(g);},
+     sellall:()=>sellConfirm(keys,()=>{let g=0;for(const k of keys){g+=(bag[k]||0)*BAG_PRICE[k];bag[k]=0;}sold(g);})});
   ov.querySelectorAll('.bicon').forEach(el=>{const c=document.createElement('canvas');c.width=16;c.height=16;const sv=ctx;ctx=c.getContext('2d');
     try{const k=el.dataset.k;if(k.startsWith('gem_'))drawDigItem({k:'gem',g:k.slice(4)},8,8,0);else if(k==='king'){R(4,4,8,8,'#0d0a08');R(5,5,6,6,'#ffd400');R(6,6,2,2,'#ffffff');}else drawDigItem({k},8,8,0);}catch(e){}finally{ctx=sv;}
     c.style.cssText='width:32px;height:32px;image-rendering:pixelated;image-rendering:crisp-edges';el.replaceWith(c);});
-  shopMe();if(full)shopDress();
+  const tot=()=>{const n=keys.reduce((a,k)=>a+sellQ[k],0),g=keys.reduce((a,k)=>a+sellQ[k]*BAG_PRICE[k],0),tn=ov.querySelector('.stn'),tg=ov.querySelector('.stg');if(tn)tn.textContent=n+'개';if(tg)tg.textContent='💰 '+num(g);};
+  ov.querySelectorAll('.sellrow [data-q]').forEach(b=>b.onclick=e=>{e.stopPropagation();const row=b.closest('.sellrow'),k=row.dataset.k,v=b.dataset.q;
+    sellQ[k]=v==='max'?bag[k]:Math.max(0,Math.min(bag[k],sellQ[k]+(+v)));row.querySelector('.sqn').textContent=sellQ[k];row.querySelector('.sqg').textContent='💰'+num(sellQ[k]*BAG_PRICE[k]);sfx.select();tot();});
+  tot();shopMe();if(full)shopDress();
   function sell(k,n){n=Math.min(n,bag[k]||0);if(!n)return;bag[k]-=n;sold(n*BAG_PRICE[k]);}
   function sold(g){if(!g)return;goldBank+=g;saveGold();saveBag();sfx.coin();if(AC){const a=AC.currentTime;for(let i=0;i<5;i++)tone(a+i*.05,.08,1760+i*120,1760+i*120,'square',.05);}showShop();}}
+function sellConfirm(keys,yes){const d=document.createElement('div');d.className='shconf';const g=keys.reduce((a,k)=>a+(bag[k]||0)*BAG_PRICE[k],0);
+  d.innerHTML=`<div class="shconfbox sellconf"><p class="q1">전부 팔기</p><ul class="sclist">${keys.map(k=>`<li><span>${BAG_KO[k]} ×${bag[k]}</span><em>💰${num(bag[k]*BAG_PRICE[k])}</em></li>`).join('')}</ul><p class="q2">합계 💰${num(g)}을 받고 전부 파시겠습니까?</p><div class="ezbtns"><button class="ezb" type="button" data-x="no">취소</button><button class="ezb go" type="button" data-x="yes">판매</button></div></div>`;
+  ov.appendChild(d);d.querySelector('[data-x="no"]').onclick=()=>{sfx.select();d.remove();};d.querySelector('[data-x="yes"]').onclick=()=>{d.remove();yes();};sfx.select();}
 /* v181: the shop shows ONE boxer wearing everything he has on - clothes, hair, the gloves on his hands, the parachute on his back */
 function shopShake(act){const b=ov.querySelector(`[data-act="${act}"]`);if(b){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');}}
 function shopConfirm(name,pr,yes){const d=document.createElement('div');d.className='shconf';
