@@ -4972,7 +4972,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v302 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v303 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -5632,8 +5632,20 @@ const SMASH_IMG=new Image();SMASH_IMG.src='art/smash_fist.png?v=298';
 function fistCanvas(armH){
   if(SMASH_IMG.complete&&SMASH_IMG.naturalWidth){const K=3,iw=SMASH_IMG.naturalWidth,ih=SMASH_IMG.naturalHeight,c=document.createElement('canvas');
     c.width=iw;c.height=(armH+50)*K;const x=c.getContext('2d');x.imageSmoothingEnabled=false;const dy=(armH-10)*K;
-    const T=15;x.drawImage(SMASH_IMG,0,T,iw,1,0,0,iw,dy+T);                 /* one clean row of the forearm stretched up off the screen */
-    x.drawImage(SMASH_IMG,0,T,iw,ih-T,0,dy+T,iw,ih-T);c._k=K;return c;} // the in-game cartoon fist turned knuckles-down, its bare forearm widening toward the elbow, up off the screen
+    /* v303: the forearm is drawn dot by dot instead of one stretched row: thin at the wrist just above the wrap, then the muscle swells
+       out (more on the thumb side) toward the elbow, with a lit edge, a shaded edge, the wrist tendons and the line where the muscle belly sits */
+    const B=10,top=armH,P=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(a*K,b*K,w*K,h*K);},
+      OL='#450b0e',HI='#fecec6',SK='#fea690',MD='#e88a72',SH='#cd6754',ease=v=>v<=0?0:v>=1?1:v*v*(3-2*v);
+    for(let y=0;y<top;y++){const t=top-1-y,e=ease(t/36),e2=ease((t-4)/22),
+      l=Math.round(22-.5-7*e-.6*e2),r=Math.round(39+.5+5*e+.4*e2),w=r-l+1;
+      P(l,y,w,1,SK);                                                         /* skin */
+      P(l+1,y,Math.max(1,Math.round(w*.12)),1,HI);                             /* lit edge (left) */
+      P(r-Math.max(2,Math.round(w*.26)),y,Math.max(2,Math.round(w*.26)),1,SH); /* shaded side (right) */
+      P(r-Math.max(2,Math.round(w*.26))-1,y,1,1,MD);
+      if(t<9){if(t%3!==1){P(l+Math.round(w*.42),y,1,1,MD);P(l+Math.round(w*.6),y,1,1,MD);}}       /* wrist tendons */
+      else if(t<34){P(l+Math.round(w*.34+3*Math.sin((t-9)/25*Math.PI)),y,1,1,MD);}               /* edge of the muscle belly */
+      P(l,y,1,1,OL);P(r,y,1,1,OL);}                                          /* dark outline */
+    x.drawImage(SMASH_IMG,0,B*K,iw,ih-B*K,0,top*K,iw,ih-B*K);c._k=K;return c;} // the in-game cartoon fist turned knuckles-down, its bare forearm widening toward the elbow, up off the screen
   const SP=FIST_SP[1],FH=50,w0=SP[0].length,PAD=8, /* v294: 50 rows = down past the knuckles to the whole wrist wrap (was 40: no bandage) */w=w0+PAD*2,c=document.createElement('canvas');c.width=w;c.height=armH+FH;
   const x=c.getContext('2d'),P=(a,b,ww,h,col)=>{x.fillStyle=col;x.fillRect(a,b,ww,h);};
   const wrist=SP[FH-1],l=wrist.search(/[^.]/)+PAD,r=w0-1-[...wrist].reverse().join('').search(/[^.]/)+PAD;
