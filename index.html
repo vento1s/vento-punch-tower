@@ -1807,16 +1807,17 @@ function earthDue(n){for(let k=n-1;k>=Math.max(1,n-EARTH_GAP[1]-4);k--){const s=
    The boss walks left and right on top of the block and the weak point (the crack of light) moves with it, right under its feet:
    follow it with walk / dash. Same block rules as the gate (hard, lava rest, +time). Beat it = BOSS DOWN: a gold bundle,
    one sure item, a dex card and a kill count (result card + stats). Four bosses take turns: golem, lava beast, steel robot, the pterosaur. */
-const MON_EVERY=20,MON_KINDS=['golem','lava','robot','ptero'];
+const MON_EVERY=50,MON_KINDS=['golem','lava','robot','ptero']; /* v309: a boss every 50 floors (was 20) */
 const MON_INFO={golem:{en:'STONE GOLEM',ko:'돌 골렘',col:'#a8a4b4'},lava:{en:'LAVA BEAST',ko:'용암 괴물',col:'#ff8a3a'},robot:{en:'STEEL ROBOT',ko:'강철 로봇',col:'#7ac8ff'},ptero:{en:'PTERO KING',ko:'익룡 대왕',col:'#5ac878'}};
 let bossK=0,monDying=[];
-const MON_HALF={golem:13,lava:15,robot:12,ptero:11};const monHP=n=>Math.round(30+n*.25); /* v291: punches it takes: 35 at 20F, 40 at 40F, 50 at 80F */
+const MON_HALF={golem:13,lava:15,robot:12,ptero:11};const monHP=n=>Math.round(60+n*.3); /* v309: tougher - 75 body punches at 50F, 90 at 100F, 120 at 200F */
 function monKind(n){return MON_KINDS[((n/MON_EVERY|0)-1)%MON_KINDS.length];}
-function monNew(n){const lo=WALL+24,hi=W-WALL-24;return {k:monKind(n),x:Math.round(lo+Math.random()*(hi-lo)),dir:Math.random()<.5?-1:1,v:0,rest:.8,hurt:0,seen:false,ph:Math.random()*6};}
+function monNew(n){const lo=WALL+24,hi=W-WALL-24;return {k:monKind(n),x:Math.round(lo+Math.random()*(hi-lo)),dir:Math.random()<.5?-1:1,v:0,rest:.8,hurt:0,seen:false,ph:Math.random()*6,flees:0,leap:null};}
 const monSpeed=n=>Math.min(44,16+n*.22);
 function monTick(dt){
   for(let n=tgtN();n<=tgtN()+3;n++){const s=slabs[n];if(!s||s.broken||!s.mon)continue;const m=s.mon,lo=WALL+24,hi=W-WALL-24;
     m.hurt=Math.max(0,m.hurt-dt);m.ph+=dt;
+    if(m.leap){m.leap.t+=dt;if(m.leap.t>=MON_LEAP){m.leap=null;shake=Math.max(shake,7);vibe([30,20,50]);for(let i=0;i<14;i++){const a=-Math.PI*Math.random(),sp=40+Math.random()*80;parts.push({x:m.x,y:-n*FH,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.4,col:i%2?MON_INFO[m.k].col:'#ffffff',s:1,g:220});}if(AC){const a=AC.currentTime;tone(a,.2,110,40,'square',.08);noise(a,.2,400,.8,.25,'lowpass',90);}}s.wx=Math.round(m.x);s.wT=1;continue;}
     if(n===tgtN()&&!m.seen&&mode==='play'){m.seen=true;dexSee('m_'+m.k);monRoar(s);}
     if(kingT>0){s.wx=Math.round(m.x);s.wFrom=null;s.wT=1;continue;}      /* SHOW TIME: it just stands there and takes it */
     if(m.rest>0){m.rest-=dt;m.v*=.8;}
@@ -1877,45 +1878,78 @@ function drawMon(k,cx,by,t,hurt,dir,dead){cx=Math.round(cx);by=Math.round(by);co
     if(dead){Q(-15,-5,2,1,'#0d0a08');}else Q(-14,-5,1,1,'#fff');
     Q(9,-1,8,2,G);Q(16,-2,4,1,G);Q(-3,4,2,5,'#ffd04a');Q(3,4,2,5,'#ffd04a');ctx.restore();}}
 function drawMons(){
-  for(let n=tgtN();n<=tgtN()+4;n++){const s=slabs[n];if(!s||s.broken||!s.mon)continue;const top=Math.round(-n*FH-camY-(s.bump||0));if(top<-40||top>H+10)continue;
+  for(let n=tgtN();n<=tgtN()+4;n++){const s=slabs[n];if(!s||s.broken||!s.mon)continue;const top=Math.round(-n*FH-camY-(s.bump||0));if(top<-40&&!s.mon.leap||top>H+10)continue;
+    const L=s.mon.leap;if(L){const u=Math.min(1,L.t/MON_LEAP),y0=Math.round(-L.from*FH-camY),yy=Math.round(y0+(top-y0)*u-Math.sin(u*Math.PI)*24);drawMon(s.mon.k,s.mon.x,yy,s.mon.ph,0,s.mon.dir);continue;} /* v309: the leap up */
     drawMon(s.mon.k,s.mon.x,top,s.mon.ph,s.mon.hurt,s.mon.v>0?1:s.mon.v<0?-1:s.mon.dir);}
   for(const d of monDying){const a=1-Math.max(0,d.t-.6)/.5;if(a<=0||((d.t*16)|0)%3===0)continue;ctx.globalAlpha=a;drawMon(d.k,d.x,Math.round(d.y-camY),d.t,0,d.dir,true);ctx.globalAlpha=1;}}
-/* v288 BOSS ATTACKS: every few seconds the boss strikes down through its gate at the floor below. A red warning blinks first
-   (under the block and on the floor where it will land); then it comes. Stand there = STUNNED for a moment (no punches, combo lost,
-   never a death). Walk out of the marked spot. Golem: stomps, rocks fall. Lava beast: lava drips. Robot: a laser at where you stand.
-   Ptero: drops eggs near you. No attacks in SHOW TIME or while the jackhammer runs. */
-const MON_WARN=.7,MON_STUN=.65;let monShots=[],monStun=0;
-function monAtkGap(n){return Math.max(1.6,3.2-n*.008)+Math.random()*.8;}
-function monAttack(s){const m=s.mon,n=s.n,lo=WALL+8,hi=W-WALL-8,near=()=>clamp(pl.x+(Math.random()-.5)*16,lo,hi),any=()=>lo+Math.random()*(hi-lo),add=(k,x,d)=>monShots.push({k,n,x:Math.round(x),t:-(MON_WARN+(d||0)),y:0,hit:false});
-  if(m.k==='golem'){add('rock',near());add('rock',any(),.12);if(n>=60)add('rock',any(),.24);m.stomp=.25;shake=Math.max(shake,3);if(AC){const a=AC.currentTime;tone(a,.18,90,40,'square',.07);noise(a,.2,300,.8,.2,'lowpass',80);}}
-  else if(m.k==='lava'){add('drip',near());add('drip',any(),.15);add('drip',any(),.3);}
-  else if(m.k==='robot'){add('laser',pl.x);if(n>=100)add('laser',any(),.2);if(AC){const a=AC.currentTime;tone(a,.5,600,1400,'square',.03);}}
-  else{add('egg',near());if(n>=60)add('egg',near(),.25);}}
+/* v309 BOSS RULES (owner): one boss every 50 floors, tougher, and it RUNS: at 2/3 and 1/3 of its life it leaps 3 floors up
+   (MON_FLEE_UP) - the gate it stood on is left as a plain iron gate with a few punches in it, and you climb after it.
+   Each boss has its own pattern, always shown first so it can be dodged by walking/dashing:
+     GOLEM  - from above: rocks crash down on 4+ of the 8 lanes (always the one you stand in); the others are safe.
+     LAVA   - from below: lava geysers burst up out of the floor one lane after another, sweeping across; one lane is skipped.
+     ROBOT  - charge then strike: a thin aim line follows you while it charges, then LOCKS and blinks - move, the beam fires.
+     PTERO  - from above: a bombing run of eggs on every lane but a 2-3 lane gap.
+   Each flight makes it angrier (more shots, less pause). Getting hit = stunned (no punches), combo lost and the lava a second closer. */
+const MON_WARN=.85,MON_STUN=.8,MON_LEAP=.6,MON_FLEE_UP=3,LANE=18;let monShots=[],monStun=0;
+const lanes=()=>{const L=[];for(let x=WALL+LANE/2;x<W-WALL;x+=LANE)L.push(Math.round(x));return L;},laneOf=x=>Math.max(0,Math.min(lanes().length-1,Math.floor((x-WALL)/LANE)));
+function monAtkGap(n,m){return Math.max(1.5,3-(m.flees||0)*.55-n*.002)+Math.random()*.7;}
+function monFleeCheck(s){const m=s.mon;if(!m||m.flees>=2||m.leap||s.hp>s.max*(m.flees===0?2/3:1/3))return false;
+  const t=s.n+MON_FLEE_UP;ensureSlabs(t+4);const d=slabs[t];if(!d||d.broken)return false;
+  Object.assign(d,{type:'boss',dig:null,hp:s.hp,max:s.max,mon:m,wx:Math.round(m.x),wT:1,wFrom:null});
+  m.flees++;m.leap={t:0,from:s.n};m.atk=MON_LEAP+1.4;m.rest=.8;
+  s.mon=null;s.max=s.hp=8;s.wx=newWeakX(null);s.wT=1;s.wFrom=null;monShots=monShots.filter(o=>o.n!==s.n);
+  pop(W/2,-s.n*FH-30,'IT RAN!','#ff3a5a',2,true);pop(W/2,-s.n*FH-16,'CHASE IT UP '+MON_FLEE_UP+'F','#ffffff',1,true);
+  shake=Math.max(shake,6);vibe([20,20,40]);if(AC){const a=AC.currentTime;tone(a,.3,200,600,'sawtooth',.06);noise(a,.3,900,1,.15,'bandpass',300);}
+  return true;}
+function monAttack(s){const m=s.mon,n=s.n,ph=m.flees||0,L=lanes(),me=laneOf(pl.x),W0=MON_WARN,
+    add=(k,x,d,o)=>monShots.push(Object.assign({k,n,x:Math.round(x),t:-(W0+(d||0)),y:0,hit:false},o||{})),
+    pick=(cnt,must)=>{const idx=L.map((_,i)=>i).filter(i=>i!==must).sort(()=>Math.random()-.5).slice(0,cnt-1);idx.push(must);return idx;};
+  if(m.k==='golem'){const idx=pick(Math.min(L.length-2,4+ph*1),me);idx.forEach((i,j)=>add('rock',L[i]+((Math.random()*5|0)-2),j*.05));
+    m.stomp=.3;shake=Math.max(shake,4);if(AC){const a=AC.currentTime;tone(a,.2,90,40,'square',.08);noise(a,.25,300,.8,.25,'lowpass',80);}}
+  else if(m.k==='lava'){const dir=Math.random()<.5?1:-1,skip=[];let sk;do{sk=Math.random()*L.length|0;}while(sk===me&&L.length>1);skip.push(sk);if(ph<2&&sk+1<L.length)skip.push(sk+1);
+    const step=Math.max(.09,.17-ph*.035);let j=0;for(let q=0;q<L.length;q++){const i=dir>0?q:L.length-1-q;if(!skip.includes(i))add('geyser',L[i],j*step);j++;}
+    if(ph>=1){j=0;for(let q=0;q<L.length;q++){const i=dir>0?L.length-1-q:q;if(!skip.includes(i))add('geyser',L[i],1.3+j*step);j++;}}}
+  else if(m.k==='robot'){add('beam',pl.x,0,{lock:false});if(ph>=1)add('beam',L[Math.random()*L.length|0],.5,{lock:false});if(ph>=2)add('beam',pl.x,1.1,{lock:false});
+    m.charge=W0+.5;if(AC){const a=AC.currentTime;tone(a,W0+.4,300,1600,'sawtooth',.03);}}
+  else{const g=Math.max(2,3-ph),st=Math.random()*(L.length-g+1)|0,dir=Math.random()<.5?1:-1;let j=0;
+    for(let q=0;q<L.length;q++){const i=dir>0?q:L.length-1-q;if(i<st||i>=st+g)add('egg',L[i],j*.06,{gap:[L[st]-LANE/2,L[st+g-1]+LANE/2]});j++;}
+    if(AC){const a=AC.currentTime;tone(a,.25,900,500,'square',.04);}}}
 function monShotTick(dt){if(monStun>0)monStun=Math.max(0,monStun-dt);
-  for(let n=tgtN();n<=tgtN();n++){const s=slabs[n];if(!s||s.broken||!s.mon||mode!=='play'||kingT>0||drillFly||blast)continue;const m=s.mon;
-    if(m.atk===undefined)m.atk=1.6;m.stomp=Math.max(0,(m.stomp||0)-dt);if(m.seen&&(m.atk-=dt)<=0){m.atk=monAtkGap(n);monAttack(s);}}
-  for(let i=monShots.length-1;i>=0;i--){const o=monShots[i],s=slabs[o.n];if(!s||s.broken||!s.mon||o.n!==tgtN()){monShots.splice(i,1);continue;}o.t+=dt;if(o.t<0)continue;
+  {const n=tgtN(),s=slabs[n];if(s&&!s.broken&&s.mon&&mode==='play'&&kingT<=0&&!drillFly&&!blast){const m=s.mon;
+    if(m.atk===undefined)m.atk=1.6;m.stomp=Math.max(0,(m.stomp||0)-dt);m.charge=Math.max(0,(m.charge||0)-dt);
+    if(m.seen&&!m.leap&&(m.atk-=dt)<=0&&!monShots.length){m.atk=monAtkGap(n,m);monAttack(s);}}}
+  for(let i=monShots.length-1;i>=0;i--){const o=monShots[i],s=slabs[o.n];if(!s||s.broken||!s.mon||o.n!==tgtN()){monShots.splice(i,1);continue;}o.t+=dt;
+    if(o.k==='beam'&&o.t<-.4)o.x+=(pl.x-o.x)*Math.min(1,dt*7);                       /* the aim line follows him... */
+    else if(o.k==='beam'&&!o.lock){o.lock=true;o.x=Math.round(o.x);if(AC){const a=AC.currentTime;tone(a,.05,1800,1800,'square',.05);tone(a+.08,.05,1800,1800,'square',.05);}} /* ...then locks */
+    if(o.t<0)continue;
     const top=-o.n*FH+10,bot=pl.feet;
-    if(o.k==='laser'){if(o.t<.28&&!o.hit&&Math.abs(pl.x-o.x)<=5){o.hit=true;monStunHit(o);}if(o.t>.32)monShots.splice(i,1);continue;}
-    o.vy=(o.vy||30)+520*dt;o.y+=o.vy*dt;const y=top+o.y;
-    if(!o.hit&&y>=bot-14&&Math.abs(pl.x-o.x)<=5){o.hit=true;monStunHit(o);monShots.splice(i,1);continue;}
+    if(o.k==='beam'){if(o.t<.3&&!o.hit&&Math.abs(pl.x-o.x)<=7){o.hit=true;monStunHit(o);}if(o.t>.34)monShots.splice(i,1);continue;}
+    if(o.k==='geyser'){if(o.t<.38&&!o.hit&&Math.abs(pl.x-o.x)<=7){o.hit=true;monStunHit(o);}if(o.t>.45)monShots.splice(i,1);continue;}
+    o.vy=(o.vy||40)+560*dt;o.y+=o.vy*dt;const y=top+o.y;
+    if(!o.hit&&y>=bot-14&&Math.abs(pl.x-o.x)<=6){o.hit=true;monStunHit(o);monShots.splice(i,1);continue;}
     if(y>=bot){monSplat(o,bot);monShots.splice(i,1);}}}
-function monSplat(o,y){const col=o.k==='rock'?['#7c7886','#a8a4b4']:o.k==='drip'?['#ff8a1a','#ffd04a']:['#f4efe8','#ffd04a'];
+function monSplat(o,y){const col=o.k==='rock'?['#7c7886','#a8a4b4']:o.k==='geyser'?['#ff8a1a','#ffd04a']:['#f4efe8','#ffd04a'];
   for(let i=0;i<7;i++){const a=-Math.PI*Math.random(),sp=30+Math.random()*50;parts.push({x:o.x,y:y-1,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.3,col:col[i%2],s:1,g:200});}
   if(AC){const a=AC.currentTime;if(o.k==='rock')noise(a,.08,700,1,.12,'lowpass',200);else tone(a,.06,o.k==='egg'?900:300,o.k==='egg'?500:120,'square',.03);}}
-function monStunHit(o){monStun=MON_STUN;combo=0;shake=Math.max(shake,6);hitstop=Math.max(hitstop,.06);vibe([40,20,40]);flashO=Math.max(flashO,.25);flashCol=o.k==='laser'?'#ff3a5a':'#ffffff';
+function monStunHit(o){monStun=MON_STUN;combo=0;shake=Math.max(shake,7);hitstop=Math.max(hitstop,.07);vibe([40,20,40]);flashO=Math.max(flashO,.3);flashCol=o.k==='beam'?'#ff3a5a':o.k==='geyser'?'#ff8a1a':'#ffffff';
+  if(!testMode)lavaY-=lavaV*1;                                                    /* the lava gets a second closer */
   pop(clamp(pl.x,WALL+30,W-WALL-30),pl.feet-34,'OUCH!','#ff3a5a',2,true);monSplat(o,pl.feet-14);
   if(AC){const a=AC.currentTime;tone(a,.16,520,180,'square',.07);noise(a,.12,1400,1,.2,'bandpass',600);}}
-function drawMonShots(){const bl=((gt*10)|0)%2;
-  for(const o of monShots){const top=Math.round(-o.n*FH+10-camY),bot=Math.round(pl.feet-camY);
-    if(o.t<0){if(bl){R(o.x-2,top,5,1,'#ff3a5a');R(o.x-1,top+1,3,1,'#ff3a5a');R(o.x,top+2,1,1,'#ff3a5a');      /* where it comes from */
-        R(o.x-4,bot-1,9,1,'#ff3a5a');R(o.x-4,bot-2,1,1,'#ff3a5a');R(o.x+4,bot-2,1,1,'#ff3a5a');}                    /* where it lands */
-      if(o.k==='laser'){ctx.globalAlpha=.35+.3*bl;for(let y=top+3;y<bot;y+=3)R(o.x,y,1,1,'#ff3a5a');ctx.globalAlpha=1;}continue;}
+function drawMonShots(){const bl=((gt*10)|0)%2,fast=((gt*20)|0)%2;
+  for(const o of monShots){const top=Math.round(-o.n*FH+10-camY),bot=Math.round(pl.feet-camY),x=Math.round(o.x);
+    if(o.k==='beam'){if(o.t<0){const locked=o.t>=-.4;ctx.globalAlpha=locked?(fast?.95:.4):.45;for(let y=top+3;y<bot;y+=locked?2:3)R(x,y,1,1,'#ff3a5a');ctx.globalAlpha=1;
+        if(locked&&fast){R(x-7,bot-1,15,1,'#ff3a5a');R(x-7,top,15,1,'#ff3a5a');}continue;}
+      const k=o.t<.3?1:1-(o.t-.3)/.04;ctx.globalAlpha=Math.max(0,k);R(x-7,top,15,bot-top,'rgba(255,58,90,.4)');R(x-3,top,7,bot-top,'#ff3a5a');R(x-1,top,3,bot-top,'#ffffff');ctx.globalAlpha=1;continue;}
+    if(o.k==='geyser'){if(o.t<0){const u=1+o.t/MON_WARN;if(u>0){for(let i=0;i<3;i++){const bx=x-5+((i*4+((gt*9)|0))%11),h=1+((u*3+i)|0)%2;R(bx,bot-h,2,h,u>.6&&bl?'#ffd04a':'#ff8a1a');}
+          if(bl)R(x-6,bot-1,13,1,'#ff3a5a');}continue;}
+      const h=Math.round(Math.min(1,o.t/.08)*30*(o.t>.3?1-(o.t-.3)/.15:1));R(x-5,bot-h,11,h,'#0d0a08');R(x-4,bot-h,9,h,'#ff4a10');R(x-2,bot-h,5,h,'#ff8a1a');R(x-1,bot-h,3,h,'#ffd04a');
+      if(h>3){R(x-3,bot-h-2,7,2,'#ffd04a');}continue;}
+    if(o.t<0){if(bl){R(x-2,top,5,1,'#ff3a5a');R(x-1,top+1,3,1,'#ff3a5a');R(x,top+2,1,1,'#ff3a5a');R(x-4,bot-1,9,1,'#ff3a5a');R(x-4,bot-2,1,1,'#ff3a5a');R(x+4,bot-2,1,1,'#ff3a5a');}
+      if(o.gap&&bl){const g0=Math.round(o.gap[0]),g1=Math.round(o.gap[1]);R(g0,bot-1,g1-g0,1,'#7aff8a');}continue;}  /* the egg run shows its safe gap in green */
     const y=Math.round(top+o.y);
-    if(o.k==='rock'){R(o.x-2,y-2,5,5,'#0d0a08');R(o.x-1,y-1,3,3,'#7c7886');R(o.x-1,y-1,2,1,'#a8a4b4');}
-    else if(o.k==='drip'){ctx.globalAlpha=.4;R(o.x-1,y-4,3,6,'#ff8a1a');ctx.globalAlpha=1;R(o.x,y-3,1,4,'#ff8a1a');R(o.x,y,1,1,'#ffd04a');}
-    else if(o.k==='egg'){R(o.x-2,y-3,5,6,'#0d0a08');R(o.x-1,y-2,3,4,'#f4efe8');R(o.x-1,y-2,1,1,'#ffffff');R(o.x,y+1,2,1,'#c4bccd');}
-    else if(o.k==='laser'){const k=o.t<.28?1:1-(o.t-.28)/.04;ctx.globalAlpha=k;R(o.x-2,top,5,bot-top,'rgba(255,58,90,.45)');R(o.x-1,top,3,bot-top,'#ff3a5a');R(o.x,top,1,bot-top,'#ffffff');ctx.globalAlpha=1;}}
+    if(o.k==='rock'){R(x-3,y-3,7,7,'#0d0a08');R(x-2,y-2,5,5,'#7c7886');R(x-2,y-2,3,1,'#a8a4b4');R(x+1,y+1,1,1,'#4e4a58');}
+    else if(o.k==='egg'){R(x-2,y-3,5,6,'#0d0a08');R(x-1,y-2,3,4,'#f4efe8');R(x-1,y-2,1,1,'#ffffff');R(x,y+1,2,1,'#c4bccd');}}
+  for(let n=tgtN();n<=tgtN();n++){const s=slabs[n];if(s&&s.mon&&s.mon.charge>0&&s.mon.k==='robot'){const top=Math.round(-n*FH-camY);for(let i=0;i<4;i++){const a=gt*8+i*1.57,r=10*s.mon.charge;R(Math.round(s.mon.x+Math.cos(a)*r),Math.round(top-14+Math.sin(a)*r*.6),1,1,'#ffd04a');}}}  /* sparks gather while it charges */
   if(monStun>0){const hx=Math.round(pl.x),hy=Math.round(pl.feet-camY-17);for(let i=0;i<3;i++){const a=gt*9+i*2.1,x=hx+Math.round(Math.cos(a)*5),y=hy+Math.round(Math.sin(a)*2);R(x,y,1,1,'#ffd400');if(i===0){R(x-1,y,3,1,'#ffd400');R(x,y-1,1,3,'#ffd400');}}}}
 function makeSlab(n){
   let type='brick';const r=Math.random();
@@ -2563,7 +2597,7 @@ function hit(side,power,echo){
     shocks.push({x:fx,y0:fy-10,y1:-up.n*FH+10,t:0,n:up.n,brk,hit:false,sd:(Math.random()*999)|0});
     if(kingT<=0&&(brk||now()-shockPopT>.09)){shockPopT=now();pops.push({x:clamp(fx,14,W-14),y:-up.n*FH-3,t:'-'+sd,col:'#d890ff',sc:1,life:.5});}}}
   if(hasGem('black')&&!echo)for(let i=0;i<5;i++)parts.push({x:fx+(Math.random()-.5)*8,y:fy+4,vx:(Math.random()-.5)*50,vy:-20-Math.random()*50,life:.35,max:.35,s:2,g:-30,fire:true});
-  if(s.mon)dmg=onWeak?(kingT>0?3:charged?2:1):0; /* v291: boss = 1 per body punch (ki 2, SHOW TIME 3), off its body nothing */
+  if(s.mon)dmg=onWeak&&!s.mon.leap?(kingT>0?3:charged?2:1):0; /* v291: boss = 1 per body punch (ki 2, SHOW TIME 3), off its body nothing */
   s.hp-=dmg;s.flash=weak||charged?1:.6;s.bump=weak?4:charged?2+2*power:crit?3:1;
   pl.punchT=PUNCH;pl.side=side;tapFX[side]=1;
   const c=slabCol(s);
@@ -2587,6 +2621,7 @@ function hit(side,power,echo){
       sfx.ting();for(let i=0;i<4;i++)parts.push({x:fx,y:fy,vx:(Math.random()-.5)*120,vy:-20-Math.random()*60,life:.25,col:i%2?'#ffffff':'#b7a8ff',s:1,g:300});
       if(Math.random()<.35)pop(popX(36),fy-2,'WEAK ONLY','#b7a8ff',1);}
     shake=Math.max(shake,dmg===0?.8:1.6);hitstop=Math.max(hitstop,.028);vibe(7);}
+  if(s.mon&&s.hp>0)monFleeCheck(s);
   if(weak)dexSee('weak');
   if(weak&&weakCount%25===0){fever=5;dexSee('fever');sfx.fever();pop(popX(56),pl.feet-30,'FEVER!!','#ff7af0',2);}
   if(s.hp<=0)breakSlab(s);
@@ -4994,7 +5029,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v308 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v309 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -6944,10 +6979,10 @@ const DEX=[
  {c:'block',k:'b_gold',nm:'금 블록',d:'깨면 용암이 아래로 내려가요.',ic:{block:'gold'}},
  {c:'block',k:'b_vibranium',nm:'비브라늄',d:'약점으로만 깨져요. 검정 보석이 있으면 아무 데나 깨져요.',ic:{block:'vibranium'}},
  {c:'block',k:'b_boss',nm:'보스 관문',d:'10층마다 나오는 아주 단단한 문. 깨면 잠깐 쉴 수 있어요. 20층마다는 위에 보스가 서 있어요.',ic:{block:'boss'}},
- {c:'block',k:'m_golem',nm:'보스: 돌 골렘',d:'20층 보스. 약점이 발밑을 따라가요. 쿵 밟으면 돌이 떨어져요(빨간 표시를 피하세요). 쓰러뜨리면 금화와 아이템!',ic:{mon:'golem'}},
- {c:'block',k:'m_lava',nm:'보스: 용암 괴물',d:'40층 보스. 녹은 바위 덩어리. 용암 방울을 3개씩 떨어뜨려요.',ic:{mon:'lava'}},
- {c:'block',k:'m_robot',nm:'보스: 강철 로봇',d:'60층 보스. 서 있는 자리를 노려 레이저를 쏴요. 빨간 점선이 보이면 비키세요.',ic:{mon:'robot'}},
- {c:'block',k:'m_ptero',nm:'보스: 익룡 대왕',d:'80층 보스. 가족을 데려간 그 공룡! 날아다니며 알을 떨어뜨려요.',ic:{mon:'ptero'}},
+ {c:'block',k:'m_golem',nm:'보스: 돌 골렘',d:'50층 보스. 몸통 밑을 치세요. 쿵 밟으면 위에서 돌이 여러 줄로 쏟아져요 - 빨간 표시가 없는 줄로 피하세요. 체력이 깎이면 3층 위로 도망가요(2번). 쓰러뜨리면 금화와 아이템!',ic:{mon:'golem'}},
+ {c:'block',k:'m_lava',nm:'보스: 용암 괴물',d:'100층 보스. 바닥에서 용암 기둥이 한 줄씩 차례로 솟아올라요. 거품이 이는 곳을 보고, 비어 있는 줄로 피하세요.',ic:{mon:'lava'}},
+ {c:'block',k:'m_robot',nm:'보스: 강철 로봇',d:'150층 보스. 기를 모으며 빨간 조준선이 따라와요. 조준선이 멈추고 깜빡이면 바로 비키세요 - 레이저가 날아와요.',ic:{mon:'robot'}},
+ {c:'block',k:'m_ptero',nm:'보스: 익룡 대왕',d:'200층 보스. 가족을 데려간 그 공룡! 알을 줄줄이 떨어뜨려요. 초록 표시가 난 빈자리로 들어가세요.',ic:{mon:'ptero'}},
  {c:'item',k:'i_coins',nm:'금화 주머니',d:'금화 40~80개. 샵에서 스킨을 살 수 있어요.',ic:{item:'coins'}},
  {c:'item',k:'i_shoes',nm:'스피드 신발',d:'용암에 닿기 전까지 걷기·대시가 빨라져요.',ic:{sneaker:1}},
  {c:'item',k:'i_shield',nm:'구급상자',d:'용암에 한 번 닿아도 화상을 입지 않아요.',ic:{item:'shield'}},
