@@ -3852,27 +3852,12 @@ function drawPickSwing(gx,gy,deg,dir,trail,hit){const D='#22232c',M='#9aa2ae',L=
   if(hit&&((gt*30)|0)%2){const [x,y]=at(deg,PICK_L+1,0);R(x,y,1,1,'#ffffff');R(x+2,y-1,1,1,'#ffd9a0');R(x-2,y,1,1,'#ffd9a0');}}
 function drawPickStrap(px,top){const S='#7a4a22',s='#4a2a12';
   for(let i=0;i<6;i++){R(px+1+i,top+7+i,1,1,S);if(i<5)R(px+1+i,top+8+i,1,1,s);}R(px+6,top+12,1,1,'#c8a050');} // strap + a brass buckle at the hip
-/* v306 WALK: 4 steps as he moves sideways - stride, pass (body up a dot, one foot lifted), the other stride, pass.
-   It slices the drawn boxer, so every outfit, hair and shoe walks without new art: the top part moves as one,
-   and each leg (left half / right half of the two leg rows and the shoes) is shifted on its own */
-let wkX=null,wkPh=0,wkIdle=1,wkDir=1;
-function walkStep(){const ok=mode==='play'&&pl.jt<0&&!drillHeld()&&pl.punchT<=0;
-  const sdx=wkX==null?0:pl.x-wkX,dx=Math.abs(sdx);wkX=pl.x;if(dx>.05)wkDir=sdx>0?1:-1;
-  if(ok&&dx>.05&&dx<12){wkPh=(wkPh+dx/3.2)%4;wkIdle=0;}else wkIdle=Math.min(1,wkIdle+.12);
-  if(!ok||wkIdle>=.5)return {f:-1,bob:0};const f=(wkPh|0)%4;return {f,bob:f%2?-1:0,dir:wkDir};}
-function walkSprite(PB,px,top,pal,wk){if(wk.f<0){sprite(PB,px,top,pal,false);return;}
-  const f=wk.f,d=wk.dir||1,up=[d,0],down=[0,1],flat=[0,0];            /* the body is a dot up on the pass steps: the planted foot goes back down to the floor, the lifted one stays up and swings ahead */
-  const L=f===1?up:f===3?down:flat,Rg=f===3?up:f===1?down:flat,cut=top+12;
-  ctx.save();ctx.beginPath();ctx.rect(px-8,top-12,26,12+12);ctx.clip();sprite(PB,px,top,pal,false);ctx.restore();       /* head + body */
-  for(const [side,[dx,dy]] of [[0,L],[1,Rg]]){ctx.save();ctx.beginPath();ctx.rect(side?px+4+dx:px-8+dx,cut+dy,side?14:12,8);ctx.clip();
-    sprite(PB,px+dx,top+dy,pal,false);ctx.restore();}}
-
 function drawPlayer(){
   if(mode==='super'&&sup){drawSuperPlayer();return;}
   if(mode==='count'||landing()){drawDrop();return;} // the START drop, see drawDrop
   const hop=pl.punchT>0?3*(pl.punchT/PUNCH):0;
   let feet=pl.feet-digLift();if(pl.jt>=0&&!drillHeld())feet-=Math.sin(Math.PI*pl.jt)*10; /* v243: the jackhammer pushes him up steadily - no hop arc */
-  const wk=walkStep(),px=Math.round(pl.x)-4,top=Math.round(feet-14-hop-camY+pl.sink)+wk.bob;
+  const px=Math.round(pl.x)-4,top=Math.round(feet-14-hop-camY+pl.sink);
   const fev=fever>0;
   const pal={k:'#2a1a14',r:'#e8344a',s:'#f2b68a',S:'#c88a60',e:'#1a1020',g:fev?'#ff9af4':'#f4efe8',G:fev?'#ffffff':'#c4bccd',b:'#1e1a24',d:'#3a2a24',u:'#e8344a'};applySkin(pal,fev);
   if(mode==='dead'){const c=endT<.1?'#fff1a0':endT<.25?'#ff6a3a':'#1c1412';for(const k in pal)pal[k]=c;if(endT>=.25){pal.e='#ffffff';pal.k='#0a0606';}} /* white-hot, then burnt black (only the eyes left) */
@@ -3913,7 +3898,7 @@ function drawPlayer(){
   if(fev)aura(PB,px,top,pal.g,.8);
   if(mode==='dead'&&endT>=.25)aura(PB,px,top,'#ff5a1a',.45+.2*Math.sin(gt*30)); /* charred: a hot rim so the black body reads on the dark tower */
   const pkd=pickDig(),pk=PICK_ON()&&mode!=='dead'&&!pkd;if(pk)drawPickBack(px,top);
-  walkSprite(PB,px,top,pal,wk);if(pk)drawPickStrap(px,top);if(drillHeld())drawHeldDrill(px,top); /* v188: through sprite(), so his clothes and hair show in play too (this was a bare copy that skipped them) */
+  sprite(PB,px,top,pal,false);if(pk)drawPickStrap(px,top);if(drillHeld())drawHeldDrill(px,top); /* v188: through sprite(), so his clothes and hair show in play too (this was a bare copy that skipped them) */
   if(mode==='dead'&&endT>=.25&&endT<DIE_CHAR+.3)for(let i=0;i<3;i++){const y=(Math.random()*PB.length)|0,x=(Math.random()*8)|0;if(PB[y][x]!=='.')R(px+x,top+y,1,1,Math.random()<.5?'#ff7a1a':'#ffd04a');} /* embers glowing in the char */
   const OT=pal.__ot&&pal.__ot.top,slv=burns>=2?pal.s:OT?(OT.st==='tank'?pal.s:OT.st==='varsity'?'#f4efe8':OT.c):pal.g; /* no top left: bare arms; sleeves in the top's colour */
   const tail=((gt*10)|0)%2;const lean=pl.tx-pl.x>1?-1:pl.tx-pl.x<-1?1:0;
@@ -4826,7 +4811,7 @@ function drawHint(){
   const tap=(sd,t)=>{down(fx(sd),fy-6+bob);label(t||'TAP',fx(sd));};
   const hold=(sd,t)=>{side(fx(sd)+(sd?8:-8),fy-4+bob,sd?1:-1);label(t||'HOLD',fx(sd));};
   const toWeak=()=>{const s=tgt();return s&&s.wx>pl.x+2?1:s&&s.wx<pl.x-2?0:lastSide===0?1:0;};
-  const hitMark=()=>{const s=tgt();if(!s||s.broken)return;const Zv=zvLast,hw=wkW(s)/2*Zv.z,wx=s.wx*Zv.z+Zv.tx-camX,right=wx<W/2+8,ay=Math.round((-s.n*FH-camY-s.bump+7)*Zv.z+Zv.ty),ax=Math.round(right?wx+hw+9:wx-hw-9)+(right?bob:-bob); /* v306: through the zoom */
+  const hitMark=()=>{const s=tgt();if(!s||s.broken)return;const hw=wkW(s)/2,right=s.wx<W/2+8,ay=Math.round(-s.n*FH-camY-s.bump)+7,ax=Math.round(right?s.wx+hw+9:s.wx-hw-9)+(right?bob:-bob);
     side(ax,ay,right?-1:1);text('HIT!',right?ax+8:ax-8,ay-4,2,col,right?undefined:'r','#0d0a08');}; /* this red mark is what to punch */
   if(coaching()){const sd=tapFX[0]>=tapFX[1]?0:1;down(fx(sd),fy-6);label(sd?'R':'L',fx(sd));hitMark();return;} // the leaf: fists demo L R L R
   if(aimG&&mode==='play'&&hintsOn){const s=tgt();if(s&&!s.broken&&s.n===aimG.n){hint=null; /* v65 first aim */
@@ -4913,18 +4898,6 @@ function drawStrip(){
     // (nothing here before LV1: the gauge strip shows the progress)
   }
 }
-/* v306 ZOOM: a closer camera. Everything in the tower is drawn Z times bigger around his feet; sideways the view follows him
-   (clamped to the tower's edges, eased). Z*SS = 3 canvas pixels per game pixel, so the dots stay crisp. ZOOM=1 = the old view */
-const ZOOM=1.5;let zcx=72,zfy=null,zT=0,zvLast={z:1,tx:0,ty:0,cx:72};
-function zoomView(){const Z=ZOOM;if(Z===1)return {z:1,tx:0,ty:0,cx:W/2};
-  const t=performance.now()/1000,dt=Math.min(.05,Math.max(0,t-(zT||t)));zT=t;
-  const half=W/(2*Z),want=Math.max(half,Math.min(W-half,pl.x));zcx+=(want-zcx)*Math.min(1,dt*7);if(Math.abs(want-zcx)<.05)zcx=want;
-  const fy=Math.max(H*.45,Math.min(H-8,pl.feet-camY));zfy=zfy==null?fy:zfy+(fy-zfy)*Math.min(1,dt*5);
-  const q=v=>Math.round(v*2)/2;return zvLast={z:Z,tx:q(W/2-zcx*Z),ty:q(zfy*(1-Z)),cx:zcx};}
-function drawOffArrows(zv){if(zv.z===1||mode!=='play')return;const s=tgt();if(!s||s.broken)return; /* the weak spot is off the edge of the closer view: a blinking arrow on that side */
-  const sx=s.wx*zv.z+zv.tx,sy=(-s.n*FH-camY+FH*.5)*zv.z+zv.ty;if(sx>=4&&sx<=W-4)return;if(sy<HUD_H||sy>H-30)return;
-  if(((gt*6)|0)%3===2)return;const r=sx>W/2,y=Math.round(sy),x=r?W-5:1,c='#ffd400';
-  for(let i=0;i<4;i++)R(r?x+3-i:x+i,y-i,1,i*2+1,c);for(let i=0;i<4;i++)R(r?x+3-i-1:x+i+1,y-i,1,1,'#0d0a08');}
 function render(){
   if(kingT>0&&mode==='play'&&pl.feet-camY<172+HX)camY=pl.feet-272-HX; /* v108: a SHOW TIME climb is too fast to chase (and hit-stops pause the camera): never let him leave the top */
   const sh=(RM?Math.min(shake,1):shake)*SHAKE_MUL[shakeLv];
@@ -4933,7 +4906,6 @@ function render(){
   R(0,0,W,H,z.bg);
   const cx_=edgeCam();ctx.save();ctx.translate(ox-cx_,oy);
   if(mode==='tut'){tutRender();ctx.restore();tutStrip();return;}
-  const zv=zoomView();ctx.save();ctx.translate(zv.tx,zv.ty);ctx.scale(zv.z,zv.z); /* v306: the tower is seen 1.5x closer (about 4 floors), the view slides sideways with him */
   drawScenery();drawSky();drawWalls();drawLavaFalls();drawDusk();
   const nLo=Math.max(1,Math.floor(-(camY+H)/FH)-1),nHi=Math.ceil(-camY/FH)+2;ensureSlabs(nHi+1);
   for(let n=nLo;n<=nHi;n++){
@@ -4968,9 +4940,8 @@ function render(){
   drawLv6Vignette();
   drawRings();drawBlast();drawShocks();
   drawLava();if(camX){ctx.save();ctx.beginPath();const lx=camX<0?-EDGE_W:W;ctx.rect(lx,0,EDGE_W,H);ctx.clip();ctx.translate(camX<0?-EDGE_W:EDGE_W,0);drawLava();ctx.restore();} /* v257: lava fills the wall column too */
-  drawJudge();drawBreakFX();
+  drawComboFX();drawJudge();drawBreakFX();tickShowCnt();
   for(const p of pops){ctx.globalAlpha=Math.min(1,p.life*3);text(p.t,p.x,p.y-camY,p.sc,p.col,'c');}ctx.globalAlpha=1;
-  ctx.restore();drawOffArrows(zv);drawComboFX();tickShowCnt(); /* the combo number is screen UI: it stays its own size */
   ctx.restore();
   if(flashO>0&&!RM){ctx.globalAlpha=Math.min(1,flashO);R(0,0,W,H,flashCol);ctx.globalAlpha=1;}
   if(HUDY>0){ctx.save();ctx.translate(0,HUDY);R(0,-HUDY,W,HUDY,'rgba(10,6,16,.78)');}
@@ -5011,7 +4982,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v306 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v305 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
