@@ -129,6 +129,16 @@
 .ezr.shop.sx .shstat b{font-size:12px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:clip;min-width:0;letter-spacing:-.5px}
 .ezr.shop.sx .shstat b small{font-size:10px;margin:0 1px}
 @media (max-width:340px){.ezr.shop.sx .shstat i{font-size:10px}.ezr.shop.sx .shstat b{font-size:10px}.ezr.shop.sx .shstat b small{font-size:9px}}
+
+/* v304: pause sits over the frozen game (owner picked mock B): the game shows through a light dim, the window and buttons are a bit narrower,
+   and 재시작 / 메뉴로 are as tall as ▶ 계속하기 */
+#ov.pzx{background:rgba(10,4,30,.32)!important;background-image:none!important}
+#ov.pzx canvas.bgcv,#ov.pzx .bgfx{display:none!important}
+#ov.pzx .ezr.psp{max-width:290px;margin-left:auto;margin-right:auto;padding-bottom:10px}
+#ov.pzx .ezr.psp .neoh .sht{font-size:24px}
+#ov.pzx .pstop,#ov.pzx .ezbtns.one{max-width:290px;margin-left:auto;margin-right:auto}
+#ov.pzx .pstop{margin-bottom:14px}#ov.pzx .ezbtns.one{margin-top:12px}
+#ov.pzx .ezbtns .ezb{box-sizing:border-box;height:52px;font-size:20px;padding:0 10px!important;display:flex;align-items:center;justify-content:center}
 </style></head><body><title>상남자 김주먹: 펀치펀치 타워</title>
 <meta name="author" content="VENTO AI STUDIO">
 <meta property="og:type" content="website">
@@ -4972,7 +4982,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v303 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v304 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -5186,7 +5196,7 @@ function neoify(){const e=ov.querySelector('.ezr');if(!e)return false;if(e.class
     [...h.childNodes].forEach(n=>{if(n.nodeType===3&&n.textContent.trim()){const t=n.textContent.trim(),sp=document.createElement('span');sp.className='sht one'+(t.length>6?' long':'')+(/[^\x00-\x7f]/.test(t)?' ko':'');sp.innerHTML='<b></b>';sp.firstChild.textContent=t;h.replaceChild(sp,n);}});
     if(!h.querySelector('.flm')){const c=document.createElement('canvas');c.className='flm';c.setAttribute('aria-hidden','true');h.insertBefore(c,h.firstChild);}}
   return true;}
-function showOverlay(html,acts){ov.classList.remove('black','neobg','resbig');ov.style.backgroundImage='';ov.innerHTML=html;ov.hidden=false;ov.scrollTop=0;ovGen++;onDiff=null;wireDiff();
+function showOverlay(html,acts){ov.classList.remove('black','neobg','resbig','pzx');ov.style.backgroundImage='';ov.innerHTML=html;ov.hidden=false;ov.scrollTop=0;ovGen++;onDiff=null;wireDiff();
   ov.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',()=>{initAudio();acts[b.dataset.act]();}));
   if(neoify())setTimeout(()=>{try{shopDress();}catch(e){}},0);
   const main=ov.querySelector('.btn,.ezb.go');setTimeout(()=>{try{main&&main.focus({preventScroll:true});}catch(e){}},50);}
@@ -5336,11 +5346,13 @@ function pauseGame(){
       <button class="ezb" type="button" data-act="give">기권하기</button></div>${CREDIT}`,
     {resume:resumeGame,give:()=>{const d=document.createElement('div');d.className='shconf';d.innerHTML=`<div class="shconfbox"><p class="q1">기권할까요?</p><p class="q2">배틀에서 지게 돼요</p><div class="ezbtns"><button class="ezb" type="button" data-x="no">취소</button><button class="ezb go" type="button" data-x="yes">기권</button></div></div>`;
       ov.appendChild(d);d.querySelector('[data-x="no"]').onclick=()=>{sfx.select();d.remove();};d.querySelector('[data-x="yes"]').onclick=()=>{d.remove();if(bt===b){b.res=b.oppDead?b.res:'lose';btFinish(b);}};sfx.select();}});
+    ov.classList.add('pzx');
     return;}
   showOverlay(`<div class="ezbtns pstop"><button class="ezb" type="button" data-act="restart">재시작</button><button class="ezb" type="button" data-act="menu">메뉴로</button></div>
     ${pauseCard()}
     <div class="ezbtns one"><button class="ezb go" type="button" id="go" data-act="resume">▶ 계속하기</button></div>
     ${CREDIT}`,{resume:resumeGame,restart:()=>{mode='title';ov.hidden=true;beginCountdown();},menu:()=>{mode='title';showTitle();}});
+  ov.classList.add('pzx');
 }
 function resumeGame(){
   if(mode!=='pause')return;
