@@ -1,7 +1,7 @@
 (()=>{let seed=SEED;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};Math.random=rnd;
   const out=[];const chk=()=>{const v={feet:pl.feet,x:pl.x,tx:pl.tx,camY,lavaY,timeLeft,gt,timeScale,level:pl.level,combo,fever:+fever,kingT,hitstop};for(const k in v)if(typeof v[k]!=='number'||!Number.isFinite(v[k]))return k+'='+v[k];return null;};
   for(let run=0;run<RUNS;run++){
-    diffIdx=(rnd()*4)|0;D=DIFFS[diffIdx];newGame();ov.hidden=true;mode='play';started=true;tStart=now();for(const kk in SKILL_AT)learned.got[kk]=1;newCard=null;
+    diffIdx=(rnd()*DIFFS.length)|0;D=DIFFS[diffIdx];newGame();ov.hidden=true;mode='play';started=true;tStart=now();for(const kk in SKILL_AT)learned.got[kk]=1;newCard=null;
     let f=0,bad=null,lastLv=0,lastProg=0;
     while(f<60*200&&mode!=='dead'){
       f++;if(newCard)closeCard();

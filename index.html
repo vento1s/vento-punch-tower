@@ -1070,20 +1070,18 @@ addEventListener('focusout',()=>setTimeout(()=>{if(!/^(INPUT|TEXTAREA)$/.test((d
 
 /* ---------- difficulty ---------- */
 /* each step up from NORMAL: weak point 10% narrower, blocks 1.5x tougher, lava 30% faster (TIME follows the lava speed) */
-const DIFFS=[
- {key:'easy',  ko:'초급',  tag:'EASY',  desc:'용암이 느리고 약점이 넓어요. 처음이라면 여기서.',
-  lava:6, grow:.35,hp:.7, win:.6, weakW:16,weakMul:3,  relocate:8,gold:80,vib:.6,tMax:12},
- {key:'normal',ko:'중급',  tag:'NORMAL',desc:'기본 난이도. 높이 갈수록 약점 공략이 필수예요.',
-  lava:12.5,grow:.72,hp:1,  win:.45, /* v134: lava 25% faster, climbing harder sooner */weakW:11,weakMul:3,  relocate:5,gold:60,vib:1,tMax:9},
- {key:'hard',  ko:'고급',  tag:'HARD',  desc:'블록이 단단하고 약점이 좁아요.',
-  lava:13,grow:.78,hp:1.5,win:.38,weakW:9.9,weakMul:3.5,relocate:4,gold:50,vib:1.25,tMax:7},
- {key:'master',ko:'초고수',tag:'MASTER',desc:'약점을 못 맞추면 용암을 못 이겨요. 각오하세요.',
-  lava:16.9,grow:1.01,hp:2.25,win:.32,weakW:8.9,weakMul:4,  relocate:3,gold:40,vib:1.5,tHalf:17.5,tMax:5}, /* tHalf: TIME bonuses halve by 17.5F (others 25F) */
- {key:'god',   ko:'갓 모드',tag:'GOD',  desc:'인간의 영역이 아니에요. 한 대도 헛치지 마세요.', /* v137: one more step past MASTER */
+const DIFFS=[ /* v314: three steps (was five) - EASY is the old NORMAL, HARD sits between the old HARD and MASTER, GOD unchanged */
+ {key:'easy',  ko:'쉬움',  tag:'EASY',  desc:'기본 난이도. 약점만 잘 맞히면 끝없이 올라갈 수 있어요.',
+  lava:12.5,grow:.72,hp:1,  win:.45,weakW:11,weakMul:3,  relocate:5,gold:60,vib:1,tMax:9},
+ {key:'hard',  ko:'어려움',tag:'HARD',  desc:'블록이 단단하고 약점이 좁아요. 약점을 못 맞추면 용암을 못 이겨요.',
+  lava:15,grow:.9,hp:1.8,win:.36,weakW:9.4,weakMul:3.7,relocate:4,gold:45,vib:1.35,tHalf:21,tMax:6},
+ {key:'god',   ko:'갓 모드',tag:'GOD',  desc:'인간의 영역이 아니에요. 한 대도 헛치지 마세요.',
   lava:22,grow:1.3,hp:3.4,win:.27,weakW:8,weakMul:4.5,relocate:2,gold:30,vib:1.8,tHalf:13,tMax:4},
 ];
-let diffIdx=1;
-try{const d=parseInt(localStorage.getItem('punchtower.diff'),10);if(d>=0&&d<DIFFS.length)diffIdx=d;}catch(e){}
+let diffIdx=0;
+try{let d=parseInt(localStorage.getItem('punchtower.diff'),10);
+  if(localStorage.getItem('punchtower.diffv')!=='3'){d=[0,0,1,1,2][d]??0;localStorage.setItem('punchtower.diff',String(d));localStorage.setItem('punchtower.diffv','3');} /* v314: five steps -> three */
+  if(d>=0&&d<DIFFS.length)diffIdx=d;}catch(e){}
 let D=DIFFS[diffIdx];
 
 /* ---------- helpers ---------- */
@@ -1091,9 +1089,9 @@ const hash=(a,b)=>{let h=Math.imul(a|0,73856093)^Math.imul(b|0,19349663);h^=h>>>
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const R=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x|0,y|0,w|0,h|0);};
 let bests={};
-try{bests=JSON.parse(localStorage.getItem('punchtower.best2')||'{}')||{};}catch(e){bests={};}
+try{bests=JSON.parse(localStorage.getItem('punchtower.best3')||'{}')||{};}catch(e){bests={};}
 const bestOf=()=>bests[D.key]||{floor:0,time:0};
-function saveBest(b){bests[D.key]=b;try{localStorage.setItem('punchtower.best2',JSON.stringify(bests));}catch(e){}}
+function saveBest(b){bests[D.key]=b;try{localStorage.setItem('punchtower.best3',JSON.stringify(bests));}catch(e){}}
 
 /* ---------- pixel font 3x5 ---------- */
 const F={'0':'111101101101111','1':'010110010010111','2':'111001111100111','3':'111001111001111','4':'101101111001001','5':'111100111001111','6':'111100111101111','7':'111001010010010','8':'111101111101111','9':'111101111001111',
@@ -5073,7 +5071,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v313 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v314 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -5302,7 +5300,7 @@ const NAME_MAX=8;
 let playerName='';try{playerName=localStorage.getItem('punchtower.name')||'';}catch(e){}
 // one board for everyone: score = height + clear-time bonus, multiplied by difficulty
 const DIFF_MUL={easy:1,normal:2,hard:3,master:5,god:8};
-const DIFF_KO={easy:'초급',normal:'중급',hard:'고급',master:'초고수',god:'갓 모드'};
+const DIFF_KO={easy:'쉬움',normal:'중급',hard:'어려움',master:'초고수',god:'갓 모드'}; /* normal/master: old records only */
 const SC_FLOOR=1000; /* points per floor before the difficulty multiplier */
 const scoreOf=x=>Math.round((x.floor*SC_FLOOR+(+x.bonus||0))*(DIFF_MUL[x.diff]||1)); /* v138: + gem points */
 const byRank=(a,b)=>scoreOf(b)-scoreOf(a)||a.time-b.time;
@@ -5327,7 +5325,7 @@ const rpc=(fn,body)=>fetchT(`${SUPA_URL}/rest/v1/rpc/${fn}`,{method:'POST',heade
 /* ---------- v312 CLOUD SAVE: a 10-letter code is the key to this player's save on the server (gold, skins, stats, bag...).
    Saved automatically a few seconds after gold / skins change and after every run; another device (or Safari vs the
    home-screen app on an iPhone, which keep separate storage) loads it by typing the code in SETTINGS. Never during test mode. */
-const CLOUD_KEYS=['gold','skins','stats','bag','credits','name','best','board','learned','dex','secret','pid','story','tut','diff','dlc'];
+const CLOUD_KEYS=['gold','skins','stats','bag','credits','name','best','best3','diffv','board','learned','dex','secret','pid','story','tut','diff','dlc'];
 const CLOUD_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 let cloud={code:'',at:0,err:''};try{const c=JSON.parse(localStorage.getItem('punchtower.cloud')||'null');if(c&&/^[A-HJ-NP-Z2-9]{10}$/.test(c.code))cloud=Object.assign(cloud,c,{err:''});}catch(e){}
 const cloudSave=()=>{try{localStorage.setItem('punchtower.cloud',JSON.stringify({code:cloud.code,at:cloud.at}));}catch(e){}};
@@ -7128,7 +7126,7 @@ let topCacheD={},topAtD={},rankDiff=null; /* v190: one board per difficulty */
 /* v187: the scoring rule hides behind a square ? next to the X */
 function rankQ(){const h=ov.querySelector('.ezhead');if(!h||h.querySelector('.shq'))return;const b=document.createElement('button');b.className='shq';b.type='button';b.textContent='?';b.setAttribute('aria-label','점수 계산 방법');
   b.onclick=()=>{sfx.select();const d=document.createElement('div');d.className='shconf';
-    const rows=['easy','normal','hard','master','god'].map(k=>`<div class="rqr"><span class="dchip d-${k}">${DIFF_KO[k]}</span><i class="rqbar"><em style="width:${DIFF_MUL[k]/8*100}%"></em></i><b>×${DIFF_MUL[k]}</b></div>`).join('');
+    const rows=DIFFS.map(x=>x.key).map(k=>`<div class="rqr"><span class="dchip d-${k}">${DIFF_KO[k]}</span><i class="rqbar"><em style="width:${DIFF_MUL[k]/8*100}%"></em></i><b>×${DIFF_MUL[k]}</b></div>`).join('');
     d.innerHTML=`<div class="shconfbox rqbox"><p class="q1">점수 계산</p>
       <div class="rqf"><div class="rqc"><b>오른 층</b><i>FLOOR</i></div><span>×</span><div class="rqc"><b>1,000</b><i>점</i></div><span>×</span><div class="rqc"><b>배율</b><i>난이도</i></div></div>
       <p class="rqh">난이도 배율</p><div class="rqt">${rows}</div>
@@ -7142,7 +7140,7 @@ async function getTopD(d){
   return {online:false,list:localAll().filter(x=>x.diff===d)};}
 function prefetchTop(){const d=D.key;if(performance.now()-(topAtD[d]||-1e9)<20000)return;topAtD[d]=performance.now();getTopD(d).then(r=>{topCacheD[d]=r;}).catch(()=>{});}
 function rankTabs(){const h=ov.querySelector('.ezhead');if(!h||ov.querySelector('.rktabs'))return;const w=document.createElement('div');w.className='shoptabs rktabs';
-  w.innerHTML=['easy','normal','hard','master','god'].map(k=>`<button type="button" class="${k===rankDiff?'on':''}" data-d="${k}">${DIFF_KO[k]}</button>`).join('');
+  w.innerHTML=DIFFS.map(x=>x.key).map(k=>`<button type="button" class="${k===rankDiff?'on':''}" data-d="${k}">${DIFF_KO[k]}</button>`).join('');
   h.after(w);w.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.d===rankDiff)return;rankDiff=b.dataset.d;sfx.select();showRanking(true);});}
 function showRanking(keepDiff){menuMusic();if(!keepDiff||!rankDiff)rankDiff=D.key;const d=rankDiff,c=topCacheD[d];
   const empty=`<div class="ezr rkp"><div class="ezhead">RANKING</div><p class="bnote" style="margin:auto">아직 ${DIFF_KO[d]} 기록이 없어요</p></div>`;
