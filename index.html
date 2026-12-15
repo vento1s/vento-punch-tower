@@ -715,6 +715,7 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
   box-shadow:0 -2px 0 0 var(--edge),0 2px 0 0 var(--edge),-2px 0 0 0 var(--edge),2px 0 0 0 var(--edge)}
 .pausebtn[hidden]{display:none}
 .buffbtn{position:absolute;right:calc(1 / 144 * 100%);top:calc((33 + var(--hudy,0)) / var(--H,256) * 100%);width:calc(18 / 144 * 100%);z-index:4;border:0;padding:0;margin:0;background:none;cursor:pointer;line-height:0}
+.bossbtn{top:calc((62 + var(--hudy,0)) / var(--H,256) * 100%)}
 .buffbtn canvas{width:100%;height:auto;image-rendering:pixelated;display:block}.buffbtn[hidden]{display:none}.buffbtn:active{transform:translateY(1px)}
 .pausebtn::before,.pausebtn::after{content:"";position:absolute;top:28%;height:44%;width:16%;background:var(--gi)}
 .pausebtn::before{left:28%}.pausebtn::after{right:28%}
@@ -1000,6 +1001,7 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
     <canvas id="c" width="144" height="256" aria-label="상남자 김주먹 게임 화면"></canvas>
     <button id="pausebtn" class="pausebtn" type="button" aria-label="일시정지" hidden></button>
     <button id="buffbtn" class="buffbtn" type="button" aria-label="테스트 버프 켜기 끄기" hidden><canvas width="18" height="26"></canvas></button>
+    <button id="bossbtn" class="buffbtn bossbtn" type="button" aria-label="보스 테스트: 다음 보스 밑까지 착암기로" hidden><canvas width="18" height="11"></canvas></button>
     <div id="mash" class="mash" hidden>갈겨!!<small></small></div>
     <div id="finale" class="finale" hidden><em class="fst" aria-hidden="true">SHOW TIME</em><b></b><i></i></div>
     <div id="newsk" class="newsk" hidden><em>NEW!</em><b></b><i></i><canvas class="demo" width="120" height="64" hidden aria-hidden="true"></canvas><small>화면을 탭하면 계속</small></div>
@@ -1807,10 +1809,10 @@ function earthDue(n){for(let k=n-1;k>=Math.max(1,n-EARTH_GAP[1]-4);k--){const s=
    The boss walks left and right on top of the block and the weak point (the crack of light) moves with it, right under its feet:
    follow it with walk / dash. Same block rules as the gate (hard, lava rest, +time). Beat it = BOSS DOWN: a gold bundle,
    one sure item, a dex card and a kill count (result card + stats). Four bosses take turns: golem, lava beast, steel robot, the pterosaur. */
-const MON_EVERY=50,MON_KINDS=['golem','lava','robot','ptero']; /* v309: a boss every 50 floors (was 20) */
-const MON_INFO={golem:{en:'STONE GOLEM',ko:'돌 골렘',col:'#a8a4b4'},lava:{en:'LAVA BEAST',ko:'용암 괴물',col:'#ff8a3a'},robot:{en:'STEEL ROBOT',ko:'강철 로봇',col:'#7ac8ff'},ptero:{en:'PTERO KING',ko:'익룡 대왕',col:'#5ac878'}};
+const MON_EVERY=100,MON_KINDS=['fire']; /* v310: ONE boss, every 100 floors - the fire giant (the old four are kept in the code, unused) */
+const MON_INFO={fire:{en:'FLAME KING',ko:'불꽃 마왕',col:'#ff6a1a'},golem:{en:'STONE GOLEM',ko:'돌 골렘',col:'#a8a4b4'},lava:{en:'LAVA BEAST',ko:'용암 괴물',col:'#ff8a3a'},robot:{en:'STEEL ROBOT',ko:'강철 로봇',col:'#7ac8ff'},ptero:{en:'PTERO KING',ko:'익룡 대왕',col:'#5ac878'}};
 let bossK=0,monDying=[];
-const MON_HALF={golem:13,lava:15,robot:12,ptero:11};const monHP=n=>Math.round(60+n*.3); /* v309: tougher - 75 body punches at 50F, 90 at 100F, 120 at 200F */
+const MON_HALF={fire:14,golem:13,lava:15,robot:12,ptero:11};const monHP=n=>Math.round(60+n*.3); /* v309: 90 body punches at 100F, 120 at 200F */
 function monKind(n){return MON_KINDS[((n/MON_EVERY|0)-1)%MON_KINDS.length];}
 function monNew(n){const lo=WALL+24,hi=W-WALL-24;return {k:monKind(n),x:Math.round(lo+Math.random()*(hi-lo)),dir:Math.random()<.5?-1:1,v:0,rest:.8,hurt:0,seen:false,ph:Math.random()*6,flees:0,leap:null};}
 const monSpeed=n=>Math.min(44,16+n*.22);
@@ -1843,7 +1845,8 @@ function monDown(s){const m=s.mon,I=MON_INFO[m.k],x=m.x,y=-s.n*FH;bossK++;try{ps
   setTimeout(()=>{if(mode==='play')giveLoot({k},x,y-6);},700);}
 /* ---- the four bosses, drawn in fine dots (1 dot = 1 game pixel) standing on the block: cx = centre, by = the block's top ---- */
 function monBox(x,y,w,h,f,l,d){R(x-1,y-1,w+2,h+2,'#0d0a08');R(x,y,w,h,f);if(l)R(x,y,w,1,l);if(d)R(x+w-1,y+1,1,h-1,d);}
-function drawMon(k,cx,by,t,hurt,dir,dead){cx=Math.round(cx);by=Math.round(by);const step=((t*6)|0)%2,bob=Math.sin(t*4)>.3?1:0,fl=hurt>0&&((t*40)|0)%2;
+function drawMon(k,cx,by,t,hurt,dir,dead,m){cx=Math.round(cx);by=Math.round(by);const step=((t*6)|0)%2,bob=Math.sin(t*4)>.3?1:0,fl=hurt>0&&((t*40)|0)%2;
+  if(k==='fire'){drawFireKing(cx,by,t,fl,dead,m);return;}
   if(k==='golem'){const S='#7c7886',SL='#a8a4b4',SD='#4e4a58',y=by-22+bob;
     monBox(cx-9,by-5,5,5-bob+(step?0:1),SD,SL);monBox(cx+4,by-5,5,5-bob+(step?1:0),SD,SL);                 /* legs */
     monBox(cx-12,y+8,24,12,S,SL,SD);                                                                       /* the body */
@@ -1877,10 +1880,27 @@ function drawMon(k,cx,by,t,hurt,dir,dead){cx=Math.round(cx);by=Math.round(by);co
     Q(-8,-3,17,7,fl?'#ffffff':G);Q(-8,2,17,2,Dk);Q(-17,-6,10,5,fl?'#ffffff':G);Q(-29,-5,13,2,'#ffd04a');Q(-27,-3,10,1,'#d8a800');Q(-11,-9,7,3,'#e8344a');
     if(dead){Q(-15,-5,2,1,'#0d0a08');}else Q(-14,-5,1,1,'#fff');
     Q(9,-1,8,2,G);Q(16,-2,4,1,G);Q(-3,4,2,5,'#ffd04a');Q(3,4,2,5,'#ffd04a');ctx.restore();}}
+/* v310 FLAME KING (an original design): a hulking charcoal-red brute with glowing lava cracks, a blazing mane and burning fists.
+   Charging: both fists go up over the head and the flames roar higher; the slam: fists down on the block with a burst */
+function drawFireKing(cx,by,t,fl,dead,m){const ch=m&&m.charge>0,sl=m&&m.slam>0,bob=ch?0:(Math.sin(t*4)>.3?1:0),K='#0d0a08',S=fl?'#ffffff':'#5a1a14',SL='#8a2c1c',SD='#3a0e0a',G='#ffb030',Y='#ffe060',O='#ff6a1a',Rd='#d8281a';
+  const y=by-30+bob,fx=(a,b,w,h)=>{R(a-1,b-1,w+2,h+2,K);R(a,b,w,h,Rd);R(a,b,w,1,O);R(a+1,b+1,w-2,h-2,O);R(a+1,b+1,w-3,1,Y);};
+  const flame=(x0,y0,w,hmax,sp)=>{for(let i=0;i<w;i++){const h=Math.max(2,Math.round(hmax*(.55+.45*Math.sin(t*sp+i*1.7))*(1-Math.abs(i-(w-1)/2)/(w*.75))));R(x0+i,y0-h,1,h,Rd);if(h>2)R(x0+i,y0-h+1,1,h-1,O);if(h>4)R(x0+i,y0-h+3,1,h-3,Y);}};
+  monBox(cx-8,by-7,6,7,SD,SL);monBox(cx+2,by-7,6,7,SD,SL);R(cx-8,by-2,6,1,G);R(cx+2,by-2,6,1,G);                         /* legs, glowing soles */
+  monBox(cx-12,y+11,24,13,S,SL,SD);R(cx-12,y+21,24,2,'#c8901a');R(cx-2,y+21,4,2,Y);                                      /* the torso + gold belt */
+  for(const [dx,dy,l] of [[-9,13,4],[-4,16,3],[5,12,5],[8,17,3],[0,13,2]])for(let i=0;i<l;i++)R(cx+dx+(i%2),y+dy+i,1,1,((t*6+i)|0)%3?G:Y); /* lava cracks */
+  if(ch){monBox(cx-16,y+2,5,11,S,SL,SD);monBox(cx+11,y+2,5,11,S,SL,SD);fx(cx-17,y-5,7,6);fx(cx+10,y-5,7,6);flame(cx-17,y-5,7,7,16);flame(cx+10,y-5,7,7,16);} /* arms up, charging */
+  else if(sl){monBox(cx-17,y+12,5,9,S,SL,SD);monBox(cx+12,y+12,5,9,S,SL,SD);fx(cx-19,by-6,8,6);fx(cx+11,by-6,8,6);}                     /* SLAM: fists on the block */
+  else{const a=Math.sin(t*3)>0?1:0;monBox(cx-16,y+12+a,5,9,S,SL,SD);monBox(cx+11,y+13-a,5,9,S,SL,SD);fx(cx-17,y+21+a,7,5);fx(cx+10,y+22-a,7,5);flame(cx-17,y+21+a,7,4,11);flame(cx+10,y+22-a,7,4,11);}
+  monBox(cx-6,y+2,12,10,S,SL,SD);R(cx-6,y+2,12,2,SD);                                                                   /* the head */
+  const e=dead?'#2a0a08':fl?'#ffffff':ch?'#ffffff':Y;R(cx-5,y+5,4,2,K);R(cx+1,y+5,4,2,K);if(!dead){R(cx-4,y+5,3,1,e);R(cx+2,y+5,3,1,e);}  /* angry eyes */
+  R(cx-3,y+9,6,1,K);if(!dead)R(cx-2,y+9,4,1,ch?Y:G);R(cx-6,y+4,3,1,K);R(cx+3,y+4,3,1,K);                                 /* mouth, brows */
+  if(!dead)flame(cx-8,y+3,16,ch?16:10,ch?18:12);                                                                         /* the blazing mane */
+  if(ch&&!dead)for(let i=0;i<6;i++){const a=t*7+i*1.05,r=16-((t*20+i*3)%12);R(Math.round(cx+Math.cos(a)*r),Math.round(y+12+Math.sin(a)*r*.6),1,1,i%2?Y:O);} /* heat sucked in */
+}
 function drawMons(){
   for(let n=tgtN();n<=tgtN()+4;n++){const s=slabs[n];if(!s||s.broken||!s.mon)continue;const top=Math.round(-n*FH-camY-(s.bump||0));if(top<-40&&!s.mon.leap||top>H+10)continue;
-    const L=s.mon.leap;if(L){const u=Math.min(1,L.t/MON_LEAP),y0=Math.round(-L.from*FH-camY),yy=Math.round(y0+(top-y0)*u-Math.sin(u*Math.PI)*24);drawMon(s.mon.k,s.mon.x,yy,s.mon.ph,0,s.mon.dir);continue;} /* v309: the leap up */
-    drawMon(s.mon.k,s.mon.x,top,s.mon.ph,s.mon.hurt,s.mon.v>0?1:s.mon.v<0?-1:s.mon.dir);}
+    const L=s.mon.leap;if(L){const u=Math.min(1,L.t/MON_LEAP),y0=Math.round(-L.from*FH-camY),yy=Math.round(y0+(top-y0)*u-Math.sin(u*Math.PI)*24);drawMon(s.mon.k,s.mon.x,yy,s.mon.ph,0,s.mon.dir,false,s.mon);continue;} /* v309: the leap up */
+    drawMon(s.mon.k,s.mon.x,top,s.mon.ph,s.mon.hurt,s.mon.v>0?1:s.mon.v<0?-1:s.mon.dir,false,s.mon);}
   for(const d of monDying){const a=1-Math.max(0,d.t-.6)/.5;if(a<=0||((d.t*16)|0)%3===0)continue;ctx.globalAlpha=a;drawMon(d.k,d.x,Math.round(d.y-camY),d.t,0,d.dir,true);ctx.globalAlpha=1;}}
 /* v309 BOSS RULES (owner): one boss every 50 floors, tougher, and it RUNS: at 2/3 and 1/3 of its life it leaps 3 floors up
    (MON_FLEE_UP) - the gate it stood on is left as a plain iron gate with a few punches in it, and you climb after it.
@@ -1904,7 +1924,10 @@ function monFleeCheck(s){const m=s.mon;if(!m||m.flees>=2||m.leap||s.hp>s.max*(m.
 function monAttack(s){const m=s.mon,n=s.n,ph=m.flees||0,L=lanes(),me=laneOf(pl.x),W0=MON_WARN,
     add=(k,x,d,o)=>monShots.push(Object.assign({k,n,x:Math.round(x),t:-(W0+(d||0)),y:0,hit:false},o||{})),
     pick=(cnt,must)=>{const idx=L.map((_,i)=>i).filter(i=>i!==must).sort(()=>Math.random()-.5).slice(0,cnt-1);idx.push(must);return idx;};
-  if(m.k==='golem'){const idx=pick(Math.min(L.length-2,4+ph*1),me);idx.forEach((i,j)=>add('rock',L[i]+((Math.random()*5|0)-2),j*.05));
+  if(m.k==='fire'){const CH=Math.max(.75,1.15-ph*.15),idx=pick(Math.min(L.length-2,3+ph),me);   /* v310: KI up, SLAM, lava from 3 (4, 5) spots - his own spot is always one */
+    idx.forEach(i=>add('geyser',L[i]+((Math.random()*5|0)-2),CH-W0,{w:CH,big:true}));m.charge=CH;m.slamAt=CH;
+    if(AC){const a=AC.currentTime;tone(a,CH,120,520,'sawtooth',.035);noise(a,CH,600,.8,.12,'bandpass',200);}}
+  else if(m.k==='golem'){const idx=pick(Math.min(L.length-2,4+ph*1),me);idx.forEach((i,j)=>add('rock',L[i]+((Math.random()*5|0)-2),j*.05));
     m.stomp=.3;shake=Math.max(shake,4);if(AC){const a=AC.currentTime;tone(a,.2,90,40,'square',.08);noise(a,.25,300,.8,.25,'lowpass',80);}}
   else if(m.k==='lava'){const dir=Math.random()<.5?1:-1,skip=[];let sk;do{sk=Math.random()*L.length|0;}while(sk===me&&L.length>1);skip.push(sk);if(ph<2&&sk+1<L.length)skip.push(sk+1);
     const step=Math.max(.09,.17-ph*.035);let j=0;for(let q=0;q<L.length;q++){const i=dir>0?q:L.length-1-q;if(!skip.includes(i))add('geyser',L[i],j*step);j++;}
@@ -1916,7 +1939,10 @@ function monAttack(s){const m=s.mon,n=s.n,ph=m.flees||0,L=lanes(),me=laneOf(pl.x
     if(AC){const a=AC.currentTime;tone(a,.25,900,500,'square',.04);}}}
 function monShotTick(dt){if(monStun>0)monStun=Math.max(0,monStun-dt);
   {const n=tgtN(),s=slabs[n];if(s&&!s.broken&&s.mon&&mode==='play'&&kingT<=0&&!drillFly&&!blast){const m=s.mon;
-    if(m.atk===undefined)m.atk=1.6;m.stomp=Math.max(0,(m.stomp||0)-dt);m.charge=Math.max(0,(m.charge||0)-dt);
+    if(m.atk===undefined)m.atk=1.6;m.stomp=Math.max(0,(m.stomp||0)-dt);m.charge=Math.max(0,(m.charge||0)-dt);m.slam=Math.max(0,(m.slam||0)-dt);
+    if(m.slamAt>0&&(m.slamAt-=dt)<=0){m.slamAt=0;m.slam=.35;shake=Math.max(shake,9);hitstop=Math.max(hitstop,.05);vibe([50,20,40]);flashO=Math.max(flashO,.2);flashCol='#ff8a1a';
+      for(let i=0;i<16;i++){const a=-Math.PI*Math.random(),sp=50+Math.random()*90;parts.push({x:m.x+(Math.random()-.5)*20,y:-n*FH,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.45,col:i%2?'#ff8a1a':'#ffd04a',s:i%3?1:2,g:220});}
+      if(AC){const a=AC.currentTime;tone(a,.3,80,30,'square',.1);noise(a,.35,500,.7,.35,'lowpass',90);}}
     if(m.seen&&!m.leap&&(m.atk-=dt)<=0&&!monShots.length){m.atk=monAtkGap(n,m);monAttack(s);}}}
   for(let i=monShots.length-1;i>=0;i--){const o=monShots[i],s=slabs[o.n];if(!s||s.broken||!s.mon||o.n!==tgtN()){monShots.splice(i,1);continue;}o.t+=dt;
     if(o.k==='beam'&&o.t<-.4)o.x+=(pl.x-o.x)*Math.min(1,dt*7);                       /* the aim line follows him... */
@@ -1924,7 +1950,7 @@ function monShotTick(dt){if(monStun>0)monStun=Math.max(0,monStun-dt);
     if(o.t<0)continue;
     const top=-o.n*FH+10,bot=pl.feet;
     if(o.k==='beam'){if(o.t<.3&&!o.hit&&Math.abs(pl.x-o.x)<=7){o.hit=true;monStunHit(o);}if(o.t>.34)monShots.splice(i,1);continue;}
-    if(o.k==='geyser'){if(o.t<.38&&!o.hit&&Math.abs(pl.x-o.x)<=7){o.hit=true;monStunHit(o);}if(o.t>.45)monShots.splice(i,1);continue;}
+    if(o.k==='geyser'){if(o.t<(o.big?.5:.38)&&!o.hit&&Math.abs(pl.x-o.x)<=(o.big?8:7)){o.hit=true;monStunHit(o);}if(o.t>(o.big?.6:.45))monShots.splice(i,1);continue;}
     o.vy=(o.vy||40)+560*dt;o.y+=o.vy*dt;const y=top+o.y;
     if(!o.hit&&y>=bot-14&&Math.abs(pl.x-o.x)<=6){o.hit=true;monStunHit(o);monShots.splice(i,1);continue;}
     if(y>=bot){monSplat(o,bot);monShots.splice(i,1);}}}
@@ -1940,9 +1966,9 @@ function drawMonShots(){const bl=((gt*10)|0)%2,fast=((gt*20)|0)%2;
     if(o.k==='beam'){if(o.t<0){const locked=o.t>=-.4;ctx.globalAlpha=locked?(fast?.95:.4):.45;for(let y=top+3;y<bot;y+=locked?2:3)R(x,y,1,1,'#ff3a5a');ctx.globalAlpha=1;
         if(locked&&fast){R(x-7,bot-1,15,1,'#ff3a5a');R(x-7,top,15,1,'#ff3a5a');}continue;}
       const k=o.t<.3?1:1-(o.t-.3)/.04;ctx.globalAlpha=Math.max(0,k);R(x-7,top,15,bot-top,'rgba(255,58,90,.4)');R(x-3,top,7,bot-top,'#ff3a5a');R(x-1,top,3,bot-top,'#ffffff');ctx.globalAlpha=1;continue;}
-    if(o.k==='geyser'){if(o.t<0){const u=1+o.t/MON_WARN;if(u>0){for(let i=0;i<3;i++){const bx=x-5+((i*4+((gt*9)|0))%11),h=1+((u*3+i)|0)%2;R(bx,bot-h,2,h,u>.6&&bl?'#ffd04a':'#ff8a1a');}
+    if(o.k==='geyser'){if(o.t<0){const u=Math.max(.05,1+o.t/(o.w||MON_WARN));if(u>0){for(let i=0;i<3;i++){const bx=x-5+((i*4+((gt*9)|0))%11),h=1+((u*3+i)|0)%2;R(bx,bot-h,2,h,u>.6&&bl?'#ffd04a':'#ff8a1a');}
           if(bl)R(x-6,bot-1,13,1,'#ff3a5a');}continue;}
-      const h=Math.round(Math.min(1,o.t/.08)*30*(o.t>.3?1-(o.t-.3)/.15:1));R(x-5,bot-h,11,h,'#0d0a08');R(x-4,bot-h,9,h,'#ff4a10');R(x-2,bot-h,5,h,'#ff8a1a');R(x-1,bot-h,3,h,'#ffd04a');
+      const hm=o.big?36:30,e=o.big?.42:.3,h=Math.round(Math.min(1,o.t/.08)*hm*(o.t>e?Math.max(0,1-(o.t-e)/.15):1)),bw=o.big?1:0;R(x-5-bw,bot-h,11+bw*2,h,'#0d0a08');R(x-4-bw,bot-h,9+bw*2,h,'#ff4a10');R(x-2,bot-h,5,h,'#ff8a1a');R(x-1,bot-h,3,h,'#ffd04a');
       if(h>3){R(x-3,bot-h-2,7,2,'#ffd04a');}continue;}
     if(o.t<0){if(bl){R(x-2,top,5,1,'#ff3a5a');R(x-1,top+1,3,1,'#ff3a5a');R(x,top+2,1,1,'#ff3a5a');R(x-4,bot-1,9,1,'#ff3a5a');R(x-4,bot-2,1,1,'#ff3a5a');R(x+4,bot-2,1,1,'#ff3a5a');}
       if(o.gap&&bl){const g0=Math.round(o.gap[0]),g1=Math.round(o.gap[1]);R(g0,bot-1,g1-g0,1,'#7aff8a');}continue;}  /* the egg run shows its safe gap in green */
@@ -2314,15 +2340,15 @@ function drillTick(dt){if(!drillFly)return;const f=drillFly;f.t+=dt;
       if(AC){const a=AC.currentTime;tone(a,.08,1500,1450,'square',.07);noise(a,.06,3000,1,.3,'highpass');}}
     return;}
   if(f.ph==='catch'){if(f.t>=DR_CATCH){f.ph='go';f.t=0;f.st=DRILL_STEP;pop(W/2,pl.feet-58,'DRRRRRR!','#ffc828',2);if(f.fu)pop(W/2,pl.feet-44,'FUEL x'+f.fu+' = '+f.max+' FLOORS','#ff6a50',1);
-    if(AC){const a=AC.currentTime,d=f.max*DRILL_STEP+.1;if(playSfx('breaker',.9,d+.15))airRelease(a+d+.1);else{airHammer(a,d,22,22,.4,.08);airHammer(a+d,.3,20,7,.3,.2);airRelease(a+d);}}}return;} /* v268: the recorded breaker while it drills */
-  f.st+=dt;if(f.st<DRILL_STEP||pl.jt>=0)return;f.st=0;
+    if(AC){const a=AC.currentTime,d=f.max*(f.step||DRILL_STEP)+.1;if(playSfx('breaker',.9,d+.15))airRelease(a+d+.1);else{airHammer(a,d,22,22,.4,.08);airHammer(a+d,.3,20,7,.3,.2);airRelease(a+d);}}}return;} /* v268: the recorded breaker while it drills */
+  const stp=f.step||DRILL_STEP;f.st+=dt;if(f.st<stp||pl.jt>=0)return;f.st=0;
   if(f.done>=(f.max||DRILL_FLOORS)){drillFly=null;shake=Math.max(shake,6);
     addTime(T_BREAK*f.done*.5*tMul(),'+'+(T_BREAK*f.done*.5*tMul()).toFixed(1)+'s');pop(W/2,pl.feet-40,'x'+f.done+' FLOORS!','#ffd400',2);
     if(pl.level>=TOP)doClear();return;}
   const n=tgtN();ensureSlabs(n+40);const s=slabs[n];if(!s)return;
   if(s.mon&&!s.broken){drillFly=null;shake=Math.max(shake,6);vibe([30,30,60]);pop(W/2,pl.feet-40,'BOSS AHEAD!','#ff3a5a',2,true);if(f.done)addTime(T_BREAK*f.done*.5*tMul());return;} /* v287: the hammer stops under a boss - it has to be fought */
   if(!s.broken)rocketSmash(s);f.done++;
-  pl.from=pl.feet;pl.to=-n*FH;pl.jt=0;pl.jd=DRILL_STEP*.9;pl.level=n;pl.reach=0; /* up one storey, no jump sound: the hammer is the sound */
+  pl.from=pl.feet;pl.to=-n*FH;pl.jt=0;pl.jd=(f.step||DRILL_STEP)*.9;pl.level=n;pl.reach=0; /* up one storey, no jump sound: the hammer is the sound */
   for(let i=0;i<8;i++){const a=-Math.PI*Math.random(),sp=60+Math.random()*90;parts.push({x:pl.x+(Math.random()-.5)*6,y:-n*FH+10,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.35,col:i%3?'#c8b8a0':'#ffd400',s:i%4?1:2,g:200});}
   if(AC){const a=AC.currentTime;noise(a,.07,500,1,.4,'bandpass',220);tone(a,.07,90,40,'sine',.12);}}
 function drawDrillFX(){if(!drillFly)return;const f=drillFly;
@@ -2433,7 +2459,12 @@ function endTest(){if(testShop){testMode=false;testGold=null;testRestore();retur
 let testBuff=true;
 function testBuffSet(on){testBuff=on;if(!on){dynN=0;glassN=0;drillN=0;fuelN=0;rocketN=0;luckyN=0;shieldN=0;pickN=0;shoesOn=false;for(const k of GEM_ORDER)gems[k]=0;}
   pop(W/2,pl.feet-40,on?'BUFF ON':'BUFF OFF',on?'#7aff8a':'#ff5a5a',2,true);if(AC){const a=AC.currentTime;tone(a,.09,on?660:440,on?990:220,'square',.05);}syncBuffBtn();}
+/* v310 BOSS TEST (test mode): one tap = a jackhammer that rattles him straight up to the floor under the next boss */
+function bossTest(){if(!testMode||mode!=='play'||drillFly||rocketFly||timeUp)return;const nx=(Math.floor(tgtN()/MON_EVERY)+1)*MON_EVERY,need=nx-1-pl.level;if(need<1){return;}
+  drillN=Math.max(1,drillN);fuelN=0;if(!useDrill())return;drillFly.max=need;drillFly.step=.03;lavaHold=Math.max(lavaHold,DR_TOSS+DR_CATCH+need*.03+.8);pop(W/2,pl.feet-70,'BOSS TEST → '+nx+'F','#ff3a5a',1,true);}
+function drawBossBtn(c){const x=c.getContext('2d'),sv=ctx;ctx=x;x.clearRect(0,0,c.width,c.height);R(0,0,18,11,'#0d0a08');R(1,1,16,9,'#a01c30');R(1,1,16,1,'#ff5a6a');R(1,9,16,1,'#5a0a14');text('BOSS',9,3,1,'#ffffff','c');ctx=sv;}
 function syncBuffBtn(){const show=testMode&&ov.hidden&&(mode==='play'||mode==='super'||mode==='count');if(buffBtn.hidden===show)buffBtn.hidden=!show;
+  if(bossBtn.hidden===show)bossBtn.hidden=!show;if(!bossBtn._d){bossBtn._d=1;drawBossBtn(bossBtn.querySelector('canvas'));}
   if(buffBtn._on!==testBuff){buffBtn._on=testBuff;drawBuffSwitch(buffBtn.querySelector('canvas'),testBuff);}}
 /* v291: the buff switch is a red rocker switch (owner's photo): black housing, the red rocker with O on top and I below - ON = rocked to I and lit,
    OFF = rocked to O and dark. Under it 버프 in hand-made dots drawn the way the MAXIMUM sign is (pale cyan, black rim) */
@@ -5029,7 +5060,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v309 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v310 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -5376,7 +5407,8 @@ function noCredit(){initAudio();sfx.same();const d=document.createElement('div')
   ov.appendChild(d);d.querySelector('[data-x="no"]').onclick=()=>{sfx.select();d.remove();};d.querySelector('[data-x="yes"]').onclick=()=>{credits+=5;saveCredits();d.remove();sfx.coin();if(mode==='title'||ov.querySelector('.cab'))showTitle();};}
 function startGame0(){if(!TUT_SEALED&&!tutSeen()){startTutorial(()=>{lockPortrait();ov.hidden=true;beginCountdown();});return;}lockPortrait();ov.hidden=true;beginCountdown();} /* v104: the very first start goes through the tutorial */ /* no nickname gate: it is asked on the result page */
 // ---- pause / restart / back to menu ----
-const pauseBtn=document.getElementById('pausebtn'),buffBtn=document.getElementById('buffbtn');
+const pauseBtn=document.getElementById('pausebtn'),buffBtn=document.getElementById('buffbtn'),bossBtn=document.getElementById('bossbtn');
+bossBtn.addEventListener('pointerdown',e=>{e.stopPropagation();});bossBtn.addEventListener('click',e=>{e.stopPropagation();initAudio();bossTest();});
 buffBtn.addEventListener('pointerdown',e=>{e.stopPropagation();});buffBtn.addEventListener('click',e=>{e.stopPropagation();initAudio();testBuffSet(!testBuff);});
 let pausedFrom=null,pausedAt=0;
 function syncPauseBtn(){const show=ov.hidden&&(mode==='play'||mode==='super'||mode==='count');if(pauseBtn.hidden===show)pauseBtn.hidden=!show;}
@@ -6979,10 +7011,7 @@ const DEX=[
  {c:'block',k:'b_gold',nm:'금 블록',d:'깨면 용암이 아래로 내려가요.',ic:{block:'gold'}},
  {c:'block',k:'b_vibranium',nm:'비브라늄',d:'약점으로만 깨져요. 검정 보석이 있으면 아무 데나 깨져요.',ic:{block:'vibranium'}},
  {c:'block',k:'b_boss',nm:'보스 관문',d:'10층마다 나오는 아주 단단한 문. 깨면 잠깐 쉴 수 있어요. 20층마다는 위에 보스가 서 있어요.',ic:{block:'boss'}},
- {c:'block',k:'m_golem',nm:'보스: 돌 골렘',d:'50층 보스. 몸통 밑을 치세요. 쿵 밟으면 위에서 돌이 여러 줄로 쏟아져요 - 빨간 표시가 없는 줄로 피하세요. 체력이 깎이면 3층 위로 도망가요(2번). 쓰러뜨리면 금화와 아이템!',ic:{mon:'golem'}},
- {c:'block',k:'m_lava',nm:'보스: 용암 괴물',d:'100층 보스. 바닥에서 용암 기둥이 한 줄씩 차례로 솟아올라요. 거품이 이는 곳을 보고, 비어 있는 줄로 피하세요.',ic:{mon:'lava'}},
- {c:'block',k:'m_robot',nm:'보스: 강철 로봇',d:'150층 보스. 기를 모으며 빨간 조준선이 따라와요. 조준선이 멈추고 깜빡이면 바로 비키세요 - 레이저가 날아와요.',ic:{mon:'robot'}},
- {c:'block',k:'m_ptero',nm:'보스: 익룡 대왕',d:'200층 보스. 가족을 데려간 그 공룡! 알을 줄줄이 떨어뜨려요. 초록 표시가 난 빈자리로 들어가세요.',ic:{mon:'ptero'}},
+ {c:'block',k:'m_fire',nm:'보스: 불꽃 마왕',d:'100층마다 나와요. 몸통 밑을 치세요(90방). 두 주먹을 들고 기를 모았다가 바닥을 쾅 내리치면 용암이 3곳에서 솟아요 - 거품이 이는 곳에서 비키세요. 체력이 깎이면 3층 위로 도망가요(2번). 도망칠수록 용암이 4·5곳으로 늘어요.',ic:{mon:'fire'}},
  {c:'item',k:'i_coins',nm:'금화 주머니',d:'금화 40~80개. 샵에서 스킨을 살 수 있어요.',ic:{item:'coins'}},
  {c:'item',k:'i_shoes',nm:'스피드 신발',d:'용암에 닿기 전까지 걷기·대시가 빨라져요.',ic:{sneaker:1}},
  {c:'item',k:'i_shield',nm:'구급상자',d:'용암에 한 번 닿아도 화상을 입지 않아요.',ic:{item:'shield'}},
@@ -7007,7 +7036,7 @@ function dexIcon(ic){const c=document.createElement('canvas');c.width=24;c.heigh
     else if(ic.king){R(8,4,8,8,'#0d0a08');R(9,5,6,6,'#ffd400');R(10,6,2,2,'#ffffff');}
     else if(ic.chest){R(6,4,12,9,'#0d0a08');R(7,5,10,7,'#c86aa8');R(7,7,10,1,'#ffd400');R(11,6,2,3,'#ffd400');}
     else if(ic.lava){for(let x=0;x<24;x++){const y=7+Math.round(Math.sin(x*.7)*1.2);R(x,y,1,16-y,'#ff4a10');R(x,y,1,1,'#ffd04a');}}
-    else if(ic.mon){drawMon(ic.mon,ic.mon==='ptero'?20:12,ic.mon==='ptero'?24:25,1,0,-1);}
+    else if(ic.mon){drawMon(ic.mon,ic.mon==='ptero'?20:ic.mon==='fire'?14:12,ic.mon==='ptero'?24:ic.mon==='fire'?32:25,1,0,-1);}
     else if(ic.block){const B={brick:['#b0483a','#7a2a20'],stone:['#8a8a96','#5a5a66'],gold:['#ffd400','#b08a00'],tnt:['#d8341a','#7a1008'],vibranium:['#6a5ab0','#3a2a70'],boss:['#4a4a5a','#22222c'],thick:['#8a5a2a','#5a3818']}[ic.block];
       R(2,3,20,10,'#0d0a08');R(3,4,18,8,B[0]);R(3,8,18,1,B[1]);R(9,4,1,4,B[1]);R(15,8,1,4,B[1]);R(3,4,18,1,'rgba(255,255,255,.35)');
       if(ic.block==='tnt'){R(8,6,8,3,'#ffffff');}if(ic.block==='boss'){R(5,6,2,2,'#c4bccd');R(17,6,2,2,'#c4bccd');R(5,9,2,2,'#c4bccd');R(17,9,2,2,'#c4bccd');}}
