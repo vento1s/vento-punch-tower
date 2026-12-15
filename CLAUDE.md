@@ -68,6 +68,7 @@
 - v310: 보스는 불꽃 마왕 1명·100층마다(`drawFireKing`, 공격 `m.k==='fire'`), 테스트 `bossTest`/`#bossbtn`
 - v309부터 보스 50층마다·도망(`monFleeCheck`)·패턴 공격(`monAttack`: rock/geyser/beam/egg, `lanes()`), 아래는 v286 설명
 - v286 보스 몬스터: `MON_EVERY=20`, `MON_KINDS`(golem·lava·robot·ptero)/`MON_INFO`, `makeSlab`이 철문(`type='boss'`)에 `s.mon=monNew(n)`을 붙임. `monTick`(걷기·멈춤, 매 프레임 `s.wx=mon.x`), `relocateWeak`·대시 끝 약점 옮기기는 보스면 안 함, `hit()`의 `monHit`(맞으면 번쩍), `breakSlab`에서 `monDown`(보상·`bossK`·`monDying` 떨어지는 연출), 그림 `drawMon(k,cx,by,t,hurt,dir,dead)`(1도트=게임 1픽셀, 블럭 윗면에 섬), `drawMons()`는 블럭 다음에 그림. 도감 `m_golem` 등 4장(`ic.mon`). v288 공격: `monShots`/`monAttack`/`monShotTick`/`drawMonShots`, 경고 `MON_WARN=.7`, 기절 `monStun`(`MON_STUN=.65`, `hit()` 맨 앞에서 막음), 간격 `monAtkGap`. 시험할 땐 `testMode=true;newCard=null;hopTo(19)`로 바로 갈 수 있음
+- v315: 흙 속 아이템은 `drawDigItemBig`(작은 그림판에 원래 크기로 그리고 외곽을 재서 1/1.5/2/2.5배로 키움, 목표 `DIG_BIG=22`)로 크기를 맞춤. 다른 곳(가방·도감·슬롯머신) 아이콘은 `drawDigItem` 원래 크기. 보석·신발 큰 카드(`gemBanner`)는 `bannerOnce`로 판마다 종류별 한 번, SHOW TIME 중엔 안 뜸(작은 글자만)
 - 용암 닿음 `lavaBurn` (옷이 날아감, `BURN_LIVES`), 구급상자(v260 전에는 연고) `shieldN`, 그림 `drawOintment`.
 - 이스터에그: 시작 낙하 중 20번 연타하면 슬롯머신 `eggTap`/`eggTick` (v208부터 낙하산 없어도 됨).
 - 테스트 모드(v280부터 두 입구 모두 **먼저 테스트 스킨샵** `testShopOpen`: 골드 999,999(`TEST_GOLD`)로 스킨을 마음대로 사 보고, 간판 밑 `▶ START TEST`(`data-tstart`)로 `startTest`. 끝나면(타이틀로 가면 `endTest`→`testRestore`) 골드·가방·스킨 전부 원래대로, 중간에 앱을 꺼도 `punchtower.testbak`으로 다음 실행 때 되돌림. v239, 들어가는 곳 2개: 첫 PUSH 버튼 10번 연타 `pushTaps`/`afterSmash`(v253) + 스킨샵 `SKIN SHOP` 간판 3초 안에 8번 연타 `testTap`/`SHOP_TAPS`(v271에 다시 살림)): `testMode`, `startTest`/`testFill`/`endTest`. `skillOn`은 테스트 모드면 전부 열림, SHOW TIME 게이지는 v281부터 처음부터 MAX가 아니라 0에서 **10배 빨리** 참(`TEST_GAUGE=10`, `hit()`의 `altStreak`), `lavaBurn`은 테스트 모드면 안 죽음, `bagAdd`는 무시. v290 버프 토글 `testBuff`/`testBuffSet`/`syncBuffBtn`(버튼 `#buffbtn`, 키 Z·ㅋ), 끄면 `testFill`이 안 채움
@@ -250,6 +251,7 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 | v310 | **보스 1명만, 100층마다**(`MON_EVERY=100`, `MON_KINDS=['fire']`, 체력 90방): 주인 요청으로 불꽃 캐릭터 **불꽃 마왕(FLAME KING)** - 숯빛 붉은 거인, 용암 금, 불타는 갈기·주먹(`drawFireKing`, 새로 디자인). 공격: 두 주먹을 들고 **기 모으기**(1.15초, 도망칠수록 짧아짐, 갈기 불꽃 커지고 열기가 빨려 듦) → **바닥 쾅**(`m.slamAt`/`m.slam`, 흔들림·불똥) → **바닥 3곳에서 용암 기둥**(내 줄 포함, 도망 1번 뒤 4곳, 2번 뒤 5곳, 모으는 동안 계속 거품 경고 `o.w`). 도망(2/3·1/3에서 3층 위)은 그대로. 골렘·용암 괴물·로봇·익룡은 안 나옴(코드만 남김), 도감도 불꽃 마왕 1장. **테스트 모드 BOSS 버튼**(`#bossbtn`, 버프 스위치 밑): 누르면 착암기가 빠르게(`drillFly.step=.03`) 다음 보스 바로 밑(99층)까지 쭉 뚫고 올라감(`bossTest`) |
 | v311 | **테스트 모드 고르기**: 테스트 스킨샵(PUSH 10번·SKIN SHOP 8번) 간판 밑 버튼이 2개 - 노란 `▶ 무한 테스트`(예전 그대로)와 빨간 `▶ 보스 모드`(`data-tstart=boss`, `startTest(true)`, `testBossMode`). 보스 모드: 착지하자마자 자동으로 빠른 착암기로 99층까지(`testBossTick`→`bossTest`), **보스가 안 죽음**(체력은 깎이고 0이 되면 `HP FULL`로 다시 가득, 도망은 그대로 2번), 점수 줄 표시 `BOSS` |
 | v312 | **클라우드 저장**(DB 적용): 10자리 코드로 골드·스킨·통계·가방 등을 서버에 자동 저장, 설정에서 코드 복사·불러오기. 아이폰 사파리 ↔ 홈 화면 앱, 다른 폰으로 옮기기 가능 |
+| v315 | 보석 카드 한글 설명이 SHOW TIME 위로 뜨던 문제(SHOW TIME 중엔 카드 없음), 보석·신발 카드는 판마다 종류별 한 번만, 흙 속 아이템 크기 통일·크게, 소화기 검은 배경 없앰 |
 ---
 
 ## 7. 남은 일 / 아이디어
