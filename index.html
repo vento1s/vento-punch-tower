@@ -950,6 +950,7 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
 .ov.neobg>.ezbtns .ezb.go,.ov.neobg .resbtns .ezb.go{color:#2a1200;background:linear-gradient(#ffe36a,#ffb21a);box-shadow:0 0 0 2px #0a0420,inset 0 0 0 2px #fff3b0,0 3px 0 2px #0a0420,0 0 14px rgba(255,200,60,.55)}
 .neo .rkt{border-radius:10px;background:radial-gradient(130% 70% at 50% 0%,rgba(170,160,255,.26),transparent 65%),linear-gradient(180deg,#2a1c6a,#140a3c)!important;box-shadow:0 0 0 2px #0a0420,inset 0 0 0 2px #6a7cff!important}
 .neo .rkt:first-child,.neo .rkt.r1{background:radial-gradient(130% 70% at 50% 0%,rgba(255,226,130,.45),transparent 65%),linear-gradient(180deg,#6a3e0a,#2e1806)!important;box-shadow:0 0 0 2px #0a0420,inset 0 0 0 2px #ffc83a,0 0 14px rgba(255,190,60,.5)!important}
+.cloudbox{display:grid;gap:6px}.btcode.cloudcode{font-size:26px;letter-spacing:.08em;min-width:0;justify-self:stretch}.cloudbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 /* colour picker modal */
 .shcolm{background:rgba(6,2,20,.72)}
 .shcolbox{width:min(90vw,340px);max-height:88vh;overflow:auto;padding:10px 10px 14px;border-radius:14px;background:linear-gradient(#24165c,#140a3a);
@@ -1614,7 +1615,7 @@ function gemsWaiting(){const w={},n0=typeof tgtN==='function'?tgtN():0;for(let n
 function gemSpend(){if(kingT>0)return;for(const k of GEM_ORDER)if(gems[k]>0){gems[k]--; /* one punch = one round from every gem he holds */
   if(!gems[k]){const I=GEM_INFO[k];pop(W/2,pl.feet-58,I.en+' EMPTY',k==='black'?'#c8c8e0':I.c,1);if(AC){const a=AC.currentTime;tone(a,.18,660,220,'square',.06);}}}}
 let goldBank=0;try{goldBank=Math.max(0,+localStorage.getItem('punchtower.gold')||0);}catch(e){}
-const saveGold=()=>{try{localStorage.setItem('punchtower.gold',String(goldBank));}catch(e){}};
+const saveGold=()=>{try{localStorage.setItem('punchtower.gold',String(goldBank));}catch(e){}if(typeof cloudSoon==='function')cloudSoon();};
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){} /* v207: ask the browser to keep this game's saved data (gold, skins) instead of clearing it when space runs low */
 /* v151 BAG: what he dug up, kept on this phone; the shop buys it for gold. Gold pouches are gold already */
 const BAG_PRICE={king:20,glass:15,shield:25,shoes:25,magnet:15,fire:15,gem_red:40,gem_yellow:40,gem_purple:40,gem_black:100};
@@ -4416,7 +4417,7 @@ if(!skins.hcGot){skins.hcGot=[];skins.hcOn={};
   if(skins.on.hc&&skins.on.hc!=='hc_black')skins.hcOn[skins.on.char]=skins.on.hc;try{localStorage.setItem('punchtower.skins',JSON.stringify(skins));}catch(e){}}
 if(skins.got.para.some(x=>x==='para_sky'||x==='para_rb')){skins.got.para=['nopara','para'];if(skins.on.para!=='nopara')skins.on.para='para';}
 if(!SKINS.para.some(s=>s.id===skins.on.para))skins.on.para='nopara';
-const saveSkins=()=>{try{localStorage.setItem('punchtower.skins',JSON.stringify(skins));}catch(e){}};
+const saveSkins=()=>{try{localStorage.setItem('punchtower.skins',JSON.stringify(skins));}catch(e){}if(typeof cloudSoon==='function')cloudSoon();};
 {let bk=null;try{bk=JSON.parse(localStorage.getItem('punchtower.testbak')||'null');}catch(e){}if(bk){testShop=bk;testRestore();}} /* v280: a test that was cut off - put the real gold/bag/skins back */
 const skinOf=c=>SKINS[c].find(s=>s.id===skins.on[c])||SKINS[c][0];
 function applySkin(pal,fev){const ch=skinOf('char');
@@ -5069,7 +5070,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v311 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v312 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -5320,6 +5321,54 @@ const supaH=extra=>Object.assign({apikey:SUPA_KEY},extra||{});
 let PID='';try{PID=localStorage.getItem('punchtower.pid')||'';}catch(e){}
 if(!/^[A-Za-z0-9_-]{8,40}$/.test(PID)){PID='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);try{localStorage.setItem('punchtower.pid',PID);}catch(e){}}
 const rpc=(fn,body)=>fetchT(`${SUPA_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:supaH({'Content-Type':'application/json'}),body:JSON.stringify(body)}).then(r=>r.json());
+/* ---------- v312 CLOUD SAVE: a 10-letter code is the key to this player's save on the server (gold, skins, stats, bag...).
+   Saved automatically a few seconds after gold / skins change and after every run; another device (or Safari vs the
+   home-screen app on an iPhone, which keep separate storage) loads it by typing the code in SETTINGS. Never during test mode. */
+const CLOUD_KEYS=['gold','skins','stats','bag','credits','name','best','board','learned','dex','secret','pid','story','tut','diff','dlc'];
+const CLOUD_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+let cloud={code:'',at:0,err:''};try{const c=JSON.parse(localStorage.getItem('punchtower.cloud')||'null');if(c&&/^[A-HJ-NP-Z2-9]{10}$/.test(c.code))cloud=Object.assign(cloud,c,{err:''});}catch(e){}
+const cloudSave=()=>{try{localStorage.setItem('punchtower.cloud',JSON.stringify({code:cloud.code,at:cloud.at}));}catch(e){}};
+function cloudCode(){if(!cloud.code){const a=new Uint8Array(10);try{crypto.getRandomValues(a);}catch(e){for(let i=0;i<10;i++)a[i]=Math.random()*256;}
+  cloud.code=[...a].map(v=>CLOUD_ABC[v%32]).join('');cloudSave();}return cloud.code;}
+function cloudPack(){const keys={};for(const k of CLOUD_KEYS){let v=null;try{v=localStorage.getItem('punchtower.'+k);}catch(e){}if(v==null)continue;
+    if(k==='board'){try{const b=JSON.parse(v);if(Array.isArray(b)&&b.length>150)v=JSON.stringify(b.slice(-150));}catch(e){}}keys[k]=v;}
+  return {v:1,keys};}
+let cloudT=0,cloudBusy=false;
+function cloudBlocked(){return !ONLINE||testMode||!!testShop||/^(localhost|127\.)/.test(location.hostname);} /* local test copies never write to the real save table */
+function cloudSoon(ms){if(cloudBlocked())return;clearTimeout(cloudT);cloudT=setTimeout(cloudPush,ms==null?4000:ms);}
+async function cloudPush(){if(cloudBlocked()||cloudBusy)return;cloudBusy=true;const code=cloudCode();
+  try{const r=await rpc('punch_tower_cloud_put',{p_code:code,p_data:cloudPack()});if(r&&r.message)throw new Error(r.message);cloud.at=Date.now();cloud.err='';cloudSave();}
+  catch(e){cloud.err='저장 실패';}finally{cloudBusy=false;cloudUI();}}
+addEventListener('visibilitychange',()=>{if(document.hidden&&cloudT){clearTimeout(cloudT);cloudT=0;cloudPush();}});
+function cloudWhen(){if(cloud.err)return cloud.err;if(!cloud.at)return '아직 저장 전';const d=new Date(cloud.at),p=n=>String(n).padStart(2,'0');return `${d.getMonth()+1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())} 저장됨`;}
+function cloudUI(){const s=ov.querySelector('#cloudst');if(s)s.textContent=cloudWhen();}
+function cloudHTML(){if(!cloud.at)cloudSoon(300);return `<span class="lbl" style="--d:3">클라우드 저장</span>
+    <div class="cloudbox" style="--d:3"><div class="btcode cloudcode">${cloudCode()}</div><p class="ddesc" id="cloudst">${cloudWhen()}</p>
+      <p class="ddesc">다른 기기, 사파리 ↔ 홈 화면 앱에서 이 코드를 넣으면 골드·스킨·기록을 그대로 불러와요. 코드는 남에게 알려주지 마세요</p>
+      <div class="cloudbtns"><button class="tog setstory" type="button" data-act="cloudcopy"><span>코드 복사</span><b>COPY</b></button>
+      <button class="tog setstory" type="button" data-act="cloudload"><span>불러오기</span><b>LOAD</b></button></div></div>`;}
+function cloudCopy(){const c=cloudCode(),ok=()=>{sfx.select();const s=ov.querySelector('#cloudst');if(s){s.textContent='코드를 복사했어요';setTimeout(cloudUI,1600);}};
+  try{navigator.clipboard.writeText(c).then(ok,()=>prompt('코드',c));}catch(e){prompt('코드',c);}}
+function cloudLoadModal(){sfx.select();const d=document.createElement('div');d.className='shconf';
+  d.innerHTML=`<div class="shconfbox"><p class="q1">코드로 불러오기</p><p class="q2">다른 기기에서 받은 10자리 코드</p>
+    <label class="namebox" style="margin:8px 0"><span>CODE</span><input id="cloudin" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE23456"></label>
+    <p class="q2" id="cloudmsg"></p><div class="ezbtns"><button class="ezb" type="button" data-x="no">취소</button><button class="ezb go" type="button" data-x="go">불러오기</button></div></div>`;
+  ov.appendChild(d);const inp=d.querySelector('#cloudin'),msg=d.querySelector('#cloudmsg'),go=d.querySelector('[data-x="go"]');setTimeout(()=>inp.focus(),50);
+  d.querySelector('[data-x="no"]').onclick=()=>{sfx.select();d.remove();};
+  let found=null;
+  go.onclick=async()=>{const c=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+    if(found){cloudApply(found.code,found.data);return;}
+    if(!/^[A-HJ-NP-Z2-9]{10}$/.test(c)){msg.textContent='코드 10자리를 확인해 주세요';sfx.same();return;}
+    if(c===cloud.code){msg.textContent='지금 이 기기의 코드예요';sfx.same();return;}
+    msg.textContent='찾는 중…';go.disabled=true;
+    try{const r=await rpc('punch_tower_cloud_get',{p_code:c});if(!r||!r.data||!r.data.keys){msg.textContent='이 코드의 저장 자료가 없어요';sfx.same();go.disabled=false;return;}
+      const K=r.data.keys;let g=0,p=0;try{g=+K.gold||0;p=(JSON.parse(K.stats||'{}').plays)|0;}catch(e){}
+      found={code:c,data:r.data};msg.innerHTML=`💰 ${num(g)} · ${num(p)}판 기록을 찾았어요<br>이 기기의 지금 기록은 <b>덮어써져요</b>`;go.textContent='덮어쓰고 불러오기';go.disabled=false;sfx.select();}
+    catch(e){msg.textContent='연결이 안 돼요. 잠시 뒤에 다시';go.disabled=false;}};}
+function cloudApply(code,data){try{for(const k of CLOUD_KEYS){const v=data.keys[k];if(typeof v==='string')localStorage.setItem('punchtower.'+k,v);}
+    cloud={code,at:Date.now(),err:''};cloudSave();}catch(e){}
+  sfx.coin();setTimeout(()=>location.reload(),300);}
+setTimeout(()=>{try{if(goldBank>0||(pstats&&pstats.plays>0))cloudSoon(2000);}catch(e){}},6000);
 let runTokP=null;
 function startRunToken(diff){runTokP=ONLINE?rpc('punch_tower_start',{p_player:PID,p_diff:diff}).catch(()=>null):Promise.resolve(null);}
 const rowOf=x=>({id:x.run_key,pid:x.player_id,rk:+x.rk,name:x.name,diff:x.diff,floor:+x.floor,bonus:+x.bonus||0,time:+x.secs});
@@ -6972,9 +7021,10 @@ function showSettings(){menuMusic();showOverlay(`
     <span class="lbl" style="--d:3">그래픽</span>
     <button class="tog setstory" id="gfxbtn" type="button" data-act="gfx" style="--d:3"><span>그래픽 모드</span><b>${gfxLabel()}</b></button>
     <p class="ddesc" id="gfxnote" style="--d:3">${dlcHas('hd')?'리마스터 그래픽으로 바꿀 수 있어요':'리마스터 그래픽 DLC · 준비 중'}</p>
+    ${cloudHTML()}
     <span class="lbl" style="--d:3">스토리</span>
     <button class="tog setstory" type="button" data-act="story" style="--d:3"><span>스토리 다시 보기</span><b>PLAY</b></button>
-  </div>`,{back:showTitle,install:()=>doInstall(ov.querySelector('#instbtn')),
+  </div>`,{back:showTitle,cloudcopy:cloudCopy,cloudload:cloudLoadModal,install:()=>doInstall(ov.querySelector('#instbtn')),
     gfx:()=>{const b=ov.querySelector('#gfxbtn');if(!dlcHas('hd')){sfx.same();if(b)b.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:220});return;}
       gfxMode=gfxMode==='hd'?'dot':'hd';try{localStorage.setItem('punchtower.gfx',gfxMode);}catch(e){}if(b)b.querySelector('b').textContent=gfxLabel();sfx.select();},
     story:()=>{sfx.select();playStory(()=>{if(story2Seen())playStory2(()=>{});});}, /* chapter 2 too, once it has been earned */
@@ -9117,6 +9167,7 @@ function showShop(){menuMusic();const cats=['top','bot','shoe','char','beard','h
   ov.querySelectorAll('.sprev').forEach(el=>el.replaceWith(skinPreview(el.dataset.c,el.dataset.id,3)));
   shopMe();if(full)shopDress();}
 function resultScreen(cleared){
+  setTimeout(()=>cloudSoon(1500),0); /* v312: back the run up */
   try{pstats.plays++;pstats.secs+=Math.max(0,+(cleared?clearTime:tNow)||0);saveStats();}catch(e){}
   setTimeout(()=>{if(!ov.hidden&&mode!=='play')menuMusic();},900); // after the death sting
   const floor=pl.level,time=Math.round((cleared?clearTime:tNow)*10)/10;

@@ -1,7 +1,7 @@
 # 상남자 김주먹: 펀치펀치 타워: 개발 인수인계 (Claude용)
 
 이 파일은 새 대화에서 이 프로젝트를 이어서 개발할 때 Claude가 가장 먼저 읽는 안내서야.
-**v311 (2026-12-15, 정식 배포 `main` = `gem-test` = v311)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
+**v312 (2026-12-15, 정식 배포 `main` = `gem-test` = v312)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
 
 ---
 
@@ -104,7 +104,8 @@
 - 배틀 중 일시정지 메뉴는 계속하기 / 기권하기만.
 
 ### 저장 (전부 localStorage, 키 앞에 `punchtower.`)
-gold, skins, credits, stats, board(내 기록 500개), learned 등. 기기마다 따로 저장되고 서버 저장은 없음 (아래 "남은 일" 참고).
+gold, skins, credits, stats, board(내 기록 500개), learned 등. 기기마다 따로 저장.
+- **v312 클라우드 저장**: 10자리 코드(`cloud.code`, localStorage `punchtower.cloud`)가 서버 저장의 열쇠. `CLOUD_KEYS`(gold, skins, stats, bag, credits, name, best, board 최근 150개, learned, dex, secret, pid, story, tut, diff, dlc)를 `cloudPack`으로 묶어 `cloudPush`(RPC `punch_tower_cloud_put`). `saveGold`/`saveSkins` 뒤 4초, 판 끝(`resultScreen`), 앱을 내릴 때 자동 저장(`cloudSoon`). 테스트 모드·테스트 샵 중엔 저장 안 함(`cloudBlocked`). 설정 `클라우드 저장` 칸: 코드 표시·복사, `불러오기`(`cloudLoadModal` → RPC `punch_tower_cloud_get` → 확인 후 `cloudApply`가 덮어쓰고 새로고침). 새 저장 키를 만들면 기기 옮길 때 따라가야 하는지 보고 `CLOUD_KEYS`에 추가
 
 ---
 
@@ -114,6 +115,8 @@ gold, skins, credits, stats, board(내 기록 500개), learned 등. 기기마다
 |---|---|
 | 프로젝트 | `imqnhqsofpvssefcrbkq` (`SUPA_URL`, anon 키는 `index.html`에 들어 있음) |
 | 랭킹 | `punch_tower_scores` 표, RPC `punch_tower_board`, `punch_tower_board_diff`(난이도별, v190) |
+| 클라우드 저장 | `punch_tower_saves` 표(code, data jsonb, RLS만 켜고 정책 없음 = 직접 접근 막음), RPC `punch_tower_cloud_put`/`punch_tower_cloud_get`(security definer, anon 실행). `supabase-v312-cloud-save.sql` |
+| 주의 | 같은 Supabase 프로젝트에 벤토스케이트파크 다른 앱 표들(members, payments 등)도 있음. 게임 것은 `punch_tower_` 이름으로만 만들고 다른 표는 건드리지 않기 |
 | 배틀 | Realtime 채널 `realtime:ptb-<방코드>` 브로드캐스트만 씀 (DB 표 없음) |
 | SQL 기록 | 저장소의 `supabase-*.sql` 파일들 |
 
@@ -133,7 +136,7 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 
 ---
 
-## 6. 최근 변경 (v190 → v311)
+## 6. 최근 변경 (v190 → v312)
 
 | 버전 | 내용 |
 |---|---|
@@ -246,13 +249,13 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 | v309 (시험, `gem-test`) | **보스 개편**: **50층마다**(`MON_EVERY=50`, 50 골렘·100 용암·150 로봇·200 익룡), 체력 `monHP=60+층×0.3`(50층 75방). **도망**: 체력 2/3·1/3에서 3층 위로 뛰어 도망(`monFleeCheck`, `MON_FLEE_UP=3`, 뛰는 동안 `m.leap` 포물선·무적), 서 있던 문은 8방짜리 그냥 철문으로 남음, `IT RAN!`. **보스마다 고유 패턴**(화면을 18도트 줄 8개 `lanes()`로 나눔, 경고 0.85초 `MON_WARN`): 골렘=위에서 돌이 4~6줄(내 줄 포함) / 용암=바닥에서 용암 기둥이 한 줄씩 차례로 솟음(빈 줄 1~2개, 2단계부터 되돌아옴) / 로봇=기 모으며 빨간 조준선이 따라오다 멈추고 깜빡 → 레이저(도망칠수록 2·3발) / 익룡=알 폭격, 빈자리 2~3줄은 초록 표시. 도망칠 때마다 공격 간격 짧아짐. 맞으면 0.8초 기절·콤보 0·**용암 1초 가까이**. 도감 설명 바꿈 |
 | v310 | **보스 1명만, 100층마다**(`MON_EVERY=100`, `MON_KINDS=['fire']`, 체력 90방): 주인 요청으로 불꽃 캐릭터 **불꽃 마왕(FLAME KING)** - 숯빛 붉은 거인, 용암 금, 불타는 갈기·주먹(`drawFireKing`, 새로 디자인). 공격: 두 주먹을 들고 **기 모으기**(1.15초, 도망칠수록 짧아짐, 갈기 불꽃 커지고 열기가 빨려 듦) → **바닥 쾅**(`m.slamAt`/`m.slam`, 흔들림·불똥) → **바닥 3곳에서 용암 기둥**(내 줄 포함, 도망 1번 뒤 4곳, 2번 뒤 5곳, 모으는 동안 계속 거품 경고 `o.w`). 도망(2/3·1/3에서 3층 위)은 그대로. 골렘·용암 괴물·로봇·익룡은 안 나옴(코드만 남김), 도감도 불꽃 마왕 1장. **테스트 모드 BOSS 버튼**(`#bossbtn`, 버프 스위치 밑): 누르면 착암기가 빠르게(`drillFly.step=.03`) 다음 보스 바로 밑(99층)까지 쭉 뚫고 올라감(`bossTest`) |
 | v311 | **테스트 모드 고르기**: 테스트 스킨샵(PUSH 10번·SKIN SHOP 8번) 간판 밑 버튼이 2개 - 노란 `▶ 무한 테스트`(예전 그대로)와 빨간 `▶ 보스 모드`(`data-tstart=boss`, `startTest(true)`, `testBossMode`). 보스 모드: 착지하자마자 자동으로 빠른 착암기로 99층까지(`testBossTick`→`bossTest`), **보스가 안 죽음**(체력은 깎이고 0이 되면 `HP FULL`로 다시 가득, 도망은 그대로 2번), 점수 줄 표시 `BOSS` |
+| v312 | **클라우드 저장**(DB 적용): 10자리 코드로 골드·스킨·통계·가방 등을 서버에 자동 저장, 설정에서 코드 복사·불러오기. 아이폰 사파리 ↔ 홈 화면 앱, 다른 폰으로 옮기기 가능 |
 ---
 
 ## 7. 남은 일 / 아이디어
 
 | 우선 | 내용 |
 |---|---|
-| 높음 | **클라우드 저장**: 아이폰은 홈 화면 앱과 사파리의 저장 공간이 달라서 골드가 0으로 보이는 문제. 골드·스킨·통계를 서버에 저장하거나 기기 옮기기 코드 필요 (DB 변경이라 "DB적용" 필요) |
 | 중간 | 배틀에 크레딧 차감 여부, 크레딧 자동 충전 / 광고·구매 충전 (나중에 하기로 함) |
 | 출시 전 | DIAG 진단 패널 제거, 실기기 배틀 시험, TWA(안드로이드 앱) 포장 |
 | 보류 | **고무고무펀치**(STRETCH PUNCH, v291 `STRETCH_ON=false`로 끔) |
