@@ -1,7 +1,7 @@
 # 상남자 김주먹: 펀치펀치 타워: 개발 인수인계 (Claude용)
 
 이 파일은 새 대화에서 이 프로젝트를 이어서 개발할 때 Claude가 가장 먼저 읽는 안내서야.
-**v310 (2026-12-15, 정식 배포 `main` = `gem-test` = v310)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
+**v311 (2026-12-15, 정식 배포 `main` = `gem-test` = v311)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
 
 ---
 
@@ -64,6 +64,7 @@
 - v242 착암기: `useDrill`/`drillTick`(단계 `toss`→`catch`→`go`)/`drawDrillFX`(날아올 때만)/`drawHeldDrill`(들고 있을 때, `drawPlayer` 안), `DRILL_MAX=2`·`DRILL_FLOORS=10`·`DRILL_STEP=.07`, 그림 `DR_UP`/`DR_SPIN`, 작은 아이콘 `DRILL_MINI`, 소리 `airHammer`/`airThud`/`airRelease`. 양손 위로는 `upN()`(봉인 스위치 `ROCKET_ON`에 따라 로켓/착암기)
 - v273 충격파(보라 보석): `hit()` 안 `hasGem('purple')` 줄 - 위층에 절반 데미지(`up.shk`에 쌓임, 보라 금 `drawSlab`), 물결 `shocks`/`shockTick`/`drawShocks`(v274부터 보라 점 4개씩 2번이 위로 올라감 `SHOCK_V=230`, `SHOCK_UP=.11`초에 위층 도착. v275부터 점이 위층 밑면으로 파고들어 7도트 깊이까지 구멍 자국을 남기며 사라지고, 도착할 때 위층이 번쩍·들썩·부스러기·톡 소리), 보라 숫자, `SHOCK_EVERY=10`번째마다 위층을 **충전**(v282부터 `up.chg=true`, 보라 금 가득·깜빡, `CHARGED!`)만 하고, 아래 블럭이 `breakSlab`으로 깨지는 순간 충전된 위층을 `shockBreak`로 이어서 터뜨림(연쇄, 2층 한 번에). `breakSlab`은 위에 이미 깨진 층이 있으면 그만큼 더 올라감
 - v276 곡괭이 (**v279부터 보류·봉인**: `PICK_ITEM=false`라 흙벽·럭키 박스·테스트 모드·도감에 안 나옴, 코드는 그대로. `true`로 바꾸면 되살아남): `pickN`(남은 흙벽 수, `PICK_WALLS=2`), `PICK_DIG=3`(`digHit`에서 한 방 데미지), 흙벽 맨 위층이 깨질 때 `breakSlab`에서 1 줄고 0이면 `pickBreak`. 그림: 등에 멤 `drawPickBack`(휘어진 날 `PICK_HEAD`)+가슴 끈 `drawPickStrap`, 흙벽 밑에서는 `pickDig()`이면 손에 들고(`drawPickHand`), 칠 때는 `drawPickSwing`으로 돌려 휘두름: v278부터 **양손**으로 자루를 잡고(두 팔이 어깨에서 손잡이로, 머리 자리는 건너뜀) 손잡이가 허리 옆(오른손 차례면 오른쪽)에서 머리 위로 올라가며 날이 25°→-90°로 돎(`PICK_SWING=.2`초, `pickSwAt`/`pickSwSide`, 앞 60%에 돌고 나머지는 박힌 채, 날 궤적 점). 찍히기 전 연타는 휘두르기를 다시 시작하지 않음. 아이콘 `PICK_MINI`, 얻기 `giveLoot` 'pick'(흙벽 `DIG_ITEMS`·럭키 박스 `LUCKY_POOL`), 도감 `i_pick`. 점수 줄 아이템 칸에는 아직 없음(등에 멘 모습이 표시)
+- v311 테스트 보스 모드: `testBossMode`, `testBossTick`, 불사신 처리는 `hit()`의 `HP FULL` 줄
 - v310: 보스는 불꽃 마왕 1명·100층마다(`drawFireKing`, 공격 `m.k==='fire'`), 테스트 `bossTest`/`#bossbtn`
 - v309부터 보스 50층마다·도망(`monFleeCheck`)·패턴 공격(`monAttack`: rock/geyser/beam/egg, `lanes()`), 아래는 v286 설명
 - v286 보스 몬스터: `MON_EVERY=20`, `MON_KINDS`(golem·lava·robot·ptero)/`MON_INFO`, `makeSlab`이 철문(`type='boss'`)에 `s.mon=monNew(n)`을 붙임. `monTick`(걷기·멈춤, 매 프레임 `s.wx=mon.x`), `relocateWeak`·대시 끝 약점 옮기기는 보스면 안 함, `hit()`의 `monHit`(맞으면 번쩍), `breakSlab`에서 `monDown`(보상·`bossK`·`monDying` 떨어지는 연출), 그림 `drawMon(k,cx,by,t,hurt,dir,dead)`(1도트=게임 1픽셀, 블럭 윗면에 섬), `drawMons()`는 블럭 다음에 그림. 도감 `m_golem` 등 4장(`ic.mon`). v288 공격: `monShots`/`monAttack`/`monShotTick`/`drawMonShots`, 경고 `MON_WARN=.7`, 기절 `monStun`(`MON_STUN=.65`, `hit()` 맨 앞에서 막음), 간격 `monAtkGap`. 시험할 땐 `testMode=true;newCard=null;hopTo(19)`로 바로 갈 수 있음
@@ -132,7 +133,7 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 
 ---
 
-## 6. 최근 변경 (v190 → v310)
+## 6. 최근 변경 (v190 → v311)
 
 | 버전 | 내용 |
 |---|---|
@@ -244,6 +245,7 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 | v308 | **기름통(FUEL) 새 아이템**: 착암기를 가지고 있을 때만 흙벽에서 나옴(`pickDigItem`이 `drillN>0`일 때만 후보에 넣음, 무게 16) + 럭키 박스(10). 최대 3통(`FUEL_MAX`), 1통마다 다음 착암기가 **5층 더**(`FUEL_FLOORS`, 10→15→20→25층), 착암기를 쓰면 기름 전부 소모(`useDrill`이 `drillFly.max`/`fu`에 담음, 보스 밑에서 멈추는 건 그대로). 빨간 기름통 그림 `FUEL_PIX`/`FUEL_PAL`, 점수 줄 착암기 칸 위에 통 수만큼 빨간 칸, 먹으면 `FUEL xN`·`JACKHAMMER +N FLOORS`, 뚫기 시작할 때 `FUEL xN = M FLOORS`. 가득이면 금화 15. 도감 `i_fuel`, 테스트 모드 버프면 3통 |
 | v309 (시험, `gem-test`) | **보스 개편**: **50층마다**(`MON_EVERY=50`, 50 골렘·100 용암·150 로봇·200 익룡), 체력 `monHP=60+층×0.3`(50층 75방). **도망**: 체력 2/3·1/3에서 3층 위로 뛰어 도망(`monFleeCheck`, `MON_FLEE_UP=3`, 뛰는 동안 `m.leap` 포물선·무적), 서 있던 문은 8방짜리 그냥 철문으로 남음, `IT RAN!`. **보스마다 고유 패턴**(화면을 18도트 줄 8개 `lanes()`로 나눔, 경고 0.85초 `MON_WARN`): 골렘=위에서 돌이 4~6줄(내 줄 포함) / 용암=바닥에서 용암 기둥이 한 줄씩 차례로 솟음(빈 줄 1~2개, 2단계부터 되돌아옴) / 로봇=기 모으며 빨간 조준선이 따라오다 멈추고 깜빡 → 레이저(도망칠수록 2·3발) / 익룡=알 폭격, 빈자리 2~3줄은 초록 표시. 도망칠 때마다 공격 간격 짧아짐. 맞으면 0.8초 기절·콤보 0·**용암 1초 가까이**. 도감 설명 바꿈 |
 | v310 | **보스 1명만, 100층마다**(`MON_EVERY=100`, `MON_KINDS=['fire']`, 체력 90방): 주인 요청으로 불꽃 캐릭터 **불꽃 마왕(FLAME KING)** - 숯빛 붉은 거인, 용암 금, 불타는 갈기·주먹(`drawFireKing`, 새로 디자인). 공격: 두 주먹을 들고 **기 모으기**(1.15초, 도망칠수록 짧아짐, 갈기 불꽃 커지고 열기가 빨려 듦) → **바닥 쾅**(`m.slamAt`/`m.slam`, 흔들림·불똥) → **바닥 3곳에서 용암 기둥**(내 줄 포함, 도망 1번 뒤 4곳, 2번 뒤 5곳, 모으는 동안 계속 거품 경고 `o.w`). 도망(2/3·1/3에서 3층 위)은 그대로. 골렘·용암 괴물·로봇·익룡은 안 나옴(코드만 남김), 도감도 불꽃 마왕 1장. **테스트 모드 BOSS 버튼**(`#bossbtn`, 버프 스위치 밑): 누르면 착암기가 빠르게(`drillFly.step=.03`) 다음 보스 바로 밑(99층)까지 쭉 뚫고 올라감(`bossTest`) |
+| v311 | **테스트 모드 고르기**: 테스트 스킨샵(PUSH 10번·SKIN SHOP 8번) 간판 밑 버튼이 2개 - 노란 `▶ 무한 테스트`(예전 그대로)와 빨간 `▶ 보스 모드`(`data-tstart=boss`, `startTest(true)`, `testBossMode`). 보스 모드: 착지하자마자 자동으로 빠른 착암기로 99층까지(`testBossTick`→`bossTest`), **보스가 안 죽음**(체력은 깎이고 0이 되면 `HP FULL`로 다시 가득, 도망은 그대로 2번), 점수 줄 표시 `BOSS` |
 ---
 
 ## 7. 남은 일 / 아이디어
