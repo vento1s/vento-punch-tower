@@ -1,7 +1,7 @@
 # 상남자 김주먹: 펀치펀치 타워: 개발 인수인계 (Claude용)
 
 이 파일은 새 대화에서 이 프로젝트를 이어서 개발할 때 Claude가 가장 먼저 읽는 안내서야.
-**v316 (2026-12-16, 정식 `main` = v315, 시험 `gem-test` = v316 = v315 + 시험 중인 v313 밸런스·v314 난이도 3개)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
+**v318 (2026-12-16, 정식 `main` = v317, 시험 `gem-test` = v318 = v317 + 시험 중인 v313 밸런스·v314 난이도 3개)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
 
 ---
 
@@ -60,7 +60,7 @@
 - 흙벽 아이템 `DIG_ITEMS` (king, glass=소화기, coins, shoes, fire=다이너마이트, shield=연고). 다이너마이트 `useDyn`/`blastScreen(bx,mult)`(날아가는 중 또 던지면 `dynFly.k++`, `dynMult`), 소화기 `useGlass`.
 - v235: 두 주먹 사이에 다이너마이트(왼쪽, 위로 끌기)와 소화기(오른쪽, 아래로 끌기)가 같이 놓임. 위치 `handleXs()`, 터치는 `dynTouch`에 `{y,which:'d'|'g'}`. 하나만 있으면 가운데. 오른쪽 벽 아이템 칸 `drawInv`는 `render()`에서 벽 바로 뒤에 그림(판정·힌트가 그 위에 덮음).
 - v237 양손 동작: `pairSwipe`(두 엄지 모두 `PAIR_UP=.08`·`PAIR_DN=.06` 화면 높이만큼 움직이면), 한 손 쓸기(소화기·다이너마이트)는 다른 손도 누르고 있으면 막음(`pairOn`). 로켓 `useRocket`/`rocketTick`(단계 `fly`→`lock`→`go`)/`rocketLaunch`/`rocketSmash`/`drawRocketFX`(`ROCKET_FLOORS=10`), 럭키 박스 `luckyGain`(콤보 `LUCKY_EVERY=100`)/`useLucky`/`boxTick`/`boxChip`(v270 밑에서 치기)/`openBox`(`LUCKY_POOL`), 낙하산 `CHUTE_PIX`. 아이템 주기는 `digItem`에서 떼어낸 `giveLoot(it,wx,wy)`. 그림 `drawRocket`/`drawCrate`(`pixArt`)
-- v308 기름통: `fuelN`/`FUEL_MAX=3`/`FUEL_FLOORS=5`, `giveLoot` 'fuel', 착암기 층수는 `drillFly.max`
+- v308 기름통 → **v317 규칙**: 착암기는 한 판에 한 번 얻고 계속 가짐(`DRILL_MAX=1`, `hasDrill()`), 얻을 때 기름 1통. 쓸 때마다 기름 1통(`fuelN`, 최대 `FUEL_MAX=3`)으로 10층, 기름이 없으면 `NO FUEL!`. `itemFix(k)`가 착암기 있으면 drill→fuel, 없으면 fuel→drill로 바꿈(흙벽 `pickDigItem`·럭키 박스 `openBox`·줍는 순간 `giveLoot`·흙 속 그림). 아이콘: 흙 속 큰 그림 `DRILL_ICON`(양쪽 D 손잡이), 작은 그림 `DRILL_MINI`, 들고 있는 그림 `art/drill_up.png`(v317에 왼쪽 손잡이 추가, 21칸 너비, `drawHeldDrill` dx=px-6)
 - v242 착암기: `useDrill`/`drillTick`(단계 `toss`→`catch`→`go`)/`drawDrillFX`(날아올 때만)/`drawHeldDrill`(들고 있을 때, `drawPlayer` 안), `DRILL_MAX=2`·`DRILL_FLOORS=10`·`DRILL_STEP=.07`, 그림 `DR_UP`/`DR_SPIN`, 작은 아이콘 `DRILL_MINI`, 소리 `airHammer`/`airThud`/`airRelease`. 양손 위로는 `upN()`(봉인 스위치 `ROCKET_ON`에 따라 로켓/착암기)
 - v273 충격파(보라 보석): `hit()` 안 `hasGem('purple')` 줄 - 위층에 절반 데미지(`up.shk`에 쌓임, 보라 금 `drawSlab`), 물결 `shocks`/`shockTick`/`drawShocks`(v274부터 보라 점 4개씩 2번이 위로 올라감 `SHOCK_V=230`, `SHOCK_UP=.11`초에 위층 도착. v275부터 점이 위층 밑면으로 파고들어 7도트 깊이까지 구멍 자국을 남기며 사라지고, 도착할 때 위층이 번쩍·들썩·부스러기·톡 소리), 보라 숫자, `SHOCK_EVERY=10`번째마다 위층을 **충전**(v282부터 `up.chg=true`, 보라 금 가득·깜빡, `CHARGED!`)만 하고, 아래 블럭이 `breakSlab`으로 깨지는 순간 충전된 위층을 `shockBreak`로 이어서 터뜨림(연쇄, 2층 한 번에). `breakSlab`은 위에 이미 깨진 층이 있으면 그만큼 더 올라감
 - v276 곡괭이 (**v279부터 보류·봉인**: `PICK_ITEM=false`라 흙벽·럭키 박스·테스트 모드·도감에 안 나옴, 코드는 그대로. `true`로 바꾸면 되살아남): `pickN`(남은 흙벽 수, `PICK_WALLS=2`), `PICK_DIG=3`(`digHit`에서 한 방 데미지), 흙벽 맨 위층이 깨질 때 `breakSlab`에서 1 줄고 0이면 `pickBreak`. 그림: 등에 멤 `drawPickBack`(휘어진 날 `PICK_HEAD`)+가슴 끈 `drawPickStrap`, 흙벽 밑에서는 `pickDig()`이면 손에 들고(`drawPickHand`), 칠 때는 `drawPickSwing`으로 돌려 휘두름: v278부터 **양손**으로 자루를 잡고(두 팔이 어깨에서 손잡이로, 머리 자리는 건너뜀) 손잡이가 허리 옆(오른손 차례면 오른쪽)에서 머리 위로 올라가며 날이 25°→-90°로 돎(`PICK_SWING=.2`초, `pickSwAt`/`pickSwSide`, 앞 60%에 돌고 나머지는 박힌 채, 날 궤적 점). 찍히기 전 연타는 휘두르기를 다시 시작하지 않음. 아이콘 `PICK_MINI`, 얻기 `giveLoot` 'pick'(흙벽 `DIG_ITEMS`·럭키 박스 `LUCKY_POOL`), 도감 `i_pick`. 점수 줄 아이템 칸에는 아직 없음(등에 멘 모습이 표시)
@@ -257,6 +257,8 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 | v314 (시험, `gem-test`) | **난이도 5개 → 3개**: 쉬움(예전 중급) / 어려움(고급~초고수 사이) / 갓. 랭킹 탭도 3개, 내 최고 기록 새로 시작. 서버 랭킹 초기화는 정식 배포 때 |
 | v315 | 보석 카드 한글 설명이 SHOW TIME 위로 뜨던 문제(SHOW TIME 중엔 카드 없음), 보석·신발 카드는 판마다 종류별 한 번만, 흙 속 아이템 크기 통일·크게, 소화기 검은 배경 없앰 |
 | v316 (시험, `gem-test`) | 정식 v315 수정 + 시험 중인 v313·v314를 합친 시험판 |
+| v317 | 착암기는 한 판에 한 번만 나오고 그 뒤엔 기름통(기름 1통 = 착암기 1번), 기름통이 착암기보다 먼저 나오는 일 없음. 착암기 그림을 양쪽 손잡이 달린 모양으로(흙 속 아이콘·들고 있는 그림) |
+| v318 (시험, `gem-test`) | 정식 v317 + 시험 중인 v313·v314를 합친 시험판 |
 ---
 
 ## 7. 남은 일 / 아이디어
