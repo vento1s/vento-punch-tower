@@ -2007,7 +2007,7 @@ function makeSlab(n){
 /* v70 THICK WALL (DIG): a whole storey of packed earth. Any punch anywhere digs; alternating hands dig twice as fast.
    A tunnel bores up into it and the boxer climbs in after it, until he breaks through the top. No weak point, no misses. */
 /* v137: what an earth wall holds (skin 4%, then by weight): power-ups and KING still lead; the six new finds share the rest */
-const ROCKET_ON=false,DRILL_MAX=2,DRILL_FLOORS=10,DRILL_STEP=.07;
+const ROCKET_ON=false,DRILL_MAX=1,DRILL_FLOORS=10,DRILL_STEP=.07;
 /* v308 FUEL CAN: only turns up in the earth once he has a jackhammer. Each can (up to FUEL_MAX) makes the NEXT jackhammer
    climb FUEL_FLOORS more floors; using the hammer burns all the fuel carried */
 const FUEL_MAX=3,FUEL_FLOORS=5;let fuelN=0;
@@ -2023,8 +2023,12 @@ const PICK_MINI=['......LL.','....MMMM.','...MD..ML','..wMD....','..wD.....','.w
 /* v242: the ROCKET PUNCH is sealed (kept whole - set ROCKET_ON=true to bring it back); both thumbs UP now calls the JACKHAMMER */
 const ROCKET_MAX=2,ROCKET_FLOORS=10,LUCKY_MAX=3,LUCKY_EVERY=100,PAIR_UP=.08,PAIR_DN=.06;
 const LUCKY_POOL=[['fire',20],['glass',18],[ROCKET_ON?'rocket':'drill',18],...(ROCKET_ON?[]:[['fuel',10]]),['shield',12],['coins',16],['king',10],['shoes',6],...(PICK_ITEM?[['pick',12]]:[])]; /* v190: no magnet; dynamite much more often */ /* GEM TEST: no power-ups; gems are placed on their own (placeGem) */
-function pickDigItem(){if(Math.random()<.04)return 'skin';const L=DIG_ITEMS.filter(([k])=>k!=='fuel'||drillN>0||drillFly); /* v308: no fuel before he owns a jackhammer */
-  let r=Math.random()*L.reduce((a,b)=>a+b[1],0);for(const [k,w] of L){if((r-=w)<0)return k;}return 'king';}
+/* v317: the JACKHAMMER is found once a run and kept; after that the earth and lucky boxes give FUEL in its place (fuel runs it).
+   Fuel never turns up before the jackhammer */
+const hasDrill=()=>drillN>0||!!drillFly;
+function itemFix(k){if(k==='drill'&&hasDrill())return 'fuel';if(k==='fuel'&&!hasDrill())return 'drill';return k;}
+function pickDigItem(){if(Math.random()<.04)return 'skin';const L=DIG_ITEMS;
+  let r=Math.random()*L.reduce((a,b)=>a+b[1],0);for(const [k,w] of L){if((r-=w)<0)return itemFix(k);}return 'king';}
 /* v132: power-ups come steadily - an earth wall with one is forced if none came for a while (sooner with no power at all) */
 let lastPowN=0;const powGap=()=>powerLv===0?9:powerLv<3?16:30;
 const DIG_FROM=8,DIG_P=.16,DIG_ITEM_P=.9,DIG_LOCK=3,DIG_HP=14,DIG_HP_RUN=10,DIG_HP_HALF=8, /* v135: half as many punches - dig, grab, go */T_DIG=.1;
@@ -2093,7 +2097,7 @@ function drawEgg(){if(!egg)return;const K='#0d0a08',cx=W/2,cy=Math.round(H*.4),b
 function digItem(s){const it=s.dig&&s.dig.item;if(!it||it.got||s.digX==null)return;
   const dep=s.hp<=0?digH(s):digDepth(s);if(dep<it.dy-3||(it.k!=='gem'&&Math.abs(s.digX-it.x)>9))return; /* v154: a GEM is always his once he digs that deep, wherever he digs (other items still need digging right under them) */
   it.got=true;giveLoot(it,it.x,-s.n*FH+10-it.dy);}
-function giveLoot(it,wx,wy){lootFX.push({k:it.k,g:it.g,at:now()}); /* v190: what he got, big in the middle */
+function giveLoot(it,wx,wy){if(it&&(it.k==='drill'||it.k==='fuel'))it={...it,k:itemFix(it.k)}; /* v317: decided when picked up - the wall may have been made before he had one */lootFX.push({k:it.k,g:it.g,at:now()}); /* v190: what he got, big in the middle */
   if(it.k!=='gem')bagAdd(it.k);dexSee('i_'+it.k); /* v151: a copy goes in the bag - sell it in the shop for gold (the item still works in the game) */
   for(let i=0;i<22;i++){const a=Math.random()*Math.PI*2,sp=40+Math.random()*90;parts.push({x:wx,y:wy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.4+Math.random()*.4,col:i%3?'#ffd400':'#ffffff',s:i%4?1:2,g:120});}
   rings.push({x:wx,y:wy,life:.4,max:.4,big:true,col:'#ffd400'});
@@ -2123,10 +2127,10 @@ function giveLoot(it,wx,wy){lootFX.push({k:it.k,g:it.g,at:now()}); /* v190: what
   else if(it.k==='pick'){const px=clamp(wx,WALL+44,W-WALL-44);if(pickN<PICK_WALLS){pickN=PICK_WALLS;pop(px,wy-12,'PICKAXE!','#c8ccd4',2);pop(px,wy+4,'DIGS EARTH x'+PICK_DIG,'#ffffff',1);}
     else{runGold+=15;goldBank+=15;saveGold();pop(px,wy-12,'+15 GOLD','#ffd400',1);}
     if(AC){const a=AC.currentTime;tone(a,.06,1800,1800,'square',.05);tone(a+.07,.12,2400,2400,'square',.05);}}
-  else if(it.k==='fuel'){const px=clamp(wx,WALL+44,W-WALL-44);if(fuelN<FUEL_MAX){fuelN++;dexSee('i_fuel');pop(px,wy-12,'FUEL x'+fuelN,'#ff6a50',2);pop(px,wy+4,'JACKHAMMER +'+fuelN*FUEL_FLOORS+' FLOORS','#ffffff',1);}
+  else if(it.k==='fuel'){const px=clamp(wx,WALL+44,W-WALL-44);if(fuelN<FUEL_MAX){fuelN++;dexSee('i_fuel');pop(px,wy-12,'FUEL x'+fuelN,'#ff6a50',2);pop(px,wy+4,'JACKHAMMER READY','#ffffff',1);rocketHintT=3;}
     else{runGold+=15;goldBank+=15;saveGold();pop(px,wy-12,'+15 GOLD','#ffd400',1);}
     if(AC){const a=AC.currentTime;tone(a,.05,300,260,'square',.05);noise(a+.04,.18,700,1,.18,'bandpass',300);}} /* a slosh */
-  else if(it.k==='drill'){const px=clamp(wx,WALL+44,W-WALL-44);if(drillN<DRILL_MAX){drillN++;pop(px,wy-12,'JACKHAMMER x'+drillN,'#ffc828',2);pop(px,wy+4,'BOTH THUMBS UP!','#ffffff',1);rocketHintT=4;}
+  else if(it.k==='drill'){const px=clamp(wx,WALL+44,W-WALL-44);if(drillN<DRILL_MAX){drillN=1;fuelN=Math.max(fuelN,1);dexSee('i_fuel');pop(px,wy-12,'JACKHAMMER!','#ffc828',2);pop(px,wy+4,'FULL TANK - BOTH THUMBS UP!','#ffffff',1);rocketHintT=4;}
     else{runGold+=20;goldBank+=20;saveGold();pop(px,wy-12,'+20 GOLD','#ffd400',1);}
     if(AC){const a=AC.currentTime;for(let i=0;i<5;i++)noise(a+i*.05,.04,900,1,.25,'bandpass',400);}}
   else if(it.k==='rocket'){const px=clamp(wx,WALL+44,W-WALL-44);if(rocketN<ROCKET_MAX){rocketN++;pop(px,wy-12,'ROCKET PUNCH x'+rocketN,'#ff9a3a',2);pop(px,wy+4,'BOTH THUMBS UP!','#ffffff',1);rocketHintT=4;}
@@ -2309,9 +2313,10 @@ function drawRocketFX(){if(!rocketFly)return;const f=rocketFly,cx=Math.round(f.x
 /* v242 JACKHAMMER (both thumbs up): somebody tosses it in from the left - it tumbles end over end through the air -
    he catches it over his head, bit up, and it hammers him straight up through DRILL_FLOORS walls: one wall every
    DRILL_STEP seconds, rattling, chips flying - 'BA-BA-BA-BA'. Sprites: art/drill_up.png, art/drill_spin.png (tools/make_drill.py) */
-const DR_UP=new Image(),DR_SPIN=new Image();DR_UP.src='/art/drill_up.png?v=242';DR_SPIN.src='/art/drill_spin.png?v=242';
+const DR_UP=new Image(),DR_SPIN=new Image();DR_UP.src='/art/drill_up.png?v=317';DR_SPIN.src='/art/drill_spin.png?v=242';
 const DRILL_PAL={K:'#0d0a08',W:'#eceef6',g:'#a8acba',G:'#6e6c7a',Y:'#ffc828',L:'#ffec8c',O:'#d6820c',D:'#464452'};
-const DRILL_MINI=['...K...','..KWK..','..KWK..','.KKKKK.','.KYYOK.','.KKKKK.','.KYYOK.','.KYYOK.','KKKKKKK','KDgggDK','KKKKKKK'];
+const DRILL_MINI=['KK...KK','DKKKKKD','DKgWgKD','.KYYYK.','.KKKKK.','.KYLOK.','.KOOOK.','..KgK..','...K...']; /* v317: small jackhammer - two handles, body, bit (belt, book, reels) */
+const DRILL_ICON=['KKKK.........KKKK','KDDDKKKKKKKKKDDDK','KDDDgggggggggDDDK','KDDDKKKgWgKKKDDDK','KDDDK..KgK..KDDDK','.KKK..KKgKK..KKK.','.....KYYYYYK.....','....KYLLYYYOK....','....KYLYYYYOK....','....KKKKKKKKK....','....KYLYYYYOK....','....KKKKKKKKK....','....KYYYYYYOK....','....KOOOOOOOK....','.....KKgggKK.....','......KgWgK......','.......KgK.......','.......KgK.......','.......KgK.......','.......KWK.......','........K........']; /* v317: the big one in the earth: wide D-handles both sides, ribbed motor, long chisel */
 const DR_TOSS=.5,DR_CATCH=.16;
 /* v245 AIR HAMMER SOUND (replaces the v244 two-stroke buzz): a pneumatic tool is percussion, not a tone. Every blow is
    a heavy low thump that drops in pitch (DONG ~110->42Hz), a short muffled knock on top (do-) and a puff of compressed air.
@@ -2333,8 +2338,9 @@ function airHammer(t,dur,r0,r1,vol,jit){if(!AC||!sfxOk())return;
 /* the big DONG when it locks in, and the air let out at the end */
 function airThud(t,vol){tone(t,.16,120,38,'sine',vol);noise(t,.05,300,1.2,vol*.7,'bandpass');}
 function airRelease(t){noise(t,.4,3200,.7,.07,'highpass',1600);}
-function useDrill(){if(drillN<=0||mode!=='play'||timeUp||drillFly||rocketFly)return false;drillN--;dexSee('i_drill');
-  const max=DRILL_FLOORS+fuelN*FUEL_FLOORS,fu=fuelN;fuelN=0;
+function useDrill(){if(drillN<=0||mode!=='play'||timeUp||drillFly||rocketFly)return false;
+  if(fuelN<=0){pop(W/2,pl.feet-50,'NO FUEL!','#ff6a50',2);sfx.same();return false;} /* v317: the jackhammer stays; each run burns one can */
+  fuelN--;dexSee('i_drill');const max=DRILL_FLOORS,fu=1;
   drillFly={ph:'toss',t:0,x:-16,y:pl.feet-20,sx:-16,sy:pl.feet-20,done:0,st:0,max,fu};lavaHold=Math.max(lavaHold,DR_TOSS+DR_CATCH+max*DRILL_STEP+.6);
   if(AC){const a=AC.currentTime;airHammer(a,DR_TOSS-.02,7,21,.32,.3);airThud(a+DR_TOSS,.42);}return true;} /* o-do-do-do-do-DONG as it flies in */
 function drillTick(dt){if(!drillFly)return;const f=drillFly;f.t+=dt;
@@ -2363,7 +2369,7 @@ function drawDrillFX(){if(!drillFly)return;const f=drillFly;
 /* v243: held with BOTH hands - the handlebar (sprite rows 24-25, grips at columns 0-4 and 12-16) sits in his raised fists
    (up(): fists at top-9, 11 apart); the fists are drawn over the grips. While it hammers it chatters a dot up and down */
 const drillHeld=()=>!!(drillFly&&drillFly.ph!=='toss');
-function drawHeldDrill(px,top){const f=drillFly,j=f.ph==='go'?((gt*50)|0)%2:0,dx=px-4,dy=top-33-j;
+function drawHeldDrill(px,top){const f=drillFly,j=f.ph==='go'?((gt*50)|0)%2:0,dx=px-6,dy=top-33-j; /* v317: the art is 2 dots wider (a second D-handle on the left) */
   if(DR_UP.complete&&DR_UP.naturalWidth)ctx.drawImage(DR_UP,dx,dy);else pixArt(DRILL_MINI,dx+6,dy+16,1,DRILL_PAL);
   if(f.ph==='go'){if(j)R(dx+8,dy-2,1,2,'#ffffff');if(((gt*30)|0)%2){R(dx+5,dy-1,1,1,'#ffd400');R(dx+11,dy,1,1,'#ffd400');}}}
 /* lucky box: charged by the combo, dropped on the ceiling he is punching; break that ceiling and it opens */
@@ -2406,7 +2412,7 @@ function openBox(){const b=box;box=null;const wy=b.ly+5;
   let r=Math.random()*LUCKY_POOL.reduce((a,c)=>a+c[1],0),k='coins';for(const [kk,w] of LUCKY_POOL){if((r-=w)<0){k=kk;break;}}
   for(let i=0;i<16;i++){const a=Math.random()*Math.PI*2,sp=40+Math.random()*90;parts.push({x:b.x,y:wy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-40,life:.6,col:['#b0702e','#6a3c1a','#d8a050','#ffd400'][i%4],s:i%3?1:2,g:200});}
   rings.push({x:b.x,y:wy,life:.35,max:.35,big:true,col:'#ffd400'});
-  pop(clamp(b.x,WALL+44,W-WALL-44),wy-26,'LUCKY!','#ffd400',2);giveLoot({k},b.x,wy);}
+  k=itemFix(k);pop(clamp(b.x,WALL+44,W-WALL-44),wy-26,'LUCKY!','#ffd400',2);giveLoot({k},b.x,wy);}
 function drawBox(){if(!box)return;const x=box.x-4,y=Math.round(box.y-camY);
   if(box.emb){const jig=now()-box.hitT<.09?(((gt*60)|0)%2?1:-1):0; /* v270 */
     if(!box.land){for(let i=0;i<3;i++)R(x+1+i*3,y-6-i%2*3,1,4,'rgba(255,255,255,.5)');drawCrate(x,y);return;}
@@ -2471,7 +2477,7 @@ function testBuffSet(on){testBuff=on;if(!on){dynN=0;glassN=0;drillN=0;fuelN=0;ro
   pop(W/2,pl.feet-40,on?'BUFF ON':'BUFF OFF',on?'#7aff8a':'#ff5a5a',2,true);if(AC){const a=AC.currentTime;tone(a,.09,on?660:440,on?990:220,'square',.05);}syncBuffBtn();}
 /* v310 BOSS TEST (test mode): one tap = a jackhammer that rattles him straight up to the floor under the next boss */
 function bossTest(){if(!testMode||mode!=='play'||drillFly||rocketFly||timeUp)return;const nx=(Math.floor(tgtN()/MON_EVERY)+1)*MON_EVERY,need=nx-1-pl.level;if(need<1){return;}
-  drillN=Math.max(1,drillN);fuelN=0;if(!useDrill())return;drillFly.max=need;drillFly.step=.03;lavaHold=Math.max(lavaHold,DR_TOSS+DR_CATCH+need*.03+.8);pop(W/2,pl.feet-70,'BOSS TEST → '+nx+'F','#ff3a5a',1,true);}
+  drillN=1;fuelN=Math.max(1,fuelN);if(!useDrill())return;drillFly.max=need;drillFly.step=.03;lavaHold=Math.max(lavaHold,DR_TOSS+DR_CATCH+need*.03+.8);pop(W/2,pl.feet-70,'BOSS TEST → '+nx+'F','#ff3a5a',1,true);}
 function drawBossBtn(c){const x=c.getContext('2d'),sv=ctx;ctx=x;x.clearRect(0,0,c.width,c.height);R(0,0,18,11,'#0d0a08');R(1,1,16,9,'#a01c30');R(1,1,16,1,'#ff5a6a');R(1,9,16,1,'#5a0a14');text('BOSS',9,3,1,'#ffffff','c');ctx=sv;}
 function syncBuffBtn(){const show=testMode&&ov.hidden&&(mode==='play'||mode==='super'||mode==='count');if(buffBtn.hidden===show)buffBtn.hidden=!show;
   if(bossBtn.hidden===show)bossBtn.hidden=!show;if(!bossBtn._d){bossBtn._d=1;drawBossBtn(bossBtn.querySelector('canvas'));}
@@ -2491,7 +2497,7 @@ function drawBuffSwitch(c,on){const g=c.getContext('2d'),P=(x,y,w,h,col)=>{g.fil
     rows.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]==='#')P(x+i,y+j,1,1,on?'#cff6ff':'#8aa0a8');});};
   glyph(BUFF_GLYPH,2,20);glyph(PEU_GLYPH,10,20);}
 function testFill(){if(!testMode||mode!=='play'||!testBuff)return;
-  dynN=DYN_MAX;glassN=GLASS_MAX;if(PICK_ITEM)pickN=PICK_WALLS;if(ROCKET_ON)rocketN=ROCKET_MAX;else{drillN=DRILL_MAX;if(!drillFly)fuelN=FUEL_MAX;}luckyN=LUCKY_MAX;shieldN=1;shoesOn=true;
+  dynN=DYN_MAX;glassN=GLASS_MAX;if(PICK_ITEM)pickN=PICK_WALLS;if(ROCKET_ON)rocketN=ROCKET_MAX;else{drillN=1;if(!drillFly)fuelN=FUEL_MAX;}luckyN=LUCKY_MAX;shieldN=1;shoesOn=true;
   for(const k of GEM_ORDER){gems[k]=GEM_AMMO[k];gemsEver[k]=true;}
 }
 
@@ -3552,7 +3558,7 @@ function drawThick(s,sy){
     ctx.globalAlpha=.3+.25*pu;R(ox-8,oy-7,17,14,'#ff8ad8');ctx.globalAlpha=1;
     R(ox-6,oy-4,13,9,'#0d0a08');R(ox-5,oy-3,11,7,'#8a4a1a');R(ox-5,oy-3,11,2,'#c8742a');R(ox-5,oy,11,1,'#ffd400');R(ox-1,oy-1,3,3,'#ffd400');R(ox,oy,1,1,'#0d0a08');
     if(((gt*5+s.n)|0)%4===0){R(ox+6,oy-6,1,1,'#ffffff');R(ox-7,oy+3,1,1,'#ffd8f4');}}
-  else if(it&&!it.got&&it.k!=='king'){drawDigItemBig(it,it.x,bot-it.dy,s.n);} /* v137 */
+  else if(it&&!it.got&&it.k!=='king'){drawDigItemBig(it.k==='drill'||it.k==='fuel'?{...it,k:itemFix(it.k)}:it,it.x,bot-it.dy,s.n);} /* v137 */
   else if(it&&!it.got){const ox=it.x,oy=bot-it.dy,pu=.5+.5*Math.sin(gt*5+s.n); /* the buried KING orb glows through the earth */
     ctx.globalAlpha=.25+.2*pu;R(ox-5,oy-5,11,11,'#ff9a2a');ctx.globalAlpha=1;
     R(ox-2,oy-3,5,7,'#0d0a08');R(ox-3,oy-2,7,5,'#0d0a08');
@@ -3607,7 +3613,7 @@ function drawDigItem(it,ox,oy,sn,bare){const pu=.5+.5*Math.sin(gt*5+sn),K='#0d0a
     R(ox-4,oy-4,3,2,'#e8e8f0');R(ox+2,oy-4,3,2,'#e8e8f0');if(((gt*6)|0)%2){R(ox-3,oy-7,1,1,'#ffffff');R(ox+3,oy-7,1,1,'#ffffff');}}
   else if(it.k==='fire'){drawDyn(ox-4,oy-4,true);}
   else if(it.k==='rocket'){drawRocket(ox-4,oy-5,1);}
-  else if(it.k==='drill'){pixArt(DRILL_MINI,ox-3,oy-5,1,DRILL_PAL);}
+  else if(it.k==='drill'){if(bare)pixArt(DRILL_ICON,ox-8,oy-10,1,DRILL_PAL);else pixArt(DRILL_MINI,ox-3,oy-4,1,DRILL_PAL);}
   else if(it.k==='fuel'){pixArt(FUEL_PIX,ox-4,oy-5,1,FUEL_PAL);}
   else if(it.k==='pick'){pixArt(PICK_MINI,ox-4,oy-4,1,PICK_PAL);}
   else if(it.k==='lucky'){drawCrate(ox-4,oy-4);}
@@ -3647,7 +3653,7 @@ function drawInv(){const K='#0d0a08';gemSlotT=Math.max(0,gemSlotT-1/60);
   beltSlot(x,y,12,shieldN>0);if(shieldN>0)drawOintment(x+2,y+1);else R(x+5,y+4,2,1,'#2a2040');step(1);
   beltSlot(x,y,12,dynN>0);if(dynN>0){drawDyn(x+2,y,false);text(String(dynN),x+9,y+2,1,'#ff6a50','l',K);}else R(x+5,y+4,2,1,'#2a2040');step(1);
   if(ROCKET_ON){beltSlot(x,y,12,rocketN>0);if(rocketN>0){pixArt(ROCKET_PIX.slice(0,8),x+2,y,1,{K,s:'#f0b48a',S:'#c07a50',T:'#ffd8b8',g:'#a8a8b8',G:'#e8e8f0'});text(String(rocketN),x+9,y+2,1,'#ff9a3a','l',K);}else R(x+5,y+4,2,1,'#2a2040');}
-  else{beltSlot(x,y,12,drillN>0);if(drillN>0){pixArt(DRILL_MINI.slice(1,9),x+2,y,1,DRILL_PAL);text(String(drillN),x+9,y+2,1,'#ffc828','l',K);}else R(x+5,y+4,2,1,'#2a2040');
+  else{beltSlot(x,y,12,drillN>0);if(drillN>0){pixArt(DRILL_MINI,x+1,y,1,DRILL_PAL);text(String(fuelN),x+9,y+2,1,fuelN?'#ffc828':'#ff5a5a','l',K);}else R(x+5,y+4,2,1,'#2a2040');
     for(let i=0;i<fuelN;i++){R(x+1+i*3,y-2,3,2,K);R(x+1+i*3,y-2,2,1,'#e8344a');}}step(1); /* v308: one red pip per fuel can carried */
   beltSlot(x,y,12,luckyN>0);if(luckyN>0){pixArt(CHEST_OPEN,x+1,y+1,1,{K,G:'#ffd400',g:'#fff3a0',o:'#c88a00',w:'#8a5428',d:'#5a3418',i:'#4a4a56',Y:'#ffd400'});text(String(luckyN),x+10,y+2,1,'#ffd400','l',K);}else R(x+5,y+4,2,1,'#2a2040');ctx.restore();
   if(dynN>0&&dynHintT>0){dynHintT=Math.max(0,dynHintT-1/60);if(((gt*3)|0)%2)text('SWIPE UP',W/2,H-60,1,'#ff6a50','c',K);}
@@ -5084,7 +5090,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v315 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v317 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -7091,7 +7097,7 @@ const DEX=[
  {c:'item',k:'i_glass',nm:'소화기',d:'최대 3개 보관. 아래로 쓸어서 써요.',ic:{item:'glass'}},
  {c:'item',k:'i_fire',nm:'다이너마이트',d:'흙벽에서 얻어요. 화면을 아래에서 위로 길게 쓸어 올리면 던져서 화면에 보이는 블록을 전부 날려요. 날아가는 중에 하나 더 던지면 3배!',ic:{item:'fire'}},
  ...(PICK_ITEM?[{c:'item',k:'i_pick',nm:'곡괭이',d:'흙벽이나 럭키 박스에서 얻어요. 등에 메고 있다가 흙벽 밑에 서면 꺼내 들고, 한 번 찍을 때마다 흙을 3번 친 만큼 파요. 흙벽 2개를 파면 부러져요.',ic:{item:'pick'}}]:[]),
-   ...(ROCKET_ON?[]:[{c:'item',k:'i_drill',nm:'착암기',d:'흙벽이나 럭키 박스에서 얻어요(최대 2개). 양손 엄지를 같이 누르고 위로 쭉 밀면 누가 던져준 착암기를 받아 들고 10층을 다다닥 뚫고 올라가요. 기름통을 먹어 두면 그만큼 더 올라가요.',ic:{item:'drill'}},{c:'item',k:'i_fuel',nm:'기름통',d:'착암기를 가지고 있을 때만 흙벽에서 나와요(최대 3개). 1통마다 다음 착암기가 5층 더 올라가요. 착암기를 쓰면 기름은 다 써요.',ic:{item:'fuel'}}]),
+   ...(ROCKET_ON?[]:[{c:'item',k:'i_drill',nm:'착암기',d:'흙벽이나 럭키 박스에서 한 판에 한 번 얻고 계속 가지고 다녀요(기름 가득). 양손 엄지를 같이 누르고 위로 쭉 밀면 기름 1통으로 10층을 다다닥 뚫고 올라가요.',ic:{item:'drill'}},{c:'item',k:'i_fuel',nm:'기름통',d:'착암기를 얻은 뒤부터 흙벽이나 럭키 박스에서 착암기 대신 나와요(최대 3통). 1통이면 착암기를 한 번 돌려요.',ic:{item:'fuel'}}]),
  ...(!ROCKET_ON?[]:[{c:'item',k:'i_rocket',nm:'로켓 펀치',d:'흙벽이나 럭키 박스에서 얻어요(최대 2개). 양손 엄지를 같이 누르고 위로 쭉 밀면 로봇 주먹이 날아와 끼워지고 10층을 한 번에 뚫고 올라가요.',ic:{item:'rocket'}}]),
  {c:'item',k:'i_lucky',nm:'럭키 박스',d:'콤보 100마다 1개(최대 3개). 양손 엄지를 같이 누르고 아래로 쭉 내리면 나무 상자가 지금 때리는 천장 위에 떨어져요. 그 천장을 깨면 아이템이 랜덤으로 나와요.',ic:{item:'lucky'}},
  {c:'item',k:'i_king',nm:'KING 구슬',d:'KING 게이지가 한 칸 올라가요.',ic:{king:1}},
