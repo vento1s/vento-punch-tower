@@ -1,7 +1,7 @@
 # 상남자 김주먹: 펀치펀치 타워: 개발 인수인계 (Claude용)
 
 이 파일은 새 대화에서 이 프로젝트를 이어서 개발할 때 Claude가 가장 먼저 읽는 안내서야.
-**v314 (2026-12-15, 정식 `main` = v312, 시험 `gem-test` = v314)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
+**v316 (2026-12-16, 정식 `main` = v315, 시험 `gem-test` = v316 = v315 + 시험 중인 v313 밸런스·v314 난이도 3개)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
 
 ---
 
@@ -70,6 +70,7 @@
 - v286 보스 몬스터: `MON_EVERY=20`, `MON_KINDS`(golem·lava·robot·ptero)/`MON_INFO`, `makeSlab`이 철문(`type='boss'`)에 `s.mon=monNew(n)`을 붙임. `monTick`(걷기·멈춤, 매 프레임 `s.wx=mon.x`), `relocateWeak`·대시 끝 약점 옮기기는 보스면 안 함, `hit()`의 `monHit`(맞으면 번쩍), `breakSlab`에서 `monDown`(보상·`bossK`·`monDying` 떨어지는 연출), 그림 `drawMon(k,cx,by,t,hurt,dir,dead)`(1도트=게임 1픽셀, 블럭 윗면에 섬), `drawMons()`는 블럭 다음에 그림. 도감 `m_golem` 등 4장(`ic.mon`). v288 공격: `monShots`/`monAttack`/`monShotTick`/`drawMonShots`, 경고 `MON_WARN=.7`, 기절 `monStun`(`MON_STUN=.65`, `hit()` 맨 앞에서 막음), 간격 `monAtkGap`. 시험할 땐 `testMode=true;newCard=null;hopTo(19)`로 바로 갈 수 있음
 - **v313 밸런스(시험)**: 약점 데미지 × `weakScale(n)` = max(1, (D.hp×(10+0.8n)/34)^`WEAK_SCALE_EXP`(0.8)) - 블록이 단단해지는 만큼 약점이 세짐(보스·SHOW TIME 제외). 시간 보너스 최소 `T_BONUS_FLOOR=.2`(예전 0.1). 계산 모델(초당 12번·명중 100%·버프 없음): 초급·중급 끝없이, 고급 ~277층, 초고수 ~71층, 갓 ~33층. 예전엔 중급도 ~107층에서 무조건 사망
 - **v314 난이도 3개(시험)**: `DIFFS` = easy(쉬움, 예전 중급 수치) / hard(어려움, 예전 고급과 초고수 사이) / god(갓). 키는 DB `punch_tower_start`가 받는 값(easy·hard·god) 그대로 씀. 예전 저장 번호는 `punchtower.diffv`='3'으로 한 번만 바꿈(0,1→쉬움 2,3→어려움 4→갓). 내 최고 기록은 `punchtower.best3`로 새로 시작. **랭킹 새로 시작은 정식 배포 때 DB 적용 필요**(예전 기록 `hidden=true`로 숨기기, 지우지 않음). 계산(초당 12번·명중 100%): 쉬움 끝없이, 어려움 ~140층, 갓 ~33층
+- v315: 흙 속 아이템은 `drawDigItemBig`(작은 그림판에 원래 크기로 그리고 외곽을 재서 1/1.5/2/2.5배로 키움, 목표 `DIG_BIG=22`)로 크기를 맞춤. 다른 곳(가방·도감·슬롯머신) 아이콘은 `drawDigItem` 원래 크기. 보석·신발 큰 카드(`gemBanner`)는 `bannerOnce`로 판마다 종류별 한 번, SHOW TIME 중엔 안 뜸(작은 글자만)
 - 용암 닿음 `lavaBurn` (옷이 날아감, `BURN_LIVES`), 구급상자(v260 전에는 연고) `shieldN`, 그림 `drawOintment`.
 - 이스터에그: 시작 낙하 중 20번 연타하면 슬롯머신 `eggTap`/`eggTick` (v208부터 낙하산 없어도 됨).
 - 테스트 모드(v280부터 두 입구 모두 **먼저 테스트 스킨샵** `testShopOpen`: 골드 999,999(`TEST_GOLD`)로 스킨을 마음대로 사 보고, 간판 밑 `▶ START TEST`(`data-tstart`)로 `startTest`. 끝나면(타이틀로 가면 `endTest`→`testRestore`) 골드·가방·스킨 전부 원래대로, 중간에 앱을 꺼도 `punchtower.testbak`으로 다음 실행 때 되돌림. v239, 들어가는 곳 2개: 첫 PUSH 버튼 10번 연타 `pushTaps`/`afterSmash`(v253) + 스킨샵 `SKIN SHOP` 간판 3초 안에 8번 연타 `testTap`/`SHOP_TAPS`(v271에 다시 살림)): `testMode`, `startTest`/`testFill`/`endTest`. `skillOn`은 테스트 모드면 전부 열림, SHOW TIME 게이지는 v281부터 처음부터 MAX가 아니라 0에서 **10배 빨리** 참(`TEST_GAUGE=10`, `hit()`의 `altStreak`), `lavaBurn`은 테스트 모드면 안 죽음, `bagAdd`는 무시. v290 버프 토글 `testBuff`/`testBuffSet`/`syncBuffBtn`(버튼 `#buffbtn`, 키 Z·ㅋ), 끄면 `testFill`이 안 채움
@@ -254,6 +255,8 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 | v312 | **클라우드 저장**(DB 적용): 10자리 코드로 골드·스킨·통계·가방 등을 서버에 자동 저장, 설정에서 코드 복사·불러오기. 아이폰 사파리 ↔ 홈 화면 앱, 다른 폰으로 옮기기 가능 |
 | v313 (시험, `gem-test`) | **밸런스**: 높은 층에서 잘 쳐도 무조건 죽던 문제. 약점 데미지가 블록 단단함에 맞춰 커지고(`weakScale`), 시간 보너스는 20%에서 멈춤. 빗맞힘은 데미지 1 그대로라 정확도가 실력 |
 | v314 (시험, `gem-test`) | **난이도 5개 → 3개**: 쉬움(예전 중급) / 어려움(고급~초고수 사이) / 갓. 랭킹 탭도 3개, 내 최고 기록 새로 시작. 서버 랭킹 초기화는 정식 배포 때 |
+| v315 | 보석 카드 한글 설명이 SHOW TIME 위로 뜨던 문제(SHOW TIME 중엔 카드 없음), 보석·신발 카드는 판마다 종류별 한 번만, 흙 속 아이템 크기 통일·크게, 소화기 검은 배경 없앰 |
+| v316 (시험, `gem-test`) | 정식 v315 수정 + 시험 중인 v313·v314를 합친 시험판 |
 ---
 
 ## 7. 남은 일 / 아이디어
