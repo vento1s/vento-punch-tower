@@ -1150,13 +1150,13 @@ function playSfx(k,vol,stopAt){const b=sfxBuf[k];if(!AC||!b||b==='…')return fa
   if(stopAt){const t=AC.currentTime+stopAt;g.gain.setValueAtTime(vol,t);g.gain.linearRampToValueAtTime(0,t+.18);src.stop(t+.2);}return true;}catch(e){return false;}}
 function initAudio(){
   tiltWake();
-  if(soundOn)mediaChannel(true);
+  if(soundOn&&!document.hidden)mediaChannel(true);
   try{
     if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();
       const comp=AC.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=6;
       master=AC.createGain();master.gain.value=masterVol();master.connect(comp);comp.connect(AC.destination);
       nbuf=AC.createBuffer(1,AC.sampleRate*1,AC.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;loadSfx();}
-    if(AC.state!=='running')AC.resume();
+    if(AC.state!=='running'&&!document.hidden)AC.resume();
   }catch(e){AC=null;}
 }
 /* v162 VOICE LIMIT: SHOW TIME / FEVER mashing with many fingers made thousands of sound nodes a second. On a phone the audio thread
@@ -1381,8 +1381,11 @@ function bgmLabel(){return bgmOn?'음악 끄기':'음악 켜기';}
 function toggleBgm(){bgmOn=!bgmOn;try{localStorage.setItem('punchtower.bgm',bgmOn?'on':'off');}catch(e){}
   if(!bgmOn)bgmStop();else{const w=wantedTrack();if(w)bgmStart(w);}}
 /* v173: screen off / app in the background = total silence. The whole audio clock is suspended, not just the tune */
-function audioSleep(){bgmStop();try{if(AC&&AC.state==='running')AC.suspend();}catch(e){}}
-function audioWake(){if(document.hidden)return;try{if(AC&&AC.state==='suspended')AC.resume();}catch(e){}const w=wantedTrack();if(w)bgmStart(w);}
+/* v329: screen locked / app hidden = silence. Besides suspending Web Audio, mute the master, drop the iOS 'playback' audio session
+   and stop the silent media loop (that session is what let sound go on with the screen locked), and keep checking while hidden */
+function audioSleep(){bgmStop();try{if(master){master.gain.cancelScheduledValues(0);master.gain.value=0;}}catch(e){}try{if(AC&&AC.state==='running')AC.suspend();}catch(e){}mediaChannel(false);}
+function audioWake(){if(document.hidden)return;if(soundOn)mediaChannel(true);try{if(master)master.gain.value=masterVol();}catch(e){}try{if(AC&&AC.state==='suspended')AC.resume();}catch(e){}const w=wantedTrack();if(w)bgmStart(w);}
+setInterval(()=>{if(document.hidden&&AC&&(AC.state==='running'||master&&master.gain.value>0))audioSleep();},500);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)audioSleep();else audioWake();});
 addEventListener('pagehide',audioSleep);addEventListener('freeze',audioSleep);addEventListener('pageshow',()=>{if(!document.hidden)audioWake();});
 addEventListener('keydown',e=>{if(e.key==='m'||e.key==='M'){if(document.activeElement&&document.activeElement.tagName==='INPUT')return;
@@ -5106,7 +5109,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v327 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v329 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -6719,7 +6722,7 @@ function launchWhoosh(){if(!soundOn)return;try{initAudio();}catch(e){}if(!AC)ret
       t+=-Math.log(1-Math.random())/9.5;} /* about 9-10 a second, at random like a real fire */
     let pk=0;for(let i=0;i<n;i++)pk=Math.max(pk,Math.abs(x[i]));const sc=.85/Math.max(.001,pk);for(let i=0;i<n;i++)x[i]*=sc;
     const s=AC.createBufferSource(),g=AC.createGain();s.buffer=buf;g.gain.value=.75;s.connect(g);g.connect(master);s.start(AC.currentTime+.02);};
-  if(AC.state==='running')play();else{try{const p=AC.resume();if(p&&p.then)p.then(play).catch(()=>{});}catch(e){}}}
+  if(document.hidden)return;if(AC.state==='running')play();else{try{const p=AC.resume();if(p&&p.then)p.then(play).catch(()=>{});}catch(e){}}}
 function launchCard(){
   const TESTHOST=/git-gem-test/.test(location.hostname);
   if(!((PHONE&&appMode())||TESTHOST)||RM)return; /* only when started from the home-screen icon (v221: and always on the test address, to check it) */
