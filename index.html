@@ -3591,7 +3591,7 @@ const BAG_PIX=['....KKKKK....','...KGgoGgK.w.','..KgoGgoGgK..','.KbKgGoGgKbK.','
 const BAG_PAL={K:'#3a1608',b:'#c47a2a',B:'#e8a24a',s:'#8a4a18',g:'#ffd400',G:'#fff3a0',o:'#e08a10',r:'#f0c060'};
 /* v315: items buried in the earth all show at about the same, bigger size (~18 dots): each is drawn once at its own size on a
    scratch canvas, its outline measured, then scaled by 1x / 1.5x / 2x / 2.5x (whole screen pixels on the 2x canvas, so no blur) */
-const DIG_BIG=22,_digCv=document.createElement('canvas'),_digBox={};_digCv.width=_digCv.height=40;
+const DIG_BIG=22,_digCv=document.createElement('canvas'),_digCv2=document.createElement('canvas'),_digBox={};_digCv.width=_digCv.height=40;
 function digOutline(g){const im=g.getImageData(0,0,40,40),d=im.data,on=i=>d[i*4+3]>0,dark=i=>d[i*4]+d[i*4+1]+d[i*4+2]<120,add=[];
   for(let y=0;y<40;y++)for(let x=0;x<40;x++){const i=y*40+x;if(on(i))continue;
     for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>39||Y>39)continue;const j=Y*40+X;if(on(j)&&!dark(j)){add.push(i);break;}}}
@@ -3604,7 +3604,16 @@ function drawDigItemBig(it,ox,oy,sn){const g=_digCv.getContext('2d'),key=it.k+(i
     if(x1<0)return;const m=Math.max(x1-x0+1,y1-y0+1);let sc=1;for(const c of [2.5,2,1.5])if(m*c<=DIG_BIG+1){sc=c;break;}
     b=_digBox[key]={x0,y0,w:x1-x0+1,h:y1-y0+1,sc};}
   const w=b.w*b.sc,h=b.h*b.sc,dx=Math.round((ox-w/2)*2)/2,dy=Math.round((oy-h/2)*2)/2;
-  ctx.imageSmoothingEnabled=false;ctx.drawImage(_digCv,b.x0,b.y0,b.w,b.h,dx,dy,w,h);
+  ctx.imageSmoothingEnabled=false;
+  if(it.k==='coins'){ /* v325: the sack is big, so it is scaled less - add one more screen-pixel ring so its line is as thick as the others' */
+    const c2=_digCv2,W2=Math.ceil(w*2)+4,H2=Math.ceil(h*2)+4;if(c2.width<W2||c2.height<H2){c2.width=Math.max(c2.width,W2);c2.height=Math.max(c2.height,H2);}
+    const g2=c2.getContext('2d');g2.setTransform(1,0,0,1,0,0);g2.clearRect(0,0,c2.width,c2.height);g2.imageSmoothingEnabled=false;g2.drawImage(_digCv,b.x0,b.y0,b.w,b.h,2,2,w*2,h*2);
+    const im=g2.getImageData(0,0,W2,H2),d=im.data,add=[];
+    for(let y=0;y<H2;y++)for(let x=0;x<W2;x++){const i=y*W2+x;if(d[i*4+3])continue;
+      for(const [ax,ay] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+ax,Y=y+ay;if(X<0||Y<0||X>=W2||Y>=H2)continue;const j=Y*W2+X;if(d[j*4+3]){add.push(i);break;}}}
+    for(const i of add){d[i*4]=13;d[i*4+1]=10;d[i*4+2]=8;d[i*4+3]=255;}g2.putImageData(im,0,0);
+    ctx.drawImage(c2,0,0,W2,H2,dx-1,dy-1,W2/2,H2/2);}
+  else ctx.drawImage(_digCv,b.x0,b.y0,b.w,b.h,dx,dy,w,h);
   if(((gt*4+sn)|0)%5===0){R(dx+w+1,dy,1,1,'#ffffff');R(dx-2,dy+h-1,1,1,'#ffffff');}}
 function drawDigItem(it,ox,oy,sn,bare){const pu=.5+.5*Math.sin(gt*5+sn),K='#0d0a08';
   const glow=it.k==='gem'?(it.g==='black'?'#a0a0c0':GEM_INFO[it.g].c):ITEM_GLOW[it.k]||'#ffffff';
@@ -3613,7 +3622,7 @@ function drawDigItem(it,ox,oy,sn,bare){const pu=.5+.5*Math.sin(gt*5+sn),K='#0d0a
     Wd.forEach((w,k)=>R(ox-(w>>1)-1,oy-4+k,w+2,3,K));
     Wd.forEach((w,k)=>R(ox-(w>>1),oy-3+k,w,1,k<2?c:d));
     R(ox-1,oy-3,1,1,'#ffffff');R(ox-3,oy-2,2,1,'#ffffff');R(ox+2,oy,1,1,'#ffffff');}
-  else if(it.k==='coins'){pixArt(SACK_PIX,ox-4,oy-5,1,SACK_PAL);if(pu>.8)R(ox-2,oy-1,1,1,'#ffffff');} /* v293: the owner's gold sack, cut down to 13x12 dots */
+  else if(it.k==='coins'){pixArt(BAG_PIX,ox-6,oy-6,1,{...BAG_PAL,w:pu>.6?'#ffffff':'#ffd400'});} /* v325: back to the owner's gold sack (v293); the earth version gets a thicker outline in drawDigItemBig */ /* v293: the owner's gold sack, cut down to 13x12 dots */
   else if(it.k==='glass'){drawExt(ox-3,oy-5,1);} /* v315: no black box behind it */ /* v194: was 2x - too big */
   else if(it.k==='shoes'){drawSneaker(ox-6,oy-5,1);}
   else if(it.k==='magnet'){R(ox-5,oy-5,11,11,K);R(ox-4,oy-4,3,8,'#e8344a');R(ox+2,oy-4,3,8,'#e8344a');R(ox-4,oy+1,9,3,'#e8344a');R(ox-1,oy-4,3,5,K);
@@ -5097,7 +5106,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v324 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v326 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
