@@ -619,6 +619,10 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
 .sndbtn.off i::after{content:"x";border:0;right:-9px;top:-1px;width:auto;height:auto;font-size:9px;color:var(--weak)}
 .sndbtn:focus-visible{outline:3px dashed var(--gold);outline-offset:5px}
 /* v81 install */
+.daybtn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin:8px 0 2px;padding:8px 12px;background:repeating-linear-gradient(180deg,#b8321c 0 3px,#a02a16 3px 6px);border:0;color:#fff3c8;font:inherit;font-size:14px;cursor:pointer;box-shadow:0 -2px 0 0 #ffcf3a,0 2px 0 0 #ffcf3a,-2px 0 0 0 #ffcf3a,2px 0 0 0 #ffcf3a,4px 4px 0 2px #0d0a08;text-shadow:2px 2px 0 #3a0a04}
+.daybtn small{font-size:11px;color:#ffd96a;letter-spacing:.04em}.daybtn:active{transform:translate(2px,2px)}
+.rktabs .dtab{color:#ffcf3a}.crown{font-style:normal;margin-right:3px}.crown.c2{filter:grayscale(1) brightness(1.3)}.crown.c3{filter:sepia(1) hue-rotate(-20deg) brightness(.8)}
+.dayeb{color:#ffcf3a!important}
 .instchip{display:block;margin:12px auto 0;padding:8px 14px;background:transparent;border:2px solid var(--gold);color:var(--gold);font:inherit;font-size:13px;letter-spacing:.04em;cursor:pointer;box-shadow:3px 3px 0 #0d0a08}
 .instchip:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #0d0a08}
 .instchip[hidden],.tog[hidden]{display:none}
@@ -1082,6 +1086,7 @@ let diffIdx=0;
 try{let d=parseInt(localStorage.getItem('punchtower.diff'),10);
   if(localStorage.getItem('punchtower.diffv')!=='3'){d=[0,0,1,1,2][d]??0;localStorage.setItem('punchtower.diff',String(d));localStorage.setItem('punchtower.diffv','3');} /* v314: five steps -> three */
   if(d>=0&&d<DIFFS.length)diffIdx=d;}catch(e){}
+let daily=null;const DAILY_DIFF='hard'; /* v336 daily challenge (see startDaily) */
 let D=DIFFS[diffIdx];
 
 /* ---------- helpers ---------- */
@@ -2506,7 +2511,7 @@ function testFill(){if(!testMode||mode!=='play'||!testBuff)return;
 function newGame(){
   preloadDieVoice();
   tiltZero=tiltG==null?0:tiltG; // whatever angle you hold the phone at now counts as level
-  D=DIFFS[diffIdx];
+  D=daily?DIFFS.find(x=>x.key===DAILY_DIFF):DIFFS[diffIdx];
   runOpen={};newCard=null;tryK=null;practiceTo=-1;dashFar=false;brkFX=[];showBrk=0;demoPh=-1;vibCardShown=false;cardHolds.clear();if(newEl)newEl.hidden=true;
   slabs=[null];ensureSlabs(40);
   pl={level:0,reach:0,feet:0,from:0,to:0,jt:-1,jd:.15,punchT:0,side:0,sink:0,x:W/2,tx:W/2,weakT:0};
@@ -4290,7 +4295,7 @@ function drawHUD(){
   const hdt=Math.min(.1,Math.max(0,t-hudT));hudT=t;
   const fl=String(pl.level).padStart(2,'0')+'F';text(fl,4,4,2,'#f4efe8');
   if(vsOn())text(vsBeat?'VS BEAT!':'VS '+vs.floor+'F',9,fever>0&&kingT<=0?61:51,1,vsBeat?'#ffd400':'#c9c2d6','l','#0d0a08'); /* steps down out of the way of the wide FEVER x2 label */ /* challenge target under the floor count */
-  text(testMode?(testBossMode?'BOSS':'TEST'):D.tag,4+tw(fl,2)+4,8,1,testMode?'#ff5a6a':D.key==='god'?'#d07aff':D.key==='master'?'#ff3a5a':'#a597b8',false);
+  text(testMode?(testBossMode?'BOSS':'TEST'):daily?'TODAY':D.tag,4+tw(fl,2)+4,8,1,testMode?'#ff5a6a':D.key==='god'?'#d07aff':D.key==='master'?'#ff3a5a':'#a597b8',false);
   { /* SCORE, top centre: each floor is worth SC_FLOOR x difficulty and every punch banks its share (the damage it did), so the
        number ticks up with each hit and lands exactly on the ranking score when the floor breaks. Off play it shows the ranking score */
     const mul=DIFF_MUL[D.key]||1,tg=tgt(),live=mode==='play'||mode==='super'?tgtN()-1+(tg&&!tg.broken&&tg.max?clamp(1-Math.max(0,tg.hp)/tg.max,0,1):0):pl.level;
@@ -4298,7 +4303,7 @@ function drawHUD(){
     if(goal<hudSc)hudSc=goal;else if(goal>hudSc){hudSc=Math.min(goal,hudSc+Math.max(400*mul,(goal-hudSc)*10)*hdt);hudScT=.12;}
     hudScT=Math.max(0,hudScT-hdt);
     /* v88: the score sits in the gap between the difficulty tag and the pause button; a number too long for it shortens (1.25M) */
-    const L=4+tw(fl,2)+4+tw(D.tag,1)+3,Rr=82,v=Math.round(hudSc/10)*10;let s=String(v);
+    const L=4+tw(fl,2)+4+tw(daily?'TODAY':D.tag,1)+3,Rr=82,v=Math.round(hudSc/10)*10;let s=String(v);
     if(tw(s,1)>Rr-L)s=v>=1e6?(v/1e6).toFixed(v>=1e7?1:2)+'M':(v/1e3).toFixed(v>=1e5?0:1)+'K';
     const cx=clamp(W/2-4,L+tw(s,1)/2,Rr-tw(s,1)/2),lx=clamp(cx,L+tw('SCORE',1)/2,Rr-tw('SCORE',1)/2);
     text('SCORE',lx,2,1,'#a597b8','c',false);text(s,cx,10,1,hudScT>0?'#fff6b0':'#ffd04a','c');}
@@ -5110,7 +5115,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v335 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v336 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -5410,7 +5415,20 @@ function cloudApply(code,data){try{for(const k of CLOUD_KEYS){const v=data.keys[
   sfx.coin();setTimeout(()=>location.reload(),300);}
 setTimeout(()=>{try{if(goldBank>0||(pstats&&pstats.plays>0))cloudSoon(2000);}catch(e){}},6000);
 let runTokP=null;
-function startRunToken(diff){runTokP=ONLINE?rpc('punch_tower_start',{p_player:PID,p_diff:diff}).catch(()=>null):Promise.resolve(null);}
+function startRunToken(diff){runTokP=!ONLINE?Promise.resolve(null):daily?rpc('punch_tower_start_day',{p_player:PID,p_day:daily.day}).catch(()=>null):rpc('punch_tower_start',{p_player:PID,p_diff:diff}).catch(()=>null);}
+/* v336 DAILY CHALLENGE: one tower for everybody each Korean day (same seeded floors as a battle), always HARD, its own board.
+   Unlimited tries (best counts), each costs a credit. First finished run of the day: +DAILY_GOLD */
+const DAILY_GOLD=100;
+const dayKST=(off=0)=>new Date(Date.now()+9*36e5+off*864e5).toISOString().slice(0,10);
+const dayLeft=()=>{const t=Date.now()+9*36e5,m=Math.max(1,Math.ceil((864e5-t%864e5)/6e4));return String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');};
+function dailyNew(){const day=dayKST();return {day,seed:(Math.imul(+day.replace(/-/g,''),2654435761)^0x5bd1e995)|0};}
+function startDaily(){initAudio();if(credits<=0){noCredit();return;}if(bt)return;daily=dailyNew();startGame();}
+async function getTopDay(day){
+  if(!ONLINE)return {online:false,list:localAll().filter(x=>x.day===day)};
+  try{const j=await rpc('punch_tower_board_day',{p_player:PID,p_day:day,p_limit:LIMIT});netErr='';return {online:true,list:(j&&j.top||[]).map(rowOf),me:j&&j.me?rowOf(j.me):null};}
+  catch(e){netErr=errCode(e);return {online:true,list:[],me:null,err:true};}}
+let crownIds=null; /* yesterday's 1st-3rd: a crown by their name */
+function loadCrowns(){if(crownIds||!ONLINE)return;crownIds={};getTopDay(dayKST(-1)).then(r=>{(r.list||[]).slice(0,3).forEach((x,i)=>{crownIds[x.pid]=i+1;});}).catch(()=>{});}
 const rowOf=x=>({id:x.run_key,pid:x.player_id,rk:+x.rk,name:x.name,diff:x.diff,floor:+x.floor,bonus:+x.bonus||0,time:+x.secs});
 async function supaBoard(){const j=await rpc('punch_tower_board',{p_player:PID,p_limit:LIMIT});
   return {list:(j&&j.top||[]).map(rowOf),me:j&&j.me?rowOf(j.me):null};}
@@ -5429,6 +5447,7 @@ async function submitScore(en){
   if(ONLINE){
     // save and read separately: if only the save is refused, still show the shared board
     let saveErr='',rank=0;try{rank=await supaSubmit(en,tokP);}catch(e){saveErr=errCode(e);}
+    if(en.day){try{const b=await getTopDay(en.day);if(!b.err)return {online:true,saveErr,rank:saveErr?0:(b.me?b.me.rk:0),list:b.list,me:b.me};}catch(e){}} /* v336 */
     if(!saveErr&&rank>0){pstats.rkSum+=rank;pstats.rkN++;saveStats();}
     try{const b=await supaBoard();netErr='';
       return {online:true,saveErr,rank:saveErr?0:rank,list:b.list,me:b.me};}catch(e){netErr=errCode(e);}}
@@ -5442,13 +5461,14 @@ const bigNum=(t,cls)=>`<div class="logo${cls?' '+cls:''}" aria-hidden="true"><sp
 const gradeOf=x=>{if(x.grade)return x.grade;const m=localBoard().find(y=>y.id===x.id);return m&&m.grade||'';};
 const rkOf=(x,i)=>x.rk||i+1;
 function rowHTML(x,i,me,dd){const d=dKey(x);
-  return `<div class="rkrow rkfr${me?' me':''}" style="--d:${dd}"><b>${ord(rkOf(x,i))}</b><div class="rkn"><span class="kr22">${esc(x.name)}</span>`+
+  return `<div class="rkrow rkfr${me?' me':''}" style="--d:${dd}"><b>${ord(rkOf(x,i))}</b><div class="rkn"><span class="kr22">${crownOf(x)}${esc(x.name)}</span>`+
     `<p class="sub"><span class="dt t-${d}">${DIFF_KO[d]}</span><span>${x.floor}F</span></p></div><span class="sc">${num(scoreOf(x))}</span></div>`;}
 function topHTML(x,i,me){const d=dKey(x);
   return `<div class="rkt rkfr p${i+1}${me?' me':''}" style="--d:${i+2}" aria-label="${i+1}위">${bigNum(i+1)}`+
-    `<div class="rkn"><span class="kr22">${esc(x.name)}</span><p class="sub"><span class="dchip d-${d}">${DIFF_KO[d]}</span><span>${x.floor}F</span>`+
+    `<div class="rkn"><span class="kr22">${crownOf(x)}${esc(x.name)}</span><p class="sub"><span class="dchip d-${d}">${DIFF_KO[d]}</span><span>${x.floor}F</span>`+
     `<span class="ps">${num(scoreOf(x))}</span></p></div></div>`;}
 const LIMIT=20;
+const crownOf=x=>{const c=crownIds&&x&&crownIds[x.pid];return c?`<i class="crown c${c}" title="어제 ${c}등">👑</i>`:'';}; /* v336 */
 /* your spot on the board: grade stamp (when known) + rank, name, floor, score */
 function myBoxHTML(list,mi,label){const x=list[mi],g=gradeOf(x),d=dKey(x);
   return `<div class="rkme${g?'':' nog'}" style="--d:1">${g?`<div class="rkg"><i>GRADE</i>${bigNum(g)}</div>`:''}<div class="rkd">`+
@@ -5498,7 +5518,7 @@ const TUT_SEALED=true; /* v136: tutorial sealed - no auto tutorial on first star
 /* v196 CREDITS: an arcade coin for every run. When they run out, a coin screen (ads / buying come later; for now a test refill) */
 let credits=10;try{const v=localStorage.getItem('punchtower.credits');if(v!==null)credits=Math.max(0,parseInt(v,10)||0);}catch(e){}
 function saveCredits(){try{localStorage.setItem('punchtower.credits',String(credits));}catch(e){}}
-function startGame(){if(credits<=0){noCredit();return;}credits--;saveCredits();
+function startGame(){if(credits<=0){noCredit();return;}credits--;saveCredits();if(daily)daily=dailyNew(); /* v336: a retry after midnight plays the new day */
   if(AC){const a=AC.currentTime;tone(a,.06,1760,1760,'square',.06);tone(a+.07,.12,2349,2349,'square',.06);} /* coin drop */startGame0();}
 function noCredit(){initAudio();sfx.same();const d=document.createElement('div');d.className='shconf';
   d.innerHTML=`<div class="shconfbox"><p class="q1">INSERT COIN</p><p class="q2">크레딧을 다 썼어요<br><span style="color:var(--muted);font-size:11px">곧 광고 보기나 구매로 충전할 수 있어요</span></p><div class="ezbtns"><button class="ezb" type="button" data-x="no">닫기</button><button class="ezb go" type="button" data-x="yes">테스트 +5</button></div></div>`;
@@ -6884,7 +6904,7 @@ const PX_ICON={
 const pxIcon=k=>`<svg viewBox="0 0 12 12" aria-hidden="true">${PX_ICON[k].map((r,y)=>[...r].map((c,x)=>c==='X'?`<rect x="${x}" y="${y}" width="1" height="1" fill="currentColor"/>`:'').join('')).join('')}</svg>`;
 // title: logo, one big START, the difficulty on one line (◀ 중급 ▶), then ranking / how to / settings as icons.
 // No nickname here: it is asked on the result page the first time a run goes on the board.
-function showTitle(){endTest();menuMusic();showOverlay(`<div class="cab"><div class="cabscr"><canvas class="scrbg" aria-hidden="true"></canvas><div class="scrin">
+function showTitle(){endTest();daily=null;menuMusic();showOverlay(`<div class="cab"><div class="cabscr"><canvas class="scrbg" aria-hidden="true"></canvas><div class="scrin">
   <div class="arctop"><div class="a1"><i>1UP</i><b id="arc1"></b></div><div class="ahi"><i>HI-SCORE</i><b id="archi">----</b></div><button class="gearb" type="button" data-act="settings" aria-label="설정">${pxIcon('set')}</button></div>
   <div class="lstage">
   <h1 class="logo ko" aria-label="상남자 김주먹: 펀치펀치 타워"><span class="lw sm"><span class="lo" aria-hidden="true">상남자</span><span class="lf">상남자</span></span><span class="lw"><span class="lo" aria-hidden="true">김주먹</span><span class="lf">김주먹</span></span></h1>
@@ -6895,11 +6915,12 @@ function showTitle(){endTest();menuMusic();showOverlay(`<div class="cab"><div cl
     <div class="selhd" aria-hidden="true">SELECT LEVEL</div>
     <div class="dsel" role="group" aria-label="난이도"><button class="darr" type="button" data-act="dprev" aria-label="쉬운 난이도">◀</button><b id="dname" aria-live="polite"></b><button class="darr" type="button" data-act="dnext" aria-label="어려운 난이도">▶</button></div>
     <div class="stat best" id="bestline"></div>
+    <button class="daybtn" type="button" data-act="daily"><span class="dbt">🔥 오늘의 도전</span><small>${dayLeft()} 남음</small></button>
     <div class="icons five four"><button class="ico" type="button" data-act="rank">${pxIcon('rank')}<span>랭킹</span></button><button class="ico" type="button" data-act="battle">${pxIcon('battle')}<span>배틀</span></button><button class="ico" type="button" data-act="shop">${pxIcon('shop')}<span>샵</span>${goldBank?`<em>${num(goldBank)}</em>`:''}</button><button class="ico" type="button" data-act="howto">${pxIcon('howto')}<span>도감</span></button></div>
     <button class="instchip" type="button" data-act="install"${canInstall()?'':' hidden'}>앱으로 설치하기</button>
   </div>
   <div class="arcbot"><span>CREDIT ${String(credits).padStart(2,'0')}</span><span class="ic">${credits>0?'PUSH START':'INSERT COIN'}</span></div>
-  ${CREDIT}</div></div></div>`,{shop:()=>{initAudio();sfx.select();showShop();},battle:()=>{initAudio();sfx.select();btLobby();},install:()=>doInstall(ov.querySelector('.instchip')),go:startGame,rank:()=>showRanking(),howto:showHowto,settings:showSettings,dprev:()=>stepDiff(-1),dnext:()=>stepDiff(1)});
+  ${CREDIT}</div></div></div>`,{shop:()=>{initAudio();sfx.select();showShop();},battle:()=>{initAudio();sfx.select();btLobby();},install:()=>doInstall(ov.querySelector('.instchip')),go:startGame,daily:startDaily,rank:()=>showRanking(),howto:showHowto,settings:showSettings,dprev:()=>stepDiff(-1),dnext:()=>stepDiff(1)});
   syncDiff();prefetchTop();drawCabBg(ov.querySelector('.scrbg'));
   const g=ovGen,onKey=e=>{if(ovGen!==g){removeEventListener('keydown',onKey);return;}
     if(ov.hidden||mode==='play'||mode==='super'||mode==='count')return; /* the title is gone (game running): arrows are punches, not the difficulty */
@@ -7169,7 +7190,7 @@ function rankQ(){const h=ov.querySelector('.ezhead');if(!h||h.querySelector('.sh
     d.innerHTML=`<div class="shconfbox rqbox"><p class="q1">점수 계산</p>
       <div class="rqf"><div class="rqc"><b>오른 층</b><i>FLOOR</i></div><span>×</span><div class="rqc"><b>1,000</b><i>점</i></div><span>×</span><div class="rqc"><b>배율</b><i>난이도</i></div></div>
       <p class="rqh">난이도 배율</p><div class="rqt">${rows}</div>
-      <p class="rqh">예시</p><div class="rqx">고급으로 <b>120층</b>까지 오르면<br>120 × 1,000 × 3 = <em>360,000점</em></div>
+      <p class="rqh">예시</p><div class="rqx">어려움으로 <b>120층</b>까지 오르면<br>120 × 1,000 × 3 = <em>360,000점</em></div>
       <ul class="rqn"><li>어려울수록 같은 층도 점수가 훨씬 커요</li><li>점수가 같으면 더 빨리 오른 사람이 위</li></ul>
       <div class="ezbtns one"><button class="ezb go" type="button">확인</button></div></div>`;
     ov.appendChild(d);const close=()=>{sfx.select();d.remove();};d.querySelector('button').onclick=close;d.onclick=e=>{if(e.target===d)close();};};h.appendChild(b);}
@@ -7179,14 +7200,14 @@ async function getTopD(d){
   return {online:false,list:localAll().filter(x=>x.diff===d)};}
 function prefetchTop(){const d=D.key;if(performance.now()-(topAtD[d]||-1e9)<20000)return;topAtD[d]=performance.now();getTopD(d).then(r=>{topCacheD[d]=r;}).catch(()=>{});}
 function rankTabs(){const h=ov.querySelector('.ezhead');if(!h||ov.querySelector('.rktabs'))return;const w=document.createElement('div');w.className='shoptabs rktabs';
-  w.innerHTML=DIFFS.map(x=>x.key).map(k=>`<button type="button" class="${k===rankDiff?'on':''}" data-d="${k}">${DIFF_KO[k]}</button>`).join('');
+  w.innerHTML=`<button type="button" class="dtab${rankDiff==='day'?' on':''}" data-d="day">오늘</button>`+DIFFS.map(x=>x.key).map(k=>`<button type="button" class="${k===rankDiff?'on':''}" data-d="${k}">${DIFF_KO[k]}</button>`).join('');
   h.after(w);w.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.d===rankDiff)return;rankDiff=b.dataset.d;sfx.select();showRanking(true);});}
-function showRanking(keepDiff){menuMusic();if(!keepDiff||!rankDiff)rankDiff=D.key;const d=rankDiff,c=topCacheD[d];
-  const empty=`<div class="ezr rkp"><div class="ezhead">RANKING</div><p class="bnote" style="margin:auto">아직 ${DIFF_KO[d]} 기록이 없어요</p></div>`;
+function showRanking(keepDiff){menuMusic();loadCrowns();if(!keepDiff||!rankDiff)rankDiff=D.key;const d=rankDiff,c=topCacheD[d];
+  const empty=`<div class="ezr rkp"><div class="ezhead">RANKING</div><p class="bnote" style="margin:auto">${d==='day'?'오늘의 도전 첫 기록의 주인공이 되어 보세요<br><small>남은 시간 '+dayLeft()+'</small>':'아직 '+DIFF_KO[d]+' 기록이 없어요'}</p></div>`;
   const first=c?(c.list.length||c.me?boardHTML(c,'',true):empty):`<div class="ezr rkp"><div class="ezhead">RANKING</div><p class="bnote blinky" style="margin:auto">LOADING…</p></div>`;
   showOverlay(`<div id="board" class="boardwrap">${first}</div>`,{back:showTitle});
   const deco=()=>{if(neoify())shopDress();addX(showTitle);rankQ();rankTabs();};deco();const had=!!c;if(had)fitBoard();const g=ovGen;
-  getTopD(d).then(r=>{topCacheD[d]=r;topAtD[d]=performance.now();if(g!==ovGen||rankDiff!==d)return;const el=ov.querySelector('#board');if(!el)return;if(had)el.classList.add('noanim');
+  (d==='day'?getTopDay(dayKST()):getTopD(d)).then(r=>{topCacheD[d]=r;topAtD[d]=performance.now();if(g!==ovGen||rankDiff!==d)return;const el=ov.querySelector('#board');if(!el)return;if(had)el.classList.add('noanim');
     el.innerHTML=r.list.length||r.me?boardHTML(r,'',true):empty;deco();fitBoard();}).catch(()=>{});}
 /* qrcode-generator 1.4.4 - Copyright (c) 2009 Kazuhiko Arase - MIT license (http://www.opensource.org/licenses/mit-license.php) */
 const QRGEN=(function(){
@@ -8859,8 +8880,8 @@ function btOppDead(b,left){if(b.oppDead)return;b.oppDead=true;b.oppLeft=left;
 /* the same tower on both phones: every floor is built from (room seed, floor number) */
 function btRng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 const makeSlabPlain=makeSlab;
-makeSlab=function(n){if(!bt||bt.state!=='run')return makeSlabPlain(n);const save=Math.random;Math.random=btRng(bt.seed^Math.imul(n+1,2654435761));try{return makeSlabPlain(n);}finally{Math.random=save;}};
-function btBegin(seed,d){const b=bt;if(!b)return;b.seed=seed|0;b.state='run';b.res=null;b.meDead=false;b.oppDead=false;b.oppLeft=false;b.err=null;b.farT=0;b.leadT=0;b.tooFar=false;b.oppFar=false;b.farBeep=null;b.lavaRush=false;b.finished=false;b.farHits=0;b.rushOnce=false;
+makeSlab=function(n){const sd=bt&&bt.state==='run'?bt.seed:daily&&!bt?daily.seed:null;if(sd==null)return makeSlabPlain(n);const save=Math.random;Math.random=btRng(sd^Math.imul(n+1,2654435761));try{return makeSlabPlain(n);}finally{Math.random=save;}};
+function btBegin(seed,d){const b=bt;if(!b)return;daily=null;b.seed=seed|0;b.state='run';b.res=null;b.meDead=false;b.oppDead=false;b.oppLeft=false;b.err=null;b.farT=0;b.leadT=0;b.tooFar=false;b.oppFar=false;b.farBeep=null;b.lavaRush=false;b.finished=false;b.farHits=0;b.rushOnce=false;
   if(b.opp){b.opp.f=0;b.opp.last=now();}
   if(d!=null&&DIFFS[d]){diffIdx=d;D=DIFFS[d];}
   clearInterval(b.tick);b.tick=setInterval(()=>{if(bt!==b)return;if(b.state==='run'&&!b.meDead)btSend('st',{f:pl.level,x:Math.round(pl.x)});
@@ -9213,10 +9234,12 @@ function resultScreen(cleared){
   const floor=pl.level,time=Math.round((cleared?clearTime:tNow)*10)/10;
   if(vsOn()&&floor>vs.floor)vsWon=true; /* challenge passed: the title banner says so from now on */
   try{shareSnap=document.createElement('canvas');shareSnap.width=W;shareSnap.height=H;shareSnap.getContext('2d').drawImage(cv,0,0,W,H);}catch(e){shareSnap=null;}
-  const en={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:playerName||'???',diff:D.key,floor,time,bonus:Math.min(gemPts,bonusCap(floor))};
-  const head=cleared
+  const en={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:playerName||'???',diff:D.key,floor,time,bonus:Math.min(gemPts,bonusCap(floor))};if(daily)en.day=daily.day;
+  let dGift=0;if(daily&&floor>=1&&!testMode){try{if(localStorage.getItem('punchtower.dailygold')!==daily.day){localStorage.setItem('punchtower.dailygold',daily.day);dGift=DAILY_GOLD;goldBank+=dGift;saveGold();}}catch(e){}}
+  const dHead=daily?`<div class="eyebrow dayeb">오늘의 도전 · ${daily.day.slice(5).replace('-','/')}${dGift?` · 첫 완주 보너스 💰${dGift}`:''}</div>`:'';
+  const head=dHead+(cleared
     ?`<div class="eyebrow">TOWER CLEAR · ${D.tag}</div><h2 class="big">정상 정복!</h2>`
-    :bt&&bt.finished&&bt.state==='run'?`<h2 class="big">VICTORY</h2>`:''; /* v272: no GAME OVER title, the card says it all. BATTLE: finished on the WIN card, not by falling */
+    :bt&&bt.finished&&bt.state==='run'?`<h2 class="big">VICTORY</h2>`:''); /* v272: no GAME OVER title, the card says it all. BATTLE: finished on the WIN card, not by falling */
   /* page 1 = the whole result of this run (+ share it); page 2 = the ranking. The score goes up right away, so the share card can carry the rank */
   const acc=accOf();en.grade=ezGrade(acc,jCount.reduce((a,b)=>a+b,0));
   try{if(jCount.reduce((a,b)=>a+b,0)>0){pstats.accSum=(pstats.accSum||0)+acc;pstats.accN=(pstats.accN||0)+1;saveStats();}}catch(e){}
