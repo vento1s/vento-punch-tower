@@ -2017,6 +2017,8 @@ const ROCKET_ON=false,DRILL_MAX=1,DRILL_FLOORS=10,DRILL_STEP=.07;
 /* v308 FUEL CAN: only turns up in the earth once he has a jackhammer. Each can (up to FUEL_MAX) makes the NEXT jackhammer
    climb FUEL_FLOORS more floors; using the hammer burns all the fuel carried */
 const FUEL_MAX=3,FUEL_FLOORS=5;let fuelN=0;
+/* v338: the jackhammer burns ALL the fuel it carries: 1 can 10F, 2 cans 25F, 3 cans 40F (each extra can = 10F + a 5F bonus) */
+const drillFloors=n=>DRILL_FLOORS*n+FUEL_FLOORS*(n-1);
 const FUEL_PIX=['..KKK..KK','..K.K.KYK','KKKKKKKKK','KrWrrrrRK','KrWrKrKRK','KrrrrKrRK','KrrrKrKRK','KrrrrrrRK','KRRRRRRRK','KKKKKKKKK'],
   FUEL_PAL={K:'#0d0a08',r:'#e8344a',R:'#a01c30',W:'#ff9aa8',Y:'#ffc828'};
 const PICK_ITEM=false; /* v279: the pickaxe is on hold - true brings it back (loot, test mode, dex) */
@@ -2213,8 +2215,8 @@ const BLAST_V=260;
 function blastScreen(bx,mult){mult=mult||1;const n0=tgtN(),last=Math.floor((14-camY)/FH);let cnt=0;
   let base=0;for(let n=n0;n<=Math.max(last,n0);n++){const s=slabs[n];if(s&&!s.broken)base++;} /* one stick: every wall on the screen */
   const want=Math.max(1,base)*mult;ensureSlabs(n0+want+60);const by=camY+H*.32,q=[];
-  for(let n=n0;cnt<want&&n<n0+want+60;n++){const s=slabs[n];if(s&&s.mon&&!s.broken)break; /* v287: a blast stops under a boss */if(!s||s.broken)continue;const y=-n*FH+5;q.push({s,y,at:Math.min(Math.abs(y-by)/BLAST_V,.5+cnt*.012)});cnt++;}
-  blast={t:0,x:bx,y:by,q,mult,cnt:0,dest:-1};
+  let boss=null;for(let n=n0;cnt<want&&n<n0+want+60;n++){const s=slabs[n];if(s&&s.mon&&!s.broken){boss=s;break;} /* v287: a blast stops under a boss */if(!s||s.broken)continue;const y=-n*FH+5;q.push({s,y,at:Math.min(Math.abs(y-by)/BLAST_V,.5+cnt*.012)});cnt++;}
+  blast={t:0,x:bx,y:by,q,mult,cnt:0,dest:-1,boss};
   sfx.dynBoom();shake=Math.max(shake,12);flashO=Math.max(flashO,.55);flashCol='#ffe0a0';vibe([60,30,120]);hitstop=Math.max(hitstop,.05); /* v268: recorded blast */
   for(let i=0;i<26;i++){const a=Math.random()*Math.PI*2,sp=60+Math.random()*140;parts.push({x:bx,y:by,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.5+Math.random()*.3,col:['#ffffff','#ffd400','#ff6a1a','#c8301a'][i%4],s:2,g:60});}
   if(mult>1){flashO=1;shake=Math.max(shake,16);}}
@@ -2225,9 +2227,20 @@ function blastTick(dt){const b=blast;if(!b)return;if(mode!=='play'){blast=null;r
     s.broken=true;s.hp=0;debris(s);debris(s);b.dest=Math.max(b.dest,s.n);b.cnt++;
     for(let i=0;i<10;i++){const dir=Math.random()<.5?-1:1,sp=60+Math.random()*110;parts.push({x:WALL+8+Math.random()*(IN-16),y:it.y,vx:dir*sp,vy:(it.y<b.y?-1:1)*(20+Math.random()*60)-30,life:.6,col:['#ff6a1a','#ffd400','#ffffff','#8a5a3a'][i%4],s:2,g:120});}
     shake=Math.max(shake,5);if(AC){const a=AC.currentTime;noise(a,.12,700,1,.1,'lowpass');tone(a,.1,120,50,'triangle',.07);}}
-  if(left||b.t<.25)return;blast=null;if(b.dest<0||!b.cnt)return;const cnt=b.cnt,dest=b.dest;
-  pop(W/2,pl.feet-34,(b.mult>1?'MEGA ':'')+'KABOOM! x'+cnt,'#ff6a50',2);addTime(T_BREAK*cnt*.5*tMul(),'+'+(T_BREAK*cnt*.5*tMul()).toFixed(1)+'s');
-  if(dest>pl.level){ensureSlabs(dest+31);hopTo(dest);pl.jd=Math.min(pl.jd,.9);}if(dest>=TOP)doClear();}
+  if(left||b.t<.25)return;blast=null;const cnt=b.cnt,dest=b.dest;
+  if(cnt&&dest>=0){pop(W/2,pl.feet-34,(b.mult>1?'MEGA ':'')+'KABOOM! x'+cnt,'#ff6a50',2);addTime(T_BREAK*cnt*.5*tMul(),'+'+(T_BREAK*cnt*.5*tMul()).toFixed(1)+'s');
+    if(dest>pl.level){ensureSlabs(dest+31);hopTo(dest);pl.jd=Math.min(pl.jd,.9);}if(dest>=TOP){doClear();return;}}
+  dynBoss(b.boss,b.mult);}
+/* v338: the blast stops under a boss but still hurts it: DYN_BOSS of its full HP per stick (x the MEGA multiplier) */
+const DYN_BOSS=.25;
+function dynBoss(s,mult){if(!s||!s.mon||s.broken||s.hp<=0||s.mon.leap||mode!=='play')return;
+  const dmg=Math.max(1,Math.round(s.max*DYN_BOSS*(mult||1))),x=clamp(s.mon.x,WALL+30,W-WALL-30),y=-s.n*FH;
+  s.hp=Math.max(0,s.hp-dmg);s.mon.hurt=.4;shake=Math.max(shake,10);flashO=Math.max(flashO,.4);flashCol='#ff6a1a';hitstop=Math.max(hitstop,.06);
+  pop(x,y-24,'-'+dmg,'#ffd400',2,true);pop(x,y-38,'BOSS BLASTED!','#ff6a50',1,true);
+  for(let i=0;i<18;i++){const a=-Math.PI*Math.random(),sp=60+Math.random()*120;parts.push({x:x+(Math.random()-.5)*20,y:y+4,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.5,col:['#ffffff','#ffd400','#ff6a1a'][i%3],s:2,g:200});}
+  if(s.hp<=0&&testMode&&testBossMode){s.hp=s.max;pop(x,y-52,'HP FULL','#7aff8a',2,true);return;}
+  if(s.hp>0){monFleeCheck(s);return;}
+  breakSlab(s);}
 /* v273 SHOCK WAVE: a purple column of dots runs up from the fist into the wall above; there it spreads sideways along the wall
    (left and right only, never a sunburst). Every SHOCK_EVERY-th wave breaks that wall outright */
 function shockTick(dt){if(!shocks.length)return;if(mode!=='play'){shocks=[];return;}
@@ -2347,7 +2360,7 @@ function airThud(t,vol){tone(t,.16,120,38,'sine',vol);noise(t,.05,300,1.2,vol*.7
 function airRelease(t){noise(t,.4,3200,.7,.07,'highpass',1600);}
 function useDrill(){if(drillN<=0||mode!=='play'||timeUp||drillFly||rocketFly)return false;
   if(fuelN<=0){pop(W/2,pl.feet-50,'NO FUEL!','#ff6a50',2);sfx.same();return false;} /* v317: the jackhammer stays; each run burns one can */
-  fuelN--;dexSee('i_drill');const max=DRILL_FLOORS,fu=1;
+  const fu=fuelN;fuelN=0;dexSee('i_drill');const max=drillFloors(fu);
   drillFly={ph:'toss',t:0,x:-16,y:pl.feet-20,sx:-16,sy:pl.feet-20,done:0,st:0,max,fu};lavaHold=Math.max(lavaHold,DR_TOSS+DR_CATCH+max*DRILL_STEP+.6);
   if(AC){const a=AC.currentTime;airHammer(a,DR_TOSS-.02,7,21,.32,.3);airThud(a+DR_TOSS,.42);}return true;} /* o-do-do-do-do-DONG as it flies in */
 function drillTick(dt){if(!drillFly)return;const f=drillFly;f.t+=dt;
@@ -5115,7 +5128,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v337 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v338 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -7138,7 +7151,7 @@ const DEX=[
  {c:'item',k:'i_glass',nm:'소화기',d:'최대 3개 보관. 아래로 쓸어서 써요.',ic:{item:'glass'}},
  {c:'item',k:'i_fire',nm:'다이너마이트',d:'흙벽에서 얻어요. 화면을 아래에서 위로 길게 쓸어 올리면 던져서 화면에 보이는 블록을 전부 날려요. 날아가는 중에 하나 더 던지면 3배!',ic:{item:'fire'}},
  ...(PICK_ITEM?[{c:'item',k:'i_pick',nm:'곡괭이',d:'흙벽이나 럭키 박스에서 얻어요. 등에 메고 있다가 흙벽 밑에 서면 꺼내 들고, 한 번 찍을 때마다 흙을 3번 친 만큼 파요. 흙벽 2개를 파면 부러져요.',ic:{item:'pick'}}]:[]),
-   ...(ROCKET_ON?[]:[{c:'item',k:'i_drill',nm:'착암기',d:'흙벽이나 럭키 박스에서 한 판에 한 번 얻고 계속 가지고 다녀요(기름 가득). 양손 엄지를 같이 누르고 위로 쭉 밀면 기름 1통으로 10층을 다다닥 뚫고 올라가요.',ic:{item:'drill'}},{c:'item',k:'i_fuel',nm:'기름통',d:'착암기를 얻은 뒤부터 흙벽이나 럭키 박스에서 착암기 대신 나와요(최대 3통). 1통이면 착암기를 한 번 돌려요.',ic:{item:'fuel'}}]),
+   ...(ROCKET_ON?[]:[{c:'item',k:'i_drill',nm:'착암기',d:'흙벽이나 럭키 박스에서 한 판에 한 번 얻고 계속 가지고 다녀요(기름 가득). 양손 엄지를 같이 누르고 위로 쭉 밀면 가진 기름을 전부 써서 다다닥 뚫고 올라가요. 1통 10층, 2통 25층, 3통 40층.',ic:{item:'drill'}},{c:'item',k:'i_fuel',nm:'기름통',d:'착암기를 얻은 뒤부터 흙벽이나 럭키 박스에서 착암기 대신 나와요(최대 3통). 모아서 한 번에 쓰면 더 높이 올라가요(1통 10층, 2통 25층, 3통 40층).',ic:{item:'fuel'}}]),
  ...(!ROCKET_ON?[]:[{c:'item',k:'i_rocket',nm:'로켓 펀치',d:'흙벽이나 럭키 박스에서 얻어요(최대 2개). 양손 엄지를 같이 누르고 위로 쭉 밀면 로봇 주먹이 날아와 끼워지고 10층을 한 번에 뚫고 올라가요.',ic:{item:'rocket'}}]),
  {c:'item',k:'i_lucky',nm:'럭키 박스',d:'콤보 100마다 1개(최대 3개). 양손 엄지를 같이 누르고 아래로 쭉 내리면 나무 상자가 지금 때리는 천장 위에 떨어져요. 그 천장을 깨면 아이템이 랜덤으로 나와요.',ic:{item:'lucky'}},
  {c:'item',k:'i_king',nm:'KING 구슬',d:'KING 게이지가 한 칸 올라가요.',ic:{king:1}},
