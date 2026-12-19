@@ -1,7 +1,7 @@
 # 상남자 김주먹: 펀치펀치 타워: 개발 인수인계 (Claude용)
 
 이 파일은 새 대화에서 이 프로젝트를 이어서 개발할 때 Claude가 가장 먼저 읽는 안내서야.
-**v336 (2026-12-19, 정식 `main` = v335, 시험 `gem-test` = v336 = v335 + 오늘의 도전(DB적용 기다림))** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
+**v337 (2026-12-19, 정식 `main` = 시험 `gem-test` = v337)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
 
 ---
 
@@ -118,6 +118,7 @@ gold, skins, credits, stats, board(내 기록 500개), learned 등. 기기마다
 |---|---|
 | 프로젝트 | `imqnhqsofpvssefcrbkq` (`SUPA_URL`, anon 키는 `index.html`에 들어 있음) |
 | 랭킹 | `punch_tower_scores` 표, RPC `punch_tower_board`, `punch_tower_board_diff`(난이도별, v190) |
+| 오늘의 도전 | 기록 표에 `day` 칸(오늘의 도전 판만), RPC `punch_tower_start_day`(오늘 한국 날짜만)·`punch_tower_board_day`, 트리거 `punch_tower_score_day`/`punch_tower_run_day`가 판 토큰의 day를 기록에 붙임 |
 | 클라우드 저장 | `punch_tower_saves` 표(code, data jsonb, RLS만 켜고 정책 없음 = 직접 접근 막음), RPC `punch_tower_cloud_put`/`punch_tower_cloud_get`(security definer, anon 실행). `supabase-v312-cloud-save.sql` |
 | 주의 | 같은 Supabase 프로젝트에 벤토스케이트파크 다른 앱 표들(members, payments 등)도 있음. 게임 것은 `punch_tower_` 이름으로만 만들고 다른 표는 건드리지 않기 |
 | 배틀 | Realtime 채널 `realtime:ptb-<방코드>` 브로드캐스트만 씀 (DB 표 없음) |
@@ -276,7 +277,8 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 | v333 | 흙 속 아이템 크기: 주인이 시안 C(중간) 선택 → 모든 아이템을 약 17칸에 맞춤(`DIG_GROW=true`, `DIG_BIG=17`, 배율 1/1.25/1.5/2/2.5). 금화 주머니 두꺼운 외곽선(v325) 처리는 `DIG_BIG>20`일 때만 |
 | v334 (시험, `gem-test`) | 정식 v333 + 시험 중인 v313·v314 |
 | v335 | **시험 중이던 v313 밸런스·v314 난이도 3개를 정식 반영 + DB적용**: 잘해도 100층쯤에서 죽던 문제 → 약점 데미지가 블럭 단단함에 맞춰 커짐(`weakScale`), 시간 보너스 최소 20%. 난이도 쉬움(예전 중급 수치)·어려움·갓 3개. 예전 랭킹 기록은 지우지 않고 전부 `hidden=true`로 숨김(새 시즌, `supabase-v335-new-season.sql`) |
-| v336 (시험, `gem-test`) | **오늘의 도전**: 타이틀 `오늘의 도전` 버튼(`startDaily`, 남은 시간 `dayLeft`), 한국 날짜 시드(`dailyNew`, 배틀과 같은 `makeSlab` 시드 방식)로 모두 같은 탑, 난이도 어려움 고정(`DAILY_DIFF`), 무제한·크레딧 1개, 하루 첫 판 금화 +100(`DAILY_GOLD`, `punchtower.dailygold`), 점수 줄 `TODAY`, 랭킹 `오늘` 탭(`getTopDay`), 어제 1~3등 왕관(`crownIds`/`crownOf`). 서버: `supabase-v336-daily.sql`(day 칸·`punch_tower_start_day`·`punch_tower_board_day`·트리거) **아직 적용 안 함** |
+| v336 (시험, `gem-test`) | **오늘의 도전**: 타이틀 `오늘의 도전` 버튼(`startDaily`, 남은 시간 `dayLeft`), 한국 날짜 시드(`dailyNew`, 배틀과 같은 `makeSlab` 시드 방식)로 모두 같은 탑, 난이도 어려움 고정(`DAILY_DIFF`), 무제한·크레딧 1개, 하루 첫 판 금화 +100(`DAILY_GOLD`, `punchtower.dailygold`), 점수 줄 `TODAY`, 랭킹 `오늘` 탭(`getTopDay`), 어제 1~3등 왕관(`crownIds`/`crownOf`). 서버: `supabase-v336-daily.sql`(day 칸·`punch_tower_start_day`·`punch_tower_board_day`·트리거) 적용됨(v337) |
+| v337 | 오늘의 도전 정식 반영 + DB적용(`supabase-v336-daily.sql`). 시험 기록으로 날짜 붙는 것 확인 후 삭제 |
 ---
 
 ## 7. 남은 일 / 아이디어
