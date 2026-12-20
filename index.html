@@ -1149,7 +1149,7 @@ function mediaChannel(on){
     else if(silentEl)silentEl.pause();}catch(e){}}
 /* v267 RECORDED SOUNDS: short clips in art/sfx (the extinguisher spray is from a free sound-effect track the owner picked:
    the spray part cut out, the fire roar under it taken away - spectral subtraction + a 350Hz high-pass, 1.7 s with a long fade) */
-const SFX_FILES={spray:'art/sfx/extinguisher.mp3',breaker:'art/sfx/breaker.mp3'},sfxBuf={}; /* v268: the owner's breaker recording (cut, room noise taken out); v269: the dynamite recording dropped for the synth 'D' */
+const SFX_FILES={spray:'art/sfx/extinguisher.mp3',breaker:'art/sfx/breaker.mp3',boss:'art/sfx/boss_down.mp3'}, /* v343: the owner's shout when a boss goes down (0.8 s cut, noise taken out) */sfxBuf={}; /* v268: the owner's breaker recording (cut, room noise taken out); v269: the dynamite recording dropped for the synth 'D' */
 function loadSfx(){for(const k in SFX_FILES){if(sfxBuf[k])continue;sfxBuf[k]='…';
   fetch(SFX_FILES[k]).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{sfxBuf[k]=buf;}).catch(()=>{sfxBuf[k]=null;});}}
 function playSfx(k,vol,stopAt){const b=sfxBuf[k];if(!AC||!b||b==='…')return false;try{const src=AC.createBufferSource(),g=AC.createGain();src.buffer=b;g.gain.value=vol;src.connect(g);g.connect(master);src.start();
@@ -1846,7 +1846,7 @@ function monRoar(s){const m=s.mon,I=MON_INFO[m.k];shake=Math.max(shake,5);vibe([
   pop(W/2,-s.n*FH-30,'BOSS!','#ff3a5a',2,true);pop(W/2,-s.n*FH-16,I.en,I.col,1,true);
   if(AC){const a=AC.currentTime;noise(a,.7,500,.9,.45,'lowpass',90);tone(a,.6,160,60,'sawtooth',.09);tone(a+.05,.5,120,48,'square',.06);}}
 function monHit(s,weak){const m=s.mon;if(!m)return;m.hurt=weak?.16:.07;if(weak&&AC&&Math.random()<.35){const a=AC.currentTime;tone(a,.08,260+Math.random()*80,140,'square',.04);}}
-function monDown(s){const m=s.mon,I=MON_INFO[m.k],x=m.x,y=-s.n*FH;bossK++;try{pstats.boss=(pstats.boss||0)+1;saveStats();}catch(e){}
+function monDown(s){const m=s.mon,I=MON_INFO[m.k],x=m.x,y=-s.n*FH;bossK++;setTimeout(()=>{try{playSfx('boss',1);}catch(e){}},120);try{pstats.boss=(pstats.boss||0)+1;saveStats();}catch(e){}
   monDying.push({k:m.k,x,y,vy:-120,t:0,dir:m.dir});s.mon=null;
   pop(clamp(x,WALL+44,W-WALL-44),y-34,'BOSS DOWN!','#ffd400',2,true);
   flashO=Math.max(flashO,.45);flashCol='#ffffff';shake=Math.max(shake,9);hitstop=Math.max(hitstop,.18);vibe([40,30,80]);
@@ -5221,7 +5221,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v342 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v343 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
