@@ -908,6 +908,9 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
 .btqr{display:grid;justify-items:center;gap:6px;margin-top:6px}
 .btqr canvas{width:140px;height:140px;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:6px;box-shadow:0 0 0 3px #0d0a08,0 0 0 5px var(--gold)}
 .btqr p{margin:0;font-size:12px;color:var(--frame);text-align:center}
+.specbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 64px);z-index:6;display:flex;align-items:center;gap:8px;padding:6px 8px;background:rgba(13,10,8,.78);color:#fff;font-family:PunchTowerKR,sans-serif;font-size:13px;white-space:nowrap;box-shadow:0 0 0 2px #7af0ff}
+.specbar small{font-size:10px;color:#b8b0ff}.specbar .spx{font:inherit;font-size:12px;padding:5px 8px;border:0;background:#ffd400;color:#2a1408;cursor:pointer}
+.specbar[hidden]{display:none}
 .vsgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 2px}
 .vsgrid .vsfig{height:60px}.vsgrid .vscv{width:48px;height:56px}.vsgrid dl{grid-template-columns:auto auto;column-gap:6px}.vsgrid dt{margin-top:1px}.vsgrid dl dt:nth-of-type(2),.vsgrid dl dd:nth-of-type(2){display:none}
 .vsn{margin:2px 0 0!important;color:#b8b0ff}
@@ -3045,6 +3048,7 @@ function release(id){if(cardHolds.delete(id))return; /* let go before the card c
 }
 const toCanvas=e=>{const r=stage.getBoundingClientRect();return [(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H];};
 stage.addEventListener('pointerdown',e=>{if(!ov.hidden)return;e.preventDefault();
+  if(btSpecOpp()){const [x]=toCanvas(e);btSpecNext(x<W/2?-1:1);return;}
   if(newCard&&newCard.t>=NEW_SKIP)closeCard();
   const [x,y]=toCanvas(e);
   try{stage.setPointerCapture(e.pointerId);}catch(_){}
@@ -3263,12 +3267,12 @@ function update(dt){
       pl.vs+=520*dt;pl.sink+=pl.vs*dt;
       if(!pl.spl&&pl.sink>8){pl.spl=1;shake=Math.max(shake,3);if(AC){const t=AC.currentTime;noise(t,.3,700,.8,.3,'lowpass',150);}
         for(let i=0;i<18;i++){const a=-Math.PI*Math.random(),sp=40+Math.random()*90;parts.push({x:pl.x,y:lavaY,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.5,max:.5,s:2,g:220,fire:true});}}}
-    if(endT>1.75&&!endShown){endShown=true;showOver();}} /* v99: once, whatever the overlay was doing (an open card used to block the results forever) */
+    if(endT>1.75&&!endShown){if(!btSpecTick()){endShown=true;showOver();}}} /* v345: battle - watch the others first (btSpecTick); v99: once, whatever the overlay was doing (an open card used to block the results forever) */
   else if(mode==='clear'){endT+=dt;
     if(Math.random()<dt*3){const fx=WALL+10+Math.random()*(IN-20),fy=ROOF-60-Math.random()*90;const col=['#ffd04a','#ffffff','#ff8a1a'][(Math.random()*3)|0];
       for(let i=0;i<26;i++){const a=i/26*Math.PI*2;parts.push({x:fx,y:fy,vx:Math.cos(a)*60,vy:Math.sin(a)*60,life:.9,col,s:1,g:40});}if(AC)noise(AC.currentTime,.3,1800,.7,.25,'lowpass',300);}
     if(endT>1.8&&!endShown){endShown=true;showClear();}}
-  const target=(mode==='dead'?Math.min(pl.feet,lavaY):pl.feet)-(mode==='clear'?150:188)-HX;
+  const so=btSpecOpp(),target=so?-so.f*FH-188-HX:(mode==='dead'?Math.min(pl.feet,lavaY):pl.feet)-(mode==='clear'?150:188)-HX;
   camY+=(target-camY)*Math.min(1,dt*(mode==='super'?16:kingT>0?26:9));
 }
 
@@ -5223,7 +5227,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v345 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v346 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -9113,8 +9117,26 @@ function drawBattle(){const b=bt;if(!b||b.state!=='run'||!b.opps||!b.opps.length
   for(const o of b.opps){if(o.left)continue;const feet=Math.round(-o.f*FH-camY),gx=Math.round(clamp(o.x,WALL+6,W-WALL-6));
     if(feet<10||feet>H+16)continue;
     if(!o.pal)try{o.pal=lookPal(o.look);}catch(e){o.pal={};}
-    ctx.globalAlpha=o.dead?.18:.45;try{sprite(BODY,gx-4,feet-14,o.pal,false);}catch(e){}
+    const wat=b.spec&&b.spec.id===o.id;ctx.globalAlpha=o.dead?.18:wat?.9:.45;try{sprite(BODY,gx-4,feet-14,o.pal,false);}catch(e){}
     ctx.globalAlpha=o.dead?.35:.85;btLabel(o.dead?o.name+' OUT':o.name,gx,feet-24,o.dead?'#a597b8':o.col);ctx.globalAlpha=1;}}
+/* v345 SPECTATE: out of a battle while others still climb - the game screen stays, the camera follows a living rival
+   (the one I'm watching drawn solid), tap left/right to switch, '결과 보기' or the last one falling ends it */
+function btSpecOpp(){const b=bt;if(!b||!b.spec||mode!=='dead')return null;return btOpp(b,b.spec.id)||null;}
+function btSpecTick(){const b=bt;if(!b||b.state!=='run'||!b.opps)return false;
+  if(b.spec&&b.spec.quit){btSpecEnd();return false;}
+  const alive=btAlive(b);if(!alive.length){if(b.spec)btSpecEnd();return false;}
+  if(!b.spec){b.spec={id:btLeader(b).id};btSpecBar();sfx.select();}
+  else if(!alive.some(o=>o.id===b.spec.id)){b.spec.id=btLeader(b).id;btSpecBar();}
+  {const o=btOpp(b,b.spec.id);if(o){ensureSlabs(o.f+31);lavaY=Math.max(lavaY,-o.f*FH+60);}} /* the same tower, so his floors are there to watch */
+  return true;}
+function btSpecNext(d){const b=bt;if(!b||!b.spec)return;const al=btAlive(b);if(al.length<2)return;let i=al.findIndex(o=>o.id===b.spec.id);i=(i+d+al.length)%al.length;b.spec.id=al[i].id;btSpecBar();sfx.select();}
+let specEl=null;
+function btSpecBar(){const b=bt,o=b&&b.spec?btOpp(b,b.spec.id):null;
+  if(!specEl){specEl=document.createElement('div');specEl.className='specbar';specEl.innerHTML='<span class="spt"></span><button type="button" class="spx">결과 보기</button>';document.body.appendChild(specEl);
+    specEl.querySelector('.spx').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();if(bt&&bt.spec){bt.spec.quit=true;}});}
+  if(!o){specEl.hidden=true;return;}specEl.hidden=false;const n=btAlive(b).length;
+  specEl.querySelector('.spt').innerHTML=`👀 관전 중 · <b style="color:${o.col}">${esc(o.name)}</b>${n>1?' <small>◀ 화면 좌우를 눌러 바꾸기 ▶</small>':''}`;}
+function btSpecEnd(){const b=bt;if(b)b.spec=null;if(specEl)specEl.hidden=true;}
 /* the battle readouts sit on top of everything (combo numbers, flashes): the other one's floor in a box at the right under TIME,
    and the 5-second CATCH UP countdown as a big band across the middle */
 /* v149: the gem card - slides in mid-screen when a gem is picked up: the gem big, its name, the skill it gives (pixel + Korean line) */
@@ -9386,7 +9408,7 @@ function showShop(){menuMusic();const cats=['top','bot','shoe','char','beard','h
      ...setActs()});
   ov.querySelectorAll('.sprev').forEach(el=>el.replaceWith(skinPreview(el.dataset.c,el.dataset.id,3)));
   shopMe();if(full)shopDress();}
-function resultScreen(cleared){
+function resultScreen(cleared){btSpecEnd();
   setTimeout(()=>cloudSoon(1500),0); /* v312: back the run up */
   try{pstats.plays++;pstats.secs+=Math.max(0,+(cleared?clearTime:tNow)||0);saveStats();}catch(e){}
   setTimeout(()=>{if(!ov.hidden&&mode!=='play')menuMusic();},900); // after the death sting
