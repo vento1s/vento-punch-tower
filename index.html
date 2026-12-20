@@ -1087,6 +1087,7 @@ try{let d=parseInt(localStorage.getItem('punchtower.diff'),10);
   if(localStorage.getItem('punchtower.diffv')!=='3'){d=[0,0,1,1,2][d]??0;localStorage.setItem('punchtower.diff',String(d));localStorage.setItem('punchtower.diffv','3');} /* v314: five steps -> three */
   if(d>=0&&d<DIFFS.length)diffIdx=d;}catch(e){}
 let flyers=[],slotHide=[0,0,0,0,0,0,0,0,0,0],slotHit=[0,0,0,0,0,0,0,0,0,0],flyDepth=0;
+let lastHitT=0,showStartT=0; /* v341 mash hint */
 let daily=null;const DAILY_DIFF='hard'; /* v336 daily challenge (see startDaily) */
 let D=DIFFS[diffIdx];
 
@@ -2598,7 +2599,7 @@ const s0ok=()=>{const s=tgt();return !!s;};
 /* v313: weak-point damage grows with block toughness (this difficulty's HP x floor) past the level of a NORMAL 30F block */
 const WEAK_SCALE_EXP=.8;function weakScale(n){return Math.max(1,Math.pow(D.hp*(10+.8*n)/34,WEAK_SCALE_EXP));}
 function hit(side,power,echo){
-  if(mode!=='play'||kingSlowT>0)return;
+  if(mode!=='play'||kingSlowT>0)return;if(!echo)lastHitT=now();
   if(monStun>0&&!echo)return; /* v288: stunned by a boss */
   power=power||0;const charged=power>0;
   if(!echo&&s0ok())gemSpend();
@@ -2766,7 +2767,7 @@ function startKingTime(lv,pw,cutinShown){dexSee('king');
   for(let i=0;i<40;i++){const a=Math.random()*Math.PI*2,sp=60+Math.random()*140,l=.5+Math.random()*.4;
     parts.push({x:pl.x,y:pl.feet-12,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:l,max:l,s:2,g:40,col:i%3?'#ff8a1a':'#ffd400'});}
   showFrom=pl.level;}
-function beginShow(){kingT=kingTmax;showCapN=pl.level+SHOW_CAP[(kingShowLv||1)-1];/* v190: earth walls stay in SHOW TIME - smashed in two punches, item and all */showFrom=pl.level;showBrk=0;brkFX=[];vibe(30);showFanfare();for(let i=0;i<46;i++)confetti(true);}
+function beginShow(){kingT=kingTmax;showStartT=now();showCapN=pl.level+SHOW_CAP[(kingShowLv||1)-1];/* v190: earth walls stay in SHOW TIME - smashed in two punches, item and all */showFrom=pl.level;showBrk=0;brkFX=[];vibe(30);showFanfare();for(let i=0;i<46;i++)confetti(true);}
 // SHOW TIME stage dressing: a row of fans seen from behind at the bottom, cheering with their arms up,
 // a little fanfare, and confetti shooting up from below (same colours as the PUSH button's shards)
 const CONF_COL=['#e8344a','#ff6a7a','#ffd400','#f4efe8','#ff8a1a','#c8c0d0'];
@@ -3702,6 +3703,37 @@ function drawInv(){const K='#0d0a08';gemSlotT=Math.max(0,gemSlotT-1/60);
   if(glassN>0&&glassHintT>0){glassHintT=Math.max(0,glassHintT-1/60);if(((gt*3)|0)%2)text('PULL DOWN',W/2,H-60,1,'#7af0ff','c',K);}
   if(upN()>0&&rocketHintT>0){rocketHintT=Math.max(0,rocketHintT-1/60);if(((gt*3)|0)%2)text('BOTH THUMBS UP',W/2,H-70,1,'#ff9a3a','c',K);}
   if(luckyN>0&&luckyHintT>0){luckyHintT=Math.max(0,luckyHintT-1/60);if(((gt*3)|0)%2)text('BOTH THUMBS DOWN',W/2,H-70,1,'#ffd400','c',K);}}
+/* v341 MASH HINT: kids stood still after the KING PUNCH (SHOW TIME) not knowing what to do. If no punch for MASH_IDLE s
+   during SHOW TIME, a little pixel phone appears mid-screen with two thumbs drumming on it (owner's video) + '양손으로 마구 갈겨!'.
+   It goes the moment they punch */
+const MASH_IDLE=.45,MASH_TAP=.13;let mhEl=null,mhA=0,mhSeen=0;
+const THUMB=["..KKKK..",".KwwwwK.","KwWWWwnK","KwWWWwnK","KnwwwnnK","KsnnnnsK","KssssssK","KssssssK","KsssssssK","KssssssssK","KsssssssssK","KssssssssssK"];
+const THUMB_R=THUMB.map(r=>r.padEnd(12,'.').split('').reverse().join(''));
+const THUMB_PAL={K:'#2a1408',s:'#f0b48a',n:'#d8946a',w:'#ffe4d0',W:'#ffffff'};
+function drawMashHint(){const t=now();
+  const want=mode==='play'&&kingT>0&&showIntro<=0&&t-showStartT>.35&&t-lastHitT>MASH_IDLE&&!blast&&!drillFly;
+  mhA=clamp(mhA+(want?1/60*7:-1/60*10),0,1);
+  if(mhA<=0){if(mhEl)mhEl.style.display='none';return;}
+  const K='#0d0a08',cx=W/2|0,cy=Math.round(H*.46),pw=30,ph=44,px=cx-pw/2,py=cy-ph/2,side=((t/MASH_TAP)|0)%2;
+  ctx.save();ctx.globalAlpha=mhA*.9;R(cx-46,py-20,92,ph+48,'#0d0a08');ctx.globalAlpha=mhA;{const bx=cx-46,by=py-20,bw=92,bh=ph+48;for(let i=0;i<bw;i+=4){R(bx+i,by,2,1,'#ffd400');R(bx+i,by+bh-1,2,1,'#ffd400');}for(let i=0;i<bh;i+=4){R(bx,by+i,1,2,'#ffd400');R(bx+bw-1,by+i,1,2,'#ffd400');}}
+  /* phone: black outline, dark body, glowing screen with the tower */
+  R(px-1,py-1,pw+2,ph+2,K);R(px,py,pw,ph,'#3a3448');R(px+2,py+4,pw-4,ph-8,'#1c3a5a');R(px+2,py+4,pw-4,2,'#2c5a86');
+  R(px+12,py+1,6,1,'#141018');R(px+12,py+ph-3,6,1,'#5a5470');
+  for(let i=0;i<4;i++)R(px+5,py+10+i*7,pw-10,4,i%2?'#a05a3a':'#c07a4a');
+  /* two thumbs take turns: the down one presses the screen, the up one waits below */
+  const tapX=[px+7,px+pw-8],tapY=py+ph-14;
+  for(const sd of [0,1]){const down=sd===side,rows=sd?THUMB_R:THUMB,w=rows[0].length,tx=sd?tapX[1]-4:tapX[0]-4-(w-8),ty=tapY-1+(down?0:9)+(sd?0:0);
+    pixArt(rows,sd?tx:tx,ty,1,THUMB_PAL);
+    if(down){const bx=tapX[sd],by=tapY-2,k=(t%MASH_TAP)/MASH_TAP,r=2+Math.round(k*4);
+      R(bx-r,by,2,1,'#fff3a0');R(bx+r-1,by,2,1,'#fff3a0');R(bx,by-r,1,2,'#fff3a0');R(bx-r+1,by-r+1,1,1,'#ffffff');R(bx+r-1,by-r+1,1,1,'#ffffff');}}
+  /* MASH! blinks above, TAP marks swap sides */
+  if(((t*4)|0)%2===0)text('MASH!',cx,py-12,2,'#ffd400','c',K);
+  text('TAP',side?cx+30:cx-30,cy-4,1,'#ffffff','c',K);
+  ctx.restore();
+  if(!mhEl){mhEl=document.createElement('div');mhEl.style.cssText='position:absolute;z-index:4;pointer-events:none;white-space:nowrap;color:#fff3a0;font-family:PunchTowerKR,sans-serif;text-shadow:2px 2px 0 #0d0a08;-webkit-font-smoothing:none;transform:translateX(-50%)';document.body.appendChild(mhEl);mhEl.textContent='양손으로 마구 갈겨!';}
+  const r=cv.getBoundingClientRect(),sc=r.width/W;mhEl.style.display='block';mhEl.style.opacity=mhA;
+  mhEl.style.fontSize=Math.max(12,12*Math.floor(9*sc/12))+'px';mhEl.style.left=(r.left+scrollX+cx*sc)+'px';mhEl.style.top=(r.top+scrollY+(py+ph+5)*sc)+'px';mhSeen=t;}
+setInterval(()=>{if(mhEl&&now()-mhSeen>.25)mhEl.style.display='none';},250);
 /* v340 PICKUP FLY: a gem or an item he picks up flies from where it was into its slot on the score bar and clicks in.
    Quick (about .4 s), small, no shake - it only shows where the thing went. A slot that was empty stays empty until it lands */
 const sv=(i,on)=>on&&!slotHide[i];
@@ -5127,7 +5159,7 @@ function render(){
   ctx.restore();
   if(flashO>0&&!RM){ctx.globalAlpha=Math.min(1,flashO);R(0,0,W,H,flashCol);ctx.globalAlpha=1;}
   if(HUDY>0){ctx.save();ctx.translate(0,HUDY);R(0,-HUDY,W,HUDY,'rgba(10,6,16,.78)');}
-  drawHUD();if(INV_LAYOUT==='hud'){drawInv();drawFlyers();}drawLoot();drawEgg();drawGemBanner();drawBattleHUD();
+  drawHUD();if(INV_LAYOUT==='hud'){drawInv();drawFlyers();}drawLoot();drawEgg();drawGemBanner();drawMashHint();drawBattleHUD();
   if(HUDY>0)ctx.restore();
   if(dynFly){const [x,y]=dynPos(),k=dynFly.k||1;for(let i=0;i<k;i++)drawDyn(Math.round(x)-3+(i-(k-1)/2)*7|0,Math.round(y-camY)-4+(i%2)*3,false);}
 
@@ -5164,7 +5196,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v340 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v341 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
