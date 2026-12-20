@@ -1088,6 +1088,7 @@ try{let d=parseInt(localStorage.getItem('punchtower.diff'),10);
   if(d>=0&&d<DIFFS.length)diffIdx=d;}catch(e){}
 let flyers=[],slotHide=[0,0,0,0,0,0,0,0,0,0],slotHit=[0,0,0,0,0,0,0,0,0,0],flyDepth=0;
 let lastHitT=0,showStartT=0; /* v341 mash hint */
+let fxSpr=[];
 let daily=null;const DAILY_DIFF='hard'; /* v336 daily challenge (see startDaily) */
 let D=DIFFS[diffIdx];
 
@@ -2532,7 +2533,7 @@ function newGame(){
   pl={level:0,reach:0,feet:0,from:0,to:0,jt:-1,jd:.15,punchT:0,side:0,sink:0,x:W/2,tx:W/2,weakT:0};
   started=false;endShown=false;lavaY=70;lavaOff=null;lavaSurged=false;combo=0;maxCombo=0;lastTap=-9;lastSide=-1;fever=0;camY=-190-HX;shake=0;hitstop=0;hsLag=0;
   parts=[];pops=[];rings=[];tStart=0;tNow=0;warnT=0;endT=0;tapFX=[0,0];impact=0;impactK=0;zoom=0;weakCount=0;weakStreak=0;
-  altStreak=0;bannerSeen={};shocks=[];shockN=0;bossK=0;flyReset();monDying=[];monShots=[];monStun=0;pickN=0;fuelN=0;superReady=false;kingLevel=0;maxHits=0;lootFX=[];coolT=0;sprayT=0;egg=null;eggTaps=0;eggDone=false;dynN=0;dynFly=null;blast=null;rocketN=0;rocketFly=null;drillN=0;drillFly=null;luckyN=0;box=null;rocketHintT=0;luckyHintT=0;gemBands=new Set();redRun=0;redLv=0;orbs=[];sup=null;hint=null;sameSide=0;offHits=0;superCount=0;flashO=0;holds.clear();bothT=0;comboFX={dx:12,at:-9};hum(-1);ghosts=[];riseT=0;bolts=[];megaLv=-1;dashCD=0;dashT=0;powerLv=0;powAmmo=0;lastPowN=0;gems={};gemsEver={};lastGemAt=0;gemSeen=false;shoesOn=false;gemBanner=null;gemSlotT=0;gemGotK=null;magT=0;shieldN=0;gemPts=0;runGold=0;runBag=0;glassN=0;echoFX=[0,0];kingSlowT=0;timeScale=1;timeLeft=TIME_START;hudSc=0;vsBeat=false;hudScT=0;judge=null;jCount=[0,0,0,0];kingT=0;showIntro=0;confs=[];crowdK=0;tGains=[];gainSum=0;gainT=0;chill=0;timeUp=false;lavaHold=0;burns=0;burnT=0;cloth=[];timeFlash=0;timeBeep=0;lastZone=null;
+  altStreak=0;bannerSeen={};shocks=[];shockN=0;bossK=0;flyReset();fxSpr=[];monDying=[];monShots=[];monStun=0;pickN=0;fuelN=0;superReady=false;kingLevel=0;maxHits=0;lootFX=[];coolT=0;sprayT=0;egg=null;eggTaps=0;eggDone=false;dynN=0;dynFly=null;blast=null;rocketN=0;rocketFly=null;drillN=0;drillFly=null;luckyN=0;box=null;rocketHintT=0;luckyHintT=0;gemBands=new Set();redRun=0;redLv=0;orbs=[];sup=null;hint=null;sameSide=0;offHits=0;superCount=0;flashO=0;holds.clear();bothT=0;comboFX={dx:12,at:-9};hum(-1);ghosts=[];riseT=0;bolts=[];megaLv=-1;dashCD=0;dashT=0;powerLv=0;powAmmo=0;lastPowN=0;gems={};gemsEver={};lastGemAt=0;gemSeen=false;shoesOn=false;gemBanner=null;gemSlotT=0;gemGotK=null;magT=0;shieldN=0;gemPts=0;runGold=0;runBag=0;glassN=0;echoFX=[0,0];kingSlowT=0;timeScale=1;timeLeft=TIME_START;hudSc=0;vsBeat=false;hudScT=0;judge=null;jCount=[0,0,0,0];kingT=0;showIntro=0;confs=[];crowdK=0;tGains=[];gainSum=0;gainT=0;chill=0;timeUp=false;lavaHold=0;burns=0;burnT=0;cloth=[];timeFlash=0;timeBeep=0;lastZone=null;
 }
 newGame();
 
@@ -2573,13 +2574,37 @@ function relocateWeak(s){if(s.mon){s.weakHits=0;return;} /* v286: a boss carries
   s.wFrom=s.wx;s.wx=newWeakX(s.wx);s.wT=0;s.weakHits=0;sfx.shift();}
 
 /* v234 PUNCH EFFECT (skin): what bursts off the wall where the fist lands. 'fx_fire' = the plain hit he always had */
-function punchFX(x,y,big){const k=skins.on.fx;if(!k||k==='fx_fire')return;const n=big?2:1,P=(o)=>parts.push(Object.assign({x,y,life:.3,max:.3,s:1,g:0},o));
-  if(k==='fx_bolt')for(let j=0;j<3*n;j++){const a=-Math.PI*Math.random(),sp=110+Math.random()*90,zx=Math.cos(a)*sp,zy=Math.sin(a)*sp;
-    for(let i=0;i<3;i++)P({x:x+(i%2?2:-2),y:y-i*2,vx:zx*(1-i*.15),vy:zy*(1-i*.15),life:.16+i*.04,max:.2,col:i?'#ffe060':'#ffffff'});P({vx:zx*.6,vy:zy*.6,life:.12,max:.12,col:'#7af0ff'});}
-  else if(k==='fx_ice')for(let j=0;j<5*n;j++){const a=-Math.PI*(.1+.8*Math.random()),sp=70+Math.random()*90;P({vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.45,max:.45,s:j%3?1:2,g:260,col:j%2?'#7af0ff':'#ffffff'});}
-  else if(k==='fx_star')for(let j=0;j<2*n;j++){const a=-Math.PI*(.15+.7*Math.random()),sp=60+Math.random()*60,vx=Math.cos(a)*sp,vy=Math.sin(a)*sp,c=j%2?'#ffe060':'#ffffff';
-    for(const [dx,dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]])P({x:x+dx,y:y+dy,vx,vy,life:.5,max:.5,g:120,col:c});} /* a little plus-shaped star, its five dots flying together */
-  else if(k==='fx_brick')for(let j=0;j<4*n;j++){const a=-Math.PI*Math.random(),sp=50+Math.random()*80;P({vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-20,life:.6,max:.6,s:2,g:420,col:['#8a5a3a','#6a4a30','#b07a4a','#c8c8d0'][j%4]});}}
+/* v342 PUNCH EFFECTS made easy to see (customer complaint: bought ones were 1-dot specks lost in the hit chips).
+   Each effect now throws its own outlined pixel sprites (fxSpr): lightning bolts, ice shards + snowflake, spinning stars, brick chunks */
+const FX_STAR=[["...K...","..KYK..","KKKYKKK","KYYWYYK",".KYYYK.","KYK.KYK","KK...KK"],["...K...","...W...",".K.Y.K.","KWYYYWK",".K.Y.K.","...W...","...K..."]];
+const FX_SHARD=["..K..",".KWK.",".KcK.","KWccK","KcCcK",".KCK.","..K.."];
+const FX_FLAKE=["..K.K..","K.KWK.K",".KWcWK.","KWcWcWK",".KWcWK.","K.KWK.K","..K.K.."];
+const FX_BRICK=[["KKKKK","KbbmK","KbmdK","KKKKK"],["KKKK","KbbK","KmdK","KddK","KKKK"]];
+const FX_PAL={K:'#0d0a08',Y:'#ffd400',W:'#ffffff',c:'#7af0ff',C:'#3a9ad8',b:'#c8784a',m:'#a05a34',d:'#6a3a20'};
+function punchFX(x,y,big){const k=skins.on.fx;if(!k||k==='fx_fire')return;const n=big?2:1,S=o=>fxSpr.push(Object.assign({k,x,y,t:0,T:.4,vx:0,vy:0,g:0},o));
+  if(k==='fx_bolt'){for(let j=0;j<2+n;j++){const a=-Math.PI*(.12+.76*Math.random()),L=16+Math.random()*10+(big?8:0),pts=[[0,0]];
+      for(let q=1;q<=4;q++){const u=q/4;pts.push([Math.cos(a)*L*u+(q<4?(Math.random()-.5)*8:0),Math.sin(a)*L*u+(q<4?(Math.random()-.5)*6:0)]);}
+      S({pts,T:.14+Math.random()*.06});}
+    S({ring:1,T:.16});}
+  else if(k==='fx_ice'){for(let j=0;j<3+2*n;j++){const a=-Math.PI*(.1+.8*Math.random()),sp=70+Math.random()*80;S({vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,g:240,T:.5});}
+    S({flake:1,T:.32});}
+  else if(k==='fx_star'){for(let j=0;j<2+n;j++){const a=-Math.PI*(.15+.7*Math.random()),sp=60+Math.random()*60;S({vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,g:110,T:.55,ph:Math.random()});}}
+  else if(k==='fx_brick'){for(let j=0;j<3+2*n;j++){const a=-Math.PI*(.15+.7*Math.random()),sp=60+Math.random()*80;S({vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-30,g:460,T:.65,sh:j%2});}}}
+function fxSprTick(dt){if(!fxSpr.length)return;for(const f of fxSpr){f.t+=dt;f.vy+=f.g*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;}fxSpr=fxSpr.filter(f=>f.t<f.T);}
+function fxLine(x0,y0,x1,y1,w,col){const n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)));for(let i=0;i<=n;i++){const u=i/n;R(Math.round(x0+(x1-x0)*u-w/2),Math.round(y0+(y1-y0)*u-w/2),w,w,col);}}
+function drawFxSpr(){if(!fxSpr.length)return;const K='#0d0a08';
+  for(const f of fxSpr){const x=Math.round(f.x),y=Math.round(f.y-camY),u=f.t/f.T;
+    if(f.pts){if(((f.t*40)|0)%3===2)continue;const P=f.pts.map(([a,b])=>[x+a,y+b]);
+      for(let i=1;i<P.length;i++)fxLine(P[i-1][0],P[i-1][1],P[i][0],P[i][1],4,K);
+      for(let i=1;i<P.length;i++)fxLine(P[i-1][0],P[i-1][1],P[i][0],P[i][1],2,u<.5?'#ffffff':'#ffe060');
+      R(P[P.length-1][0]-1,P[P.length-1][1]-1,3,3,'#7af0ff');continue;}
+    if(f.ring){const r=3+Math.round(u*9);ctx.globalAlpha=1-u;for(let i=0;i<12;i++){const a=i/12*Math.PI*2;R(Math.round(x+Math.cos(a)*r),Math.round(y+Math.sin(a)*r*.7),2,2,i%2?'#7af0ff':'#ffffff');}ctx.globalAlpha=1;continue;}
+    ctx.globalAlpha=u>.7?(1-u)/.3:1;
+    if(f.flake)pixArt(FX_FLAKE,x-3,y-3-Math.round(u*4),1,FX_PAL);
+    else if(f.k==='fx_ice')pixArt(FX_SHARD,x-2,y-3,1,FX_PAL);
+    else if(f.k==='fx_star')pixArt(FX_STAR[((f.t*10+f.ph*2)|0)%2],x-3,y-3,1,FX_PAL);
+    else if(f.k==='fx_brick')pixArt(FX_BRICK[f.sh],x-2,y-2,1,FX_PAL);
+    ctx.globalAlpha=1;}}
 function fire(x,y,n,spread,vy,vx){for(let i=0;i<n;i++){const l=.22+Math.random()*.35;
   parts.push({x:x+(Math.random()-.5)*spread,y:y+(Math.random()-.5)*4,vx:(vx||0)+(Math.random()-.5)*36,vy:vy+(Math.random()-.5)*24,life:l,max:l,s:Math.random()<.45?2:1,g:-70,fire:true});}}
 function weakFX(x,y,dmg){
@@ -3101,7 +3126,7 @@ function update(dt){
   if(kingSlowT>0){kingSlowT-=real;if(kingSlowT<=0){kingSlowT=0;timeScale=1;doSuper(true,true);}}
   dt*=timeScale;
   gt+=dt;
-  for(const p of parts){p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;}
+  for(const p of parts){p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;}fxSprTick(dt);
   parts=parts.filter(p=>p.life>0);
   for(const c of cloth){c.vy+=260*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.life-=dt;if(Math.random()<.5)parts.push({x:c.x+(Math.random()-.5)*6,y:c.y+2,vx:0,vy:-10,life:.4,max:.4,s:1,g:-20,fire:true});}
   cloth=cloth.filter(c=>c.life>0);
@@ -5151,7 +5176,7 @@ function render(){
     if(p.fire){const k=p.life/p.max;ctx.globalAlpha=1;R(p.x,p.y-camY,k>.5?p.s+1:p.s,k>.5?p.s+1:p.s,FIREPAL(k));continue;}
     if(p.ki){const k=p.life/p.max;ctx.globalAlpha=.4+.6*(1-k);R(p.x,p.y-camY,1,1,k<.4?'#e6fdff':'#7af0ff');continue;}
     ctx.globalAlpha=Math.min(1,p.life*3);R(p.x,p.y-camY,p.s,p.s,p.col);}ctx.globalAlpha=1;
-  drawLv6Vignette();
+  drawFxSpr();drawLv6Vignette();
   drawRings();drawBlast();drawShocks();
   drawLava();if(camX){ctx.save();ctx.beginPath();const lx=camX<0?-EDGE_W:W;ctx.rect(lx,0,EDGE_W,H);ctx.clip();ctx.translate(camX<0?-EDGE_W:EDGE_W,0);drawLava();ctx.restore();} /* v257: lava fills the wall column too */
   drawComboFX();drawJudge();drawBreakFX();tickShowCnt();
@@ -5196,7 +5221,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v341 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v342 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
