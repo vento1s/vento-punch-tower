@@ -1,7 +1,7 @@
 # 상남자 김주먹: 펀치펀치 타워: 개발 인수인계 (Claude용)
 
 이 파일은 새 대화에서 이 프로젝트를 이어서 개발할 때 Claude가 가장 먼저 읽는 안내서야.
-**v343 (2026-12-20, 정식 `main` = 시험 `gem-test` = v343)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
+**v344 (2026-12-20, 정식 `main` = 시험 `gem-test` = v344)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
 
 ---
 
@@ -98,7 +98,7 @@
 - 일시정지 `pauseGame` → 창은 `pauseCard(note)`(v283 네온 창, v284부터 재시작·메뉴로는 창 위 `.pstop`, 계속하기는 창 아래, v304부터 `#ov.pzx`로 게임 화면이 비치게)
 - 랭킹 `showRanking` (난이도 탭 `rankTabs`, `?` 점수 설명 `rankQ`), 결과 `resultScreen`, 설정 `showSettings`, 도감 `showHowto`.
 
-### 배틀 (2인, Supabase Realtime 브로드캐스트)
+### 배틀 (최대 4인 v344, Supabase Realtime 브로드캐스트)
 - `btOpen(code,host)` / `btConnect` (끊기면 자동 재접속 `btRetry`) / `btOnMsg` / `btLobby` (VS 카드 `vsHTML`, 내 모습 `myLook`, 통계 `myStats`).
 - 메시지: `hi`(이름, 모습, 통계, 난이도), `go`(시작), `st`(층·위치), `dead`, `away` / `back`(앱을 잠깐 나감).
 - 연락 끊김 판정 `BT_LOST=15`초 (자리 비움이면 `BT_AWAY=40`초).
@@ -285,6 +285,7 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 | v341 | SHOW TIME 갈기기 힌트(`drawMashHint`): SHOW TIME 중 0.45초(`MASH_IDLE`) 동안 펀치가 없으면 화면 가운데 도트 폰 + 번갈아 두드리는 양손 엄지(주인 영상 참고, `THUMB`, 0.13초마다 교대) + `MASH!` + 한글 `양손으로 마구 갈겨!`(DOM `mhEl`). 치면 바로 사라짐. 필살기 연타(`mode='super'`)의 예전 `갈겨!!`(`#mash`)는 그대로 |
 | v342 | 펀치 이펙트(스킨 `fx`)가 안 보인다는 불만: 1도트 파티클 대신 검은 테두리 도트 그림(`fxSpr`/`drawFxSpr`/`fxSprTick`): 번개 = 굵은 지그재그 번개 3~4줄 + 하늘색 고리, 얼음 = 얼음 조각 + 눈송이, 별 = 깜빡이며 도는 노란 별, 벽돌 파편 = 테두리 있는 벽돌 덩어리(무겁게 떨어짐). 약점·크리티컬이면 더 많이 |
 | v343 | 보스 잡으면 주인 녹음 목소리(`art/sfx/boss_down.mp3`, 원본 2초 중 외침 0.8초만 잘라 저음 웅웅·잡음 빼고 크기 맞춤, 끝 페이드). `monDown`에서 0.12초 뒤 `playSfx('boss')`, sw.js CORE에도 |
+| v344 | **4인 배틀**(`BT_MAX=4`): `bt.opp` → `bt.opps` 배열. 방장이 `hi`를 받으면 전원 명단 `roster`를 뿌림(참가자는 명단으로 서로를 앎, 방장 `hostId`), `start`에 참가자 `ids`. 마지막까지 살아남으면 승리, 순위는 생존자 → 층 순(`btResHTML`, `b.rank`/`b.myF`). 20층 규칙은 **1등과의 차이**(`btLeader`). 로비는 2명이면 VS 카드, 3~4명(또는 방장)은 2x2 카드(`.vsgrid`, `n/4명`). 게임 중 상대는 **그 사람 캐릭터 그대로 반투명**(`sprite(BODY,…,lookPal(look))`, 알파 .45, 탈락 .18, 이름 색 `BT_COLS`), 오른쪽 위는 2명이면 예전 상자·3~4명이면 순위표. 결과 화면 상대 줄 `btOppText` |
 ---
 
 ## 7. 남은 일 / 아이디어

@@ -908,6 +908,9 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
 .btqr{display:grid;justify-items:center;gap:6px;margin-top:6px}
 .btqr canvas{width:140px;height:140px;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:6px;box-shadow:0 0 0 3px #0d0a08,0 0 0 5px var(--gold)}
 .btqr p{margin:0;font-size:12px;color:var(--frame);text-align:center}
+.vsgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 2px}
+.vsgrid .vsfig{height:60px}.vsgrid .vscv{width:48px;height:56px}.vsgrid dl{grid-template-columns:auto auto;column-gap:6px}.vsgrid dt{margin-top:1px}.vsgrid dl dt:nth-of-type(2),.vsgrid dl dd:nth-of-type(2){display:none}
+.vsn{margin:2px 0 0!important;color:#b8b0ff}
 .vsrow{display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);align-items:stretch;gap:4px;margin:4px 0 2px}
 .vsmid{align-self:center;text-align:center;font-family:var(--f-pixel);font-size:15px;color:#ff5a6a;text-shadow:2px 2px 0 #3a0a10,0 0 10px rgba(255,90,106,.6);animation:pushBlink 1s steps(1) infinite}
 .vsc{display:grid;justify-items:center;align-content:start;gap:4px;padding:8px 6px 8px;border-radius:10px;background:radial-gradient(130% 55% at 50% 0%,rgba(170,160,255,.30),transparent 62%),linear-gradient(180deg,#2c1f78,#1c1052 50%,#120a36);
@@ -5221,7 +5224,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v343 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v344 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -8935,14 +8938,24 @@ return qrcode;})();
    Runs on Supabase Realtime broadcast (no tables): channel ptb-<code>. Messages: hi / full / start / st (floor, x, ~5 a second) / dead / bye. */
 const BT_WS=SUPA_URL.replace(/^http/,'ws')+'/realtime/v1/websocket?apikey='+encodeURIComponent(SUPA_KEY)+'&vsn=1.0.0';
 const BT_LOST=15,BT_AWAY=40; /* v206: seconds without a word = gone (longer when they said they stepped away: home button, a call...) */
-const BT_GAP=20,BT_GAP_T=10; /* v210: 20+ floors behind for 10s: the lava surges up and burns him once (HOT!!); the second time he's out */
+const BT_GAP=20,BT_GAP_T=10; /* v210: 20+ floors behind the leader for 10s: the lava surges up and burns him once (HOT!!); the second time he's out */
+const BT_MAX=4,BT_COLS=['#7af0ff','#ffd400','#ff8ad8']; /* v344: up to 4 boxers in a room (host + 3); each rival gets a name colour */
 const btName=()=>(playerName&&!isGuest?playerName:'김주먹');
 function btSend(ev,pl0){if(!bt||!bt.ws||bt.ws.readyState!==1)return;try{bt.ws.send(JSON.stringify({topic:bt.topic,event:'broadcast',payload:{type:'broadcast',event:ev,payload:Object.assign({id:bt.id},pl0||{})},ref:String(bt.ref++)}));}catch(e){}}
 function btClose(silent){if(!bt)return;const b=bt;bt=null;clearTimeout(b.rt);if(!silent)try{b.ws&&b.ws.readyState===1&&b.ws.send(JSON.stringify({topic:b.topic,event:'broadcast',payload:{type:'broadcast',event:'bye',payload:{id:b.id}},ref:'0'}));}catch(e){}
   clearInterval(b.hb);clearInterval(b.tick);clearTimeout(b.findT);try{b.ws&&b.ws.close();}catch(e){}}
 function btOpen(code,host){btClose(true);
-  bt={code,host,id:Math.random().toString(36).slice(2,10),topic:'realtime:ptb-'+code,ref:1,ws:null,opp:null,state:'lobby',seed:0,res:null,meDead:false,oppDead:false,err:null,tries:0};
+  bt={code,host,id:Math.random().toString(36).slice(2,10),topic:'realtime:ptb-'+code,ref:1,ws:null,opps:[],state:'lobby',seed:0,res:null,meDead:false,oppDead:false,err:null,tries:0};
   btConnect(bt);btLobby();}
+/* v344 helpers: the others in the room */
+const btAlive=b=>b.opps.filter(o=>!o.dead);
+const btOpp=(b,id)=>b.opps.find(o=>o.id===id);
+function btLeader(b){let m=null;for(const o of btAlive(b))if(!m||o.f>m.f)m=o;return m;}
+function btLast(b){let m=null;for(const o of btAlive(b))if(!m||o.f<m.f)m=o;return m;}
+function btMkOpp(p,i){return {id:p.id,name:String(p.name||'친구').slice(0,8),f:0,x:W/2,last:now(),look:p.look,st:btSt(p.st),col:BT_COLS[i%BT_COLS.length],pal:null};}
+function btRoster(b){if(!b.host)return;btSend('roster',{d:diffIdx,list:[{id:b.id,name:btName(),look:myLook(),st:myStats()}].concat(b.opps.map(o=>({id:o.id,name:o.name,look:o.look,st:o.st})))});}
+function btOppText(b){if(!b.opps.length)return '상대가 나갔어요';
+  return b.opps.map(o=>o.name+' '+(o.left?'나감':o.dead?o.f+'F 탈락'+(o.far?'(뒤처짐)':''):o.f+'F 올라가는 중…')).join(' · ');}
 /* v206: the socket comes back by itself - a phone that went to the home screen (or lost signal) for a moment rejoins the same room */
 function btConnect(b){let ws;try{ws=new WebSocket(BT_WS);}catch(e){b.err='연결 실패';btRetry(b);return;}b.ws=ws;b.joined=false;
   ws.onopen=()=>{ws.send(JSON.stringify({topic:b.topic,event:'phx_join',payload:{config:{broadcast:{self:false},presence:{key:''}}},ref:String(b.ref++)}));
@@ -8950,7 +8963,7 @@ function btConnect(b){let ws;try{ws=new WebSocket(BT_WS);}catch(e){b.err='연결
   ws.onmessage=m=>{if(bt!==b||b.ws!==ws)return;let d;try{d=JSON.parse(m.data);}catch(e){return;}
     if(d.event==='phx_reply'&&d.topic===b.topic&&d.payload&&d.payload.status==='ok'&&!b.joined){b.joined=true;b.tries=0;if(b.err==='다시 연결하는 중…')b.err=null;
       if(b.state==='run'){btSend('st',{f:pl.level,x:Math.round(pl.x)});btSend('back');return;}
-      if(!b.host&&!b.opp){btSend('hi',{name:btName(),look:myLook(),st:myStats()});clearTimeout(b.findT);b.findT=setTimeout(()=>{if(bt===b&&!b.opp){b.err='방을 찾을 수 없어요';btLobby();}},5000);}
+      if(!b.host&&!b.gotRoster){btSend('hi',{name:btName(),look:myLook(),st:myStats()});clearTimeout(b.findT);b.findT=setTimeout(()=>{if(bt===b&&!b.gotRoster){b.err='방을 찾을 수 없어요';btLobby();}},5000);}
       if(b.state==='lobby')btLobby();return;}
     if(d.event==='broadcast'&&d.payload)btOnMsg(b,d.payload.event,d.payload.payload||{});};
   ws.onclose=()=>{if(bt!==b||b.ws!==ws||b.state==='done'&&b.oppDead)return;btRetry(b);};
@@ -8963,38 +8976,49 @@ document.addEventListener('visibilitychange',()=>{const b=bt;if(!b)return;
   if(document.hidden){if(b.state==='run'||b.state==='lobby')btSend('away');}
   else if(!b.ws||b.ws.readyState>1){b.tries=0;clearTimeout(b.rt);btConnect(b);}else btSend('back');});
 function btOnMsg(b,ev,p){if(!p||p.id===b.id)return;
-  if(b.opp&&p.id!==b.opp.id&&ev!=='hi')return; /* a third phone: ignored */
-  if(ev==='hi'){
-    if(b.host){if(b.opp&&b.opp.id!==p.id){btSend('full',{to:p.id});return;}b.opp={id:p.id,name:String(p.name||'친구').slice(0,8),f:0,x:W/2,last:now(),look:p.look,st:btSt(p.st)};btSend('hi',{name:btName(),d:diffIdx,to:p.id,look:myLook(),st:myStats()});sfx.select();}
-    else{if(p.to!==b.id)return;clearTimeout(b.findT);b.opp={id:p.id,name:String(p.name||'친구').slice(0,8),f:0,x:W/2,last:now(),look:p.look,st:btSt(p.st)};if(p.d!=null)b.hostD=p.d;sfx.select();}
-    if(b.state==='lobby')btLobby();return;}
-  if(ev==='full'&&p.to===b.id){b.err='방이 꽉 찼어요 (2명까지)';btLobby();return;}
-  if(!b.opp)return;b.opp.last=now();
-  if(ev==='start'){btBegin(p.seed,p.d);return;}
-  if(ev==='away'){b.opp.away=true;if(b.state==='run'&&!b.oppDead&&(mode==='play'||mode==='super'))pop(W/2,pl.feet-60,'OPPONENT AWAY','#7af0ff',1);if(b.state==='lobby')btLobby();return;}
-  if(ev==='back'){b.opp.away=false;return;}
-  if(ev==='st'){b.opp.away=false;b.opp.f=p.f|0;b.opp.x=+p.x||W/2;if(b.state==='done'){const el=document.getElementById('btopp');if(el)el.textContent=b.opp.name+' '+b.opp.f+'F 올라가는 중…';}return;}
-  if(ev==='dead'){b.opp.f=p.f|0;b.oppFar=!!p.far;btOppDead(b,false);return;}
-  if(ev==='bye'){if(b.state==='run'||b.state==='done')btOppDead(b,true);else{b.opp=null;b.err='상대가 나갔어요';btLobby();}}}
-function btOppGone(b){btOppDead(b,true);}
-function btOppDead(b,left){if(b.oppDead)return;b.oppDead=true;b.oppLeft=left;
-  if(!b.meDead){b.res='win';if(mode==='play'||mode==='super'||mode==='count'){pop(W/2,pl.feet-70,'YOU WIN!','#ffd400',2);pop(W/2,pl.feet-54,left?'OPPONENT LEFT':b.oppFar?'OPPONENT TOO FAR BEHIND':'OPPONENT OUT AT '+b.opp.f+'F','#ffffff',1);flashO=.5;flashCol='#ffd400';vibe([40,30,40,30,120]);
+  if(ev==='hi'){if(!b.host)return;
+    if(b.state!=='lobby'){if(!btOpp(b,p.id))btSend('full',{to:p.id,busy:1});return;}
+    let o=btOpp(b,p.id);if(!o){if(b.opps.length>=BT_MAX-1){btSend('full',{to:p.id});return;}o=btMkOpp(p,b.opps.length);b.opps.push(o);sfx.select();}
+    else{o.name=String(p.name||o.name).slice(0,8);o.look=p.look;o.pal=null;o.st=btSt(p.st);o.last=now();}
+    btRoster(b);btLobby();return;}
+  if(ev==='roster'){if(b.host||!Array.isArray(p.list))return;if(!p.list.some(x=>x&&x.id===b.id)){if(!b.gotRoster)return;}
+    clearTimeout(b.findT);const first=!b.gotRoster;b.gotRoster=true;b.hostId=p.id;if(p.d!=null)b.hostD=p.d;
+    const old=b.opps;b.opps=p.list.filter(x=>x&&x.id&&x.id!==b.id).slice(0,BT_MAX-1).map((x,i)=>{const o=old.find(q=>q.id===x.id)||btMkOpp(x,i);o.name=String(x.name||o.name).slice(0,8);o.look=x.look;o.st=btSt(x.st);o.col=BT_COLS[i%BT_COLS.length];o.pal=null;o.last=now();return o;});
+    if(first)sfx.select();if(b.state==='lobby')btLobby();return;}
+  if(ev==='full'&&p.to===b.id){b.err=p.busy?'이미 대결 중인 방이에요':'방이 꽉 찼어요 (4명까지)';btLobby();return;}
+  if(ev==='start'){if(b.host||p.id!==b.hostId)return;if(Array.isArray(p.ids)&&!p.ids.includes(b.id))return;
+    if(Array.isArray(p.ids))b.opps=b.opps.filter(o=>o.id===b.hostId||p.ids.includes(o.id));btBegin(p.seed,p.d);return;}
+  const o=btOpp(b,p.id);if(!o)return;o.last=now();
+  if(ev==='away'){o.away=true;if(b.state==='run'&&!o.dead&&(mode==='play'||mode==='super'))pop(W/2,pl.feet-60,(b.opps.length>1?o.name+' ':'OPPONENT ')+'AWAY','#7af0ff',1);if(b.state==='lobby')btLobby();return;}
+  if(ev==='back'){o.away=false;return;}
+  if(ev==='st'){o.away=false;o.f=p.f|0;o.x=+p.x||W/2;if(b.state==='done'){const el=document.getElementById('btopp');if(el)el.textContent=btOppText(b);}return;}
+  if(ev==='dead'){o.f=p.f|0;o.far=!!p.far;btOppDead(b,o,false);return;}
+  if(ev==='bye'){if(b.state==='run'||b.state==='done')btOppDead(b,o,true);
+    else{if(!b.host&&p.id===b.hostId){b.opps=[];b.gotRoster=false;b.err='방장이 나갔어요';}else{b.opps=b.opps.filter(q=>q!==o);if(b.host)btRoster(b);}btLobby();}}}
+function btOppDead(b,o,left){if(o.dead)return;o.dead=true;o.left=left;
+  const el=document.getElementById('btopp');if(el)el.textContent=btOppText(b);
+  {const rs=document.getElementById('btres');if(rs&&b.res)rs.innerHTML=btResHTML(b);}
+  if(btAlive(b).length){ /* others still climbing: just a note */
+    if(!b.meDead&&(mode==='play'||mode==='super'||mode==='count'))pop(W/2,pl.feet-60,left?o.name+' LEFT':o.name+' OUT','#ffffff',1);return;}
+  b.oppDead=true;b.oppLeft=left;b.oppFar=!!o.far;b.lastOut=o;
+  if(!b.meDead){b.res='win';b.rank=1;if(mode==='play'||mode==='super'||mode==='count'){pop(W/2,pl.feet-70,'YOU WIN!','#ffd400',2);pop(W/2,pl.feet-54,b.opps.length>1?'LAST ONE STANDING':left?'OPPONENT LEFT':o.far?'OPPONENT TOO FAR BEHIND':'OPPONENT OUT AT '+o.f+'F','#ffffff',1);flashO=.5;flashCol='#ffd400';vibe([40,30,40,30,120]);
     if(AC){const a=AC.currentTime;[523,659,784,1047,1319].forEach((f,i)=>tone(a+i*.08,.2,f,f,'square',.07));}
     setTimeout(()=>{if(bt===b&&!b.meDead)btWinPause(b);},700);}}
-  const el=document.getElementById('btopp');if(el)el.textContent=left?'상대가 나갔어요':b.opp.name+' '+b.opp.f+'F에서 탈락'+(b.oppFar?' (20층 넘게 뒤처짐)':'');
   const rs=document.getElementById('btres');if(rs&&b.res)rs.innerHTML=btResHTML(b);}
-/* the same tower on both phones: every floor is built from (room seed, floor number) */
+function btOppGone(b,o){btOppDead(b,o,true);}
+/* the same tower on every phone: every floor is built from (room seed, floor number) */
 function btRng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 const makeSlabPlain=makeSlab;
 makeSlab=function(n){const sd=bt&&bt.state==='run'?bt.seed:daily&&!bt?daily.seed:null;if(sd==null)return makeSlabPlain(n);const save=Math.random;Math.random=btRng(sd^Math.imul(n+1,2654435761));try{return makeSlabPlain(n);}finally{Math.random=save;}};
-function btBegin(seed,d){const b=bt;if(!b)return;daily=null;b.seed=seed|0;b.state='run';b.res=null;b.meDead=false;b.oppDead=false;b.oppLeft=false;b.err=null;b.farT=0;b.leadT=0;b.tooFar=false;b.oppFar=false;b.farBeep=null;b.lavaRush=false;b.finished=false;b.farHits=0;b.rushOnce=false;
-  if(b.opp){b.opp.f=0;b.opp.last=now();}
+function btBegin(seed,d){const b=bt;if(!b)return;daily=null;b.seed=seed|0;b.state='run';b.res=null;b.rank=0;b.n=b.opps.length+1;b.meDead=false;b.oppDead=false;b.oppLeft=false;b.err=null;b.farT=0;b.leadT=0;b.tooFar=false;b.oppFar=false;b.farBeep=null;b.lavaRush=false;b.finished=false;b.farHits=0;b.rushOnce=false;
+  for(const o of b.opps){o.f=0;o.last=now();o.dead=false;o.left=false;o.far=false;o.away=false;}
   if(d!=null&&DIFFS[d]){diffIdx=d;D=DIFFS[d];}
   clearInterval(b.tick);b.tick=setInterval(()=>{if(bt!==b)return;if(b.state==='run'&&!b.meDead)btSend('st',{f:pl.level,x:Math.round(pl.x)});
-    if((b.state==='run'||b.state==='done')&&!b.oppDead&&b.opp&&now()-b.opp.last>(b.opp.away?BT_AWAY:BT_LOST))btOppGone(b);
-    if(b.state==='run'&&!b.meDead&&!b.oppDead&&!b.tooFar&&b.opp&&mode!=='dead'&&mode!=='count'){ /* too far behind: the countdown runs (a pause doesn't stop it) */
-      if(b.rushOnce)b.farT=0;else if(b.opp.f-pl.level>=BT_GAP){if(!b.farT)b.farT=now();if(now()-b.farT>=BT_GAP_T)btFarHit(b);}else b.farT=0;
-      b.leadT=pl.level-b.opp.f>=BT_GAP?(b.leadT||now()):0;}},200);
+    if(b.state==='run'||b.state==='done')for(const o of btAlive(b))if(now()-o.last>(o.away?BT_AWAY:BT_LOST))btOppGone(b,o);
+    const lead=btLeader(b),last=btLast(b);
+    if(b.state==='run'&&!b.meDead&&!b.oppDead&&!b.tooFar&&lead&&mode!=='dead'&&mode!=='count'){ /* too far behind the leader: the countdown runs (a pause doesn't stop it) */
+      if(b.rushOnce)b.farT=0;else if(lead.f-pl.level>=BT_GAP){if(!b.farT)b.farT=now();if(now()-b.farT>=BT_GAP_T)btFarHit(b);}else b.farT=0;
+      b.leadT=last&&pl.level-last.f>=BT_GAP?(b.leadT||now()):0;}},200);
   lockPortrait();ov.hidden=true;beginCountdown();}
 function btFarHit(b){b.farT=0;b.farBeep=null;if(b.farHits){btTooFar(b);return;}b.farHits=1;
   if(mode==='pause'){mode=pausedFrom||'play';pausedFrom=null;ov.hidden=true;}if(mode==='super'){mode='play';sup=null;}kingT=Math.min(kingT,.01);b.rushOnce=true;b.lavaRush=true;
@@ -9005,10 +9029,11 @@ function btTooFar(b){if(b.tooFar)return;b.farT=0;b.tooFar=true;if(mode==='pause'
   pop(W/2,pl.feet-74,'YOU LOSE','#ff5a6a',3,true);pop(W/2,pl.feet-52,'TOO FAR BEHIND','#ffffff',1,true);flashO=.5;flashCol='#ff3a1a';shake=Math.max(shake,10);vibe([60,40,60,40,200]);
   if(AC){const a=AC.currentTime;noise(a,.9,500,1,.5,'lowpass',120);tone(a,.8,220,55,'sawtooth',.08);}
   setTimeout(()=>{if(bt===b&&!b.meDead&&mode!=='dead')die();},3000);} /* backstop */
-/* the other one is out: the game stops on a WIN card - keep climbing for a better record, or finish here */
+/* the others are all out: the game stops on a WIN card - keep climbing for a better record, or finish here */
 function btWinPause(b){if(!(mode==='play'||mode==='super'||mode==='count'||mode==='pause'))return;
   if(mode!=='pause'){pausedFrom=mode;pausedAt=now();mode='pause';}holds.clear();bothT=0;hum(-1);kingGrowl(false);bgmStop();
-  const why=b.oppLeft?'상대가 나갔어요':b.oppFar?`${esc(b.opp.name)} 20층 넘게 뒤처져서 탈락`:`${esc(b.opp.name)} ${b.opp.f}F에서 탈락`;
+  const o=b.lastOut||b.opps[0]||{name:'상대',f:0};
+  const why=b.opps.length>1?`${b.opps.length+1}명 중 마지막까지 살아남았어요`:b.oppLeft?'상대가 나갔어요':b.oppFar?`${esc(o.name)} 20층 넘게 뒤처져서 탈락`:`${esc(o.name)} ${o.f}F에서 탈락`;
   showOverlay(`<div style="font-family:var(--f-display);font-size:48px;color:var(--gold);text-shadow:4px 4px 0 #a33f00;margin:4px 0">🏆 WIN!</div>
     <p class="ddesc" style="color:#7af0ff;font-size:15px;margin:0 0 4px">${why}</p>
     <p class="ddesc" style="margin:0 0 10px">지금 ${pl.level}F · 계속 올라가서 기록을 더 쌓을 수도 있어요</p>
@@ -9017,9 +9042,11 @@ function btWinPause(b){if(!(mode==='play'||mode==='super'||mode==='count'||mode=
     {cont:()=>{resumeGame();},end:()=>btFinish(b)});}
 function btFinish(b){if(started&&mode==='pause')tStart+=now()-pausedAt;pausedFrom=null;
   mode='dead';endT=0;endShown=true;bgmStop();const bb=bestOf();if(pl.level>bb.floor)saveBest({floor:pl.level,time:bb.time});
-  if(bt===b){b.meDead=true;b.finished=true;btSend('dead',{f:pl.level});}resultScreen(false);}
-function btOnDie(){const b=bt;if(!b||b.state!=='run')return;b.meDead=true;b.lavaRush=false;btSend('dead',{f:pl.level,far:b.tooFar?1:0});if(!b.oppDead)b.res='lose';}
-function btResHTML(b){const w=b.res==='win';return `<div style="font-family:var(--f-display);font-size:28px;color:${w?'var(--gold)':'#ff5a6a'};text-shadow:3px 3px 0 #000;margin:2px 0">${w?'🏆 승리!':'패배…'}</div>${!w&&b.tooFar?'<p class="ddesc" style="margin:0;color:#ff7a8a">20층 넘게 뒤처져서 탈락</p>':''}`;}
+  if(bt===b){b.meDead=true;b.finished=true;if(!b.rank)b.rank=btAlive(b).length+1;btSend('dead',{f:pl.level});}resultScreen(false);}
+function btOnDie(){const b=bt;if(!b||b.state!=='run')return;b.meDead=true;b.lavaRush=false;btSend('dead',{f:pl.level,far:b.tooFar?1:0});b.myF=pl.level;if(!b.oppDead){b.res='lose';b.rank=btAlive(b).length+1;}}
+function btResHTML(b){const w=b.res==='win',n=b.n||2;if(!w&&b.myF!=null)b.rank=1+b.opps.filter(o=>!o.dead||o.f>b.myF).length; /* v344: survivors first, then by floor */
+  if(n>2)return `<div style="font-family:var(--f-display);font-size:28px;color:${w?'var(--gold)':'#ff5a6a'};text-shadow:3px 3px 0 #000;margin:2px 0">${w?'🏆 1등!':(b.rank||n)+'등 / '+n+'명'}</div>${!w&&b.tooFar?'<p class="ddesc" style="margin:0;color:#ff7a8a">20층 넘게 뒤처져서 탈락</p>':''}`;
+  return `<div style="font-family:var(--f-display);font-size:28px;color:${w?'var(--gold)':'#ff5a6a'};text-shadow:3px 3px 0 #000;margin:2px 0">${w?'🏆 승리!':'패배…'}</div>${!w&&b.tooFar?'<p class="ddesc" style="margin:0;color:#ff7a8a">20층 넘게 뒤처져서 탈락</p>':''}`;}
 /* v208 BATTLE LOBBY VS: each side sends its look (clothes, hair, gloves) and lifetime numbers with 'hi' */
 const HEXC=/^#[0-9a-f]{6}$/i;
 const btSt=x=>x&&typeof x==='object'?{p:Math.max(0,x.p|0),s:Math.max(0,x.s|0),a:Math.min(100,x.a|0)}:null;
@@ -9033,17 +9060,22 @@ function lookPal(L){const pal={k:'#2a1a14',r:'#e8344a',s:'#f2b68a',S:'#c88a60',e
   if(typeof L.g==='string'&&/^#[0-9a-f]{6},#[0-9a-f]{6}$/i.test(L.g))pal.__hand=L.g;
   const ok=(c,v)=>SKINS[c].some(x=>x.id===v)?v:null;return gearPal(pal,ok('shoe',L.sh),HEXC.test(L.shc)?L.shc:null,ok('beard',L.bd),ok('hat',L.ht),HEXC.test(L.htc)?L.htc:null);}
 function lookCanvas(L){const sv=ctx,c=hiCanvas(18,21);ctx=c.getContext('2d');try{hiBody(0,5,4,lookPal(L),false,true);}finally{ctx=sv;}c.className='vscv';return c;}
-function vsSide(name,st,mine,wait){if(wait)return `<div class="vsc wait"><div class="vsfig"><b class="vsq">?</b></div><div class="vsnm">${esc(name)}</div><p class="vswait">${esc(st)}</p></div>`;
+function vsSide(name,st,mine,wait,slot){if(wait)return `<div class="vsc wait"><div class="vsfig"><b class="vsq">?</b></div><div class="vsnm">${esc(name)}</div><p class="vswait">${esc(st)}</p></div>`;
   const a=st&&st.a>=0?st.a+'<small>%</small>':'-';
-  return `<div class="vsc${mine?' me':''}"><div class="vsfig"><i class="vsslot" data-who="${mine?'me':'opp'}"></i></div><div class="vsnm">${esc(name)}</div>
+  return `<div class="vsc${mine?' me':''}"><div class="vsfig"><i class="vsslot" data-who="${mine?'me':slot}"></i></div><div class="vsnm">${esc(name)}</div>
     <dl><dt>평균 정확도</dt><dd>${a}</dd><dt>플레이 타임</dt><dd>${fmtPlay(st?st.s|0:0)}</dd><dt>총 판수</dt><dd>${num(st?st.p|0:0)}<small>판</small></dd></dl></div>`;}
-function vsHTML(b){const waitTxt=b.joined?(b.host?'친구가 들어오길 기다리는 중…':'방을 찾는 중…'):'연결하는 중…';
-  return `<div class="vsrow" style="--d:1">${vsSide(btName(),myStats(),true)}<div class="vsmid">VS</div>${b.opp?vsSide(b.opp.name,b.opp.st,false):vsSide('???',waitTxt,false,true)}</div>`;}
-function vsFill(b){const m=ov.querySelector('.vsslot[data-who="me"]');if(m)m.replaceWith(lookCanvas(myLook()));const o=ov.querySelector('.vsslot[data-who="opp"]');if(o&&b.opp)o.replaceWith(lookCanvas(b.opp.look));}
+/* v344: 2 players keep the VS row; 3-4 players (or a host still waiting) get a 2x2 grid of smaller cards */
+function vsHTML(b){const waitTxt=b.joined?(b.host?'친구를 기다리는 중…':'방을 찾는 중…'):'연결하는 중…';
+  if(b.opps.length<=1&&!(b.host&&b.opps.length===1))return `<div class="vsrow" style="--d:1">${vsSide(btName(),myStats(),true)}<div class="vsmid">VS</div>${b.opps.length?vsSide(b.opps[0].name,b.opps[0].st,false,false,0):vsSide('???',waitTxt,false,true)}</div>`;
+  const cells=[vsSide(btName(),myStats(),true)].concat(b.opps.map((o,i)=>vsSide(o.name,o.st,false,false,i)));
+  if(b.host)while(cells.length<BT_MAX)cells.push(vsSide('???','기다리는 중',false,true));
+  return `<div class="vsgrid" style="--d:1">${cells.join('')}</div><p class="ddesc vsn" style="--d:1">${b.opps.length+1}/${BT_MAX}명</p>`;}
+function vsFill(b){const m=ov.querySelector('.vsslot[data-who="me"]');if(m)m.replaceWith(lookCanvas(myLook()));
+  b.opps.forEach((o,i)=>{const e=ov.querySelector(`.vsslot[data-who="${i}"]`);if(e)e.replaceWith(lookCanvas(o.look));});}
 /* the lobby: make a room / join one / wait */
 function btLobby(){if(mode==='play'||mode==='super'||mode==='count'||mode==='pause'||mode==='dead')return;menuMusic();const b=bt;
   const box=(inner,acts)=>{if(shopShow(`<div class="ezr setp neo btl" data-scr="bt">${neoHead(['BATTLE'],'xclose','BATTLE')}${inner}</div>`,Object.assign({xclose:()=>{if(bt)btClose();showTitle();}},acts),'bt'))shopDress();};
-  if(!b){box(`<p class="ddesc" style="--d:1">친구와 같은 탑을 동시에 올라요. 먼저 떨어지는 쪽이 져요.</p>
+  if(!b){box(`<p class="ddesc" style="--d:1">최대 4명이 같은 탑을 동시에 올라요. 마지막까지 살아남으면 승리!</p>
       <div class="ezbtns one" style="--d:1"><button class="ezb go" type="button" id="go" data-act="make">방 만들기</button></div>
       <span class="lbl" style="--d:2">친구 방에 들어가기</span>
       <label class="namebox" for="btcode" style="--d:2"><span>CODE</span><input id="btcode" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4자리 숫자" enterkeyhint="go"></label>
@@ -9053,20 +9085,19 @@ function btLobby(){if(mode==='play'||mode==='super'||mode==='count'||mode==='pau
        back:showTitle});
     const inp=ov.querySelector('#btcode');if(inp)inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ov.querySelector('[data-act="join"]').click();}});return;}
   const err=b.err?`<p class="ddesc" style="--d:1;color:#ff7a8a">${esc(b.err)}</p>`:'';
-  const dk=DIFFS[b.host?diffIdx:(b.hostD!=null?b.hostD:diffIdx)];
-  const oppLine=b.opp?`<p class="ddesc" style="--d:1;color:#7af0ff;font-size:15px">상대: <b>${esc(b.opp.name)}</b></p>`:`<p class="ddesc" style="--d:1">${b.joined?(b.host?'친구가 들어오길 기다리는 중…':'방을 찾는 중…'):'연결하는 중…'}</p>`;
-  const codeBig=`<div class="btcode" style="--d:1">${b.code}</div>`;
+  const dk=DIFFS[b.host?diffIdx:(b.hostD!=null&&DIFFS[b.hostD]?b.hostD:diffIdx)];
+  const codeBig=`<div class="btcode" style="--d:1">${b.code}</div>`,full=b.opps.length>=BT_MAX-1;
   if(b.host)box(`<span class="lbl" style="--d:1">방 코드 (친구에게 알려 주세요)</span>${codeBig}${vsHTML(b)}${err}
       <div class="dsel" role="group" aria-label="난이도" style="--d:2"><button class="darr" type="button" data-act="dprev">◀</button><b id="dname" class="t-${dk.key}">${dk.ko}</b><button class="darr" type="button" data-act="dnext">▶</button></div>
-      <div class="ezbtns one" style="--d:2"><button class="ezb go" type="button" id="go" data-act="start"${b.opp?'':' disabled'}>${b.opp?'대결 시작':'친구 기다리는 중'}</button></div>
+      <div class="ezbtns one" style="--d:2"><button class="ezb go" type="button" id="go" data-act="start"${b.opps.length?'':' disabled'}>${b.opps.length?`대결 시작 (${b.opps.length+1}명)`:'친구 기다리는 중'}</button></div>
       <div class="ezbtns one" style="--d:3"><button class="ezb" type="button" data-act="leave">방 나가기</button></div>
-      ${b.opp?'':`<div class="btqr" style="--d:3"><canvas id="btqr" aria-label="방 입장 QR 코드"></canvas><p>친구가 카메라로 찍으면 바로 이 방에 들어와요</p></div>`}`,
-      {start:()=>{if(!b.opp){sfx.same();return;}const seed=(Math.random()*2147483647)|0;btSend('start',{seed,d:diffIdx});btBegin(seed,diffIdx);},
-       dprev:()=>{stepDiff(-1);btSend('hi',{name:btName(),d:diffIdx,to:b.opp&&b.opp.id,look:myLook(),st:myStats()});btLobby();},dnext:()=>{stepDiff(1);btSend('hi',{name:btName(),d:diffIdx,to:b.opp&&b.opp.id,look:myLook(),st:myStats()});btLobby();},
+      ${full?'':`<div class="btqr" style="--d:3"><canvas id="btqr" aria-label="방 입장 QR 코드"></canvas><p>친구가 카메라로 찍으면 바로 이 방에 들어와요 (최대 4명)</p></div>`}`,
+      {start:()=>{if(!b.opps.length){sfx.same();return;}const seed=(Math.random()*2147483647)|0;btSend('start',{seed,d:diffIdx,ids:b.opps.map(o=>o.id)});btBegin(seed,diffIdx);},
+       dprev:()=>{stepDiff(-1);btRoster(b);btLobby();},dnext:()=>{stepDiff(1);btRoster(b);btLobby();},
        leave:()=>{btClose();btLobby();}});
   if(b.host){btQR(b.code);vsFill(b);}
   else box(`<span class="lbl" style="--d:1">방 코드</span>${codeBig}${vsHTML(b)}${err}
-      ${b.opp?`<p class="ddesc" style="--d:2">난이도 <b class="t-${dk.key}">${dk.ko}</b> · 방장이 시작하면 바로 카운트다운!</p>`:''}
+      ${b.opps.length?`<p class="ddesc" style="--d:2">난이도 <b class="t-${dk.key}">${dk.ko}</b> · 방장이 시작하면 바로 카운트다운!</p>`:''}
       <div class="ezbtns one" style="--d:3"><button class="ezb" type="button" data-act="leave">방 나가기</button></div>`,
       {leave:()=>{btClose();btLobby();}});vsFill(b);}
 /* v206: a QR code of the room link - a friend's camera opens the game straight into this room */
@@ -9078,13 +9109,13 @@ function btQR(code){const c=ov.querySelector('#btqr');if(!c)return;try{const q=Q
 /* names can be Korean: the 3x5 pixel font has only A-Z/0-9, so anything else is drawn with the Korean web font */
 function btLabel(s,x,y,col){s=String(s);if(/^[A-Za-z0-9 !'+:.\-\/%]*$/.test(s)){text(s.toUpperCase(),x,y,1,col,'c','#0d0a08');return;}
   ctx.font='8px PunchTowerKR,sans-serif';ctx.textAlign='center';ctx.textBaseline='top';ctx.fillStyle='#0d0a08';ctx.fillText(s,x+1,y);ctx.fillText(s,x,y+1);ctx.fillStyle=col;ctx.fillText(s,x,y);ctx.textAlign='left';}
-function drawBattle(){const b=bt;if(!b||b.state!=='run'||!b.opp||!(mode==='play'||mode==='super'||mode==='count'||mode==='dead'))return;const o=b.opp,K='#0d0a08';
-  const gy=Math.round(-o.f*FH-camY),gx=Math.round(clamp(o.x,WALL+6,W-WALL-6)),dead=b.oppDead;
-  if(gy>8&&gy<H+4){ctx.globalAlpha=dead?.25:.55;const c=dead?'#888888':'#7af0ff';
-    R(gx-3,gy-14,6,5,c);R(gx-4,gy-9,8,6,c);R(gx-5,gy-8,2,4,c);R(gx+3,gy-8,2,4,c);R(gx-3,gy-3,2,3,c);R(gx+1,gy-3,2,3,c);R(gx-2,gy-12,1,1,K);R(gx+1,gy-12,1,1,K);
-    ctx.globalAlpha=1;btLabel(o.name,gx,gy-24,c);}
-  /* off screen: the box at the right says where he is */
-}
+/* v344: each rival is drawn as his own boxer (his clothes, hair, gloves from 'hi'), see-through, on his floor, name in his colour above */
+function drawBattle(){const b=bt;if(!b||b.state!=='run'||!b.opps||!b.opps.length||!(mode==='play'||mode==='super'||mode==='count'||mode==='dead'))return;
+  for(const o of b.opps){if(o.left)continue;const feet=Math.round(-o.f*FH-camY),gx=Math.round(clamp(o.x,WALL+6,W-WALL-6));
+    if(feet<10||feet>H+16)continue;
+    if(!o.pal)try{o.pal=lookPal(o.look);}catch(e){o.pal={};}
+    ctx.globalAlpha=o.dead?.18:.45;try{sprite(BODY,gx-4,feet-14,o.pal,false);}catch(e){}
+    ctx.globalAlpha=o.dead?.35:.85;btLabel(o.dead?o.name+' OUT':o.name,gx,feet-24,o.dead?'#a597b8':o.col);ctx.globalAlpha=1;}}
 /* the battle readouts sit on top of everything (combo numbers, flashes): the other one's floor in a box at the right under TIME,
    and the 5-second CATCH UP countdown as a big band across the middle */
 /* v149: the gem card - slides in mid-screen when a gem is picked up: the gem big, its name, the skill it gives (pixel + Korean line) */
@@ -9121,20 +9152,28 @@ function drawGemBanner(){if(!gemBanner){if(gemDescEl&&gemDescEl.style.display!==
   gemDescDOM(GEM_DESC[k],0,by+52,bw-6,Math.max(0,outK),null,bx+bw/2); /* a dotted rule as wide as the big word */ /* v156: the Korean line is real text over the canvas (Galmuri at its own pixel size) - canvas text on this tiny canvas came out blurry */
   text(fx,bx+bw/2,by+38,tw(fx,2)<=bw-6?2:1,shine?'#ffffff':'#ffd400','c',K); /* the skill, big, across the card */
   ctx.globalAlpha=1;}
-function drawBattleHUD(){const b=bt;if(!b||b.state!=='run'||!b.opp||!(mode==='play'||mode==='super'||mode==='count'))return;const o=b.opp,K='#0d0a08',dead=b.oppDead;
-  const d=pl.level-o.f,col=dead?'#a597b8':d>0?'#7aff8a':d<0?'#ff7a8a':'#ffffff';
-  const bx=W-46,by=41,bw=44,bh=27;
-  ctx.globalAlpha=.88;R(bx,by,bw,bh,'#0d0a08');ctx.globalAlpha=1;R(bx,by,bw,1,col);R(bx,by+bh-1,bw,1,col);R(bx,by,1,bh,col);R(bx+bw-1,by,1,bh,col);
-  btLabel(o.name,bx+bw/2,by+2,'#7af0ff');
-  const fs=String(o.f)+'F',sc=tw(fs,2)<=bw-4?2:1;text(fs,bx+bw/2,by+11,sc,col,'c',K);
-  text(dead?'OUT':(d>0?'+'+d:d<0?String(d):'=')+'F',bx+bw/2,by+bh+2,1,col,'c',K);
-  if(b.farT&&!dead&&!b.tooFar){const r=Math.max(0,BT_GAP_T-(now()-b.farT)),n=Math.ceil(r),bl=((gt*6)|0)%2,y=Math.round(H*.4);
+function drawBattleHUD(){const b=bt;if(!b||b.state!=='run'||!b.opps||!b.opps.length||!(mode==='play'||mode==='super'||mode==='count'))return;const K='#0d0a08';
+  if(b.opps.length===1){const o=b.opps[0],dead=o.dead,d=pl.level-o.f,col=dead?'#a597b8':d>0?'#7aff8a':d<0?'#ff7a8a':'#ffffff';
+    const bx=W-46,by=41,bw=44,bh=27;
+    ctx.globalAlpha=.88;R(bx,by,bw,bh,'#0d0a08');ctx.globalAlpha=1;R(bx,by,bw,1,col);R(bx,by+bh-1,bw,1,col);R(bx,by,1,bh,col);R(bx+bw-1,by,1,bh,col);
+    btLabel(o.name,bx+bw/2,by+2,'#7af0ff');
+    const fs=String(o.f)+'F',sc=tw(fs,2)<=bw-4?2:1;text(fs,bx+bw/2,by+11,sc,col,'c',K);
+    text(dead?'OUT':(d>0?'+'+d:d<0?String(d):'=')+'F',bx+bw/2,by+bh+2,1,col,'c',K);}
+  else{ /* v344: 3-4 players - a small board at the right: everyone by floor, me included */
+    const rows=[{name:'ME',f:pl.level,col:'#ffd400',me:true}].concat(b.opps.map(o=>({name:o.name,f:o.f,col:o.dead?'#a597b8':o.col,dead:o.dead||o.left}))).sort((a,c)=>(a.dead?1:0)-(c.dead?1:0)||c.f-a.f);
+    const bw=46,rh=10,bx=W-bw-2,by=41,bh=rows.length*rh+3;
+    ctx.globalAlpha=.85;R(bx,by,bw,bh,'#0d0a08');ctx.globalAlpha=1;R(bx,by,bw,1,'#7af0ff');R(bx,by+bh-1,bw,1,'#7af0ff');
+    rows.forEach((r,i)=>{const y=by+2+i*rh;if(r.me){ctx.globalAlpha=.25;R(bx+1,y-1,bw-2,rh,'#ffd400');ctx.globalAlpha=1;}
+      text(String(i+1),bx+3,y+1,1,r.col,'l',K);btLabel(r.name.length>4&&!/^[A-Za-z0-9 ]*$/.test(r.name)?r.name.slice(0,3):r.name.slice(0,5),bx+19,y,r.col);
+      text(r.dead?'OUT':r.f+'F',bx+bw-2,y+1,1,r.col,'r',K);});}
+  const lead=btLeader(b);
+  if(b.farT&&!b.oppDead&&!b.tooFar&&lead){const r=Math.max(0,BT_GAP_T-(now()-b.farT)),n=Math.ceil(r),bl=((gt*6)|0)%2,y=Math.round(H*.4);
     ctx.globalAlpha=.82;R(0,y-4,W,50,'#5a0010');ctx.globalAlpha=1;R(0,y-4,W,2,'#ff3a5a');R(0,y+44,W,2,'#ff3a5a');
     text(b.farHits?'LAST CHANCE!':'CATCH UP!',W/2,y,2,bl?'#ffffff':'#ff5a6a','c',K);
     text(String(n),W/2-14,y+13,5,'#ffd400','c',K);
-    text('-'+(o.f-pl.level)+'F',W/2+8,y+16,2,'#ffffff','l',K);text('TO 20F',W/2+8,y+29,1,'#ffb0b8','l',K);
+    text('-'+(lead.f-pl.level)+'F',W/2+8,y+16,2,'#ffffff','l',K);text('TO 20F',W/2+8,y+29,1,'#ffb0b8','l',K);
     if(n!==b.farBeep){b.farBeep=n;if(AC){const a=AC.currentTime;tone(a,.1,n<=2?1320:880,n<=2?1320:880,'square',.08);}vibe(n<=2?60:30);}}
-  else if(b.leadT&&!dead){const r=Math.max(0,BT_GAP_T-(now()-b.leadT));text('OPPONENT',W/2,Math.round(H*.4),1,'#7aff8a','c',K);text(Math.ceil(r)+'s',W/2,Math.round(H*.4)+8,2,'#7aff8a','c',K);}}
+  else if(b.leadT&&!b.oppDead){const r=Math.max(0,BT_GAP_T-(now()-b.leadT));text(b.opps.length>1?'LAST PLACE':'OPPONENT',W/2,Math.round(H*.4),1,'#7aff8a','c',K);text(Math.ceil(r)+'s',W/2,Math.round(H*.4)+8,2,'#7aff8a','c',K);}}
 /* ---------- SKIN SHOP (v149): spend the gold from the earth on outfits, looks and gloves; equip what you own ---------- */
 let shopCat='top',shopArm=null,shopTry=null; /* v182: shopTry = the thing being tried on (not bought) */
 function skinPreview(c,id,scale){ /* a little canvas: the boxer in that outfit/look, or the glove as a fist */
@@ -9359,7 +9398,7 @@ function resultScreen(cleared){
   const next=()=>{if(performance.now()-t1<500)return; /* ignore the leftover mashing */
     removeEventListener('keydown',nextKey);scorePage(cleared,floor,en,askName&&!sub?post:post());}; /* still nameless: page 2 asks, then posts */
   const inBt=!!(bt&&bt.state==='run');if(inBt)bt.state='done';
-  showOverlay(`${inBt?`<div id="btres">${bt.res?btResHTML(bt):''}</div><p class="ddesc" id="btopp" style="color:#7af0ff;margin:0">${esc(bt.opp?bt.opp.name:'상대')} ${bt.oppDead?(bt.oppLeft?'나감':bt.opp.f+'F에서 탈락'):(bt.opp?bt.opp.f:0)+'F 올라가는 중…'}</p>`:''}${head}${ezResult(floor,scoreOf(en),time)}
+  showOverlay(`${inBt?`<div id="btres">${bt.res?btResHTML(bt):''}</div><p class="ddesc" id="btopp" style="color:#7af0ff;margin:0">${esc(btOppText(bt))}</p>`:''}${head}${ezResult(floor,scoreOf(en),time)}
     ${inBt?'<div class="ezbtns"><button class="ezb" type="button" data-act="btlobby">배틀 방으로</button></div>':'<p class="restap">TOUCH ▶</p>'}`,
     {retry,next,btlobby:()=>{if(performance.now()-t1<500)return;removeEventListener('keydown',nextKey);if(floor>=1&&!sub){if(askName){playerName='GUEST'+String(100+Math.floor(Math.random()*900));isGuest=true;}post();}if(bt){bt.state='lobby';bt.err=null;}mode='title';btLobby();}});
   const g1=ovGen,t1=performance.now();ezCount(g1);
