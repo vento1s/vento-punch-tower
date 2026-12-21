@@ -169,6 +169,8 @@
 .lpbox .lpcv{height:auto;margin:4px 0 0 0}
 .lpbox .lpnm{font:400 16px var(--f-display);color:#fff}
 .lpbox p{margin:0;font:400 13px var(--f-display);color:#d8d0ff}
+.lpbox .lpby{font-size:12px;color:#c8bcff}
+.lpdl{display:block;height:16px;margin:12px 4px 18px;background:#0e0830;box-shadow:0 0 0 2px #05030a,0 0 0 4px #6a5ad8}.lpdl i{display:block;height:100%;width:0;background:#ffd84a}
 .lpbox .lpnote{font-size:12px;color:#c8bcff}
 .lpslots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;width:100%;box-sizing:border-box;padding:2px}
 .lpslots button{appearance:none;border:0;cursor:pointer;height:50px;display:grid;place-content:center;justify-items:center;gap:3px;font:400 15px var(--f-display);background:#3a2a8a;color:#fff;box-shadow:inset 0 0 0 2px #9a8aff,0 0 0 2px #0a0420}
@@ -1501,10 +1503,38 @@ function maxStep(i,t,len){
 const TRACKS={mu_classic:{fn:(...a)=>classicMenuStep(...a),bpm:136,div:4},mu_coin:{fn:(...a)=>menuStep(...a),bpm:128,div:4},
   gm_classic:{fn:(...a)=>classicGameStep(...a),bpm:148,div:2,up:.5,cap:40},gm_climb:{fn:(...a)=>gameStep(...a),bpm:150,div:4,up:.4,cap:36},
   shop:{fn:(...a)=>shopStep(...a),bpm:108,div:4},max:{fn:(...a)=>maxStep(...a),bpm:118,div:2}};
+/* v365 RECORDED LPs (Pixabay): art/bgm/<id>.mp3 = the whole tune, <id>_p.mp3 = a 20 s taste for the shop. Nothing is fetched at start-up.
+   Unowned LP in the shop -> only the taste ('<id>~p'). Buying fetches the whole tune first (lpGet), then takes the gold. The tune is kept in its own
+   cache (LP_CACHE, sw.js leaves it alone) so game updates do not fetch it again; on a new phone it comes back the first time it is played.
+   If the file changes, give it a new id/name - the cache never looks again. Made with tools/make_bgm.sh */
+const LP_FILES={lp_lava:{size:1945906,by:'ArthurHale'},lp_pad:{size:604780,by:'ArthurHale'},lp_party:{size:1006282,by:'NoCopyrightSound633'},lp_arcade:{size:1423719,by:'NoCopyrightSound633'},lp_happy1:{size:895261,by:'NiKneT_Art'},lp_happy2:{size:1044682,by:'NiKneT_Art'}};
+for(const k in LP_FILES)TRACKS[k]=TRACKS[k+'~p']={file:k};
+const LP_CACHE='punch-tower-music',lpBuf={},lpBad={};
+const lpUrl=id=>'art/bgm/'+(id.endsWith('~p')?id.slice(0,-2)+'_p':id)+'.mp3';
+async function lpGet(id,prog,sig){ /* the file as bytes: from the phone if it is there, else over the net (prog = 0..1) */
+  const url=new URL(lpUrl(id),location.href).href,keep=!id.endsWith('~p');let box=null;
+  if(keep)try{box=await caches.open(LP_CACHE);const hit=await box.match(url);if(hit)return await hit.arrayBuffer();}catch(e){}
+  const res=await fetch(url,{signal:sig});if(!res.ok||/html/.test(res.headers.get('content-type')||''))throw new Error('no file');
+  let buf;if(prog&&res.body&&res.body.getReader){const rd=res.body.getReader(),parts=[];let n=0;const all=+res.headers.get('content-length')||LP_FILES[id].size;
+    for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;prog(Math.min(1,n/all));}
+    buf=await new Blob(parts).arrayBuffer();if(keep&&n<LP_FILES[id].size)throw new Error('cut off');}
+  else buf=await res.arrayBuffer();
+  if(box)try{await box.put(url,new Response(buf.slice(0),{headers:{'content-type':'audio/mpeg'}}));}catch(e){}
+  return buf;}
+function lpLoad(id){ /* decoded and ready to play; only the last two stay in memory */
+  if(lpBuf[id])return lpBuf[id].p;const e={t:0,buf:null};lpBuf[id]=e;
+  const old=Object.keys(lpBuf).filter(k=>k!==id).sort((a,b)=>lpBuf[a].t-lpBuf[b].t);while(old.length>1)delete lpBuf[old.shift()];
+  e.t=now();e.p=lpGet(id).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(b=>{e.buf=b;return b;})
+    .catch(()=>{if(lpBuf[id]===e)delete lpBuf[id];lpBad[id]=now();return null;});return e.p;}
+const LP_GAIN=.38,LP_POS={}; /* where a tune was stopped, so a pause does not start it over */
+function lpPlay(b,id){lpLoad(id).then(buf=>{if(bgm!==b||!AC)return;if(!buf){const k=b.kind;bgmStop();bgmStart(k);return;} /* offline and not on the phone: the free tune instead */
+    const src=AC.createBufferSource();src.buffer=buf;src.loop=true;src.connect(b.g);b.src=src;b.pos=(LP_POS[id]||0)%buf.duration;b.at=AC.currentTime;b.rate=1;src.start(0,b.pos);});}
+function lpTick(b){if(!b.src)return;const t=AC.currentTime;b.pos+=(t-b.at)*b.rate;b.at=t; /* a recording speeds up with the floor too, but gently (the pitch goes with it) */
+  const w=b.kind==='game'?1+Math.min(.12,(pl?pl.level:0)*.0012):1;if(Math.abs(w-b.rate)>.0005){b.rate=w;b.src.playbackRate.setTargetAtTime(w,t,.2);}}
 let bgmPeek=null;
 function trackFor(kind){let on={};try{on=skins.on||{};}catch(e){}
-  const id=kind==='menu'?on.mbgm:kind==='game'?on.gbgm:kind==='shop'?(bgmPeek||on.sbgm):kind;
-  return TRACKS[id]?id:kind==='game'?'gm_classic':kind==='max'?'max':kind==='shop'?'shop':'mu_classic';}
+  const id=kind==='menu'?on.mbgm:kind==='game'?on.gbgm:kind==='shop'?(bgmPeek?(LP_FILES[bgmPeek]&&!skins.got.lp.includes(bgmPeek)?bgmPeek+'~p':bgmPeek):on.sbgm):kind;
+  return TRACKS[id]&&!(lpBad[id]&&now()-lpBad[id]<20)?id:kind==='game'?'gm_classic':kind==='max'?'max':kind==='shop'?'shop':'mu_classic';}
 function bgmStart(kind){
   kind=kind||'game';
   if(!AC||!bgmOn||!soundOn)return;
@@ -1512,9 +1542,11 @@ function bgmStart(kind){
   if(bgm){if(bgm.id===id){bgm.kind=kind;return;}bgmStop();}
   const g=AC.createGain();g.gain.value=.5;g.connect(master);
   bgm={g,step:0,next:AC.currentTime+.06,kind,id};
+  if(TRACKS[id].file){g.gain.value=LP_GAIN;lpPlay(bgm,id);}
   bgm.timer=setInterval(()=>{if(!bgm)return;
     const kd=bgm.kind;
     if(kd==='menu'||kd==='shop'){const w=inShop()?'shop':'menu';if(w!==kd||trackFor(w)!==bgm.id){bgmStart(w);return;}}   // shop has its own tune
+    if(TRACKS[bgm.id].file){lpTick(bgm);return;}
     const T=TRACKS[bgm.id],bpm=T.bpm+(kd==='game'?Math.min(T.cap||36,(pl?pl.level:0)*(T.up||.4)):0),len=60/bpm/T.div; // game speeds up as you climb
     if(bgm.next<AC.currentTime-.05)bgm.next=AC.currentTime+.02;     // came back from a background tab
     while(bgm.next<AC.currentTime+.15){T.fn(bgm.step,bgm.next,len);bgm.next+=len;bgm.step++;}},30);
@@ -1523,8 +1555,8 @@ const inShop=()=>!ov.hidden&&!!ov.querySelector('.ezr.shop');
 const menuMusic=()=>bgmStart(inShop()?'shop':'menu');
 const gameTrack=()=>typeof kingLevel==='number'&&kingLevel>=6?'max':'game';
 const wantedTrack=()=>(mode==='play'||mode==='super')&&ov.hidden?gameTrack():(!ov.hidden&&!ov.classList.contains('black')?(inShop()?'shop':'menu'):null);
-function bgmStop(){if(!bgm)return;clearInterval(bgm.timer);const g=bgm.g;bgm=null;
-  try{g.gain.setTargetAtTime(0,AC.currentTime,.04);}catch(e){}setTimeout(()=>{try{g.disconnect();}catch(e){}},500);}
+function bgmStop(){if(!bgm)return;clearInterval(bgm.timer);const g=bgm.g,src=bgm.src;if(src){lpTick(bgm);LP_POS[bgm.id]=bgm.id.endsWith('~p')?0:bgm.pos;}bgm=null;
+  try{g.gain.setTargetAtTime(0,AC.currentTime,.04);}catch(e){}setTimeout(()=>{try{if(src)src.stop();g.disconnect();}catch(e){}},500);}
 function bgmLabel(){return bgmOn?'음악 끄기':'음악 켜기';}
 function toggleBgm(){bgmOn=!bgmOn;try{localStorage.setItem('punchtower.bgm',bgmOn?'on':'off');}catch(e){}
   if(!bgmOn)bgmStop();else{const w=wantedTrack();if(w)bgmStart(w);}}
@@ -4643,10 +4675,11 @@ const SKINS={
  shoe:[{id:'sh_sneak',ko:'운동화',dc:'#3a2a24'},{id:'sh_boots',ko:'워커',dc:'#5a3a24'},{id:'sh_hitop',ko:'하이탑',dc:'#e8344a'},{id:'sh_bare',ko:'맨발',nocol:1}],
  beard:[{id:'bd_chin',ko:'턱수염'},{id:'bd_none',ko:'수염 없음'},{id:'bd_side',ko:'구레나룻'},{id:'bd_full',ko:'덥수룩 수염'}],
  hat:[{id:'ht_band',ko:'머리띠',dc:'#e8344a'},{id:'ht_long',ko:'긴 꼬리 머리띠',dc:'#e8344a'},{id:'ht_bandana',ko:'반다나',dc:'#e8344a'},{id:'ht_cap',ko:'야구모자',dc:'#3a8aff'},{id:'ht_beanie',ko:'비니',dc:'#2e7d4a'}],
- lp:[{id:'mu_classic',ko:'클래식 메뉴'},{id:'gm_classic',ko:'클래식 게임'},{id:'shop',ko:'BARGAIN'},{id:'mu_coin',ko:'INSERT COIN'},{id:'gm_climb',ko:'CLIMB!'}],
+ lp:[{id:'mu_classic',ko:'클래식 메뉴'},{id:'gm_classic',ko:'클래식 게임'},{id:'shop',ko:'BARGAIN'},{id:'mu_coin',ko:'INSERT COIN'},{id:'gm_climb',ko:'CLIMB!'},
+  {id:'lp_lava',ko:'LAVA SONG'},{id:'lp_pad',ko:'VIDEO GAME'},{id:'lp_party',ko:'PARTY'},{id:'lp_arcade',ko:'ARCADE'},{id:'lp_happy1',ko:'HAPPY 1'},{id:'lp_happy2',ko:'HAPPY 2'}],
  fx:[{id:'fx_fire',ko:'기본'},{id:'fx_bolt',ko:'번개'},{id:'fx_ice',ko:'얼음'},{id:'fx_star',ko:'별'},{id:'fx_brick',ko:'벽돌 파편'}]};
 /* v149 SKIN SHOP prices (gold from the earth's gold pouches) */
-const SKIN_PRICE={mu_coin:800,gm_climb:800,sh_boots:500,sh_hitop:400,sh_bare:300,bd_none:0,bd_side:200,bd_full:400,ht_long:300,ht_bandana:400,ht_cap:600,ht_beanie:500,fx_bolt:1000,fx_ice:1000,fx_star:800,fx_brick:600,hood:400,tank:300,mtm:400,varsity:600,rider:800,skinny:400,baggy:400,shorts:300,dshorts:400,red:400,ice:600,cyber:800,gold:1200,para:500,bald:300,bob:400,long:400,backcut:500,punk:600,dread:800,saiyan:1200};
+const SKIN_PRICE={lp_lava:800,lp_pad:800,lp_party:800,lp_arcade:800,lp_happy1:800,lp_happy2:800,mu_coin:800,gm_climb:800,sh_boots:500,sh_hitop:400,sh_bare:300,bd_none:0,bd_side:200,bd_full:400,ht_long:300,ht_bandana:400,ht_cap:600,ht_beanie:500,fx_bolt:1000,fx_ice:1000,fx_star:800,fx_brick:600,hood:400,tank:300,mtm:400,varsity:600,rider:800,skinny:400,baggy:400,shorts:300,dshorts:400,red:400,ice:600,cyber:800,gold:1200,para:500,bald:300,bob:400,long:400,backcut:500,punk:600,dread:800,saiyan:1200};
 /* v176 HAIR: a style (shape) and a colour, bought separately; a colour once bought works on every style */
 const HAIR_COLS=[{id:'hc_black',ko:'검정',c:'#2a1a14'},{id:'hc_brown',ko:'갈색',c:'#7a4220'},{id:'hc_blond',ko:'금발',c:'#ffd84a'},{id:'hc_silver',ko:'은발',c:'#d8d8e8'},{id:'hc_red',ko:'빨강',c:'#e0401e'},
   {id:'hc_blue',ko:'파랑',c:'#3a6aff'},{id:'hc_green',ko:'초록',c:'#3ac85a'},{id:'hc_mint',ko:'민트',c:'#5af0c8'},{id:'hc_pink',ko:'분홍',c:'#ff7ab8'},{id:'hc_purple',ko:'보라',c:'#9a4aff'}];
@@ -4721,12 +4754,19 @@ const saveSkins=()=>{try{localStorage.setItem('punchtower.skins',JSON.stringify(
 const LP_SLOTS=[['mbgm','메뉴'],['gbgm','게임'],['sbgm','상점']];
 const LP_PAL={k:'#05030a',Y:'#ffd84a',y:'#c89a10',O:'#ff7a2a',W:'#fff6d8',S:'#f0b888',R:'#d84a3a',r:'#8a2a20',G:'#4ac860',g:'#2a8a40'};
 const LP_PIX={
+volcano:["....k..k....","...kO.kOk...","..kO.kYOk...","...kOkYk.k..","....kYOkkOk.","....kOYOk.k.","...krOYrk...","..krrOYOrk..","..krRrOOrk..",".krRRrOrRrk.","krRRRRrRRRrk","kkkkkkkkkkkk"],
+pad:["......k.....","......k.....",".....k......",".kkkkkkkkkk.","kWWWWWWWWWWk","kWWkWWWWRRWk","kWkkkWWWRRWk","kWWkWRRWWWWk","kWWWWRRWWWWk","kWWkkkkkkWWk","kWWk....kWWk",".kk......kk."],
+note:["...kkkkkkkkk","...kYYYYYYYk","...kYYYYYYYk","...kYkkkkkYk","...kYk..kYk.","...kYk..kYk.","...kYk..kYk.",".kkkYk.kkYk.","kOOOYkkOOYk.","kOOOOkkOOOk.",".kOOk..kOk..","..kk....k..."],
+stick:["....kkkk....","...kRRRRk...","...kRWRRk...","...kRRRRk...","....krrk....",".....kk.....",".....kk.....",".kkkkkkkkkk.","kYYYYYYYYYYk","kYGgYYYYRrYk","kyyyyyyyyyyk","kkkkkkkkkkkk"],
+sun:[".....kk.....",".k..kOOk..k.","kOkkkkkkkkOk",".kkYYYYYYkk.","..kYYYYYYk..",".kkYWYYYYkk.","kOkYYYYYYkOk",".kkYYYYYYkk.","..kyYYYYyk..",".kkkkkkkkkk.","kOk.kOOk.kOk",".k...kk...k."],
+star:[".....kk.....","....kYYk....","....kYYk....","kkkkYYYYkkkk","kYYYYWWYYYYk",".kYYYWYYYYk.","..kYYYYYYk..","..kYYYYYYk..",".kYYYYYYYYk.",".kYYYkkYYyk.","kYYkk..kkyyk","kkk......kkk"],
 coin:["....kkkk....","..kkYYYYkk..",".kYYyyyyYYk.",".kYyYkkYyYk.","kYYyYkYYyYYk","kYYyYYkkyYYk","kYYyyYYkyYYk","kYYyYkkYyYYk",".kYyyYkyyYk.",".kYYyyyyYYk.","..kkYYYYkk..","....kkkk...."],
 flame:[".....k......","....kOk.....","....kOOk..k.","...kOOOk.kOk","..kOOYOOkOOk",".kOOYYYOOOOk",".kOYYWYYOOk.","kOOYWWWYOOk.","kOYYWWWYYOk.","kOOYYWYYOOk.",".kOOYYYOOk..","..kkkkkkk..."],
 fist:["............","..kkkkkkkk..",".kSkSkSkSSk.",".kSkSkSkSSk.",".kSSSSSSSSk.","kSSSSSSkSSk.","kSSkkkkSSSk.","kSSSSSSSSk..",".kSSSSSSSk..","..kWWWWWk...","..kWWWWWk...","..kkkkkkk..."],
 brick:["kkkkkkkkkkkk","kRRRRkRRRRRk","kRrrRkRrrrRk","kkkkkkkkkkkk","kRRkRRRRRkRk","kRrkRrrrRkrk","kkkkkkkkkkkk","kRRRRkRRRRRk","kRrrRkRrrrRk","kkkkkkkkkkkk","kRRkRRRRRkRk","kkkkkkkkkkkk"],
 tag:["......kkkkkk",".....kWWWWWk","....kWWWkkWk","...kWWWWkkWk","..kWWRWWWWWk",".kWWWWRWWWWk","kWWRWWWRWWk.","kWWWRWWWWk..",".kWWWRWWk...","..kWWWWk....","...kWWk.....","....kk......"]};
-const LP_ART={mu_classic:['#3aa0ff','#1a3a78','fist'],gm_classic:['#ff5a4a','#6a1a20','brick'],shop:['#5ad870','#14502a','tag'],mu_coin:['#ffd84a','#5a4008','coin'],gm_climb:['#c86aff','#3a1468','flame']};
+const LP_ART={mu_classic:['#3aa0ff','#1a3a78','fist'],gm_classic:['#ff5a4a','#6a1a20','brick'],shop:['#5ad870','#14502a','tag'],mu_coin:['#ffd84a','#5a4008','coin'],gm_climb:['#c86aff','#3a1468','flame'],
+  lp_lava:['#ff7a2a','#4a1010','volcano'],lp_pad:['#9ab0c8','#2a3450','pad'],lp_party:['#ff6ac8','#5a1450','note'],lp_arcade:['#3ae0d8','#0e4450','stick'],lp_happy1:['#ffe05a','#2a6a9a','sun'],lp_happy2:['#a0f05a','#6a3a9a','star']};
 const lpArt=id=>LP_ART[id]||['#ff9ad0','#3a2040','coin'];
 function lpFix(){ /* old music items (menu coin / game climb) turn into LPs; also run after a restore */
   const g=skins.got,o=skins.on,all=['mu_classic','gm_classic','shop',...(g.lp||[]),...(g.mbgm||[]),...(g.gbgm||[])];g.lp=all.filter((v,i)=>all.indexOf(v)===i);
@@ -4766,10 +4806,19 @@ let lpTimer=0,lpRot=0;
 function lpDress(){ov.querySelectorAll('[data-lpi]').forEach(e=>e.replaceWith(lpIcon(e.dataset.lpi)));
   const draw=()=>{const L=ov.querySelectorAll('canvas[data-dk]');if(!L.length||ov.hidden){clearInterval(lpTimer);lpTimer=0;return;}L.forEach(c=>lpDeck(c,skins.on[c.dataset.dk],lpRot));};
   draw();if(!lpTimer)lpTimer=setInterval(()=>{if(document.hidden)return;lpRot=(lpRot+Math.PI/6)%(Math.PI*2);draw();},110);}
+/* v365: a recorded LP is on the phone BEFORE the gold goes; a failed or cancelled download costs nothing */
+function lpBuy(id,name,yes){if(!id){yes();return;}
+  const d=document.createElement('div');d.className='shconf';ov.appendChild(d);let ab=null,gone=false;const quit=()=>{gone=true;if(ab)ab.abort();d.remove();sfx.select();};
+  const go=()=>{ab=new AbortController();d.innerHTML=`<div class="shconfbox"><p class="q1">${esc(name)}</p><p class="q2 lppc">받는 중 0%</p><span class="lpdl"><i></i></span><div class="ezbtns" style="grid-template-columns:1fr"><button class="ezb" type="button" data-x="no">취소</button></div></div>`;
+    d.querySelector('[data-x="no"]').onclick=quit;const tx=d.querySelector('.lppc'),br=d.querySelector('.lpdl i');
+    lpGet(id,v=>{const n=Math.round(v*100);tx.textContent=`받는 중 ${n}%`;br.style.width=n+'%';},ab.signal).then(()=>{if(gone||!d.isConnected)return;d.remove();delete lpBad[id];yes();}).catch(()=>{if(gone||!d.isConnected)return;sfx.same();
+      d.innerHTML='<div class="shconfbox"><p class="q1">다운로드 실패</p><p class="q2">인터넷 연결을 확인해 주세요.<br>금화는 그대로예요.</p><div class="ezbtns"><button class="ezb" type="button" data-x="no">닫기</button><button class="ezb go" type="button" data-x="re">다시 받기</button></div></div>';
+      d.querySelector('[data-x="no"]').onclick=quit;d.querySelector('[data-x="re"]').onclick=go;});};
+  go();}
 function lpModal(id){const d=document.createElement('div');d.className='shconf shcolm neo';ov.appendChild(d);bgmPeek=id;menuMusic();
   const close=()=>{d.remove();bgmPeek=null;shopArm=null;sfx.select();showShop();};
   const draw=()=>{d.innerHTML=`<div class="shcolbox lpbox"><div class="shcolhd">LP 꽂기<button class="shx l" type="button" data-x="close" aria-label="뒤로">${BACK_ICO}</button></div>
-      <i class="lpbig"></i><b class="lpnm">${esc(lpName(id))}</b><p class="lpq">어디에 꽂을까요?</p>
+      <i class="lpbig"></i><b class="lpnm">${esc(lpName(id))}</b>${LP_FILES[id]?`<p class="lpby">음악 ${esc(LP_FILES[id].by)} · Pixabay</p>`:''}<p class="lpq">어디에 꽂을까요?</p>
       <div class="lpslots">${LP_SLOTS.map(([k,n])=>`<button type="button" class="${skins.on[k]===id?'on':''}" data-s="${k}">${n}${skins.on[k]===id?'<small>지금 꽂힘</small>':''}</button>`).join('')}</div>
       <p class="lpnote">게임에 꽂은 곡은 높이 올라갈수록 빨라져요</p></div>`;
     d.querySelector('.lpbig').replaceWith(lpCover(id,144));d.querySelector('[data-x="close"]').onclick=close;
@@ -5427,7 +5476,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v364 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v365 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -5943,7 +5992,7 @@ let countT=0,countShown=0;
 const LEAF_T=2.4,DROP_AT=.85,LEAF_BEEPS=[1.25,1.6,1.95]; /* the lava pours down first; as it nearly reaches the floor he drops in on a fast 3-2-1 and lands on GO */
 const LETS_T=LEAF_T;
 let leafBeeps=0,leafLand=null;
-function beginCountdown(){newGame();startRunToken(D.key);gcrack=null;landQ=[];landEnd=false;offStreak=0;offShow=OFF_BREAK;comboBreak=null;for(const v of BURN_VOICES)clipDecode(v);mode='count';countT=LETS_T;countShown=0;leafBeeps=0;bgmStop();holds.clear();}
+function beginCountdown(){newGame();startRunToken(D.key);gcrack=null;landQ=[];landEnd=false;offStreak=0;offShow=OFF_BREAK;comboBreak=null;for(const v of BURN_VOICES)clipDecode(v);mode='count';countT=LETS_T;countShown=0;leafBeeps=0;bgmStop();delete LP_POS[skins.on.gbgm];if(LP_FILES[skins.on.gbgm]&&AC&&bgmOn&&soundOn)lpLoad(skins.on.gbgm); /* v365: a new run starts the tune from the top, loaded during the drop */holds.clear();}
 function updateCountdown(dt){
   countT-=dt;const el=LEAF_T-countT;
   while(leafBeeps<LEAF_BEEPS.length&&el>=LEAF_BEEPS[leafBeeps]){leafBeeps++;sfx.count(false);vibe(8);} // ti... ti... ti...
@@ -9693,8 +9742,8 @@ function showShop(){menuMusic();const cats=['top','bot','shoe','char','beard','h
        if(own){skins.on[c]=(c==='para'&&skins.on.para===s.id)?'nopara':s.id; /* the parachute switches on and off */skins.setOn=null;saveSkins();shopArm=null;shopTry=null;sfx.select();showShop();if(hcOn&&c===sl&&!s.nocol)colModal(c,s.id);if(c==='glove')gloveModal(s.id);return;}
        if(shopArm!==key(c,s)){shopArm=key(c,s);shopTry=c==='lp'?null:{c,id:s.id};sfx.select();showShop();return;} /* first tap: try it on */
        if(goldBank<pr){sfx.same();shopShake(`it_${c}_${s.id}`);return;}                                /* second tap: not enough gold - no sale */
-       shopConfirm(s.ko,pr,()=>{goldBank-=pr;saveGold();skins.got[c].push(s.id);skins.on[c]=s.id;skins.setOn=null;saveSkins();shopArm=null;shopTry=null;sfx.coin();
-         if(AC){const a=AC.currentTime;[1047,1319,1568,2093].forEach((f,i)=>tone(a+i*.07,.14,f,f,'square',.07));}showShop();if(hcOn&&c===sl&&!s.nocol)colModal(c,s.id);if(c==='glove')gloveModal(s.id);if(c==='lp')lpModal(s.id);});}])),
+       shopConfirm(s.ko,pr,()=>lpBuy(c==='lp'&&LP_FILES[s.id]?s.id:null,s.ko,()=>{if(goldBank<pr||skins.got[c].includes(s.id))return;goldBank-=pr;saveGold();skins.got[c].push(s.id);skins.on[c]=s.id;skins.setOn=null;saveSkins();shopArm=null;shopTry=null;sfx.coin();
+         if(AC){const a=AC.currentTime;[1047,1319,1568,2093].forEach((f,i)=>tone(a+i*.07,.14,f,f,'square',.07));}showShop();if(hcOn&&c===sl&&!s.nocol)colModal(c,s.id);if(c==='glove')gloveModal(s.id);if(c==='lp')lpModal(s.id);}));}])),
      ...Object.fromEntries(LP_SLOTS.map(([k])=>['dk_'+k,()=>{shopArm=null;lpModal(skins.on[k]);}])),
      ...setActs()});
   ov.querySelectorAll('.sprev').forEach(el=>el.replaceWith(skinPreview(el.dataset.c,el.dataset.id,3)));if(sl==='music')lpDress();
