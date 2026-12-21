@@ -148,6 +148,36 @@
 .neo .ezhead.neoh{height:56px!important;min-height:0!important;padding:0 50px!important;box-sizing:border-box!important;display:flex!important;align-items:center;justify-content:center}.neo .ezhead.neoh .sht,.neo .ezhead.neoh .sht.one,.neo .ezhead.neoh .sht.ko,.neo .ezhead.neoh .sht.long{font-size:var(--hf,28px)!important;line-height:1!important;padding:0 0 3px!important;margin:0!important;white-space:nowrap;flex:0 1 auto;min-width:0;max-width:100%}.neo .ezhead.neoh .flm{height:40px!important}.neo .ezhead.neoh .shx.l,.shcolhd .shx.l{width:32px!important;height:28px!important;left:9px!important;top:50%}.shcolhd{padding-left:48px!important;padding-right:48px!important;min-height:56px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:center}
 .neo .ezhead.neoh .sht.ko{font-size:var(--hk,40px)!important}.neoh .shq{right:9px;width:32px;height:28px;font-size:14px;z-index:2}
 .ezr .shoptabs button[data-act="cat_music"]+button.sell{grid-column:2/-1!important;height:auto!important;align-self:stretch}
+
+/* v358 LP player + LP store */
+.lph{display:grid;justify-items:center;gap:5px;margin:14px 0 8px}
+.lph b{display:flex;gap:8px;align-items:center;font:400 17px var(--f-display);color:#ffd84a;text-shadow:2px 2px 0 #05030a}
+.lph b canvas{width:32px;height:32px;image-rendering:pixelated}
+.lph small{font:400 12px var(--f-display);color:#d8d0ff;text-shadow:1px 1px 0 #05030a}
+.lpdecks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:2px}
+.lpdk{appearance:none;border:0;margin:0;min-width:0;cursor:pointer;display:grid;justify-items:center;gap:5px;padding:8px 5px 7px;background:#1a1040!important;box-shadow:inset 0 0 0 2px #5a4ac8,0 0 0 2px #0a0420!important}
+.lpdk:active{transform:translateY(2px)}
+.lpdk b{font:400 13px var(--f-display);color:#fff;text-shadow:1px 1px 0 #000}
+.lpdk canvas{width:100%;height:auto;image-rendering:pixelated;display:block}
+.lpdk span{font:400 11px var(--f-display);color:#ffd84a;white-space:nowrap}
+.ezr.shop.sx .shopit.lpc{position:relative}
+.ezr.shop.sx .shopit.lpc .shimg canvas{width:92%;height:auto;max-height:none;max-width:96px}
+.lpnew{position:absolute;left:3px;top:3px;z-index:2;font:400 10px var(--f-display);font-style:normal;padding:2px 4px;background:#ff4a3a;color:#fff;box-shadow:0 0 0 2px #0a0420}
+.lpcv{image-rendering:pixelated;display:block}
+.shcolbox.lpbox{display:grid;justify-items:center;gap:10px}
+.lpbox .shcolhd{width:100%}
+.lpbox .lpcv{height:auto;margin:4px 0 0 0}
+.lpbox .lpnm{font:400 16px var(--f-display);color:#fff}
+.lpbox p{margin:0;font:400 13px var(--f-display);color:#d8d0ff}
+.lpbox .lpnote{font-size:12px;color:#c8bcff}
+.lpslots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;width:100%;box-sizing:border-box;padding:2px}
+.lpslots button{appearance:none;border:0;cursor:pointer;height:50px;display:grid;place-content:center;justify-items:center;gap:3px;font:400 15px var(--f-display);background:#3a2a8a;color:#fff;box-shadow:inset 0 0 0 2px #9a8aff,0 0 0 2px #0a0420}
+.lpslots button.on{background:linear-gradient(#ffe36a,#ffb21a);color:#2a1200;box-shadow:inset 0 0 0 2px #fff6b0,0 0 0 2px #0a0420}
+.lpbox .lpslots button.on,.lpbox .lpslots button.on small{text-shadow:none!important;color:#2a1200!important}
+.lpslots small{font:400 11px var(--f-display)}
+.ezr.shop.sx .shopit.lpc .sst{padding:0 2px!important}
+.ezr.shop.sx .shopit.lpc .sst.on{background:linear-gradient(#ffe36a,#ffb21a)!important;color:#2a1200!important;box-shadow:inset 0 0 0 2px #fff6b0!important}
+@media (max-width:375px){.ezr.shop.sx .shopit.lpc .shnm{font-size:11px!important;letter-spacing:-.5px}.lpdk span{font-size:10px}}
 </style></head><body><title>상남자 김주먹: 펀치펀치 타워</title>
 <meta name="author" content="VENTO AI STUDIO">
 <meta property="og:type" content="website">
@@ -1462,14 +1492,14 @@ function maxStep(i,t,len){
   if(k%32===0)bNoise(t,.9,6000,'highpass',.12);                                                         // crash
   if(m){bNote(t,len*1.6,mtof(m),'square',.035);bNote(t,len*1.6,mtof(m-12),'sawtooth',.022);}             // brass melody, doubled low
 }
-/* v357 music: kinds are menu / game / shop / max. The menu and game tune are the player's pick (shop items mbgm / gbgm);
+/* music: kinds are menu / game / shop / max. The first three play the LP on that turntable (skins.on mbgm / gbgm / sbgm);
    in the shop a tapped music card plays as a preview (bgmPeek) */
 const TRACKS={mu_classic:{fn:(...a)=>classicMenuStep(...a),bpm:136,div:4},mu_coin:{fn:(...a)=>menuStep(...a),bpm:128,div:4},
   gm_classic:{fn:(...a)=>classicGameStep(...a),bpm:148,div:2,up:.5,cap:40},gm_climb:{fn:(...a)=>gameStep(...a),bpm:150,div:4,up:.4,cap:36},
   shop:{fn:(...a)=>shopStep(...a),bpm:108,div:4},max:{fn:(...a)=>maxStep(...a),bpm:118,div:2}};
 let bgmPeek=null;
 function trackFor(kind){let on={};try{on=skins.on||{};}catch(e){}
-  const id=kind==='menu'?on.mbgm:kind==='game'?on.gbgm:kind==='shop'?(bgmPeek||'shop'):kind;
+  const id=kind==='menu'?on.mbgm:kind==='game'?on.gbgm:kind==='shop'?(bgmPeek||on.sbgm):kind;
   return TRACKS[id]?id:kind==='game'?'gm_classic':kind==='max'?'max':kind==='shop'?'shop':'mu_classic';}
 function bgmStart(kind){
   kind=kind||'game';
@@ -1481,7 +1511,7 @@ function bgmStart(kind){
   bgm.timer=setInterval(()=>{if(!bgm)return;
     const kd=bgm.kind;
     if(kd==='menu'||kd==='shop'){const w=inShop()?'shop':'menu';if(w!==kd||trackFor(w)!==bgm.id){bgmStart(w);return;}}   // shop has its own tune
-    const T=TRACKS[bgm.id],bpm=T.bpm+(kd==='game'&&T.up?Math.min(T.cap,(pl?pl.level:0)*T.up):0),len=60/bpm/T.div; // game speeds up as you climb
+    const T=TRACKS[bgm.id],bpm=T.bpm+(kd==='game'?Math.min(T.cap||36,(pl?pl.level:0)*(T.up||.4)):0),len=60/bpm/T.div; // game speeds up as you climb
     if(bgm.next<AC.currentTime-.05)bgm.next=AC.currentTime+.02;     // came back from a background tab
     while(bgm.next<AC.currentTime+.15){T.fn(bgm.step,bgm.next,len);bgm.next+=len;bgm.step++;}},30);
 }
@@ -2589,7 +2619,7 @@ function testShopOpen(){initAudio();if(!testShop){testShop={gold:goldBank,bag:JS
     try{localStorage.setItem('punchtower.testbak',JSON.stringify(testShop));}catch(e){}goldBank=TEST_GOLD;}
   if(AC){const a=AC.currentTime;[523,784,1047].forEach((f,i)=>tone(a+i*.05,.08,f,f,'square',.06));}showShop();}
 function testRestore(){const t=testShop;testShop=null;try{localStorage.removeItem('punchtower.testbak');}catch(e){}if(!t)return;
-  goldBank=t.gold;saveGold();try{bag=JSON.parse(t.bag);saveBag();}catch(e){}try{skins=JSON.parse(t.skins);saveSkins();}catch(e){}}
+  goldBank=t.gold;saveGold();try{bag=JSON.parse(t.bag);saveBag();}catch(e){}try{skins=JSON.parse(t.skins);lpFix();saveSkins();}catch(e){}}
 addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tstart]');if(b&&testShop){e.preventDefault();startTest(b.dataset.tstart==='boss');}},true);
 /* v311 TEST MODES (picked in the test shop): 무한 테스트 = the old one; 보스 모드 = right from the start a fast jackhammer carries him
    to the floor under the first boss, and that boss can't die - its HP goes down, and at 0 it fills up again (HP FULL), so its
@@ -4606,8 +4636,7 @@ const SKINS={
  shoe:[{id:'sh_sneak',ko:'운동화',dc:'#3a2a24'},{id:'sh_boots',ko:'워커',dc:'#5a3a24'},{id:'sh_hitop',ko:'하이탑',dc:'#e8344a'},{id:'sh_bare',ko:'맨발',nocol:1}],
  beard:[{id:'bd_chin',ko:'턱수염'},{id:'bd_none',ko:'수염 없음'},{id:'bd_side',ko:'구레나룻'},{id:'bd_full',ko:'덥수룩 수염'}],
  hat:[{id:'ht_band',ko:'머리띠',dc:'#e8344a'},{id:'ht_long',ko:'긴 꼬리 머리띠',dc:'#e8344a'},{id:'ht_bandana',ko:'반다나',dc:'#e8344a'},{id:'ht_cap',ko:'야구모자',dc:'#3a8aff'},{id:'ht_beanie',ko:'비니',dc:'#2e7d4a'}],
- mbgm:[{id:'mu_classic',ko:'메뉴 클래식',nocol:1},{id:'mu_coin',ko:'메뉴 코인',nocol:1}],
- gbgm:[{id:'gm_classic',ko:'게임 클래식',nocol:1},{id:'gm_climb',ko:'게임 클라임',nocol:1}],
+ lp:[{id:'mu_classic',ko:'클래식 메뉴'},{id:'gm_classic',ko:'클래식 게임'},{id:'shop',ko:'BARGAIN'},{id:'mu_coin',ko:'INSERT COIN'},{id:'gm_climb',ko:'CLIMB!'}],
  fx:[{id:'fx_fire',ko:'기본'},{id:'fx_bolt',ko:'번개'},{id:'fx_ice',ko:'얼음'},{id:'fx_star',ko:'별'},{id:'fx_brick',ko:'벽돌 파편'}]};
 /* v149 SKIN SHOP prices (gold from the earth's gold pouches) */
 const SKIN_PRICE={mu_coin:800,gm_climb:800,sh_boots:500,sh_hitop:400,sh_bare:300,bd_none:0,bd_side:200,bd_full:400,ht_long:300,ht_bandana:400,ht_cap:600,ht_beanie:500,fx_bolt:1000,fx_ice:1000,fx_star:800,fx_brick:600,hood:400,tank:300,mtm:400,varsity:600,rider:800,skinny:400,baggy:400,shorts:300,dshorts:400,red:400,ice:600,cyber:800,gold:1200,para:500,bald:300,bob:400,long:400,backcut:500,punk:600,dread:800,saiyan:1200};
@@ -4653,14 +4682,14 @@ function headAt(rows){let v=_headAt.get(rows);if(v!==undefined)return v;v=null; 
 function drawHair(rows,x,y,pal,mirror){const sh=HAIR_SHAPE[pal.__hs];if(!sh)return;const hd=headAt(rows);if(!hd)return;const w=rows[0].length;
   const P={h:pal.k,H:pal.__hH||pal.k,s:pal.s,W:'#ffe8d8'};
   for(let j=0;j<sh.length;j++){const row=sh[j];for(let i=0;i<row.length;i++){const ch=row[i];if(ch==='.')continue;const cc=hd.c+i-2;R(x+(mirror?w-1-cc:cc),y+hd.r+j-3,1,1,P[ch]);}}}
-const SKIN_KO={top:'상의',bot:'하의',outfit:'옷',char:'헤어',acc:'장갑',glove:'글러브',para:'낙하산',shoe:'신발',beard:'수염',hat:'머리',fx:'이펙트',music:'음악',mbgm:'메뉴 음악',gbgm:'게임 음악'};
+const SKIN_KO={top:'상의',bot:'하의',outfit:'옷',char:'헤어',acc:'장갑',glove:'글러브',para:'낙하산',shoe:'신발',beard:'수염',hat:'머리',fx:'이펙트',music:'음악',lp:'LP'};
 /* v171 the shop has three shelves: 옷 / 헤어스타일 / 액세서리 (gloves + the parachute). Each item still belongs to its own slot */
-const SHELF={shoe:()=>SKINS.shoe.map(s=>['shoe',s]),beard:()=>SKINS.beard.map(s=>['beard',s]),hat:()=>SKINS.hat.map(s=>['hat',s]),fx:()=>SKINS.fx.map(s=>['fx',s]),top:()=>SKINS.top.map(s=>['top',s]),bot:()=>SKINS.bot.map(s=>['bot',s]),char:()=>SKINS.char.map(s=>['char',s]),acc:()=>SKINS.glove.map(s=>['glove',s]).concat([['para',SKINS.para[1]]]),music:()=>SKINS.mbgm.map(s=>['mbgm',s]).concat(SKINS.gbgm.map(s=>['gbgm',s]))};
+const SHELF={shoe:()=>SKINS.shoe.map(s=>['shoe',s]),beard:()=>SKINS.beard.map(s=>['beard',s]),hat:()=>SKINS.hat.map(s=>['hat',s]),fx:()=>SKINS.fx.map(s=>['fx',s]),top:()=>SKINS.top.map(s=>['top',s]),bot:()=>SKINS.bot.map(s=>['bot',s]),char:()=>SKINS.char.map(s=>['char',s]),acc:()=>SKINS.glove.map(s=>['glove',s]).concat([['para',SKINS.para[1]]]),music:()=>SKINS.lp.map(s=>['lp',s])};
 let skins={got:{top:['gi'],bot:['gi'],char:['d'],glove:['n']},on:{top:'gi',bot:'gi',char:'d',glove:'n'}};
 try{const v=JSON.parse(localStorage.getItem('punchtower.skins')||'null');if(v&&v.got&&v.on)skins=v;}catch(e){}
 if(!skins.got.para)skins.got.para=['nopara'];if(!skins.on.para)skins.on.para='nopara';
 /* v234: the new slots start on what he has always worn (sneakers, chin beard, headband, the plain hit) - 'no beard' is free */
-for(const [k,d,more] of [['shoe','sh_sneak',[]],['beard','bd_chin',['bd_none']],['hat','ht_band',[]],['fx','fx_fire',[]],['mbgm','mu_classic',[]],['gbgm','gm_classic',[]]]){if(!skins.got[k])skins.got[k]=[d,...more];if(!skins.on[k])skins.on[k]=d;}
+for(const [k,d,more] of [['shoe','sh_sneak',[]],['beard','bd_chin',['bd_none']],['hat','ht_band',[]],['fx','fx_fire',[]],['lp','mu_classic',[]]]){if(!skins.got[k])skins.got[k]=[d,...more];if(!skins.on[k])skins.on[k]=d;}
 if(!Array.isArray(skins.sets))skins.sets=[null,null,null];
 if(!skins.got.top){skins.got.top=['gi'];skins.got.bot=['gi'];skins.on.top='gi';skins.on.bot='gi';skins.cGot=skins.cGot||[];skins.cOn=skins.cOn||{}; /* v179: the coloured gis become gi colours */
   const M={k:'hc_black',b:'hc_blue',r:'hc_red',y:'hc_blond'};const og=(skins.got.outfit||[]);
@@ -4680,6 +4709,66 @@ if(skins.got.para.some(x=>x==='para_sky'||x==='para_rb')){skins.got.para=['nopar
 if(!SKINS.para.some(s=>s.id===skins.on.para))skins.on.para='nopara';
 const saveSkins=()=>{try{localStorage.setItem('punchtower.skins',JSON.stringify(skins));}catch(e){}if(typeof cloudSoon==='function')cloudSoon();};
 {let bk=null;try{bk=JSON.parse(localStorage.getItem('punchtower.testbak')||'null');}catch(e){}if(bk){testShop=bk;testRestore();}} /* v280: a test that was cut off - put the real gold/bag/skins back */
+/* v358 LP RECORDS: every tune is one LP. Bought once, it can sit on any of the three turntables (menu / game / shop), also on several at once.
+   owned = skins.got.lp, turntables = skins.on.mbgm / gbgm / sbgm. A new tune needs: TRACKS, SKINS.lp, SKIN_PRICE, LP_ART */
+const LP_SLOTS=[['mbgm','메뉴'],['gbgm','게임'],['sbgm','상점']];
+const LP_PAL={k:'#05030a',Y:'#ffd84a',y:'#c89a10',O:'#ff7a2a',W:'#fff6d8',S:'#f0b888',R:'#d84a3a',r:'#8a2a20',G:'#4ac860',g:'#2a8a40'};
+const LP_PIX={
+coin:["....kkkk....","..kkYYYYkk..",".kYYyyyyYYk.",".kYyYkkYyYk.","kYYyYkYYyYYk","kYYyYYkkyYYk","kYYyyYYkyYYk","kYYyYkkYyYYk",".kYyyYkyyYk.",".kYYyyyyYYk.","..kkYYYYkk..","....kkkk...."],
+flame:[".....k......","....kOk.....","....kOOk..k.","...kOOOk.kOk","..kOOYOOkOOk",".kOOYYYOOOOk",".kOYYWYYOOk.","kOOYWWWYOOk.","kOYYWWWYYOk.","kOOYYWYYOOk.",".kOOYYYOOk..","..kkkkkkk..."],
+fist:["............","..kkkkkkkk..",".kSkSkSkSSk.",".kSkSkSkSSk.",".kSSSSSSSSk.","kSSSSSSkSSk.","kSSkkkkSSSk.","kSSSSSSSSk..",".kSSSSSSSk..","..kWWWWWk...","..kWWWWWk...","..kkkkkkk..."],
+brick:["kkkkkkkkkkkk","kRRRRkRRRRRk","kRrrRkRrrrRk","kkkkkkkkkkkk","kRRkRRRRRkRk","kRrkRrrrRkrk","kkkkkkkkkkkk","kRRRRkRRRRRk","kRrrRkRrrrRk","kkkkkkkkkkkk","kRRkRRRRRkRk","kkkkkkkkkkkk"],
+tag:["......kkkkkk",".....kWWWWWk","....kWWWkkWk","...kWWWWkkWk","..kWWRWWWWWk",".kWWWWRWWWWk","kWWRWWWRWWk.","kWWWRWWWWk..",".kWWWRWWk...","..kWWWWk....","...kWWk.....","....kk......"]};
+const LP_ART={mu_classic:['#3aa0ff','#1a3a78','fist'],gm_classic:['#ff5a4a','#6a1a20','brick'],shop:['#5ad870','#14502a','tag'],mu_coin:['#ffd84a','#5a4008','coin'],gm_climb:['#c86aff','#3a1468','flame']};
+const lpArt=id=>LP_ART[id]||['#ff9ad0','#3a2040','coin'];
+function lpFix(){ /* old music items (menu coin / game climb) turn into LPs; also run after a restore */
+  const g=skins.got,o=skins.on,all=['mu_classic','gm_classic','shop',...(g.lp||[]),...(g.mbgm||[]),...(g.gbgm||[])];g.lp=all.filter((v,i)=>all.indexOf(v)===i);
+  if(!g.lp.includes(o.mbgm))o.mbgm='mu_classic';if(!g.lp.includes(o.gbgm))o.gbgm='gm_classic';if(!g.lp.includes(o.sbgm))o.sbgm='shop';}
+lpFix();
+function lpPix(g,ox,oy,name,s){LP_PIX[name].forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.'){g.fillStyle=LP_PAL[ch];g.fillRect(ox+x*s,oy+y*s,s,s);}}));}
+function lpDisc(g,ox,oy,n,col,rot){const R=n/2,c=R-.5;
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const d=Math.hypot(x-c,y-c);if(d>R-.5)continue;let f='#16121c';
+    if(d>R-1.6)f='#05030a';else if(Math.abs(d-R*.62)<.55||Math.abs(d-R*.82)<.55)f='#2a2434';
+    const a=Math.atan2(y-c,x-c);
+    if(d>R*.45&&d<R-2.2&&a>-2.55&&a<-1.95&&(Math.abs(d-R*.58)<.6||Math.abs(d-R*.74)<.6))f='#8a809c'; /* the shine stays put, */
+    if(d<R*.36)f=col;if(d<R*.36&&d>R*.36-1.1)f='#05030a';if(d<R*.1+.4)f='#05030a';
+    g.fillStyle=f;g.fillRect(ox+x,oy+y,1,1);}
+  if(rot!=null)for(const [r,w] of [[R*.72,2],[R*.24,1]]){g.fillStyle=w>1?'#4a4258':'#fff6d8';g.fillRect(Math.round(ox+c+Math.cos(rot)*r),Math.round(oy+c+Math.sin(rot)*r),w,w);}} /* these marks go round */
+function lpCover(id,w){const [col,sl,mo]=lpArt(id),c=document.createElement('canvas');c.width=48;c.height=34;const g=c.getContext('2d');
+  lpDisc(g,15,1,32,col);g.fillStyle='#05030a';g.fillRect(0,0,34,34);g.fillStyle=sl;g.fillRect(1,1,32,32);
+  g.fillStyle='rgba(255,255,255,.14)';for(let y=3;y<33;y+=4)g.fillRect(1,y,32,1);
+  g.fillStyle=col;g.fillRect(1,1,32,2);g.fillRect(1,31,32,2);lpPix(g,5,5,mo,2);c.className='lpcv';if(w)c.style.width=w+'px';return c;}
+function lpDeck(c,id,rot){const g=c.getContext('2d');c.width=56;c.height=40;const b=(x,y,w,h,f)=>{g.fillStyle=f;g.fillRect(x,y,w,h);};
+  b(0,2,56,38,'#05030a');b(1,3,54,36,'#8a4a1e');b(1,3,54,2,'#c27434');b(1,36,54,3,'#5a2a10');b(3,6,50,29,'#221a2c');b(3,6,50,1,'#3a3048');
+  g.fillStyle='#0a0612';for(let y=0;y<28;y++)for(let x=0;x<30;x++)if(Math.hypot(x-14.5,y-13.5)<14.5)g.fillRect(6+x,7+y,1,1);
+  lpDisc(g,5,6,28,lpArt(id)[0],rot);
+  b(44,9,5,5,'#9a9ab0');b(45,10,3,3,'#d8d8e8');b(46,11,1,1,'#05030a');
+  for(let i=0;i<13;i++)b(46-Math.round(i*.9),14+i,2,1,'#c8c8d8');b(33,25,4,4,'#05030a');b(34,26,2,2,'#d8d8e8');
+  b(49,31,2,2,'#ff4a3a');b(44,31,4,2,'#3a3048');}
+function lpIcon(k){const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');
+  if(k==='rec'){g.fillStyle='#9a8aff';for(let y=0;y<16;y++)for(let x=0;x<16;x++)if(Math.hypot(x-7.5,y-7.5)<8)g.fillRect(x,y,1,1);
+    g.fillStyle='#16121c';for(let y=0;y<16;y++)for(let x=0;x<16;x++)if(Math.hypot(x-7.5,y-7.5)<7)g.fillRect(x,y,1,1);
+    g.fillStyle='#ffd84a';g.fillRect(5,6,6,4);g.fillRect(6,5,4,6);g.fillStyle='#05030a';g.fillRect(7,7,2,2);g.fillStyle='#c8bcff';g.fillRect(3,4,1,2);g.fillRect(4,3,2,1);}
+  else lpPix(g,2,2,'tag',1);return c;}
+const lpName=id=>(SKINS.lp.find(s=>s.id===id)||SKINS.lp[0]).ko;
+const lpWhere=id=>LP_SLOTS.filter(([k])=>skins.on[k]===id).map(([k,n])=>n);
+const lpDecksHTML=()=>`<div class="lph"><b><i data-lpi="rec"></i>LP 플레이어</b><small>LP를 누르면 어디에 꽂을지 골라요</small></div>
+  <div class="lpdecks">${LP_SLOTS.map(([k,n])=>`<button class="lpdk" type="button" data-act="dk_${k}"><b>${n}</b><canvas data-dk="${k}"></canvas><span>${esc(lpName(skins.on[k]))}</span></button>`).join('')}</div>
+  <div class="lph"><b><i data-lpi="tag"></i>LP 가게</b><small>안 산 LP는 한 번 누르면 미리듣기</small></div>`;
+let lpTimer=0,lpRot=0;
+function lpDress(){ov.querySelectorAll('[data-lpi]').forEach(e=>e.replaceWith(lpIcon(e.dataset.lpi)));
+  const draw=()=>{const L=ov.querySelectorAll('canvas[data-dk]');if(!L.length||ov.hidden){clearInterval(lpTimer);lpTimer=0;return;}L.forEach(c=>lpDeck(c,skins.on[c.dataset.dk],lpRot));};
+  draw();if(!lpTimer)lpTimer=setInterval(()=>{if(document.hidden)return;lpRot=(lpRot+Math.PI/6)%(Math.PI*2);draw();},110);}
+function lpModal(id){const d=document.createElement('div');d.className='shconf shcolm neo';ov.appendChild(d);bgmPeek=id;menuMusic();
+  const close=()=>{d.remove();bgmPeek=null;shopArm=null;sfx.select();showShop();};
+  const draw=()=>{d.innerHTML=`<div class="shcolbox lpbox"><div class="shcolhd">LP 꽂기<button class="shx l" type="button" data-x="close" aria-label="뒤로">${BACK_ICO}</button></div>
+      <i class="lpbig"></i><b class="lpnm">${esc(lpName(id))}</b><p class="lpq">어디에 꽂을까요?</p>
+      <div class="lpslots">${LP_SLOTS.map(([k,n])=>`<button type="button" class="${skins.on[k]===id?'on':''}" data-s="${k}">${n}${skins.on[k]===id?'<small>지금 꽂힘</small>':''}</button>`).join('')}</div>
+      <p class="lpnote">게임에 꽂은 곡은 높이 올라갈수록 빨라져요</p></div>`;
+    d.querySelector('.lpbig').replaceWith(lpCover(id,144));d.querySelector('[data-x="close"]').onclick=close;
+    d.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;if(skins.on[k]===id){sfx.same();return;}
+      skins.on[k]=id;saveSkins();sfx.select();if(AC)tone(AC.currentTime+.05,.09,180,90,'square',.07);draw();});};
+  d.addEventListener('click',e=>{if(e.target===d)close();});draw();}
 const skinOf=c=>SKINS[c].find(s=>s.id===skins.on[c])||SKINS[c][0];
 function applySkin(pal,fev){const ch=skinOf('char');
   if(!fev){const T=skins.on.top,B=skins.on.bot,tc=colHex('top',T),bc=colHex('bot',B);pal.__ot={top:{st:T,c:tc,s:shadeOf(tc)},bot:{st:B,c:bc,s:shadeOf(bc)}};}
@@ -5331,7 +5420,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v357 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v358 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -9404,15 +9493,8 @@ function drawBattleHUD(){const b=bt;if(!b||b.state!=='run'||!b.opps||!b.opps.len
   else if(b.leadT&&!b.oppDead){const r=Math.max(0,BT_GAP_T-(now()-b.leadT));text(b.opps.length>1?'LAST PLACE':'OPPONENT',W/2,Math.round(H*.4),1,'#7aff8a','c',K);text(Math.ceil(r)+'s',W/2,Math.round(H*.4)+8,2,'#7aff8a','c',K);}}
 /* ---------- SKIN SHOP (v149): spend the gold from the earth on outfits, looks and gloves; equip what you own ---------- */
 let shopCat='top',shopArm=null,shopTry=null; /* v182: shopTry = the thing being tried on (not bought) */
-function musicIcon(c,id){const cvs=document.createElement('canvas');cvs.width=26;cvs.height=26;const g=cvs.getContext('2d');
-  const col=c==='mbgm'?['#7fe0ff','#2a8ad8']:['#ff9a7a','#c8343a'],k='#0a0420';
-  const shape=[[8,5,2,12],[18,3,2,12],[8,3,12,3],[4,14,6,4],[14,12,6,4],[5,13,4,6],[15,11,4,6]];
-  g.fillStyle=k;for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]])shape.forEach(([x,y,w,h])=>g.fillRect(x+dx,y+dy+1,w,h));
-  g.fillStyle=col[1];shape.forEach(([x,y,w,h])=>g.fillRect(x,y+1,w,h));g.fillStyle=col[0];g.fillRect(5,15,2,2);g.fillRect(15,13,2,2);g.fillRect(9,5,10,1);
-  if(id==='mu_coin'||id==='gm_climb'){g.fillStyle='#ffd84a';g.fillRect(21,19,3,1);g.fillRect(22,18,1,3);} /* the new tunes wear a little star */
-  cvs.style.width=cvs.style.height='52px';return cvs;}
 function skinPreview(c,id,scale){ /* a little canvas: the boxer in that outfit/look, or the glove as a fist */
-  if(c==='mbgm'||c==='gbgm')return musicIcon(c,id);
+  if(c==='lp')return lpCover(id);
   let cvs=document.createElement('canvas');const S=scale||4;
   if(c==='para'){const s=SKINS.para.find(x=>x.id===id)||SKINS.para[0],sv=ctx;cvs=hiCanvas(26,30);cvs.__lw=26;cvs.__lh=30;ctx=cvs.getContext('2d');
     try{if(s.pc){drawCanopy(13,1,s.pc,0);for(const [x0,x1] of [[3,9],[23,17],[9,10],[17,16]])for(let i=0;i<=12;i++)R(Math.round(x0+(x1-x0)*i/12),7+i,1,1,'#e8e0d0');sprite(bodyRows(),9,17,skinPal(DROP_ROOT,'drop'),false);}
@@ -9592,21 +9674,23 @@ function showShop(){menuMusic();const cats=['top','bot','shoe','char','beard','h
   const list=SHELF[shopCat](),key=(c,s)=>c+':'+s.id;
   const sl=shopCat,hcOn=sl==='top'||sl==='bot'||sl==='char'||sl==='shoe'||sl==='hat',st0=hcOn?skins.on[sl]:null,S0=hcOn?(SKINS[sl].find(x=>x.id===st0)||SKINS[sl][0]):null,cp=sl==='char'?HC_PRICE:CL_PRICE;
   const items=list.map(([c,s])=>{const own=skins.got[c].includes(s.id),on=skins.on[c]===s.id,pr=SKIN_PRICE[s.id]||0,ask=shopArm===key(c,s);
+    if(c==='lp'){const w=lpWhere(s.id);return `<button class="shopit lpc${own?' own':''}${ask?' try':''}" type="button" data-act="it_lp_${s.id}">${own?'':'<em class="lpnew">NEW</em>'}<span class="shimg"><i class="sprev" data-c="lp" data-id="${s.id}"></i></span><span class="shnm">${esc(s.ko)}</span>${w.length?`<b class="sst on">${w.length>2?'모두 꽂힘':w.length>1?w.join('·'):w[0]+' 꽂힘'}</b>`:own?'<b class="sst">꽂기</b>':ask?(goldBank<pr?'<b class="sst no2">금화 부족</b>':'<b class="sst buy">구입?</b>'):`<b class="sst pr${goldBank<pr?' no':''}">💰${num(pr)}</b>`}</button>`;}
     const st=on?'<b class="sst on">장착중</b>':own?'<b class="sst">장착</b>':ask?(goldBank<pr?'<b class="sst no2">금화 부족</b>':'<b class="sst buy">구입?</b>'):`<b class="sst pr${goldBank<pr?' no':''}">💰${num(pr)}</b>`;
     return `<button class="shopit${on?' on':own?' own':''}${ask?' try':''}" type="button" data-act="it_${c}_${s.id}">${on?'<em class="crown">👑</em>':''}${own&&((hcOn&&!s.nocol)||c==='glove')?'<em class="cpal">🎨</em>':''}<span class="shimg"><i class="sprev" data-c="${c}" data-id="${s.id}"></i></span><span class="shnm">${esc(s.ko)}</span>${st}</button>`;}).join('');
   const full=shopShow(`<div class="ezr setp shop neo sx">${shopHeadHTML(true)}
     ${shopTabs(cats)}
-    <div class="shopgrid">${items}</div></div>`,
+    ${sl==='music'?lpDecksHTML():''}<div class="shopgrid">${items}</div></div>`,
     {back:()=>{shopArm=null;shopTry=null;bgmPeek=null;showTitle();},
      ...Object.fromEntries(cats.map(c=>['cat_'+c,()=>{shopCat=c;shopArm=null;shopTry=null;bgmPeek=null;sfx.select();showShop();}])),
-     ...Object.fromEntries(list.map(([c,s])=>['it_'+c+'_'+s.id,()=>{const own=skins.got[c].includes(s.id),pr=SKIN_PRICE[s.id]||0;if(c==='mbgm'||c==='gbgm'){bgmPeek=s.id;setTimeout(()=>menuMusic(),0);}
+     ...Object.fromEntries(list.map(([c,s])=>['it_'+c+'_'+s.id,()=>{const own=skins.got[c].includes(s.id),pr=SKIN_PRICE[s.id]||0;if(c==='lp'){if(own){shopArm=null;lpModal(s.id);return;}bgmPeek=s.id;setTimeout(()=>menuMusic(),0);}
        if(own){skins.on[c]=(c==='para'&&skins.on.para===s.id)?'nopara':s.id; /* the parachute switches on and off */skins.setOn=null;saveSkins();shopArm=null;shopTry=null;sfx.select();showShop();if(hcOn&&c===sl&&!s.nocol)colModal(c,s.id);if(c==='glove')gloveModal(s.id);return;}
-       if(shopArm!==key(c,s)){shopArm=key(c,s);shopTry={c,id:s.id};sfx.select();showShop();return;} /* first tap: try it on */
+       if(shopArm!==key(c,s)){shopArm=key(c,s);shopTry=c==='lp'?null:{c,id:s.id};sfx.select();showShop();return;} /* first tap: try it on */
        if(goldBank<pr){sfx.same();shopShake(`it_${c}_${s.id}`);return;}                                /* second tap: not enough gold - no sale */
        shopConfirm(s.ko,pr,()=>{goldBank-=pr;saveGold();skins.got[c].push(s.id);skins.on[c]=s.id;skins.setOn=null;saveSkins();shopArm=null;shopTry=null;sfx.coin();
-         if(AC){const a=AC.currentTime;[1047,1319,1568,2093].forEach((f,i)=>tone(a+i*.07,.14,f,f,'square',.07));}showShop();if(hcOn&&c===sl&&!s.nocol)colModal(c,s.id);if(c==='glove')gloveModal(s.id);});}])),
+         if(AC){const a=AC.currentTime;[1047,1319,1568,2093].forEach((f,i)=>tone(a+i*.07,.14,f,f,'square',.07));}showShop();if(hcOn&&c===sl&&!s.nocol)colModal(c,s.id);if(c==='glove')gloveModal(s.id);if(c==='lp')lpModal(s.id);});}])),
+     ...Object.fromEntries(LP_SLOTS.map(([k])=>['dk_'+k,()=>{shopArm=null;lpModal(skins.on[k]);}])),
      ...setActs()});
-  ov.querySelectorAll('.sprev').forEach(el=>el.replaceWith(skinPreview(el.dataset.c,el.dataset.id,3)));
+  ov.querySelectorAll('.sprev').forEach(el=>el.replaceWith(skinPreview(el.dataset.c,el.dataset.id,3)));if(sl==='music')lpDress();
   shopMe();if(full)shopDress();}
 function resultScreen(cleared){btSpecEnd();
   setTimeout(()=>cloudSoon(1500),0); /* v312: back the run up */
