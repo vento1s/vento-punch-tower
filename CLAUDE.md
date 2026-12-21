@@ -29,6 +29,7 @@
 | 배포 확인 | `gh api repos/vento1s/vento-punch-tower/commits/<SHA>/status --jq .state` 가 `success` 인지 확인 |
 | 답변 형식 | 바뀐 점은 **표나 카드로 정리** (긴 줄글 금지). 답변 마지막 줄은 항상 `주먹왕 김주먹 vNNN` |
 | 시험 주소 | **모든 답변에 시험 주소를 항상 같이 적기** (마지막 줄 바로 위): https://vento-punch-tower-git-gem-test-vento1s-projects.vercel.app |
+| 배포 상태 줄 | **모든 답변 맨 아래**(시험 주소 바로 위)에 배포가 100% 끝났는지 한 줄로: `✅ 정식 100% 배포 완료 (vNNN)` / `✅ 시험 100% 배포 완료 (vNNN)` / `⏳ 아직 100% 배포 안 됨`(이유 짧게). 100%는 `gh api .../status`가 `success`일 때만. 배포 없는 답변이면 지금 정식·시험이 각각 몇 버전인지 적기 |
 | 언어 | 중간 설명까지 **전부 한국어로** |
 | 미리보기 | 사용자가 "업데이트 전에 PNG로 보여줘"라고 하면 PNG만 보여주고, 확인받기 전에는 배포하지 않음 |
 | DB 변경 | Supabase 표/함수 변경은 사용자가 **"DB적용"** 이라고 말한 뒤에만. SQL은 `supabase-vNNN-*.sql` 파일로 저장소에 기록 |
