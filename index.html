@@ -5252,7 +5252,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v351 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v352 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -7083,7 +7083,8 @@ const PX_ICON={
 const pxIcon=k=>`<svg viewBox="0 0 12 12" aria-hidden="true">${PX_ICON[k].map((r,y)=>[...r].map((c,x)=>c==='X'?`<rect x="${x}" y="${y}" width="1" height="1" fill="currentColor"/>`:'').join('')).join('')}</svg>`;
 // title: logo, one big START, the difficulty on one line (◀ 중급 ▶), then ranking / how to / settings as icons.
 // No nickname here: it is asked on the result page the first time a run goes on the board.
-function showTitle(){endTest();daily=null;menuMusic();showOverlay(`<div class="cab"><div class="cabscr"><canvas class="scrbg" aria-hidden="true"></canvas><div class="scrin">
+window.__busy=()=>{try{return mode==='play'||mode==='super'||mode==='count'||mode==='dead'||!!(typeof bt!=='undefined'&&bt);}catch(e){return false;}};
+function showTitle(){if(window.__swReload===1){window.__swReload=2;location.reload();return;}endTest();daily=null;menuMusic();showOverlay(`<div class="cab"><div class="cabscr"><canvas class="scrbg" aria-hidden="true"></canvas><div class="scrin">
   <div class="arctop"><div class="a1"><i>1UP</i><b id="arc1"></b></div><div class="ahi"><i>HI-SCORE</i><b id="archi">----</b></div><button class="gearb" type="button" data-act="settings" aria-label="설정">${pxIcon('set')}</button></div>
   <div class="lstage">
   <h1 class="logo ko" aria-label="상남자 김주먹: 펀치펀치 타워"><span class="lw sm"><span class="lo" aria-hidden="true">상남자</span><span class="lf">상남자</span></span><span class="lw"><span class="lo" aria-hidden="true">김주먹</span><span class="lf">김주먹</span></span></h1>
@@ -9757,4 +9758,11 @@ readVs();
   if(qRoom.length===4){try{history.replaceState(null,'',location.pathname);}catch(e){}ov.classList.remove('black');btOpen(qRoom,false);}else showSplash();}
 })();
 </script>
-<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));</script></body></html>
+<script>/* v352: updates show up by themselves. When a new version's service worker takes over (sw.js skipWaiting+claim),
+   reload right away on a menu screen, or at the next title screen if a run is going. Coming back to the app checks for an update */
+if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;let reg=null;
+  addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").then(r=>{reg=r;}).catch(()=>{}));
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&reg)reg.update().catch(()=>{});});
+  setInterval(()=>{if(reg&&!document.hidden)reg.update().catch(()=>{});},5*60*1000);
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had||window.__swReload)return;window.__swReload=1;
+    let busy=false;try{busy=window.__busy&&window.__busy();}catch(e){}if(!busy)location.reload();});}</script></body></html>
