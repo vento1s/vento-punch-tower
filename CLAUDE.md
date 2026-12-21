@@ -1,7 +1,7 @@
 # 상남자 김주먹: 펀치펀치 타워: 개발 인수인계 (Claude용)
 
 이 파일은 새 대화에서 이 프로젝트를 이어서 개발할 때 Claude가 가장 먼저 읽는 안내서야.
-**v350 (2026-12-21, 정식 `main` = v350, 시험 `gem-test` = v349)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
+**v351 (2026-12-21, 정식 `main` = v351, 시험 `gem-test` = v349)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
 
 ---
 
@@ -292,13 +292,15 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 | v348 | ① 배틀에서 누가 죽어도 게임이 안 멈춤: WIN 멈춤 창(`btWinPause`) 안 씀, 화면 가운데 짧은 알림 `이름 사망!`/`남은 사람 N명`/`🏆 최후의 1인!`(`btToast`, DOM `.bttoast`), 이긴 사람은 계속 올라가다 멈춤 메뉴에서 끝냄 ② **배틀 모드**(방장이 고름, `BT_MODES`, `b.mode` 명단·시작에 실림): 생존(예전) / **1분**(`BT_MIN_T=60`, 첫 플레이부터 시계 `raceT0`, 위 가운데 `0:42`, 10초 남으면 빨강·삑) / **100층**(`BT_GOAL`, 먼저 도착한 사람이 `goal` 보내면 모두 끝, 이 모드는 100층 보스 없음). 경주 모드는 20층 규칙 없음, 순위 = 층 높은 순(`btResHTML`/`btIsWin`), 죽으면 관전하다 경주 끝(`btRaceOver`)에 결과 |
 | v349 | ① 배틀에서 나간 사람이 남아 있던 문제: 앱을 닫으면 바로 `bye`(`pagehide`), 로비에서도 3초마다 `ping`·10초 조용하면 빠짐(방장이 사라지면 `방장이 나갔어요`), 죽은 사람 캐릭터는 2.5초에 걸쳐 사라짐(`o.deadAt`) ② 한글 글꼴을 **Galmuri11 Bold**(같은 글자 범위로 줄인 woff, npm `galmuri` 2.40.3, OFL)로 바꾸고 메뉴 작은 글씨에 2px 검은 도트 그림자 ③ **노템전**(방장 `아이템 있음 / 노템전`, `b.noItem`, 명단·시작에 `ni`): 보석·아이템·보물상자 없음, 흙벽은 금화만(`btNoItem()`) ④ 설치한 앱에서 시스템 내비게이션 바 숨김: `manifest.webmanifest` `display:fullscreen`(+ override), 앱 모드에서 터치하면 `requestFullscreen({navigationUI:'hide'})`(`appFullscreen`) |
 | v350 | **앱을 지우면 기록이 초기화되던 문제**(친구 제보): 기록은 기기 저장(localStorage)이라 앱 삭제·새 브라우저면 사라지고, 클라우드 코드도 같이 사라져 못 불러왔음. ① 새 기기(골드 0·판수 0·저장 기록 없음)면 타이틀에 파란 `📥 전에 하던 기록 불러오기`(`cloudFresh`, `cloudLoadModal`) ② 판이 끝난 뒤(이름 등록 판 제외) 코드를 아직 보관 안 했으면 `내 기록 지키기` 창(`cloudKeepCard`/`cloudKeepDue`): 첫 판, 그 뒤 5판마다, `코드 보관하기` = 공유(카톡 등) 또는 복사, 보관하면 다시 안 뜸(`punchtower.cloud`의 `kept`·`nag`). 불러온 기기는 `kept=true` |
+| v351 | **타이틀 아케이드 정리 + 동전 투입구**: 위 점수 줄은 맨 위, 아래 `CREDIT 00`·`INSERT COIN ▶`·ⓒ는 맨 아래 왼쪽, 로고·메뉴는 그 사이 가운데(`.cab .arctop{margin-bottom:auto}`·`.cab .arcbot{margin-top:auto}`). `.scrin`이 패딩만큼 화면보다 20px 길어 아래가 잘리던 문제(`box-sizing:border-box`). 오른쪽 아래 **동전 투입구**(주인 사진을 23x42 도트로, `coinSlotDraw`/`.coinslot`): 누르면 동전이 떨어지는 애니메이션(`.cfly`)·찰칵 소리, `insertCoin`이 크레딧 +1(최대 `CREDIT_MAX=99`), `credUI`가 글자 갱신. 크레딧 0에서 시작을 누르면 팝업 대신 투입구가 번쩍(`.need`). 다른 화면의 `noCredit` 팝업은 '처음 화면으로'. 화면 높이 860 이하는 로고·간격 조금 줄임 |
 ---
 
 ## 7. 남은 일 / 아이디어
 
 | 우선 | 내용 |
 |---|---|
-| 중간 | 배틀에 크레딧 차감 여부, 크레딧 자동 충전 / 광고·구매 충전 (나중에 하기로 함) |
+| 진행 중 | **카카오·구글 로그인**(2026-12-21 시작): 카카오 앱 ID 1703755(REST 키 `4ec4df471a39c96edac01e6ac87c5462`, 로그인 ON, Redirect = Supabase 콜백, 동의항목 닉네임 필수·사진 선택) 끝. 구글 프로젝트 `vento-punch-tower`(이름 Tough Guy Kim Jumeok), 웹 클라이언트 ID `445045716029-mfpuljlpmrmdp78n91obd7silasu5vvu.apps.googleusercontent.com`. 남은 것: 구글 Secret 확인(못 보관했으면 재발급) → 개인정보처리방침 `/privacy.html` → 구글 브랜딩 채우고 앱 게시 → Supabase 회원·결제 표 RLS 확인 → Supabase에 키 → 게임 로그인 버튼·계정 저장(DB적용) |
+| 중간 | 배틀에 크레딧 차감 여부. 크레딧은 v351부터 타이틀 동전 투입구로 무료 충전(광고·구매 충전은 나중에) |
 | 출시 전 | DIAG 진단 패널 제거, 실기기 배틀 시험, TWA(안드로이드 앱) 포장 |
 | 보류 | **고무고무펀치**(STRETCH PUNCH, v291 `STRETCH_ON=false`로 끔) |
 | 보류 | **곡괭이**(v276~v278, `PICK_ITEM=false`로 봉인. 양손 휘두르기 동작까지 만들었음) |

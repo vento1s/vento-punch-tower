@@ -859,6 +859,22 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
 .lstage .logo,.lstage .logosub{position:relative;z-index:2}
 
 .lstage{padding:40px 0 8px}
+/* v351: score bar pinned to the top, CREDIT / INSERT COIN + coin slot pinned to the bottom, logo and menu centered between them */
+.cab .scrin{box-sizing:border-box}.cab .arctop{margin-bottom:auto}.cab .lstage{padding-top:10px}
+.cab .arcbot{margin-top:auto;padding-top:14px;width:100%;max-width:340px;align-items:flex-end;font-size:11px}
+.acred{display:grid;justify-items:start;gap:7px;padding-bottom:6px;text-shadow:2px 2px 0 #000}
+@media (max-height:860px){.cab .lstage{padding-top:0}.cab .logo.ko{font-size:42px}.cab .menu{gap:9px}.cab .arcbot{padding-top:6px}.acred{gap:5px}.cab .daybtn{margin:4px 0 0}}.acred #credn{color:#fff}.acopy{font-size:7px;letter-spacing:.08em;color:var(--muted);margin-top:2px}
+.coinslot{position:relative;flex:none;width:46px;height:84px;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(3px 3px 0 rgba(0,0,0,.6))}
+.coinslot .csl{display:block;width:46px;height:84px;image-rendering:pixelated}
+.coinslot:active .csl{transform:translateY(1px)}
+.cfly{position:absolute;left:50%;top:-16px;width:12px;height:12px;margin-left:-6px;opacity:0;pointer-events:none;
+  background:#ffcc33;box-shadow:inset 2px 2px 0 #fff3a0,inset -2px -2px 0 #b8741a;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
+.coinslot.drop .cfly{animation:cdrop .32s steps(8) forwards}
+.coinslot.drop .csl{animation:cshk .16s steps(2) .28s}
+@keyframes cdrop{0%{opacity:1;transform:translateY(-14px) scaleX(1)}70%{opacity:1;transform:translateY(16px) scaleX(.35)}100%{opacity:0;transform:translateY(22px) scaleX(.15)}}
+@keyframes cshk{0%{transform:translate(1px,1px)}100%{transform:none}}
+.coinslot.need{animation:cneed .25s steps(2) 6}
+@keyframes cneed{50%{filter:drop-shadow(0 0 0 #ffcc33) drop-shadow(0 0 6px #ffcc33) brightness(1.3)}}
 .cab .logo.ko{font-size:50px}.cab .logosub{font-size:13px}.cab .menu{gap:13px}
 /* v202: neon arcade skin shop (purple panels, glowing frames, rays, flame banner) */
 .ezr.neo{flex-shrink:0;position:relative;max-width:360px;gap:10px;padding:10px 10px 12px;border-radius:14px;background:linear-gradient(#24165c,#140a3a);
@@ -5236,7 +5252,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v350 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v351 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -5660,9 +5676,32 @@ let credits=10;try{const v=localStorage.getItem('punchtower.credits');if(v!==nul
 function saveCredits(){try{localStorage.setItem('punchtower.credits',String(credits));}catch(e){}}
 function startGame(){if(credits<=0){noCredit();return;}credits--;saveCredits();if(daily)daily=dailyNew(); /* v336: a retry after midnight plays the new day */
   if(AC){const a=AC.currentTime;tone(a,.06,1760,1760,'square',.06);tone(a+.07,.12,2349,2349,'square',.06);} /* coin drop */startGame0();}
-function noCredit(){initAudio();sfx.same();const d=document.createElement('div');d.className='shconf';
-  d.innerHTML=`<div class="shconfbox"><p class="q1">INSERT COIN</p><p class="q2">크레딧을 다 썼어요<br><span style="color:var(--muted);font-size:11px">곧 광고 보기나 구매로 충전할 수 있어요</span></p><div class="ezbtns"><button class="ezb" type="button" data-x="no">닫기</button><button class="ezb go" type="button" data-x="yes">테스트 +5</button></div></div>`;
-  ov.appendChild(d);d.querySelector('[data-x="no"]').onclick=()=>{sfx.select();d.remove();};d.querySelector('[data-x="yes"]').onclick=()=>{credits+=5;saveCredits();d.remove();sfx.coin();if(mode==='title'||ov.querySelector('.cab'))showTitle();};}
+function noCredit(){initAudio();sfx.same();const cs=ov.querySelector('.coinslot');if(cs){cs.classList.remove('need');void cs.offsetWidth;cs.classList.add('need');return;}const d=document.createElement('div');d.className='shconf';
+  d.innerHTML=`<div class="shconfbox"><p class="q1">INSERT COIN</p><p class="q2">크레딧을 다 썼어요<br><span style="color:var(--muted);font-size:11px">처음 화면 오른쪽 아래 동전 투입구에 코인을 넣어요</span></p><div class="ezbtns"><button class="ezb" type="button" data-x="no">닫기</button><button class="ezb go" type="button" data-x="yes">처음 화면으로</button></div></div>`;
+  ov.appendChild(d);d.querySelector('[data-x="no"]').onclick=()=>{sfx.select();d.remove();};d.querySelector('[data-x="yes"]').onclick=()=>{d.remove();sfx.select();showTitle();};}
+/* v351 COIN SLOT: a silver coin mechanism (owner's photo, redrawn as 23x42 dots) in the title's bottom-right corner.
+   Tap it: a coin drops into the slot, CREDIT goes up (max 99), INSERT COIN turns into PUSH START */
+const CREDIT_MAX=99;
+function coinSlotDraw(c){if(!c)return;const g=c.getContext('2d'),P=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h);};
+  const k='#14121a',s='#b9bec8',S='#eef0f4',d='#7d828e',D='#4e525c',b='#050508',C='#d7dbe2';
+  g.clearRect(0,0,23,42);P(0,0,23,42,k);P(1,1,21,40,s);P(1,1,21,1,S);P(1,1,1,40,S);P(1,40,21,1,d);P(21,1,1,40,d);
+  for(const[x,y]of[[3,3],[18,3],[3,37],[18,37]]){P(x,y,2,2,D);P(x,y,1,1,k);}          // screw holes
+  for(let i=0;i<8;i++){const h=6-Math.floor(i*5/7),x0=11-h;P(x0-1,5+i,2*h+3,1,k);P(x0,5+i,2*h+1,1,C);P(x0,5+i,1,1,S);P(x0+2*h,5+i,1,1,d);} // chrome coin funnel
+  P(9,13,5,1,k);P(11,6,1,6,b);P(10,6,1,5,D);                                            // the slot
+  P(5,16,7,9,'#a6abb6');P(5,16,7,1,d);P(5,16,1,9,d);P(6,24,6,1,S);                       // recessed D panel
+  for(let i=0;i<5;i++){P(6+i,17+i,2,1,S);P(6+i,18+i,2,1,D);}P(10,21,3,3,k);P(11,22,1,1,S); // return lever + knob
+  P(13,16,8,6,k);P(14,17,6,4,'#2b3fa0');P(15,18,4,1,'#fff');P(15,19,2,1,'#7a90ff');       // blue label
+  P(10,26,3,7,k);P(11,27,1,5,b);                                                         // return chute
+  P(7,33,9,6,k);P(8,34,7,4,C);P(8,34,7,1,S);P(9,35,5,2,D);P(15,34,1,4,d);}               // coin cup
+let coinBusy=0;
+function insertCoin(){initAudio();const bt=ov.querySelector('.coinslot');if(!bt)return;
+  if(credits>=CREDIT_MAX){sfx.same();return;}
+  bt.classList.remove('drop','need');void bt.offsetWidth;bt.classList.add('drop');
+  if(AC){const a=AC.currentTime;tone(a,.03,2600,2200,'square',.04);}
+  clearTimeout(coinBusy);credits=Math.min(CREDIT_MAX,credits+1);saveCredits();
+  coinBusy=setTimeout(()=>{if(AC){const a=AC.currentTime;tone(a,.05,180,90,'triangle',.18);tone(a+.04,.06,1760,1760,'square',.05);tone(a+.11,.14,2349,2349,'square',.05);}credUI();},300);}
+function credUI(){const n=ov.querySelector('#credn'),ic=ov.querySelector('#credic');if(n)n.textContent='CREDIT '+String(credits).padStart(2,'0');if(ic)ic.textContent=credits>0?'PUSH START':'INSERT COIN ▶';
+  const ab=ov.querySelector('.arcbot .ic');if(ab){ab.style.animation='none';void ab.offsetWidth;ab.style.animation='';}}
 function startGame0(){if(!TUT_SEALED&&!tutSeen()){startTutorial(()=>{lockPortrait();ov.hidden=true;beginCountdown();});return;}lockPortrait();ov.hidden=true;beginCountdown();} /* v104: the very first start goes through the tutorial */ /* no nickname gate: it is asked on the result page */
 // ---- pause / restart / back to menu ----
 const pauseBtn=document.getElementById('pausebtn'),buffBtn=document.getElementById('buffbtn'),bossBtn=document.getElementById('bossbtn');
@@ -7060,9 +7099,10 @@ function showTitle(){endTest();daily=null;menuMusic();showOverlay(`<div class="c
     <div class="icons five four"><button class="ico" type="button" data-act="rank">${pxIcon('rank')}<span>랭킹</span></button><button class="ico" type="button" data-act="battle">${pxIcon('battle')}<span>배틀</span></button><button class="ico" type="button" data-act="shop">${pxIcon('shop')}<span>샵</span>${goldBank?`<em>${num(goldBank)}</em>`:''}</button><button class="ico" type="button" data-act="howto">${pxIcon('howto')}<span>도감</span></button></div>
     <button class="instchip" type="button" data-act="install"${canInstall()?'':' hidden'}>앱으로 설치하기</button>
   </div>
-  <div class="arcbot"><span>CREDIT ${String(credits).padStart(2,'0')}</span><span class="ic">${credits>0?'PUSH START':'INSERT COIN'}</span></div>
-  ${CREDIT}</div></div></div>`,{shop:()=>{initAudio();sfx.select();showShop();},battle:()=>{initAudio();sfx.select();btLobby();},install:()=>doInstall(ov.querySelector('.instchip')),go:startGame,daily:startDaily,cloudload:()=>{initAudio();cloudLoadModal();},rank:()=>showRanking(),howto:showHowto,settings:showSettings,dprev:()=>stepDiff(-1),dnext:()=>stepDiff(1)});
-  syncDiff();prefetchTop();drawCabBg(ov.querySelector('.scrbg'));
+  <div class="arcbot"><div class="acred"><span id="credn">CREDIT ${String(credits).padStart(2,'0')}</span><span class="ic" id="credic">${credits>0?'PUSH START':'INSERT COIN ▶'}</span><small class="acopy">© 2026 VENTO AI STUDIO</small></div>
+    <button class="coinslot" type="button" data-act="coin" aria-label="코인 넣기"><canvas class="csl" width="23" height="42"></canvas><i class="cfly" aria-hidden="true"></i></button></div>
+  </div></div></div>`,{shop:()=>{initAudio();sfx.select();showShop();},battle:()=>{initAudio();sfx.select();btLobby();},install:()=>doInstall(ov.querySelector('.instchip')),go:startGame,coin:insertCoin,daily:startDaily,cloudload:()=>{initAudio();cloudLoadModal();},rank:()=>showRanking(),howto:showHowto,settings:showSettings,dprev:()=>stepDiff(-1),dnext:()=>stepDiff(1)});
+  syncDiff();prefetchTop();drawCabBg(ov.querySelector('.scrbg'));coinSlotDraw(ov.querySelector('.csl'));
   const g=ovGen,onKey=e=>{if(ovGen!==g){removeEventListener('keydown',onKey);return;}
     if(ov.hidden||mode==='play'||mode==='super'||mode==='count')return; /* the title is gone (game running): arrows are punches, not the difficulty */
     if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();stepDiff(e.key==='ArrowLeft'?-1:1);}};
