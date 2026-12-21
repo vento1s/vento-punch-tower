@@ -794,6 +794,8 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
 .shme{position:relative}.trytag{position:absolute;left:6px;top:6px;font-weight:400;font-family:var(--f-display);font-size:10px;padding:3px 5px 2px;background:var(--gold);color:var(--ink);animation:pushBlink .8s steps(1) infinite}
 .shopit.try{box-shadow:0 -2px 0 0 #7af0ff,0 2px 0 0 #7af0ff,-2px 0 0 0 #7af0ff,2px 0 0 0 #7af0ff}
 .shopit .sst.no2{background:#5a1a24;color:#ffb0b8}
+.daybtn.loadbtn{background:repeating-linear-gradient(180deg,#2a4ab8 0 3px,#22409e 3px 6px);margin-top:6px}
+.keepbox .cloudcode{margin:4px 0 8px;font-size:24px}.keepbox .q2{margin-bottom:8px}
 .shconf{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(0,0,0,.6)}
 .shconfbox{width:min(80vw,280px);padding:16px 14px 14px;text-align:center;background:var(--win);box-shadow:0 -3px 0 0 var(--frame),0 3px 0 0 var(--frame),-3px 0 0 0 var(--frame),3px 0 0 0 var(--frame),0 -6px 0 0 var(--ink),0 6px 0 0 var(--ink),-6px 0 0 0 var(--ink),6px 0 0 0 var(--ink)}
 .shconfbox .q1{margin:0 0 6px;font-family:var(--f-display);font-size:18px;color:var(--gold)}.shconfbox .q2{margin:0 0 14px;font-size:13px;color:var(--frame)}
@@ -5234,7 +5236,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v349 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v350 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -5491,7 +5493,7 @@ const rpc=(fn,body)=>fetchT(`${SUPA_URL}/rest/v1/rpc/${fn}`,{method:'POST',heade
 const CLOUD_KEYS=['gold','skins','stats','bag','credits','name','best','best3','diffv','board','learned','dex','secret','pid','story','tut','diff','dlc'];
 const CLOUD_ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 let cloud={code:'',at:0,err:''};try{const c=JSON.parse(localStorage.getItem('punchtower.cloud')||'null');if(c&&/^[A-HJ-NP-Z2-9]{10}$/.test(c.code))cloud=Object.assign(cloud,c,{err:''});}catch(e){}
-const cloudSave=()=>{try{localStorage.setItem('punchtower.cloud',JSON.stringify({code:cloud.code,at:cloud.at}));}catch(e){}};
+const cloudSave=()=>{try{localStorage.setItem('punchtower.cloud',JSON.stringify({code:cloud.code,at:cloud.at,kept:!!cloud.kept,nag:cloud.nag|0}));}catch(e){}};
 function cloudCode(){if(!cloud.code){const a=new Uint8Array(10);try{crypto.getRandomValues(a);}catch(e){for(let i=0;i<10;i++)a[i]=Math.random()*256;}
   cloud.code=[...a].map(v=>CLOUD_ABC[v%32]).join('');cloudSave();}return cloud.code;}
 function cloudPack(){const keys={};for(const k of CLOUD_KEYS){let v=null;try{v=localStorage.getItem('punchtower.'+k);}catch(e){}if(v==null)continue;
@@ -5530,9 +5532,25 @@ function cloudLoadModal(){sfx.select();const d=document.createElement('div');d.c
       found={code:c,data:r.data};msg.innerHTML=`💰 ${num(g)} · ${num(p)}판 기록을 찾았어요<br>이 기기의 지금 기록은 <b>덮어써져요</b>`;go.textContent='덮어쓰고 불러오기';go.disabled=false;sfx.select();}
     catch(e){msg.textContent='연결이 안 돼요. 잠시 뒤에 다시';go.disabled=false;}};}
 function cloudApply(code,data){try{for(const k of CLOUD_KEYS){const v=data.keys[k];if(typeof v==='string')localStorage.setItem('punchtower.'+k,v);}
-    cloud={code,at:Date.now(),err:''};cloudSave();}catch(e){}
+    cloud={code,at:Date.now(),err:'',kept:true,nag:0};cloudSave();}catch(e){}
   sfx.coin();setTimeout(()=>location.reload(),300);}
 setTimeout(()=>{try{if(goldBank>0||(pstats&&pstats.plays>0))cloudSoon(2000);}catch(e){}},6000);
+/* v350: deleting the app (or a fresh browser) wipes localStorage, and the cloud code went with it. So: a fresh device offers
+   "전에 하던 기록 불러오기" on the title, and after a run the game asks once (then every 5 plays) to keep the code somewhere safe */
+function cloudFresh(){try{return !(goldBank>0)&&!(pstats&&pstats.plays>0)&&!cloud.at;}catch(e){return false;}}
+function cloudKeepDue(){try{const n=(pstats&&pstats.plays)|0;return !cloud.kept&&ONLINE&&!cloudBlocked()&&n>=1&&(!cloud.nag||n-cloud.nag>=5);}catch(e){return false;}}
+function cloudKeepCard(){const c=cloudCode();cloud.nag=(pstats&&pstats.plays)|0;cloudSave();cloudSoon(0);
+  const d=document.createElement('div');d.className='shconf';
+  d.innerHTML=`<div class="shconfbox keepbox"><p class="q1">내 기록 지키기</p>
+    <p class="q2">앱을 지우거나 폰을 바꾸면 기록이 사라져요.<br>이 코드만 있으면 골드·스킨·기록을 다시 불러올 수 있어요</p>
+    <div class="btcode cloudcode">${c}</div><p class="q2" id="keepmsg">카톡 나에게 보내기 등으로 꼭 보관하세요</p>
+    <div class="ezbtns"><button class="ezb" type="button" data-x="no">나중에</button><button class="ezb go" type="button" data-x="go">코드 보관하기</button></div></div>`;
+  ov.appendChild(d);const msg=d.querySelector('#keepmsg'),done=t=>{cloud.kept=true;cloudSave();sfx.coin();msg.textContent=t;
+    const b=d.querySelector('[data-x="go"]');b.textContent='확인';b.onclick=()=>{sfx.select();d.remove();};d.querySelector('[data-x="no"]').hidden=true;};
+  d.querySelector('[data-x="no"]').onclick=()=>{sfx.select();d.remove();};
+  d.querySelector('[data-x="go"]').onclick=async()=>{const txt=`상남자 김주먹 저장 코드: ${c}\n설정 → 클라우드 저장 → 불러오기에 넣으면 기록이 돌아와요\n${location.origin}`;
+    if(navigator.share){try{await navigator.share({text:txt});done('보관했어요! 설정에서 언제든 다시 볼 수 있어요');return;}catch(e){if(e&&e.name==='AbortError')return;}}
+    try{await navigator.clipboard.writeText(txt);done('복사했어요! 메모나 카톡에 붙여넣어 두세요');}catch(e){prompt('이 코드를 보관하세요',c);done('설정에서 언제든 다시 볼 수 있어요');}};}
 let runTokP=null;
 function startRunToken(diff){runTokP=!ONLINE?Promise.resolve(null):daily?rpc('punch_tower_start_day',{p_player:PID,p_day:daily.day}).catch(()=>null):rpc('punch_tower_start',{p_player:PID,p_diff:diff}).catch(()=>null);}
 /* v336 DAILY CHALLENGE: one tower for everybody each Korean day (same seeded floors as a battle), always HARD, its own board.
@@ -7038,11 +7056,12 @@ function showTitle(){endTest();daily=null;menuMusic();showOverlay(`<div class="c
     <div class="dsel" role="group" aria-label="난이도"><button class="darr" type="button" data-act="dprev" aria-label="쉬운 난이도">◀</button><b id="dname" aria-live="polite"></b><button class="darr" type="button" data-act="dnext" aria-label="어려운 난이도">▶</button></div>
     <div class="stat best" id="bestline"></div>
     <button class="daybtn" type="button" data-act="daily"><span class="dbt">🔥 오늘의 도전</span><small>${dayLeft()} 남음</small></button>
+    ${cloudFresh()?'<button class="daybtn loadbtn" type="button" data-act="cloudload"><span class="dbt">📥 전에 하던 기록 불러오기</span><small>코드</small></button>':''}
     <div class="icons five four"><button class="ico" type="button" data-act="rank">${pxIcon('rank')}<span>랭킹</span></button><button class="ico" type="button" data-act="battle">${pxIcon('battle')}<span>배틀</span></button><button class="ico" type="button" data-act="shop">${pxIcon('shop')}<span>샵</span>${goldBank?`<em>${num(goldBank)}</em>`:''}</button><button class="ico" type="button" data-act="howto">${pxIcon('howto')}<span>도감</span></button></div>
     <button class="instchip" type="button" data-act="install"${canInstall()?'':' hidden'}>앱으로 설치하기</button>
   </div>
   <div class="arcbot"><span>CREDIT ${String(credits).padStart(2,'0')}</span><span class="ic">${credits>0?'PUSH START':'INSERT COIN'}</span></div>
-  ${CREDIT}</div></div></div>`,{shop:()=>{initAudio();sfx.select();showShop();},battle:()=>{initAudio();sfx.select();btLobby();},install:()=>doInstall(ov.querySelector('.instchip')),go:startGame,daily:startDaily,rank:()=>showRanking(),howto:showHowto,settings:showSettings,dprev:()=>stepDiff(-1),dnext:()=>stepDiff(1)});
+  ${CREDIT}</div></div></div>`,{shop:()=>{initAudio();sfx.select();showShop();},battle:()=>{initAudio();sfx.select();btLobby();},install:()=>doInstall(ov.querySelector('.instchip')),go:startGame,daily:startDaily,cloudload:()=>{initAudio();cloudLoadModal();},rank:()=>showRanking(),howto:showHowto,settings:showSettings,dprev:()=>stepDiff(-1),dnext:()=>stepDiff(1)});
   syncDiff();prefetchTop();drawCabBg(ov.querySelector('.scrbg'));
   const g=ovGen,onKey=e=>{if(ovGen!==g){removeEventListener('keydown',onKey);return;}
     if(ov.hidden||mode==='play'||mode==='super'||mode==='count')return; /* the title is gone (game running): arrows are punches, not the difficulty */
@@ -9531,6 +9550,7 @@ function scorePage(cleared,floor,en,sub){
     playerName=v;isGuest=false;try{localStorage.setItem('punchtower.name',v);}catch(e){}sfx.select();sub=ask();
     const w=ov.querySelector('#namereg');if(w)w.outerHTML=`<div class="ezr rkp rk2"><div class="ezhead" style="--d:0">MY RANK</div><div class="nrec"><i>이번 기록</i><b>${floor}F</b></div><div class="rankbig" id="myrank">기록 등록 중…</div></div>`;try{neoify();}catch(e){}show(sub);};
   if(ask){const inp=ov.querySelector('#rname');inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();reg();}});return;} /* the board comes once the name is in */
+  if(cloudKeepDue())setTimeout(()=>{if(gen===ovGen&&!ov.querySelector('.shconf'))cloudKeepCard();},700);
   if(!sub)return;
   show(sub);
 }
