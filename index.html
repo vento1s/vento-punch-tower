@@ -147,6 +147,7 @@
 /* v355: every menu sign the same height; one back button; title never under it */
 .neo .ezhead.neoh{height:56px!important;min-height:0!important;padding:0 50px!important;box-sizing:border-box!important;display:flex!important;align-items:center;justify-content:center}.neo .ezhead.neoh .sht,.neo .ezhead.neoh .sht.one,.neo .ezhead.neoh .sht.ko,.neo .ezhead.neoh .sht.long{font-size:var(--hf,28px)!important;line-height:1!important;padding:0 0 3px!important;margin:0!important;white-space:nowrap;flex:0 1 auto;min-width:0;max-width:100%}.neo .ezhead.neoh .flm{height:40px!important}.neo .ezhead.neoh .shx.l,.shcolhd .shx.l{width:32px!important;height:28px!important;left:9px!important;top:50%}.shcolhd{padding-left:48px!important;padding-right:48px!important;min-height:56px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:center}
 .neo .ezhead.neoh .sht.ko{font-size:var(--hk,40px)!important}.neoh .shq{right:9px;width:32px;height:28px;font-size:14px;z-index:2}
+.ezr .shoptabs button[data-act="cat_music"]+button.sell{grid-column:2/-1!important;height:auto!important;align-self:stretch}
 </style></head><body><title>상남자 김주먹: 펀치펀치 타워</title>
 <meta name="author" content="VENTO AI STUDIO">
 <meta property="og:type" content="website">
@@ -1339,19 +1340,78 @@ function hum(c){
 let bgmOn=true;try{bgmOn=localStorage.getItem('punchtower.bgm')!=='off';}catch(e){}
 let bgm=null;
 const mtof=m=>440*Math.pow(2,(m-69)/12);
-// lead in 8th notes (0 = rest). 16 bars: A A B. Chords: C Am F G | C Am F G | F G Em Am F G C C
-const MEL_A=[76,79,84,79,76,79,81,79, 76,72,76,81,79,76,72,74, 77,81,84,81,77,81,79,77, 74,79,83,79,74,77,76,74];
-const MEL_B=[84,0,81,0,77,81,84,86, 83,0,79,0,74,79,83,86, 88,86,83,79,76,79,83,79, 81,0,76,0,81,84,83,81,
-             81,84,89,84,81,84,86,84, 83,86,91,86,83,86,88,86, 88,84,79,76,72,76,79,84, 84,0,0,0,79,0,72,0];
-const MEL=MEL_A.concat(MEL_A,MEL_B);
-const ROOTS=[48,45,41,43, 48,45,41,43, 41,43,40,45, 41,43,48,48];
 function bNote(t,len,f,type,vol){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
   g.gain.setValueAtTime(vol,t);g.gain.setValueAtTime(vol,t+len*.7);g.gain.linearRampToValueAtTime(0,t+len);o.connect(g);g.connect(bgm.g);o.start(t);o.stop(t+len+.02);}
 function bNoise(t,dur,freq,type,vol){const sr=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();sr.buffer=nbuf;f.type=type;f.frequency.value=freq;
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+dur);sr.connect(f);f.connect(g);g.connect(bgm.g);sr.start(t,Math.random()*.5);sr.stop(t+dur+.02);}
 function bKick(t){const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.11);
   g.gain.setValueAtTime(.55,t);g.gain.exponentialRampToValueAtTime(.001,t+.13);o.connect(g);g.connect(bgm.g);o.start(t);o.stop(t+.15);}
-function bgmStep(i,t,len){
+/* v356 BGM: three original 8-bit tracks on a 16th-note grid. menu = arcade attract loop, game = A-minor action, shop = swing shuffle */
+const bHat=(t,v)=>bNoise(t,.025,8000,'highpass',v);
+const bSnare=t=>{bNoise(t,.12,1900,'bandpass',.24);bNoise(t,.05,5000,'highpass',.06);};
+const bArp=(t,len,ch,s,vol)=>bNote(t,len*.6,mtof(ch[s%ch.length]+12),'square',vol);
+/* MENU 'INSERT COIN': G major, 128 BPM. G D Em C | G D C D | Em C G D | Em C D D */
+const MN_ROOT=[43,38,40,36, 43,38,36,38, 40,36,43,38, 40,36,38,38];
+const MN_CH={43:[67,71,74,79],38:[62,66,69,74],40:[64,67,71,76],36:[60,64,67,72]};
+const MN_MEL=[79,0,78,79,74,0,71,74, 78,0,76,78,74,0,69,0, 76,0,79,83,81,79,78,76, 79,0,0,76,74,0,72,0,
+              79,0,78,79,74,0,71,74, 78,0,81,83,86,0,83,81, 79,0,76,79,84,83,81,79, 81,0,0,0,78,0,74,0,
+              71,74,79,74,71,74,79,83, 72,76,79,76,72,76,79,84, 83,0,81,79,78,79,81,83, 86,0,83,81,78,0,74,0,
+              76,79,83,79,88,0,83,79, 84,0,79,76,84,0,88,86, 81,83,86,0,83,81,78,81, 74,0,0,0,0,0,0,0];
+function menuStep(i,t,len){
+  const k=i%256,bar=(k/16)|0,s=k%16,root=MN_ROOT[bar],ch=MN_CH[root];
+  if(s===0||s===8||(s===14&&bar%2))bKick(t);
+  if(s===4||s===12)bSnare(t);
+  if(s%4===2)bHat(t,.05);
+  if(bar===15&&s>=12)bSnare(t);                                             // fill back to the top
+  if(s%2===0)bNote(t,len*1.7,mtof(root-12+(s%4===2?12:0)),'triangle',.13);  // bouncing octave bass
+  bArp(t,len,ch,s,.011);                                                    // classic 16th arpeggio
+  if(s%2===0){const m=MN_MEL[bar*8+s/2];if(m){bNote(t,len*1.75,mtof(m),'square',.036);bNote(t+len*.5,len*1.2,mtof(m),'square',.009);}} // lead + echo
+  if(k%64===0)bNoise(t,.7,6000,'highpass',.08);                             // crash every 4 bars
+}
+/* GAME 'CLIMB!': A minor, 16ths, speeds up with height. Am Am F G | Am Am F E | Dm Dm Am Am | F G E E */
+const GM_ROOT=[45,45,41,43, 45,45,41,40, 38,38,45,45, 41,43,40,40];
+const GM_BASS=[0,0,12,0,0,12,0,12, 0,0,12,0,0,12,7,12];
+const GM_MEL=[76,0,76,77,76,74,72,74, 76,0,81,0,79,77,76,74, 77,0,77,79,77,76,74,72, 74,0,79,0,83,0,79,74,
+              76,0,76,77,76,74,72,74, 76,0,81,0,84,83,81,79, 77,81,84,81,77,81,84,88, 80,0,0,0,76,0,71,0,
+              74,77,81,77,86,0,81,77, 86,84,81,77,74,0,77,81, 81,0,84,0,88,0,84,81, 79,0,76,0,72,0,76,79,
+              77,0,81,84,89,0,84,81, 79,0,83,86,91,0,86,83, 88,0,86,0,83,0,80,0, 76,0,80,0,83,0,88,0];
+function gameStep(i,t,len){
+  const k=i%256,bar=(k/16)|0,s=k%16,root=GM_ROOT[bar];
+  if(s===0||s===6||s===8||(s===11&&bar%2))bKick(t);
+  if(s===4||s===12)bSnare(t);
+  bHat(t,s%2?.03:.055);                                                     // 16th hats
+  if(bar%4===3&&s>=13)bSnare(t);
+  const b=root-12+GM_BASS[s];bNote(t,len*.85,mtof(b),'triangle',.14);bNote(t,len*.5,mtof(b),'square',.02); // driving bass
+  if(s===2||s===10){[root+12,root+19].forEach(n=>bNote(t,len*.8,mtof(n),'sawtooth',.012));}            // power stabs
+  if(s%2===0){const m=GM_MEL[bar*8+s/2];if(m){bNote(t,len*1.8,mtof(m),'square',.038);bNote(t,len*1.8,mtof(m-12),'square',.012);}}
+  if(k%64===0)bNoise(t,.8,6000,'highpass',.1);
+}
+/* SHOP 'BARGAIN': C major swing shuffle, 108 BPM, bell lead, walking bass. Cmaj7 Am7 Dm7 G7 | Cmaj7 A7 Dm7 G7 | Em7 A7 Dm7 G7 | Cmaj7 Am7 Dm7 G7 */
+const SH_ROOT=[36,45,38,43, 36,45,38,43, 40,45,38,43, 36,45,38,43];
+const SH_Q=['M','m','m','7', 'M','7','m','7', 'm','7','m','7', 'M','m','m','7'];
+const SH_TONES={M:[0,4,7,11],m:[0,3,7,10],'7':[0,4,7,10]};
+const SH_MEL=[76,0,79,0,83,0,79,76, 72,0,76,0,79,81,79,76, 77,0,81,0,84,0,81,77, 79,0,77,76,74,0,71,74,
+              76,0,79,0,84,0,83,79, 81,0,79,0,76,0,73,76, 77,76,74,0,72,74,77,81, 79,0,0,0,74,0,0,0,
+              79,0,83,0,86,0,83,79, 81,0,85,0,88,0,85,81, 84,0,81,77,74,0,77,81, 83,0,79,74,71,0,74,79,
+              84,0,88,0,91,0,88,84, 84,0,81,79,76,0,79,81, 77,0,81,0,79,0,77,74, 71,0,74,0,77,0,79,0];
+function shopStep(i,t,len){
+  const k=i%256,bar=(k/16)|0,s=k%16,root=SH_ROOT[bar],tn=SH_TONES[SH_Q[bar]],nx=SH_ROOT[(bar+1)%16];
+  const tt=s%4===2?t+len*.34:t;                                             // swing the off-beat 8ths
+  if(s===0||s===8)bKick(t);
+  if(s===4||s===12)bNoise(t,.04,3200,'bandpass',.16);                       // rim click
+  if(s%2===0)bNoise(tt,.035,9000,'highpass',s%4?.035:.02);                  // shaker
+  if(s%4===0){const w=[root,root+tn[1],root+7,nx+(nx>root?-1:1)][s/4];bNote(t,len*3.4,mtof(w-12),'triangle',.15);} // walking bass
+  if(s===6||s===14)tn.forEach(n=>bNote(tt,len*.9,mtof(root+12+n),'square',.009)); // soft comp chords on the and
+  if(s%2===0){const m=SH_MEL[bar*8+s/2];if(m){bNote(tt,len*1.1,mtof(m),'triangle',.09);bNote(tt,len*.35,mtof(m+12),'sine',.03);}} // bell lead
+}
+/* v357: the classic tracks (v<=355) stay as the free defaults */
+// lead in 8th notes (0 = rest). 16 bars: A A B. Chords: C Am F G | C Am F G | F G Em Am F G C C
+const MEL_A=[76,79,84,79,76,79,81,79, 76,72,76,81,79,76,72,74, 77,81,84,81,77,81,79,77, 74,79,83,79,74,77,76,74];
+const MEL_B=[84,0,81,0,77,81,84,86, 83,0,79,0,74,79,83,86, 88,86,83,79,76,79,83,79, 81,0,76,0,81,84,83,81,
+             81,84,89,84,81,84,86,84, 83,86,91,86,83,86,88,86, 88,84,79,76,72,76,79,84, 84,0,0,0,79,0,72,0];
+const MEL=MEL_A.concat(MEL_A,MEL_B);
+const ROOTS=[48,45,41,43, 48,45,41,43, 41,43,40,45, 41,43,48,48];
+function classicGameStep(i,t,len){
   const k=i%MEL.length,m=MEL[k],b8=k%8,root=ROOTS[(k/8)|0]-12;
   if(m)bNote(t,len*.92,mtof(m),'square',.042);
   bNote(t,len*.8,mtof(root+(b8%2?12:0)),'triangle',.12);
@@ -1370,7 +1430,7 @@ const MENU_HOOK=[72,76,79,76,84,0,79,76, 74,79,83,79,86,0,83,79, 76,72,76,81,79,
                  72,76,79,76,84,0,79,84, 86,0,83,86,91,0,86,83, 84,81,76,81,84,88,86,84, 81,79,77,76,74,76,77,79,
                  81,0,81,79,77,79,81,84, 83,0,83,81,79,81,83,86, 84,83,79,76,79,83,84,88, 88,0,86,84,83,0,81,83,
                  81,0,81,84,86,0,84,81, 83,0,83,86,88,0,86,83, 84,88,91,88,84,79,76,79, 84,0,0,0,79,0,84,0];
-function menuStep(i,t,len){
+function classicMenuStep(i,t,len){
   const k=i%256,bar=(k/16)|0,s16=k%16,root=MENU_ROOT[bar];
   // drums
   if(s16%4===0)bKick(t);
@@ -1402,22 +1462,33 @@ function maxStep(i,t,len){
   if(k%32===0)bNoise(t,.9,6000,'highpass',.12);                                                         // crash
   if(m){bNote(t,len*1.6,mtof(m),'square',.035);bNote(t,len*1.6,mtof(m-12),'sawtooth',.022);}             // brass melody, doubled low
 }
-// kind: 'game' (fast, climbs with height), 'max' (the emperor's march) or 'menu' (calm loop)
+/* v357 music: kinds are menu / game / shop / max. The menu and game tune are the player's pick (shop items mbgm / gbgm);
+   in the shop a tapped music card plays as a preview (bgmPeek) */
+const TRACKS={mu_classic:{fn:(...a)=>classicMenuStep(...a),bpm:136,div:4},mu_coin:{fn:(...a)=>menuStep(...a),bpm:128,div:4},
+  gm_classic:{fn:(...a)=>classicGameStep(...a),bpm:148,div:2,up:.5,cap:40},gm_climb:{fn:(...a)=>gameStep(...a),bpm:150,div:4,up:.4,cap:36},
+  shop:{fn:(...a)=>shopStep(...a),bpm:108,div:4},max:{fn:(...a)=>maxStep(...a),bpm:118,div:2}};
+let bgmPeek=null;
+function trackFor(kind){let on={};try{on=skins.on||{};}catch(e){}
+  const id=kind==='menu'?on.mbgm:kind==='game'?on.gbgm:kind==='shop'?(bgmPeek||'shop'):kind;
+  return TRACKS[id]?id:kind==='game'?'gm_classic':kind==='max'?'max':kind==='shop'?'shop':'mu_classic';}
 function bgmStart(kind){
   kind=kind||'game';
   if(!AC||!bgmOn||!soundOn)return;
-  if(bgm){if(bgm.kind===kind)return;bgmStop();}
+  const id=trackFor(kind);
+  if(bgm){if(bgm.id===id){bgm.kind=kind;return;}bgmStop();}
   const g=AC.createGain();g.gain.value=.5;g.connect(master);
-  bgm={g,step:0,next:AC.currentTime+.06,kind};
+  bgm={g,step:0,next:AC.currentTime+.06,kind,id};
   bgm.timer=setInterval(()=>{if(!bgm)return;
-    const menu=bgm.kind==='menu',emp=bgm.kind==='max';
-    const bpm=menu?136:emp?118:148+Math.min(40,(pl?pl.level:0)*.5),len=menu?60/bpm/4:60/bpm/2; // game speeds up as you climb
+    const kd=bgm.kind;
+    if(kd==='menu'||kd==='shop'){const w=inShop()?'shop':'menu';if(w!==kd||trackFor(w)!==bgm.id){bgmStart(w);return;}}   // shop has its own tune
+    const T=TRACKS[bgm.id],bpm=T.bpm+(kd==='game'&&T.up?Math.min(T.cap,(pl?pl.level:0)*T.up):0),len=60/bpm/T.div; // game speeds up as you climb
     if(bgm.next<AC.currentTime-.05)bgm.next=AC.currentTime+.02;     // came back from a background tab
-    while(bgm.next<AC.currentTime+.15){(menu?menuStep:emp?maxStep:bgmStep)(bgm.step,bgm.next,len);bgm.next+=len;bgm.step++;}},30);
+    while(bgm.next<AC.currentTime+.15){T.fn(bgm.step,bgm.next,len);bgm.next+=len;bgm.step++;}},30);
 }
-const menuMusic=()=>bgmStart('menu');
+const inShop=()=>!ov.hidden&&!!ov.querySelector('.ezr.shop');
+const menuMusic=()=>bgmStart(inShop()?'shop':'menu');
 const gameTrack=()=>typeof kingLevel==='number'&&kingLevel>=6?'max':'game';
-const wantedTrack=()=>(mode==='play'||mode==='super')&&ov.hidden?gameTrack():(!ov.hidden&&!ov.classList.contains('black')?'menu':null);
+const wantedTrack=()=>(mode==='play'||mode==='super')&&ov.hidden?gameTrack():(!ov.hidden&&!ov.classList.contains('black')?(inShop()?'shop':'menu'):null);
 function bgmStop(){if(!bgm)return;clearInterval(bgm.timer);const g=bgm.g;bgm=null;
   try{g.gain.setTargetAtTime(0,AC.currentTime,.04);}catch(e){}setTimeout(()=>{try{g.disconnect();}catch(e){}},500);}
 function bgmLabel(){return bgmOn?'음악 끄기':'음악 켜기';}
@@ -4535,9 +4606,11 @@ const SKINS={
  shoe:[{id:'sh_sneak',ko:'운동화',dc:'#3a2a24'},{id:'sh_boots',ko:'워커',dc:'#5a3a24'},{id:'sh_hitop',ko:'하이탑',dc:'#e8344a'},{id:'sh_bare',ko:'맨발',nocol:1}],
  beard:[{id:'bd_chin',ko:'턱수염'},{id:'bd_none',ko:'수염 없음'},{id:'bd_side',ko:'구레나룻'},{id:'bd_full',ko:'덥수룩 수염'}],
  hat:[{id:'ht_band',ko:'머리띠',dc:'#e8344a'},{id:'ht_long',ko:'긴 꼬리 머리띠',dc:'#e8344a'},{id:'ht_bandana',ko:'반다나',dc:'#e8344a'},{id:'ht_cap',ko:'야구모자',dc:'#3a8aff'},{id:'ht_beanie',ko:'비니',dc:'#2e7d4a'}],
+ mbgm:[{id:'mu_classic',ko:'메뉴 클래식',nocol:1},{id:'mu_coin',ko:'메뉴 코인',nocol:1}],
+ gbgm:[{id:'gm_classic',ko:'게임 클래식',nocol:1},{id:'gm_climb',ko:'게임 클라임',nocol:1}],
  fx:[{id:'fx_fire',ko:'기본'},{id:'fx_bolt',ko:'번개'},{id:'fx_ice',ko:'얼음'},{id:'fx_star',ko:'별'},{id:'fx_brick',ko:'벽돌 파편'}]};
 /* v149 SKIN SHOP prices (gold from the earth's gold pouches) */
-const SKIN_PRICE={sh_boots:500,sh_hitop:400,sh_bare:300,bd_none:0,bd_side:200,bd_full:400,ht_long:300,ht_bandana:400,ht_cap:600,ht_beanie:500,fx_bolt:1000,fx_ice:1000,fx_star:800,fx_brick:600,hood:400,tank:300,mtm:400,varsity:600,rider:800,skinny:400,baggy:400,shorts:300,dshorts:400,red:400,ice:600,cyber:800,gold:1200,para:500,bald:300,bob:400,long:400,backcut:500,punk:600,dread:800,saiyan:1200};
+const SKIN_PRICE={mu_coin:800,gm_climb:800,sh_boots:500,sh_hitop:400,sh_bare:300,bd_none:0,bd_side:200,bd_full:400,ht_long:300,ht_bandana:400,ht_cap:600,ht_beanie:500,fx_bolt:1000,fx_ice:1000,fx_star:800,fx_brick:600,hood:400,tank:300,mtm:400,varsity:600,rider:800,skinny:400,baggy:400,shorts:300,dshorts:400,red:400,ice:600,cyber:800,gold:1200,para:500,bald:300,bob:400,long:400,backcut:500,punk:600,dread:800,saiyan:1200};
 /* v176 HAIR: a style (shape) and a colour, bought separately; a colour once bought works on every style */
 const HAIR_COLS=[{id:'hc_black',ko:'검정',c:'#2a1a14'},{id:'hc_brown',ko:'갈색',c:'#7a4220'},{id:'hc_blond',ko:'금발',c:'#ffd84a'},{id:'hc_silver',ko:'은발',c:'#d8d8e8'},{id:'hc_red',ko:'빨강',c:'#e0401e'},
   {id:'hc_blue',ko:'파랑',c:'#3a6aff'},{id:'hc_green',ko:'초록',c:'#3ac85a'},{id:'hc_mint',ko:'민트',c:'#5af0c8'},{id:'hc_pink',ko:'분홍',c:'#ff7ab8'},{id:'hc_purple',ko:'보라',c:'#9a4aff'}];
@@ -4580,14 +4653,14 @@ function headAt(rows){let v=_headAt.get(rows);if(v!==undefined)return v;v=null; 
 function drawHair(rows,x,y,pal,mirror){const sh=HAIR_SHAPE[pal.__hs];if(!sh)return;const hd=headAt(rows);if(!hd)return;const w=rows[0].length;
   const P={h:pal.k,H:pal.__hH||pal.k,s:pal.s,W:'#ffe8d8'};
   for(let j=0;j<sh.length;j++){const row=sh[j];for(let i=0;i<row.length;i++){const ch=row[i];if(ch==='.')continue;const cc=hd.c+i-2;R(x+(mirror?w-1-cc:cc),y+hd.r+j-3,1,1,P[ch]);}}}
-const SKIN_KO={top:'상의',bot:'하의',outfit:'옷',char:'헤어',acc:'장갑',glove:'글러브',para:'낙하산',shoe:'신발',beard:'수염',hat:'머리',fx:'이펙트'};
+const SKIN_KO={top:'상의',bot:'하의',outfit:'옷',char:'헤어',acc:'장갑',glove:'글러브',para:'낙하산',shoe:'신발',beard:'수염',hat:'머리',fx:'이펙트',music:'음악',mbgm:'메뉴 음악',gbgm:'게임 음악'};
 /* v171 the shop has three shelves: 옷 / 헤어스타일 / 액세서리 (gloves + the parachute). Each item still belongs to its own slot */
-const SHELF={shoe:()=>SKINS.shoe.map(s=>['shoe',s]),beard:()=>SKINS.beard.map(s=>['beard',s]),hat:()=>SKINS.hat.map(s=>['hat',s]),fx:()=>SKINS.fx.map(s=>['fx',s]),top:()=>SKINS.top.map(s=>['top',s]),bot:()=>SKINS.bot.map(s=>['bot',s]),char:()=>SKINS.char.map(s=>['char',s]),acc:()=>SKINS.glove.map(s=>['glove',s]).concat([['para',SKINS.para[1]]])};
+const SHELF={shoe:()=>SKINS.shoe.map(s=>['shoe',s]),beard:()=>SKINS.beard.map(s=>['beard',s]),hat:()=>SKINS.hat.map(s=>['hat',s]),fx:()=>SKINS.fx.map(s=>['fx',s]),top:()=>SKINS.top.map(s=>['top',s]),bot:()=>SKINS.bot.map(s=>['bot',s]),char:()=>SKINS.char.map(s=>['char',s]),acc:()=>SKINS.glove.map(s=>['glove',s]).concat([['para',SKINS.para[1]]]),music:()=>SKINS.mbgm.map(s=>['mbgm',s]).concat(SKINS.gbgm.map(s=>['gbgm',s]))};
 let skins={got:{top:['gi'],bot:['gi'],char:['d'],glove:['n']},on:{top:'gi',bot:'gi',char:'d',glove:'n'}};
 try{const v=JSON.parse(localStorage.getItem('punchtower.skins')||'null');if(v&&v.got&&v.on)skins=v;}catch(e){}
 if(!skins.got.para)skins.got.para=['nopara'];if(!skins.on.para)skins.on.para='nopara';
 /* v234: the new slots start on what he has always worn (sneakers, chin beard, headband, the plain hit) - 'no beard' is free */
-for(const [k,d,more] of [['shoe','sh_sneak',[]],['beard','bd_chin',['bd_none']],['hat','ht_band',[]],['fx','fx_fire',[]]]){if(!skins.got[k])skins.got[k]=[d,...more];if(!skins.on[k])skins.on[k]=d;}
+for(const [k,d,more] of [['shoe','sh_sneak',[]],['beard','bd_chin',['bd_none']],['hat','ht_band',[]],['fx','fx_fire',[]],['mbgm','mu_classic',[]],['gbgm','gm_classic',[]]]){if(!skins.got[k])skins.got[k]=[d,...more];if(!skins.on[k])skins.on[k]=d;}
 if(!Array.isArray(skins.sets))skins.sets=[null,null,null];
 if(!skins.got.top){skins.got.top=['gi'];skins.got.bot=['gi'];skins.on.top='gi';skins.on.bot='gi';skins.cGot=skins.cGot||[];skins.cOn=skins.cOn||{}; /* v179: the coloured gis become gi colours */
   const M={k:'hc_black',b:'hc_blue',r:'hc_red',y:'hc_blond'};const og=(skins.got.outfit||[]);
@@ -5258,7 +5331,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v355 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v356 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -9331,7 +9404,15 @@ function drawBattleHUD(){const b=bt;if(!b||b.state!=='run'||!b.opps||!b.opps.len
   else if(b.leadT&&!b.oppDead){const r=Math.max(0,BT_GAP_T-(now()-b.leadT));text(b.opps.length>1?'LAST PLACE':'OPPONENT',W/2,Math.round(H*.4),1,'#7aff8a','c',K);text(Math.ceil(r)+'s',W/2,Math.round(H*.4)+8,2,'#7aff8a','c',K);}}
 /* ---------- SKIN SHOP (v149): spend the gold from the earth on outfits, looks and gloves; equip what you own ---------- */
 let shopCat='top',shopArm=null,shopTry=null; /* v182: shopTry = the thing being tried on (not bought) */
+function musicIcon(c,id){const cvs=document.createElement('canvas');cvs.width=26;cvs.height=26;const g=cvs.getContext('2d');
+  const col=c==='mbgm'?['#7fe0ff','#2a8ad8']:['#ff9a7a','#c8343a'],k='#0a0420';
+  const shape=[[8,5,2,12],[18,3,2,12],[8,3,12,3],[4,14,6,4],[14,12,6,4],[5,13,4,6],[15,11,4,6]];
+  g.fillStyle=k;for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]])shape.forEach(([x,y,w,h])=>g.fillRect(x+dx,y+dy+1,w,h));
+  g.fillStyle=col[1];shape.forEach(([x,y,w,h])=>g.fillRect(x,y+1,w,h));g.fillStyle=col[0];g.fillRect(5,15,2,2);g.fillRect(15,13,2,2);g.fillRect(9,5,10,1);
+  if(id==='mu_coin'||id==='gm_climb'){g.fillStyle='#ffd84a';g.fillRect(21,19,3,1);g.fillRect(22,18,1,3);} /* the new tunes wear a little star */
+  cvs.style.width=cvs.style.height='52px';return cvs;}
 function skinPreview(c,id,scale){ /* a little canvas: the boxer in that outfit/look, or the glove as a fist */
+  if(c==='mbgm'||c==='gbgm')return musicIcon(c,id);
   let cvs=document.createElement('canvas');const S=scale||4;
   if(c==='para'){const s=SKINS.para.find(x=>x.id===id)||SKINS.para[0],sv=ctx;cvs=hiCanvas(26,30);cvs.__lw=26;cvs.__lh=30;ctx=cvs.getContext('2d');
     try{if(s.pc){drawCanopy(13,1,s.pc,0);for(const [x0,x1] of [[3,9],[23,17],[9,10],[17,16]])for(let i=0;i<=12;i++)R(Math.round(x0+(x1-x0)*i/12),7+i,1,1,'#e8e0d0');sprite(bodyRows(),9,17,skinPal(DROP_ROOT,'drop'),false);}
@@ -9357,7 +9438,7 @@ function skinPreview(c,id,scale){ /* a little canvas: the boxer in that outfit/l
       let pal;try{pal=applySkin({k:'#2a1a14',r:'#e8344a',s:'#f2b68a',S:'#c88a60',e:'#1a1020',g:'#f4efe8',G:'#c4bccd',b:'#1e1a24',d:'#3a2a24',u:'#e8344a'},false);}finally{skins.on[c]=keep;}
       hiBody(0,3,4,pal,false,true);}finally{ctx=sv;}}
   cvs.style.cssText=`width:${(cvs.__lw||cvs.width)*S}px;height:${(cvs.__lh||cvs.height)*S}px;image-rendering:pixelated;image-rendering:crisp-edges`;return cvs;}
-const TAB_IC={top:'👕',bot:'👖',char:'💇',acc:'🥊',sell:'🎒',shoe:'👟',beard:'🧔',hat:'🧢',fx:'✨'};
+const TAB_IC={top:'👕',bot:'👖',char:'💇',acc:'🥊',sell:'🎒',shoe:'👟',beard:'🧔',hat:'🧢',fx:'✨',music:'🎵'};
 function shopTabs(cats){return `<div class="shoptabs${cats.length>6?' many':''}">${cats.map(c=>{if(c==='sell')return `<button type="button" class="sell${c===shopCat?' on':''}" data-act="cat_${c}"><i>${TAB_IC.sell}</i><span>팔기</span><small>가방 ${bagCount()}</small></button>`;const L=SHELF[c]().filter(([k,s])=>s.id!=='nopara');return `<button type="button" class="${c===shopCat?'on':''}" data-act="cat_${c}"><i>${TAB_IC[c]||''}</i><span>${SKIN_KO[c]}</span><small>${L.filter(([k,s])=>skins.got[k].includes(s.id)).length}/${L.length}</small></button>`;}).join('')}</div>`;}
 const neoHead=(words,act,label)=>`<div class="ezhead shophead neoh"><canvas class="flm" aria-hidden="true"></canvas><button class="shx l" type="button" data-act="${act}" aria-label="뒤로">${BACK_ICO}</button><span class="sht${words.length<2?' one':''}" aria-label="${label}">${words.map(w=>`<b>${w}</b>`).join('')}</span></div>`;
 /* v299 SKIN SHOP layout: A header (title, gold, back/close) - B one CHARACTER panel (big preview | short stats + outfit slots 1-3 + save)
@@ -9463,7 +9544,7 @@ function showSell(cats){cats=['top','bot','shoe','char','beard','hat','acc','fx'
     ${shopTabs(cats)}<div class="selllist">${rows}</div>
     ${keys.length?`<div class="selltot"><span>선택 합계 <b class="stn">0개</b></span><em class="stg">💰 0</em></div><div class="ezbtns sellbtns"><button class="ezb go" type="button" data-act="sellpick">선택 판매</button><button class="ezb" type="button" data-act="sellall">전부 팔기</button></div>`:''}</div>`,
     {...setActs(),back:()=>{shopArm=null;shopTry=null;showTitle();},
-     ...Object.fromEntries(cats.map(c=>['cat_'+c,()=>{shopCat=c;shopArm=null;shopTry=null;sfx.select();showShop();}])),
+     ...Object.fromEntries(cats.map(c=>['cat_'+c,()=>{shopCat=c;shopArm=null;shopTry=null;bgmPeek=null;sfx.select();showShop();}])),
      ...Object.fromEntries(keys.map(k=>['s1_'+k,()=>{if(!sellQ[k]){sfx.same();shopShake('s1_'+k);return;}sell(k,sellQ[k]);}])),
      sellpick:()=>{const n=keys.reduce((a,k)=>a+sellQ[k],0);if(!n){sfx.same();shopShake('sellpick');return;}let g=0;for(const k of keys){const q=Math.min(sellQ[k],bag[k]||0);bag[k]-=q;g+=q*BAG_PRICE[k];}sold(g);},
      sellall:()=>sellConfirm(keys,()=>{let g=0;for(const k of keys){g+=(bag[k]||0)*BAG_PRICE[k];bag[k]=0;}sold(g);})});
@@ -9507,7 +9588,7 @@ function setActs(){const a={set_save:()=>{setArm=!setArm;sfx.select();showShop()
     for(const st in (L.hcOn||{}))if(hcOwn(st,L.hcOn[st]))skins.hcOn[st]=L.hcOn[st];
     skins.setOn=i;saveSkins();shopArm=null;shopTry=null;sfx.select();showShop();};
   return a;}
-function showShop(){menuMusic();const cats=['top','bot','shoe','char','beard','hat','acc','fx','sell'];if(!SHELF[shopCat]&&shopCat!=='sell')shopCat='acc';if(shopCat==='sell'){showSell(cats);return;}
+function showShop(){menuMusic();const cats=['top','bot','shoe','char','beard','hat','acc','fx','music','sell'];if(!SHELF[shopCat]&&shopCat!=='sell')shopCat='acc';if(shopCat==='sell'){showSell(cats);return;}
   const list=SHELF[shopCat](),key=(c,s)=>c+':'+s.id;
   const sl=shopCat,hcOn=sl==='top'||sl==='bot'||sl==='char'||sl==='shoe'||sl==='hat',st0=hcOn?skins.on[sl]:null,S0=hcOn?(SKINS[sl].find(x=>x.id===st0)||SKINS[sl][0]):null,cp=sl==='char'?HC_PRICE:CL_PRICE;
   const items=list.map(([c,s])=>{const own=skins.got[c].includes(s.id),on=skins.on[c]===s.id,pr=SKIN_PRICE[s.id]||0,ask=shopArm===key(c,s);
@@ -9516,9 +9597,9 @@ function showShop(){menuMusic();const cats=['top','bot','shoe','char','beard','h
   const full=shopShow(`<div class="ezr setp shop neo sx">${shopHeadHTML(true)}
     ${shopTabs(cats)}
     <div class="shopgrid">${items}</div></div>`,
-    {back:()=>{shopArm=null;shopTry=null;showTitle();},
-     ...Object.fromEntries(cats.map(c=>['cat_'+c,()=>{shopCat=c;shopArm=null;shopTry=null;sfx.select();showShop();}])),
-     ...Object.fromEntries(list.map(([c,s])=>['it_'+c+'_'+s.id,()=>{const own=skins.got[c].includes(s.id),pr=SKIN_PRICE[s.id]||0;
+    {back:()=>{shopArm=null;shopTry=null;bgmPeek=null;showTitle();},
+     ...Object.fromEntries(cats.map(c=>['cat_'+c,()=>{shopCat=c;shopArm=null;shopTry=null;bgmPeek=null;sfx.select();showShop();}])),
+     ...Object.fromEntries(list.map(([c,s])=>['it_'+c+'_'+s.id,()=>{const own=skins.got[c].includes(s.id),pr=SKIN_PRICE[s.id]||0;if(c==='mbgm'||c==='gbgm'){bgmPeek=s.id;setTimeout(()=>menuMusic(),0);}
        if(own){skins.on[c]=(c==='para'&&skins.on.para===s.id)?'nopara':s.id; /* the parachute switches on and off */skins.setOn=null;saveSkins();shopArm=null;shopTry=null;sfx.select();showShop();if(hcOn&&c===sl&&!s.nocol)colModal(c,s.id);if(c==='glove')gloveModal(s.id);return;}
        if(shopArm!==key(c,s)){shopArm=key(c,s);shopTry={c,id:s.id};sfx.select();showShop();return;} /* first tap: try it on */
        if(goldBank<pr){sfx.same();shopShake(`it_${c}_${s.id}`);return;}                                /* second tap: not enough gold - no sale */
