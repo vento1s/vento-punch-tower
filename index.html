@@ -964,6 +964,7 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
 .btqr canvas{width:140px;height:140px;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:6px;box-shadow:0 0 0 3px #0d0a08,0 0 0 5px var(--gold)}
 .btqr p{margin:0;font-size:12px;color:var(--frame);text-align:center}
 .neo p,.neo .lbl,.neo dt,.neo dd,.neo .vsnm,.neo small,.neo .ddesc,.neo .ezb:not(.go),.neo label span,.bttoast,.specbar span,#ov.pzx p{text-shadow:2px 2px 0 rgba(13,10,8,.9);-webkit-font-smoothing:none;font-smooth:never}
+.neo .shoptabs button.on,.neo .shoptabs button.on *,.neo .ezb.go,.neo .ezb.go small,.neo .dchip{text-shadow:none!important} /* v360: dark letters on a bright plate: no dark shadow, it smeared the numbers */
 .bttoast{position:fixed;left:50%;transform:translateX(-50%);top:30%;z-index:6;display:grid;gap:6px;justify-items:center;pointer-events:none}
 .btt{font-family:PunchTowerKR,sans-serif;font-size:20px;color:#fff;background:rgba(13,10,8,.72);padding:6px 12px;text-shadow:2px 2px 0 #0d0a08;box-shadow:0 0 0 2px #ff5a6a;display:grid;justify-items:center;animation:bttin .25s steps(3) both, bttout .4s steps(3) 2.2s forwards;white-space:nowrap}
 .btt.gold{box-shadow:0 0 0 2px #ffd400;color:#ffe680}.btt small{font-size:11px;color:#d8d0ff}
@@ -5426,7 +5427,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v359 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v360 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
