@@ -1291,6 +1291,9 @@ const sfx={
     tone(t,.2,150,30,'sine',.8+.6*c);noise(t,.22,1200,.6,.4+.5*c,'lowpass',100);
     noise(t,.14,700,.8,.12+.35*c,'highpass',5000);tone(t,.14,700+c*700,320,'square',.06);},
   same(){if(!AC)return;const t=AC.currentTime;tone(t,.06,300,240,'square',.06);},
+  can(){if(!AC)return;const t=AC.currentTime; /* v359 the KING DRINK: tab click, fizz, two gulps */
+    tone(t,.03,1900,700,'square',.12);noise(t,.03,2600,1,.3,'bandpass',2600);noise(t+.03,.26,6500,.7,.22,'highpass',3200);
+    for(const d of [.27,.38])tone(t+d,.08,170,330,'sine',.35);},
   ready(){if(!AC)return;const t=AC.currentTime;[392,523,659,784,1046].forEach((f,i)=>{tone(t+i*.04,.12,f,f*1.01,'square',.1);});
     noise(t,.4,2000,.6,.3,'highpass');},
   superCharge(){if(!AC)return;const t=AC.currentTime;
@@ -1768,7 +1771,7 @@ const saveGold=()=>{try{localStorage.setItem('punchtower.gold',String(goldBank))
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){} /* v207: ask the browser to keep this game's saved data (gold, skins) instead of clearing it when space runs low */
 /* v151 BAG: what he dug up, kept on this phone; the shop buys it for gold. Gold pouches are gold already */
 const BAG_PRICE={king:20,glass:15,shield:25,shoes:25,magnet:15,fire:15,gem_red:40,gem_yellow:40,gem_purple:40,gem_black:100};
-const BAG_KO={king:'KING 구슬',glass:'소화기',shield:'구급상자',shoes:'스피드 신발',magnet:'자석',fire:'다이너마이트',gem_red:'빨간 보석',gem_yellow:'노란 보석',gem_purple:'보라 보석',gem_black:'검은 보석'};
+const BAG_KO={king:'KING 드링크',glass:'소화기',shield:'구급상자',shoes:'스피드 신발',magnet:'자석',fire:'다이너마이트',gem_red:'빨간 보석',gem_yellow:'노란 보석',gem_purple:'보라 보석',gem_black:'검은 보석'};
 let bag={},runBag=0;try{bag=JSON.parse(localStorage.getItem('punchtower.bag')||'{}')||{};}catch(e){bag={};}
 const saveBag=()=>{try{localStorage.setItem('punchtower.bag',JSON.stringify(bag));}catch(e){}};
 function bagAdd(k){if(!BAG_PRICE[k]||testMode)return;bag[k]=(bag[k]||0)+1;runBag++;saveBag();}
@@ -2215,7 +2218,7 @@ function digHit(s,side,charged,power,alt){
 function lootSlab(s){if(!s)return;const it=s.dig&&s.dig.item;if(it&&!it.got){s.digX=it.x;const h=s.hp;s.hp=0;digItem(s);s.hp=h;}
   if(s.gem&&!s.gem.got){s.gem.got=true;gainGem(s.gem.g,s.gem.x,-s.n*FH+9);}}
 let lootFX=[];
-const LOOT_NM={pick:'PICKAXE',drill:'JACKHAMMER',rocket:'ROCKET PUNCH',king:'KING ORB',glass:'EXTINGUISHER',coins:'GOLD',shoes:'SPEED SHOES',fire:'DYNAMITE',shield:'FIRST AID',skin:'SKIN!',gem:'GEM'};
+const LOOT_NM={pick:'PICKAXE',drill:'JACKHAMMER',rocket:'ROCKET PUNCH',king:'KING DRINK',glass:'EXTINGUISHER',coins:'GOLD',shoes:'SPEED SHOES',fire:'DYNAMITE',shield:'FIRST AID',skin:'SKIN!',gem:'GEM'};
 function drawLoot(){const t0=now();lootFX=lootFX.filter(l=>t0-l.at<1.6);let i=0;
   for(const l of lootFX.slice(-4)){const a=t0-l.at,y=Math.round(H*.5-i*22-Math.min(1,a/.15)*6),al=a>1.2?1-(a-1.2)/.4:1;ctx.globalAlpha=Math.max(0,al);
     const x=W/2-34;R(x-2,y-2,72,18,'rgba(13,10,8,.75)');drawDigItem({k:l.k,g:l.g},x+7,y+7,0);text(LOOT_NM[l.k]||l.k.toUpperCase(),x+17,y+4,1,'#ffd400','l','#0d0a08');ctx.globalAlpha=1;i++;}}
@@ -2288,7 +2291,7 @@ function giveLoot(it,wx,wy){if(btNoItem()&&it&&it.k!=='coins')return;if(it&&(it.
   else if(it.k==='shield'){if(shieldN>=1){addTime(1.5);pop(clamp(wx,WALL+44,W-WALL-44),wy-12,'FIRST AID FULL +TIME','#9aff7a',1);} /* v137 SHIELD CHARM: one lava touch for free */
     else{shieldN=1;pop(clamp(wx,WALL+44,W-WALL-44),wy-12,'FIRST AID!','#9aff7a',2);pop(clamp(wx,WALL+44,W-WALL-44),wy+4,'NO BURN ONCE','#ffffff',1);flashO=.3;flashCol='#9aff7a';
       if(AC){const a=AC.currentTime;[659,988,1319].forEach((f,i)=>tone(a+i*.07,.14,f,f,'square',.07));}}}
-  else if(it.k==='king'&&skillOn('king')&&kingLevel<KL_NEED.length){kingLevel++;superReady=true;if(kingLevel>=KL_NEED.length)altStreak=0;sfx.ready();kingLevelUp(kingLevel);pop(clamp(wx,WALL+34,W-WALL-34),wy-8,'KING +1!','#ffd400',2);}
+  else if(it.k==='king'&&skillOn('king')&&kingLevel<KL_NEED.length){kingLevel++;superReady=true;if(kingLevel>=KL_NEED.length)altStreak=0;sfx.can();setTimeout(()=>sfx.ready(),430);kingLevelUp(kingLevel);pop(clamp(wx,WALL+34,W-WALL-34),wy-8,'KING +1!','#ffd400',2);}
   else{addTime(1.5*tMul());pop(clamp(wx,WALL+34,W-WALL-34),wy-8,'BONUS!','#ffd400',2);if(AC){const a=AC.currentTime;tone(a,.08,880,880,'square',.08);tone(a+.08,.12,1320,1320,'square',.08);}}
   vibe([20,30,40]);}
 const GEM_COL=[null,['#ff3a5a','#a01030'],['#3a8aff','#1a3a9a'],['#dffaff','#7ac8e8']];
@@ -3745,16 +3748,7 @@ function drawThick(s,sy){
     for(const [dx,c] of [[-3,'#3aa8c8'],[2,'#7af0ff']]){const fx=ox+dx;
       R(fx-3,oy-3,6,6,'#0d0a08');R(fx-2,oy-2,4,5,c);R(fx-2,oy-2,4,1,'#e8fbff');R(fx-2,oy,1,1,'#0d0a08');R(fx,oy,1,1,'#0d0a08');}
     if(((gt*4+s.n)|0)%5===0){R(ox+6,oy-5,1,1,'#ffffff');R(ox-7,oy+3,1,1,'#bff6ff');}}
-  else if(it&&!it.got&&it.k==='skin'){const ox=it.x,oy=bot-it.dy,pu=.5+.5*Math.sin(gt*6+s.n); /* v128 a treasure chest: a skin inside */
-    ctx.globalAlpha=.3+.25*pu;R(ox-8,oy-7,17,14,'#ff8ad8');ctx.globalAlpha=1;
-    R(ox-6,oy-4,13,9,'#0d0a08');R(ox-5,oy-3,11,7,'#8a4a1a');R(ox-5,oy-3,11,2,'#c8742a');R(ox-5,oy,11,1,'#ffd400');R(ox-1,oy-1,3,3,'#ffd400');R(ox,oy,1,1,'#0d0a08');
-    if(((gt*5+s.n)|0)%4===0){R(ox+6,oy-6,1,1,'#ffffff');R(ox-7,oy+3,1,1,'#ffd8f4');}}
-  else if(it&&!it.got&&it.k!=='king'){drawDigItemBig(it.k==='drill'||it.k==='fuel'?{...it,k:itemFix(it.k)}:it,it.x,bot-it.dy,s.n);} /* v137 */
-  else if(it&&!it.got){const ox=it.x,oy=bot-it.dy,pu=.5+.5*Math.sin(gt*5+s.n); /* the buried KING orb glows through the earth */
-    ctx.globalAlpha=.25+.2*pu;R(ox-5,oy-5,11,11,'#ff9a2a');ctx.globalAlpha=1;
-    R(ox-2,oy-3,5,7,'#0d0a08');R(ox-3,oy-2,7,5,'#0d0a08');
-    R(ox-1,oy-2,3,5,'#ffb000');R(ox-2,oy-1,5,3,'#ffb000');R(ox-1,oy-1,3,3,'#ffd400');R(ox-1,oy-1,1,1,'#ffffff');
-    if(((gt*4+s.n)|0)%5===0){R(ox+3,oy-4,1,1,'#ffffff');R(ox-4,oy+3,1,1,'#fff3a0');}}
+  else if(it&&!it.got){drawDigItemBig(it.k==='drill'||it.k==='fuel'?{...it,k:itemFix(it.k)}:it,it.x,bot-clamp(it.dy,11,Math.max(11,Hh-11)),s.n);} /* v137 / v359: stays inside the wall */
   if(s.holes&&!s.broken)for(const o of s.holes){if(o.x===s.digX)continue;const dd=Math.round((1-o.hp/s.max)*(Hh-2));if(dd>0){R(o.x-8,bot-dd,16,dd,th.t1);R(o.x-7,bot-dd+1,14,dd,th.t2);R(o.x-7,bot-dd,14,1,th.ld);}}  /* v127: holes he left half-dug */
   const d=s.broken?Hh:Math.round(digDepth(s)),cx=digColX(s);
   if(d>0&&cx!=null){const x=cx,w=14,ty=bot-d;
@@ -3785,7 +3779,16 @@ function digOutline(g){const im=g.getImageData(0,0,40,40),d=im.data,on=i=>d[i*4+
   for(let y=0;y<40;y++)for(let x=0;x<40;x++){const i=y*40+x;if(on(i))continue;
     for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>39||Y>39)continue;const j=Y*40+X;if(on(j)&&!dark(j)){add.push(i);break;}}}
   for(const i of add){d[i*4]=13;d[i*4+1]=10;d[i*4+2]=8;d[i*4+3]=255;}g.putImageData(im,0,0);}
-function drawDigItemBig(it,ox,oy,sn){const g=_digCv.getContext('2d'),key=it.k+(it.g||''),sv=ctx;
+/* v359 ONE STYLE for everything buried in the earth, after the dynamite: a 10x10 drawing, one black line round it, light from the left (light / base / dark), every dot 1.5 game dots, nothing behind it */
+const DIG_PAL={'1':'#5a9cff','2':'#1f55d8','3':'#12307f',K:'#0d0a08',l:'#fff3a0',y:'#ffd400',o:'#d8860c',C:'#7a3a08',w:'#ffffff',W:'#c4cce0',g:'#a4b4d8',p:'#ff7a7a',r:'#e0283c',d:'#981428',D:'#4a0814',s:'#e4e6f2',S:'#9a9cb4',m:'#5c5870',k:'#322e3e',t:'#e8a050',b:'#b06a2c',n:'#6e3a16',e:'#f0d090'};
+const DIG_ART={"king":["..ssssSS..",".sSSSSSSm.",".12222223.",".1l2y2y23.",".1lyyyo23.",".1ooooo23.",".prrrrrrd.",".prrrrrrd.",".12222233.","..SSSSmm.."],"glass":["...sSS....","..kkkkkkk.","...sSS..k.",".pprrrd.k.",".pprrrd.k.",".wwwwwW.k.",".wwwwwW.S.",".pprrrd.S.",".pprrrd...",".prrddd..."],"coins":[".lyylyylo.",".ylyylyyo.",".tbbbbbbn.",".eeeeeeee.",".tbbbebbn.","tbbbbebbbn","tbbbbbbbbn","tbbbbbbbbn","tbbbbbbbnn","bnnnnnnnnn"],"fire":["...o.l....","....e.....","....e.....",".prkprkpr.",".prkprkpr.",".kkkkkkkk.",".prkprkpr.",".prkprkpr.",".rdkrdkrd."],"shield":["..mkkkkk..","..m....k..","pppppppppr","prrrwwrrrd","prrrwwrrrd","prwwwwwwrd","prwwwwwwrd","prrrwwrrrd","prrrwwrrrd","rddddddddd"],"drill":["mk......mk","mkssSSSSmk","mk.lyyo.mk","..llyyoo..","..kkkkkk..","..llyyoo..","..llyyoo..","....sS....","....sS....","....sS...."],"fuel":[".mkkk..lyo",".m..k..yoo","pppppppppr","prDrrrrDrd","prrDrrDrrd","prrrDDrrrd","prrrDDrrrd","prrDrrDrrd","prDrrrrDrd","rddddddddd"],"skin":["tttttttttt","tybbbbbbyn","tybbbbbbyn","llllyyyyyo","nnnnwynnnn","tybbyobbyn","tybbbbbbyn","tybbbbbbyn","tybbbbbbyn","nonnnnnnon"]};
+const DIG_SHOE={k:'#0d0a08',b:'#2a2632',x:'#ffffff',w:'#ffffff',g:'#aabedc'};
+function drawDigArt(k,ox,oy,sn){const shoe=k==='shoes',A=shoe?SNEAKER:DIG_ART[k],P=shoe?DIG_SHOE:DIG_PAL,q=1.5,h=A.length,w=A[0].length,x0=Math.round((ox-w*q/2)*2)/2,y0=Math.round((oy-h*q/2)*2)/2;
+  const each=f=>A.forEach((r,y)=>[...r].forEach((c,x)=>{if(c!=='.')f(c,x0+x*q,y0+y*q);}));
+  ctx.fillStyle=DIG_PAL.K;each((c,x,y)=>{const e=shoe&&c==='k'?1:2.5;ctx.fillRect(x-e,y-e,q+e*2,q+e*2);}); /* the black line: 2.5 dots, square corners (the shoe already has one of its own) */
+  each((c,x,y)=>{ctx.fillStyle=P[c];ctx.fillRect(x,y,q,q);});
+  if(((gt*4+sn)|0)%5===0){R(ox+10,oy-11,1,1,'#ffffff');R(ox-12,oy+8,1,1,'#ffffff');}}
+function drawDigItemBig(it,ox,oy,sn){if(DIG_ART[it.k]||it.k==='shoes'){drawDigArt(it.k,ox,oy,sn);return;}const g=_digCv.getContext('2d'),key=it.k+(it.g||''),sv=ctx;
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,40,40);ctx=g;try{drawDigItem(it,20,20,sn,true);}finally{ctx=sv;}
   digOutline(g); /* v319: every buried item gets the same 1-dot black outline (gems already had one) */
   let b=_digBox[key];if(!b){const d=g.getImageData(0,0,40,40).data;let x0=40,y0=40,x1=-1,y1=-1;
@@ -3805,7 +3808,10 @@ function drawDigItemBig(it,ox,oy,sn){const g=_digCv.getContext('2d'),key=it.k+(i
     g2.putImageData(im,0,0);ctx.drawImage(c2,0,0,W2,H2,dx-4,dy-4,W2/2,H2/2);}
   else ctx.drawImage(_digCv,b.x0,b.y0,b.w,b.h,dx,dy,w,h);
   if(((gt*4+sn)|0)%5===0){R(dx+w+1,dy,1,1,'#ffffff');R(dx-2,dy+h-1,1,1,'#ffffff');}}
-function drawDigItem(it,ox,oy,sn,bare){const pu=.5+.5*Math.sin(gt*5+sn),K='#0d0a08';
+/* v359 the KING DRINK: the small can for the dex, the bag and the slot machine */
+function drawKingCan(ox,oy){const A=DIG_ART.king,x0=Math.round(ox)-5,y0=Math.round(oy)-5;for(const o of [1,0])A.forEach((l,y)=>[...l].forEach((c,x)=>{if(c!=='.')R(x0+x-o,y0+y-o,1+o*2,1+o*2,o?DIG_PAL.K:DIG_PAL[c]);}));}
+function drawDigItem(it,ox,oy,sn,bare){if(it.k==='king'){drawKingCan(ox,oy);return;}
+  const pu=.5+.5*Math.sin(gt*5+sn),K='#0d0a08';
   const glow=it.k==='gem'?(it.g==='black'?'#a0a0c0':GEM_INFO[it.g].c):ITEM_GLOW[it.k]||'#ffffff';
   /* v157: no coloured square behind items - only the item and its sparkle */
   if(it.k==='gem'){const c=GEM_INFO[it.g].c,d=GEM_INFO[it.g].d,Wd=[3,7,9,7,5,3,1];
@@ -5420,7 +5426,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v358 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v359 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -7493,7 +7499,7 @@ const DEX=[
    ...(ROCKET_ON?[]:[{c:'item',k:'i_drill',nm:'착암기',d:'흙벽이나 럭키 박스에서 한 판에 한 번 얻고 계속 가지고 다녀요(기름 가득). 양손 엄지를 같이 누르고 위로 쭉 밀면 가진 기름을 전부 써서 다다닥 뚫고 올라가요. 1통 10층, 2통 25층, 3통 40층.',ic:{item:'drill'}},{c:'item',k:'i_fuel',nm:'기름통',d:'착암기를 얻은 뒤부터 흙벽이나 럭키 박스에서 착암기 대신 나와요(최대 3통). 모아서 한 번에 쓰면 더 높이 올라가요(1통 10층, 2통 25층, 3통 40층).',ic:{item:'fuel'}}]),
  ...(!ROCKET_ON?[]:[{c:'item',k:'i_rocket',nm:'로켓 펀치',d:'흙벽이나 럭키 박스에서 얻어요(최대 2개). 양손 엄지를 같이 누르고 위로 쭉 밀면 로봇 주먹이 날아와 끼워지고 10층을 한 번에 뚫고 올라가요.',ic:{item:'rocket'}}]),
  {c:'item',k:'i_lucky',nm:'럭키 박스',d:'콤보 100마다 1개(최대 3개). 양손 엄지를 같이 누르고 아래로 쭉 내리면 나무 상자가 지금 때리는 천장 위에 떨어져요. 그 천장을 깨면 아이템이 랜덤으로 나와요.',ic:{item:'lucky'}},
- {c:'item',k:'i_king',nm:'KING 구슬',d:'KING 게이지가 한 칸 올라가요.',ic:{king:1}},
+ {c:'item',k:'i_king',nm:'KING 드링크',d:'시원하게 한 캔! KING 게이지가 한 칸 올라가요.',ic:{king:1}},
  {c:'item',k:'i_skin',nm:'보물상자',d:'아주 가끔. 열면 새 스킨이 나와요.',ic:{chest:1}},
  {c:'gem',k:'g_red',nm:'빨간 보석',d:'더블 펀치: 한 번에 두 번 들어가요. 펀치 300번.',ic:{gem:'red'}},
  {c:'gem',k:'g_yellow',nm:'노란 보석',d:'약점이 1.5배 넓어져요. 펀치 225번.',ic:{gem:'yellow'}},
@@ -7505,7 +7511,7 @@ const dexHas=e=>!!(dex[e.k]||(e.k==='walk'&&learned.got.walk)||(e.k==='dash'&&le
 let dexCat='act',dexRAF=0;
 function dexIcon(ic){const c=document.createElement('canvas');c.width=24;c.height=16;const sv=ctx;ctx=c.getContext('2d');
   try{if(ic.item)drawDigItem({k:ic.item},12,8,0);else if(ic.gem)drawDigItem({k:'gem',g:ic.gem},12,8,0);else if(ic.sneaker)drawSneaker(6,3,1);
-    else if(ic.king){R(8,4,8,8,'#0d0a08');R(9,5,6,6,'#ffd400');R(10,6,2,2,'#ffffff');}
+    else if(ic.king)drawKingCan(12,8);
     else if(ic.chest){R(6,4,12,9,'#0d0a08');R(7,5,10,7,'#c86aa8');R(7,7,10,1,'#ffd400');R(11,6,2,3,'#ffd400');}
     else if(ic.lava){for(let x=0;x<24;x++){const y=7+Math.round(Math.sin(x*.7)*1.2);R(x,y,1,16-y,'#ff4a10');R(x,y,1,1,'#ffd04a');}}
     else if(ic.mon){drawMon(ic.mon,ic.mon==='ptero'?20:ic.mon==='fire'?14:12,ic.mon==='ptero'?24:ic.mon==='fire'?32:25,1,0,-1);}
@@ -9631,7 +9637,7 @@ function showSell(cats){cats=['top','bot','shoe','char','beard','hat','acc','fx'
      sellpick:()=>{const n=keys.reduce((a,k)=>a+sellQ[k],0);if(!n){sfx.same();shopShake('sellpick');return;}let g=0;for(const k of keys){const q=Math.min(sellQ[k],bag[k]||0);bag[k]-=q;g+=q*BAG_PRICE[k];}sold(g);},
      sellall:()=>sellConfirm(keys,()=>{let g=0;for(const k of keys){g+=(bag[k]||0)*BAG_PRICE[k];bag[k]=0;}sold(g);})});
   ov.querySelectorAll('.bicon').forEach(el=>{const c=document.createElement('canvas');c.width=16;c.height=16;const sv=ctx;ctx=c.getContext('2d');
-    try{const k=el.dataset.k;if(k.startsWith('gem_'))drawDigItem({k:'gem',g:k.slice(4)},8,8,0);else if(k==='king'){R(4,4,8,8,'#0d0a08');R(5,5,6,6,'#ffd400');R(6,6,2,2,'#ffffff');}else drawDigItem({k},8,8,0);}catch(e){}finally{ctx=sv;}
+    try{const k=el.dataset.k;if(k.startsWith('gem_'))drawDigItem({k:'gem',g:k.slice(4)},8,8,0);else drawDigItem({k},8,8,0);}catch(e){}finally{ctx=sv;}
     c.style.cssText='width:32px;height:32px;image-rendering:pixelated;image-rendering:crisp-edges';el.replaceWith(c);});
   const tot=()=>{const n=keys.reduce((a,k)=>a+sellQ[k],0),g=keys.reduce((a,k)=>a+sellQ[k]*BAG_PRICE[k],0),tn=ov.querySelector('.stn'),tg=ov.querySelector('.stg');if(tn)tn.textContent=n+'개';if(tg)tg.textContent='💰 '+num(g);};
   ov.querySelectorAll('.sellrow [data-q]').forEach(b=>b.onclick=e=>{e.stopPropagation();const row=b.closest('.sellrow'),k=row.dataset.k,v=b.dataset.q;
