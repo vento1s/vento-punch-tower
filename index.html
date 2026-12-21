@@ -4,7 +4,7 @@
 .ezr.shop.sx{--sxf:#0a0420;--sxl:#9a8aff;--sxg:#ffd23a}
 /* A HEADER: one line of title, a low banner, the gold right under it */
 .ezr.shop.sx .neoh{padding-top:6px!important;padding-bottom:6px!important;min-height:0}
-.ezr.shop.sx .neoh .sht{display:flex;gap:.32em;justify-content:center;font-size:26px;line-height:1;padding:2px 0 4px}.ezr.shop.sx .neoh .sht{font-size:22px;padding-left:38px;padding-right:4px}
+.ezr.shop.sx .neoh .sht{display:flex;gap:.32em;justify-content:center;font-size:26px;line-height:1;padding:2px 0 4px}
 .ezr.shop.sx .neoh .flm{height:24px}
 .ezr.shop.sx .shuser{margin:6px 2px 8px;justify-content:space-between;padding:5px 8px;font-size:15px;background:#140a3a;box-shadow:0 0 0 2px var(--sxf),inset 0 0 0 2px #4a3aa8}
 .ezr.shop.sx .shuser .gd{font-size:15px;padding:4px 10px 3px;background:#0a0420;box-shadow:inset 0 0 0 2px var(--sxg)}
@@ -143,6 +143,10 @@
 .tstrow .ezb.tboss{background:linear-gradient(#ff5a4a,#c8201a)!important;color:#fff!important;box-shadow:0 0 0 2px #0d0a08,inset 0 0 0 2px #ffb0a0,inset 0 -4px 0 0 #7a0a08!important}
 
 .shx.l,.neoh .shx.l,.shcolhd .shx.l{width:32px;height:28px;left:7px;padding:0;display:grid;place-items:center;color:transparent;text-shadow:none;background:repeating-linear-gradient(180deg,#ffd84a 0 2px,#f2bf10 2px 4px);box-shadow:inset 2px 2px 0 #fff6b0,inset -2px -2px 0 #b97800,0 0 0 2px #1a0c00,3px 3px 0 2px #0a0420}.shx.l:hover,.shx.l:focus-visible{outline:none;filter:brightness(1.08)}.shx.l:active{transform:translate(2px,calc(-50% + 2px));box-shadow:inset 2px 2px 0 #b97800,inset -2px -2px 0 #fff6b0,0 0 0 2px #1a0c00}.shx .bkico{display:block;image-rendering:pixelated}.shcolhd{position:relative}
+
+/* v355: every menu sign the same height; one back button; title never under it */
+.neo .ezhead.neoh{height:56px!important;min-height:0!important;padding:0 50px!important;box-sizing:border-box!important;display:flex!important;align-items:center;justify-content:center}.neo .ezhead.neoh .sht,.neo .ezhead.neoh .sht.one,.neo .ezhead.neoh .sht.ko,.neo .ezhead.neoh .sht.long{font-size:var(--hf,28px)!important;line-height:1!important;padding:0 0 3px!important;margin:0!important;white-space:nowrap;flex:0 1 auto;min-width:0;max-width:100%}.neo .ezhead.neoh .flm{height:40px!important}.neo .ezhead.neoh .shx.l,.shcolhd .shx.l{width:32px!important;height:28px!important;left:9px!important;top:50%}.shcolhd{padding-left:48px!important;padding-right:48px!important;min-height:56px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.neo .ezhead.neoh .sht.ko{font-size:var(--hk,40px)!important}.neoh .shq{right:9px;width:32px;height:28px;font-size:14px;z-index:2}
 </style></head><body><title>상남자 김주먹: 펀치펀치 타워</title>
 <meta name="author" content="VENTO AI STUDIO">
 <meta property="og:type" content="website">
@@ -5254,7 +5258,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v354 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v355 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -5468,9 +5472,10 @@ function neoify(){const e=ov.querySelector('.ezr');if(!e)return false;if(e.class
     [...h.childNodes].forEach(n=>{if(n.nodeType===3&&n.textContent.trim()){const t=n.textContent.trim(),sp=document.createElement('span');sp.className='sht one'+(t.length>6?' long':'')+(/[^\x00-\x7f]/.test(t)?' ko':'');sp.innerHTML='<b></b>';sp.firstChild.textContent=t;h.replaceChild(sp,n);}});
     if(!h.querySelector('.flm')){const c=document.createElement('canvas');c.className='flm';c.setAttribute('aria-hidden','true');h.insertBefore(c,h.firstChild);}}
   return true;}
+function fitHeads(){try{ov.querySelectorAll('.neo .ezhead.neoh').forEach(h=>{const t=h.querySelector('.sht');if(!t)return;const room=h.clientWidth-100,ref=Math.min(294,innerWidth-94)-100;const pr=document.createElement('span');pr.className='sht one';pr.style.cssText='position:absolute;visibility:hidden;left:0;top:0;padding:0;white-space:nowrap;display:flex;gap:.32em';pr.innerHTML='<b>SKIN</b><b>SHOP</b>';h.appendChild(pr);const rg=document.createRange(),w=el=>{rg.selectNodeContents(el);return rg.getBoundingClientRect().width;};let f=28;const set=v=>{h.style.setProperty('--hf',v+'px');h.style.setProperty('--hk',Math.round(v*1.45)+'px');};set(f);while(f>14&&(w(pr)>ref||w(t)>room)){f--;set(f);}pr.remove();});}catch(e){}}
 function showOverlay(html,acts){ov.classList.remove('black','neobg','resbig','pzx');ov.style.backgroundImage='';ov.innerHTML=html;ov.hidden=false;ov.scrollTop=0;ovGen++;onDiff=null;wireDiff();
   ov.querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',()=>{initAudio();acts[b.dataset.act]();}));
-  if(neoify())setTimeout(()=>{try{shopDress();}catch(e){}},0);
+  if(neoify())setTimeout(()=>{try{shopDress();}catch(e){}},0);fitHeads();setTimeout(fitHeads,0);try{document.fonts.ready.then(fitHeads);}catch(e){}
   const main=ov.querySelector('.btn,.ezb.go');setTimeout(()=>{try{main&&main.focus({preventScroll:true});}catch(e){}},50);}
 addEventListener('keydown',e=>{if(ov.hidden)return;if(e.key==='Enter'){const b=ov.querySelector('.btn,.ezb.go[data-act="go"],.ezb.go[data-act="back"]');if(b){e.preventDefault();b.click();}}});
 
@@ -7391,7 +7396,7 @@ function showRanking(keepDiff){menuMusic();loadCrowns();if(!keepDiff||!rankDiff)
   const empty=`<div class="ezr rkp"><div class="ezhead">RANKING</div><p class="bnote" style="margin:auto">${d==='day'?'오늘의 도전 첫 기록의 주인공이 되어 보세요<br><small>남은 시간 '+dayLeft()+'</small>':'아직 '+DIFF_KO[d]+' 기록이 없어요'}</p></div>`;
   const first=c?(c.list.length||c.me?boardHTML(c,'',true):empty):`<div class="ezr rkp"><div class="ezhead">RANKING</div><p class="bnote blinky" style="margin:auto">LOADING…</p></div>`;
   showOverlay(`<div id="board" class="boardwrap">${first}</div>`,{back:showTitle});
-  const deco=()=>{if(neoify())shopDress();addX(showTitle);rankQ();rankTabs();};deco();const had=!!c;if(had)fitBoard();const g=ovGen;
+  const deco=()=>{if(neoify())shopDress();addX(showTitle);rankQ();rankTabs();fitHeads();};deco();const had=!!c;if(had)fitBoard();const g=ovGen;
   (d==='day'?getTopDay(dayKST()):getTopD(d)).then(r=>{topCacheD[d]=r;topAtD[d]=performance.now();if(g!==ovGen||rankDiff!==d)return;const el=ov.querySelector('#board');if(!el)return;if(had)el.classList.add('noanim');
     el.innerHTML=r.list.length||r.me?boardHTML(r,'',true):empty;deco();fitBoard();}).catch(()=>{});}
 /* qrcode-generator 1.4.4 - Copyright (c) 2009 Kazuhiko Arase - MIT license (http://www.opensource.org/licenses/mit-license.php) */
