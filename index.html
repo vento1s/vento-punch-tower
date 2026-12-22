@@ -4114,20 +4114,23 @@ function hiBodyCanvas(kind,pal,arms){const flat=pal.s===pal.r&&pal.s===pal.g,O=p
   const T=O?O.top:{st:'gi',c:pal.g,s:pal.G},Bt=O?O.bot:{st:'gi',c:pal.g,s:pal.G};
   const tc=T.c,ts=T.s,tdk=mix(tc,.55),bc=Bt.c,bs=Bt.s;
   if(B2){for(let y=14;y<=21;y++)row(y,2,13,'s');for(let y=14;y<=21;y++)set(13,y,'S');row(16,4,6,'S');row(16,9,11,'S');set(7,15,'S');set(8,15,'S');set(7,18,'S');set(8,18,'S');set(7,20,'S');set(8,20,'S');set(6,19,'S');set(9,19,'S');}
-  else if(T.st==='gi'){for(let y=14;y<=19;y++){row(y,2,13,tc);set(13,y,ts);}for(let y=14;y<=16;y++)row(y,8-(17-y),7+(17-y),'s');set(7,16,'s');set(8,16,'s');
-    for(let i=0;i<5;i++)set(5+i,14+i,ts);set(2,14,ts);row(20,2,13,pal.b);row(21,2,13,pal.b);set(7,20,mix(pal.b,1.8));}
+  else if(T.st==='gi'){for(let y=14;y<=19;y++){row(y,2,13,tc);set(13,y,ts);}/* v366: a deep open V, both lapels */row(14,5,10,'S');row(15,5,10,'s');row(16,6,9,'s');row(17,7,8,'s');const lp=mix(ts,.85);
+    for(const [x,y] of [[4,14],[5,16],[6,17],[7,18]]){set(x,y,lp);set(x,y+1,lp);set(15-x,y,lp);set(15-x,y+1,lp);}set(2,14,ts);row(20,2,13,pal.b);row(21,2,13,pal.b);set(7,20,mix(pal.b,1.8));}
   else if(T.st==='hood'){for(let y=14;y<=21;y++){row(y,2,13,tc);set(13,y,ts);}row(13,3,5,tdk);row(13,10,12,tdk);row(14,3,12,ts);row(14,6,9,tdk);
-    set(6,15,'#f4efe8');set(6,16,'#f4efe8');set(6,17,'#d8d0c8');set(9,15,'#f4efe8');set(9,16,'#f4efe8');set(9,17,'#d8d0c8');
-    row(18,4,11,ts);row(19,4,11,ts);set(4,18,tdk);set(11,18,tdk);row(18,5,10,tdk);row(21,2,13,tdk);}
-  else if(T.st==='tank'){for(let y=14;y<=21;y++){row(y,2,13,'s');set(13,y,'S');}for(let y=14;y<=15;y++){row(y,4,5,tc);row(y,10,11,tc);}
-    for(let y=16;y<=21;y++){row(y,3,12,tc);set(12,y,ts);}row(16,6,9,ts);row(21,3,12,ts);}
+for(let y=15;y<=18;y++){row(y,5,6,'#ffffff');row(y,9,10,'#ffffff');}row(19,4,11,tdk);row(20,4,11,tdk); /* v366: fat white cords, one dark pocket */
+    row(21,2,13,tdk);}
+  else if(T.st==='tank'){for(let y=14;y<=21;y++){row(y,2,13,'s');set(13,y,'S');}
+    for(let y=16;y<=21;y++){row(y,3,12,tc);set(12,y,ts);}for(let y=14;y<=16;y++){row(y,2,3,tc);row(y,12,13,ts);}row(14,4,11,'S');row(15,4,11,'s');row(16,5,10,'s');row(21,3,12,ts);} /* v366: a deep neck between two broad straps */
   else if(T.st==='mtm'){for(let y=14;y<=21;y++){row(y,2,13,tc);set(13,y,ts);}row(14,5,10,tdk);row(14,6,9,'S');row(21,2,13,tdk);
-    row(16,6,9,'#f4efe8');row(17,6,9,'#ffd23a');set(7,16,'#e8344a');set(8,16,'#e8344a');}
+    for(let y=15;y<=17;y++)row(y,4,11,'#ffd23a');row(18,4,11,'#c89a10');row(16,6,9,'#e8344a');row(17,6,9,'#e8344a');} /* v366: the chest logo at twice the size */
   else if(T.st==='varsity'){for(let y=14;y<=21;y++){row(y,2,13,tc);set(13,y,ts);}row(14,5,10,'#1e1a24');set(6,14,'#f4efe8');set(9,14,'#f4efe8');row(15,6,9,'#f4efe8');
-    for(const y of [16,18,20]){set(7,y,'#f4efe8');set(8,y,ts);}row(21,2,13,'#1e1a24');set(3,21,'#f4efe8');set(12,21,'#f4efe8');set(4,16,'#f4efe8');set(5,17,'#f4efe8');set(6,16,'#f4efe8');set(4,15,'#ffd23a');
+    for(const y of [16,18,20]){set(7,y,'#f4efe8');set(8,y,ts);}row(21,2,13,'#1e1a24');set(3,21,'#f4efe8');set(12,21,'#f4efe8');
+    for(let y=15;y<=17;y++){row(y,3,4,'#ffd23a');row(y,6,7,'#ffd23a');set(5,y,tc);set(8,y,tc);}row(18,4,6,'#ffd23a');set(5,19,'#ffd23a');set(7,18,tc);set(8,18,tc);for(let y=14;y<=20;y++)set(9,y,'#f4efe8'); /* v366: a big yellow V on the chest, one white front line */
     set(2,14,'#f4efe8');set(2,15,'#f4efe8');set(13,14,'#c4bccd');set(13,15,'#c4bccd');}
   else if(T.st==='rider'){const hl=mix(tc,1.9),zp='#d8d8e8';for(let y=14;y<=21;y++){row(y,2,13,tc);set(13,y,ts);}row(14,4,6,hl);row(14,9,11,hl);row(14,7,8,'#f4efe8');row(15,6,8,'#f4efe8');
-    for(let i=0;i<7;i++)set(9-(i>>1),15+i,zp);set(4,15,hl);set(5,16,hl);set(11,15,hl);set(11,16,hl);row(20,2,13,ts);set(4,20,'#a8a8b8');}
+    /* v366: white tee, wide lapels, zip, brown belt with a gold buckle */
+    const h2=mix(tc,1.45);for(let y=14;y<=16;y++){row(y,3,4,hl);row(y,11,12,h2);}for(let y=16;y<=17;y++){row(y,4,5,hl);set(10,y,h2);}row(14,5,10,'#ffffff');row(15,5,10,'#ffffff');row(16,6,8,'#ffffff');row(17,6,8,'#ffffff');
+    for(let y=18;y<=20;y++)set(8,y,zp);row(21,2,13,'#7a4a24');row(20,6,9,'#ffd23a');row(21,6,9,'#ffd23a');}
   else{for(let y=14;y<=21;y++){row(y,2,13,tc);set(13,y,ts);}}
   if(B1||B2){row(22,2,13,'u');row(23,2,13,'u');set(13,22,mix(pal.u,.7));set(13,23,mix(pal.u,.7));for(let y=24;y<=25;y++){row(y,3,6,'s');row(y,9,12,'s');set(6,y,'S');set(12,y,'S');}}
   else if(Bt.st==='skinny'){const h2=mix(bc,1.35);row(22,3,12,bc);set(7,22,bs);set(8,22,bs);set(5,22,h2);for(let y=23;y<=25;y++){row(y,3,6,bc);row(y,9,12,bc);set(6,y,bs);set(12,y,bs);set(4,y,h2);set(10,y,h2);}}
@@ -4137,11 +4140,11 @@ function hiBodyCanvas(kind,pal,arms){const flat=pal.s===pal.r&&pal.s===pal.g,O=p
   else if(Bt.st==='dshorts'){row(22,2,13,bc);row(23,2,6,bc);row(23,9,13,bc);set(6,23,bs);set(13,23,bs);for(const x of [2,4,6,9,11,13])set(x,24,'#e8eef8');
     for(const [x,y] of [[3,24],[5,24],[10,24],[12,24],[3,25],[4,25],[10,25],[11,25]])set(x,y,'s');set(5,25,'S');set(12,25,'S');}
   else{row(22,2,13,bc);for(let y=23;y<=25;y++){row(y,2,6,bc);row(y,9,13,bc);set(6,y,bs);set(13,y,bs);}set(7,22,bs);set(8,22,bs);}
-  if(!B2&&T.st==='gi'){set(6,22,pal.b);set(8,22,pal.b);set(6,23,pal.b);set(9,23,pal.b);} /* the belt's knot */
+  if(!B2&&T.st==='gi'){const bk=mix(pal.b,1.8);for(let y=20;y<=22;y++)row(y,6,9,bk);for(let y=23;y<=25;y++)row(y,5,6,pal.b);for(let y=23;y<=24;y++)row(y,9,10,pal.b);} /* the belt's knot and its two ends (v366: bigger) */
   row(26,2,6,'d');row(26,9,13,'d');row(27,1,6,'o');row(27,9,14,'o');set(3,26,mix(pal.d,1.7));set(10,26,mix(pal.d,1.7)); /* sneakers */
   if(arms){const sc=B2?'s':T.st==='tank'?'s':T.st==='varsity'?'#f4efe8':tc,sd=B2||T.st==='tank'?'S':T.st==='varsity'?'#c4bccd':ts; /* hanging arms (shop) */
     for(let y=14;y<=22;y++){const sl=y<=19;set(-1,y,sl?sc:'s');set(0,y,sl?sc:'s');set(1,y,sl?sc:'s');set(14,y,sl?sd:'S');set(15,y,sl?sd:'S');set(16,y,sl?sd:'S');}
-    set(-1,14,null);set(16,14,null);row(23,-1,1,'S');row(23,14,16,'S');
+    if(T.st==='rider'&&!B2){row(19,-1,1,'#dcdcec');row(19,14,16,'#a8a8c0');}set(-1,14,null);set(16,14,null);row(23,-1,1,'S');row(23,14,16,'S');
     if(pal.__hand){const [gr,gq]=pal.__hand.split(',');for(let y=20;y<=24;y++){row(y,-2,2,gr);row(y,13,17,gr);set(2,y,gq);set(17,y,gq);}row(20,-2,2,'#f4efe8');row(20,13,17,'#f4efe8');set(-1,21,hairLight(gr));set(14,21,hairLight(gr));set(-2,24,null);set(17,24,null);}}
   /* --- colours --- */
   const hair=pal.k,P={s:pal.s,S:pal.S,e:pal.e,w:'#ffffff',m:'#8a2a34',p:'#ffa08c',h:hair,H:pal.__hH||lt(hair),D:dk(hair),r:pal.r,R:dk(pal.r),q:lt(pal.r),u:pal.u||'#e8344a',d:pal.d,o:'#f4efe8',W:'#ffe8d8'};
@@ -4165,6 +4168,7 @@ function hybShoes(pal,x,y,mirror){const sh=pal.__shoe;if(!sh||sh==='sh_sneak'||p
   else if(sh==='sh_hitop'){const c=pal.__shc;for(let cy=23;cy<=26;cy++){row(cy,2,6,c);row(cy,9,13,c);}row(23,2,6,'#f4efe8');row(23,9,13,'#f4efe8');
     for(const cx of [2,3,9,10])H(cx,26,'#f4efe8');row(27,1,6,'#f4efe8');row(27,9,14,'#f4efe8');}
   else if(sh==='sh_bare'){row(26,2,6,pal.s);row(26,9,13,pal.s);row(27,1,6,pal.s);row(27,9,14,pal.s);for(const cx of [1,3,5,9,11,13])H(cx,27,pal.S);}}
+const NO_TAIL=h=>h==='ht_cap'||h==='ht_beanie'||h==='ht_none',FORE=(pal,row,c)=>/^(d|bob|long|dread|saiyan)$/.test(pal.__hs||'d')&&(row[c-1]!=='r'||row[c+1]!=='r')?pal.k:pal.s; /* v366 no headband: his forehead, hair at the temples (the 'r' row stays - headAt finds his head by it) */
 function hybBody(kind,rows,x,y,pal,mirror,arms){
   const head=rows.slice(0,7).concat(Array(rows.length-7).fill('........')),bd=pal.__beard,ht=pal.__hat,cover=ht==='ht_cap'||ht==='ht_beanie';
   /* v234 beard: chin beard is the first boxer's own; the others rewrite his jaw rows (in his hair colour) */
@@ -4176,6 +4180,7 @@ function hybBody(kind,rows,x,y,pal,mirror,arms){
   if(ht==='ht_bandana'){HR(1,1,6,2,pal.r);HR(2,1,1,1,'#f4efe8');HR(5,2,1,1,'#f4efe8');HR(3,2,1,1,'#f4efe8');HR(4,1,1,1,shadeOf(pal.r));}
   else if(ht==='ht_cap'){const c=pal.__htc,cs=shadeOf(c);HR(2,0,4,1,c);HR(1,1,6,1,c);HR(4,1,3,1,cs);HR(5,2,4,1,cs);HR(3,0,1,1,'#f4efe8');}
   else if(ht==='ht_beanie'){const c=pal.__htc,cs=shadeOf(c);HR(2,-1,4,1,c);HR(1,0,6,2,c);HR(1,2,6,1,cs);for(const k of [2,4,6])HR(k,1,1,1,cs);HR(3,-2,2,1,'#e8344a');}
+  const OT=pal.__ot&&pal.__ot.top;if(OT&&OT.st==='hood'&&kind!==2&&pal.s!==pal.r){ctx.fillStyle=mirror?OT.s:hairLight(OT.c);ctx.fillRect(x,y+5.5,1,1.5);ctx.fillStyle=mirror?hairLight(OT.c):OT.s;ctx.fillRect(x+7,y+5.5,1,1.5);} /* v366: a fuller hood behind his neck */
   if(arms&&ht==='ht_long'){HR(7,2,1,1,pal.r);HR(8,3,1,1,pal.r);HR(9,3,1,1,pal.r);HR(10,4,1,1,pal.r);HR(11,4,1,1,shadeOf(pal.r));HR(12,5,1,1,shadeOf(pal.r));}
   ctx.save();ctx.beginPath();ctx.rect(x-6,y+7,20,arms?14:12);ctx.clip();
   const c=hiBodyCanvas(kind,pal,arms);
@@ -4202,7 +4207,7 @@ const FIREPAL=k=>k>.82?'#ffffff':k>.64?'#fff1a0':k>.44?'#ffd04a':k>.24?'#ff7a1a'
 function sprite(rows,x,y,pal,mirror){if(ctx.__hi&&!HI_BOY&&HYB_BOY){const hk=hiKind(rows);if(hk>=0){hybBody(hk,rows,x,y,pal,mirror,false);return;}}
   if(ctx.__hi&&HI_BOY){const hk=hiKind(rows);if(hk>=0){hiBody(hk,x,y,pal,mirror);return;}}const I=(pal.__ot&&pal.__ot.top)?bodyInfo(rows):null;
   for(let r=0;r<rows.length;r++){const row=rows[r],w=row.length;
-  for(let c=0;c<w;c++){const sc=mirror?w-1-c:c,ch=row[sc];if(ch==='.')continue;let col=pal[ch];
+  for(let c=0;c<w;c++){const sc=mirror?w-1-c:c,ch=row[sc];if(ch==='.')continue;let col=ch==='r'&&pal.__hat==='ht_none'?FORE(pal,row,sc):pal[ch];
     if(I&&(ch==='g'||ch==='G'||ch==='b')){const v=clothPix(rows,r,sc,ch,pal,I);if(v)col=v;}R(x+c,y+r,1,1,col);}}
   if(I&&I.hd&&pal.__ot.top.st==='hood'){const w=rows[0].length,hx=c=>x+(mirror?w-1-c:c);R(hx(I.hd.c+1),y+I.hd.r+6,1,1,pal.__ot.top.c);R(hx(I.hd.c+6),y+I.hd.r+6,1,1,pal.__ot.top.c);} /* the hood round his neck */
   if(I&&I.b>=0&&pal.__ot.bot.st==='baggy'){const w=rows[0].length;for(let r=I.b+2;r<rows.length;r++){if(rows[r].includes('d'))break;const row=rows[r];
@@ -4318,7 +4323,7 @@ function drawPlayer(){
   if(mode==='dead'&&endT>=.25&&endT<DIE_CHAR+.3)for(let i=0;i<3;i++){const y=(Math.random()*PB.length)|0,x=(Math.random()*8)|0;if(PB[y][x]!=='.')R(px+x,top+y,1,1,Math.random()<.5?'#ff7a1a':'#ffd04a');} /* embers glowing in the char */
   const OT=pal.__ot&&pal.__ot.top,slv=burns>=2?pal.s:OT?(OT.st==='tank'?pal.s:OT.st==='varsity'?'#f4efe8':OT.c):pal.g; /* no top left: bare arms; sleeves in the top's colour */
   const tail=((gt*10)|0)%2;const lean=pl.tx-pl.x>1?-1:pl.tx-pl.x<-1?1:0;
-  if(pal.__hat!=='ht_cap'&&pal.__hat!=='ht_beanie'){R(px+7,top+2,1,1,pal.r);R(px+8+lean,top+3-tail,1,1,pal.r);R(px+9+lean,top+3,1,1,pal.r);
+  if(!NO_TAIL(pal.__hat)){R(px+7,top+2,1,1,pal.r);R(px+8+lean,top+3-tail,1,1,pal.r);R(px+9+lean,top+3,1,1,pal.r);
     if(pal.__hat==='ht_long'){const rs=shadeOf(pal.r);R(px+10+lean,top+4-tail,1,1,pal.r);R(px+11+lean,top+4,1,1,rs);R(px+12+lean,top+5-tail,1,1,rs);}} /* v234: no tail under a cap or beanie; a long one streams further */
   const gl=gloveOn(),bf=kingLevel>=6&&mode==='play',fs=bf?'#8ac8ff':gl?gl.r:pal.s,fS=bf?'#2a6ad8':gl?gl.q:pal.S,cuf=gl&&!bf?'#f4efe8':null; // MAX: blue burning fists
   const flame=(x,y)=>{if(!bf)return;for(let i=0;i<4;i++){const k=Math.random();R(x+((Math.random()*4)|0)-1,y-1-((Math.random()*5)|0),1,1,BLUEPAL(k));}};
@@ -4663,7 +4668,7 @@ const FIST_SP=(()=>{const L=["............................................", "..
 /* v128 SKINS: very rare finds buried in the earth - an outfit, a look (hair + headband), gloves. Kept on this device, picked in settings */
 const SKINS={
  /* v179 CLOTHES: a top and a bottom, each a shape plus a colour (the colours are the hair colours; each one bought per piece) */
- top:[{id:'gi',ko:'도복',dc:'#f4efe8'},{id:'hood',ko:'후드티',dc:'#8a8a96'},{id:'tank',ko:'민소매',dc:'#f4efe8'},{id:'mtm',ko:'맨투맨',dc:'#5a6a8a'},{id:'varsity',ko:'야구잠바',dc:'#c8343a'},{id:'rider',ko:'라이더 자켓',dc:'#26222c'}],
+ top:[{id:'gi',ko:'도복',dc:'#f4efe8'},{id:'hood',ko:'후드티',dc:'#8a8a96'},{id:'tank',ko:'민소매',dc:'#f4efe8'},{id:'mtm',ko:'맨투맨',dc:'#5a6a8a'},{id:'varsity',ko:'야구잠바',dc:'#c8343a'},{id:'rider',ko:'라이더 자켓',dc:'#423c4e'}],
  bot:[{id:'gi',ko:'도복 바지',dc:'#f4efe8'},{id:'skinny',ko:'스키니 청바지',dc:'#3a5a9a'},{id:'baggy',ko:'헐렁한 청바지',dc:'#5a82c0'},{id:'shorts',ko:'반바지',dc:'#2a2a34'},{id:'dshorts',ko:'데님 반바지',dc:'#4a72b0'}],
  char:[{id:'d',ko:'기본 머리'},{id:'bald',ko:'대머리'},{id:'bob',ko:'단발'},{id:'long',ko:'장발'},{id:'backcut',ko:'백컷'},{id:'punk',ko:'펑크'},{id:'dread',ko:'드레드'},{id:'saiyan',ko:'초사이언'}],
  glove:[{id:'n',ko:'맨주먹'},{id:'red',ko:'빨간 글러브',gl:{r:'#e3262e',R:'#ff6a6a',q:'#a8141e',Q:'#6a0a12',W:'#ffd8d8'}},
@@ -4674,12 +4679,12 @@ const SKINS={
  /* v234 (Tekken-style split slots, stage 1): shoes, beard, head piece, punch effect. ids carry a prefix - SKIN_PRICE is keyed by id alone */
  shoe:[{id:'sh_sneak',ko:'운동화',dc:'#3a2a24'},{id:'sh_boots',ko:'워커',dc:'#5a3a24'},{id:'sh_hitop',ko:'하이탑',dc:'#e8344a'},{id:'sh_bare',ko:'맨발',nocol:1}],
  beard:[{id:'bd_chin',ko:'턱수염'},{id:'bd_none',ko:'수염 없음'},{id:'bd_side',ko:'구레나룻'},{id:'bd_full',ko:'덥수룩 수염'}],
- hat:[{id:'ht_band',ko:'머리띠',dc:'#e8344a'},{id:'ht_long',ko:'긴 꼬리 머리띠',dc:'#e8344a'},{id:'ht_bandana',ko:'반다나',dc:'#e8344a'},{id:'ht_cap',ko:'야구모자',dc:'#3a8aff'},{id:'ht_beanie',ko:'비니',dc:'#2e7d4a'}],
+ hat:[{id:'ht_none',ko:'없음',nocol:1},{id:'ht_band',ko:'머리띠',dc:'#e8344a'},{id:'ht_long',ko:'긴 꼬리 머리띠',dc:'#e8344a'},{id:'ht_bandana',ko:'반다나',dc:'#e8344a'},{id:'ht_cap',ko:'야구모자',dc:'#3a8aff'},{id:'ht_beanie',ko:'비니',dc:'#2e7d4a'}],
  lp:[{id:'mu_classic',ko:'클래식 메뉴'},{id:'gm_classic',ko:'클래식 게임'},{id:'shop',ko:'BARGAIN'},{id:'mu_coin',ko:'INSERT COIN'},{id:'gm_climb',ko:'CLIMB!'},
   {id:'lp_lava',ko:'LAVA SONG'},{id:'lp_pad',ko:'VIDEO GAME'},{id:'lp_party',ko:'PARTY'},{id:'lp_arcade',ko:'ARCADE'},{id:'lp_happy1',ko:'HAPPY 1'},{id:'lp_happy2',ko:'HAPPY 2'}],
  fx:[{id:'fx_fire',ko:'기본'},{id:'fx_bolt',ko:'번개'},{id:'fx_ice',ko:'얼음'},{id:'fx_star',ko:'별'},{id:'fx_brick',ko:'벽돌 파편'}]};
 /* v149 SKIN SHOP prices (gold from the earth's gold pouches) */
-const SKIN_PRICE={lp_lava:800,lp_pad:800,lp_party:800,lp_arcade:800,lp_happy1:800,lp_happy2:800,mu_coin:800,gm_climb:800,sh_boots:500,sh_hitop:400,sh_bare:300,bd_none:0,bd_side:200,bd_full:400,ht_long:300,ht_bandana:400,ht_cap:600,ht_beanie:500,fx_bolt:1000,fx_ice:1000,fx_star:800,fx_brick:600,hood:400,tank:300,mtm:400,varsity:600,rider:800,skinny:400,baggy:400,shorts:300,dshorts:400,red:400,ice:600,cyber:800,gold:1200,para:500,bald:300,bob:400,long:400,backcut:500,punk:600,dread:800,saiyan:1200};
+const SKIN_PRICE={lp_lava:800,lp_pad:800,lp_party:800,lp_arcade:800,lp_happy1:800,lp_happy2:800,mu_coin:800,gm_climb:800,sh_boots:500,sh_hitop:400,sh_bare:300,bd_none:0,bd_side:200,bd_full:400,ht_none:0,ht_band:200,ht_long:300,ht_bandana:400,ht_cap:600,ht_beanie:500,fx_bolt:1000,fx_ice:1000,fx_star:800,fx_brick:600,hood:400,tank:300,mtm:400,varsity:600,rider:800,skinny:400,baggy:400,shorts:300,dshorts:400,red:400,ice:600,cyber:800,gold:1200,para:500,bald:300,bob:400,long:400,backcut:500,punk:600,dread:800,saiyan:1200};
 /* v176 HAIR: a style (shape) and a colour, bought separately; a colour once bought works on every style */
 const HAIR_COLS=[{id:'hc_black',ko:'검정',c:'#2a1a14'},{id:'hc_brown',ko:'갈색',c:'#7a4220'},{id:'hc_blond',ko:'금발',c:'#ffd84a'},{id:'hc_silver',ko:'은발',c:'#d8d8e8'},{id:'hc_red',ko:'빨강',c:'#e0401e'},
   {id:'hc_blue',ko:'파랑',c:'#3a6aff'},{id:'hc_green',ko:'초록',c:'#3ac85a'},{id:'hc_mint',ko:'민트',c:'#5af0c8'},{id:'hc_pink',ko:'분홍',c:'#ff7ab8'},{id:'hc_purple',ko:'보라',c:'#9a4aff'}];
@@ -4728,8 +4733,11 @@ const SHELF={shoe:()=>SKINS.shoe.map(s=>['shoe',s]),beard:()=>SKINS.beard.map(s=
 let skins={got:{top:['gi'],bot:['gi'],char:['d'],glove:['n']},on:{top:'gi',bot:'gi',char:'d',glove:'n'}};
 try{const v=JSON.parse(localStorage.getItem('punchtower.skins')||'null');if(v&&v.got&&v.on)skins=v;}catch(e){}
 if(!skins.got.para)skins.got.para=['nopara'];if(!skins.on.para)skins.on.para='nopara';
+/* v366: the headband is a shop item now - a newcomer starts bareheaded. Whoever has played before keeps the band he has always worn */
+{let old=false;try{old=!!(localStorage.getItem('punchtower.skins')||localStorage.getItem('punchtower.stats'));}catch(e){}
+  if(!skins.got.hat&&old){skins.got.hat=['ht_none','ht_band'];if(!skins.on.hat)skins.on.hat='ht_band';}if(skins.got.hat&&!skins.got.hat.includes('ht_none'))skins.got.hat.unshift('ht_none');}
 /* v234: the new slots start on what he has always worn (sneakers, chin beard, headband, the plain hit) - 'no beard' is free */
-for(const [k,d,more] of [['shoe','sh_sneak',[]],['beard','bd_chin',['bd_none']],['hat','ht_band',[]],['fx','fx_fire',[]],['lp','mu_classic',[]]]){if(!skins.got[k])skins.got[k]=[d,...more];if(!skins.on[k])skins.on[k]=d;}
+for(const [k,d,more] of [['shoe','sh_sneak',[]],['beard','bd_chin',['bd_none']],['hat','ht_none',[]],['fx','fx_fire',[]],['lp','mu_classic',[]]]){if(!skins.got[k])skins.got[k]=[d,...more];if(!skins.on[k])skins.on[k]=d;}
 if(!Array.isArray(skins.sets))skins.sets=[null,null,null];
 if(!skins.got.top){skins.got.top=['gi'];skins.got.bot=['gi'];skins.on.top='gi';skins.on.bot='gi';skins.cGot=skins.cGot||[];skins.cOn=skins.cOn||{}; /* v179: the coloured gis become gi colours */
   const M={k:'hc_black',b:'hc_blue',r:'hc_red',y:'hc_blond'};const og=(skins.got.outfit||[]);
@@ -4899,7 +4907,7 @@ const DASH_CV=document.createElement('canvas');DASH_CV.width=16*SS;DASH_CV.heigh
 const DASH_TINT={};const dashTint=col=>DASH_TINT[col]||(DASH_TINT[col]=new Proxy({},{get:()=>col}));
 function dashBody(pal){const g=DASH_G;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,DASH_CV.width,DASH_CV.height);g.setTransform(SS,0,0,SS,0,0);
   const sv=ctx;ctx=g;try{sprite(bodyRows(),4,4,pal,false);
-    if(pal.__hat!=='ht_cap'&&pal.__hat!=='ht_beanie'&&pal.r){R(11,6,1,1,pal.r);}}catch(e){}finally{ctx=sv;}return DASH_CV;}
+    if(!NO_TAIL(pal.__hat)&&pal.r){R(11,6,1,1,pal.r);}}catch(e){}finally{ctx=sv;}return DASH_CV;}
 /* v254 DASH BUTTON = the winged speed sneaker (the owner picked it over the dashing figure, which looked creepy blown up):
    3x, hopping, kicked off toward where he walks, speed lines streaming behind, dust off the heel. Faster when a dash is on.
    (dashBody/DASH_CV above are left in place but unused) */
@@ -5476,7 +5484,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v365 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v366 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
