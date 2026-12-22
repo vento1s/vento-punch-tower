@@ -1997,10 +1997,10 @@ function earthDue(n){for(let k=n-1;k>=Math.max(1,n-EARTH_GAP[1]-4);k--){const s=
    The boss walks left and right on top of the block and the weak point (the crack of light) moves with it, right under its feet:
    follow it with walk / dash. Same block rules as the gate (hard, lava rest, +time). Beat it = BOSS DOWN: a gold bundle,
    one sure item, a dex card and a kill count (result card + stats). Four bosses take turns: golem, lava beast, steel robot, the pterosaur. */
-const MON_EVERY=100,MON_KINDS=['fire']; /* v310: ONE boss, every 100 floors - the fire giant (the old four are kept in the code, unused) */
-const MON_INFO={fire:{en:'FLAME KING',ko:'불꽃 마왕',col:'#ff6a1a'},golem:{en:'STONE GOLEM',ko:'돌 골렘',col:'#a8a4b4'},lava:{en:'LAVA BEAST',ko:'용암 괴물',col:'#ff8a3a'},robot:{en:'STEEL ROBOT',ko:'강철 로봇',col:'#7ac8ff'},ptero:{en:'PTERO KING',ko:'익룡 대왕',col:'#5ac878'}};
+const MON_EVERY=100,MON_KINDS=['ghost']; /* one boss, every 100 floors. v373: the tongue-out ghost the owner picked (v310's fire giant and the older four are kept in the code, unused) */
+const MON_INFO={ghost:{en:'BLEH GHOST',ko:'메롱 유령',col:'#8ad8ff'},fire:{en:'FLAME KING',ko:'불꽃 마왕',col:'#ff6a1a'},golem:{en:'STONE GOLEM',ko:'돌 골렘',col:'#a8a4b4'},lava:{en:'LAVA BEAST',ko:'용암 괴물',col:'#ff8a3a'},robot:{en:'STEEL ROBOT',ko:'강철 로봇',col:'#7ac8ff'},ptero:{en:'PTERO KING',ko:'익룡 대왕',col:'#5ac878'}};
 let bossK=0,monDying=[];
-const MON_HALF={fire:14,golem:13,lava:15,robot:12,ptero:11};const monHP=n=>Math.round(60+n*.3); /* v309: 90 body punches at 100F, 120 at 200F */
+const MON_HALF={ghost:14,fire:14,golem:13,lava:15,robot:12,ptero:11};const monHP=n=>Math.round(60+n*.3); /* v309: 90 body punches at 100F, 120 at 200F */
 function monKind(n){return MON_KINDS[((n/MON_EVERY|0)-1)%MON_KINDS.length];}
 function monNew(n){const lo=WALL+24,hi=W-WALL-24;return {k:monKind(n),x:Math.round(lo+Math.random()*(hi-lo)),dir:Math.random()<.5?-1:1,v:0,rest:.8,hurt:0,seen:false,ph:Math.random()*6,flees:0,leap:null};}
 const monSpeed=n=>Math.min(44,16+n*.22);
@@ -2018,6 +2018,7 @@ function monTick(dt){
   for(let i=monDying.length-1;i>=0;i--){const d=monDying[i];d.t+=dt;d.vy+=420*dt;d.y+=d.vy*dt;if(d.t>1.1)monDying.splice(i,1);}}
 function monRoar(s){const m=s.mon,I=MON_INFO[m.k];shake=Math.max(shake,5);vibe([30,30,60]);
   pop(W/2,-s.n*FH-30,'BOSS!','#ff3a5a',2,true);pop(W/2,-s.n*FH-16,I.en,I.col,1,true);
+  if(m.k==='ghost'){if(AC){const a=AC.currentTime;tone(a,.35,420,760,'triangle',.12);tone(a+.35,.55,760,300,'triangle',.12);tone(a+.95,.1,520,900,'square',.05);tone(a+1.08,.12,520,900,'square',.05);}return;} /* v373: whoooo - bleh bleh */
   if(AC){const a=AC.currentTime;noise(a,.7,500,.9,.45,'lowpass',90);tone(a,.6,160,60,'sawtooth',.09);tone(a+.05,.5,120,48,'square',.06);}}
 function monHit(s,weak){const m=s.mon;if(!m)return;m.hurt=weak?.16:.07;if(weak&&AC&&Math.random()<.35){const a=AC.currentTime;tone(a,.08,260+Math.random()*80,140,'square',.04);}}
 function monDown(s){const m=s.mon,I=MON_INFO[m.k],x=m.x,y=-s.n*FH;bossK++;setTimeout(()=>{try{playSfx('boss',1);}catch(e){}},120);try{pstats.boss=(pstats.boss||0)+1;saveStats();}catch(e){}
@@ -2034,6 +2035,7 @@ function monDown(s){const m=s.mon,I=MON_INFO[m.k],x=m.x,y=-s.n*FH;bossK++;setTim
 /* ---- the four bosses, drawn in fine dots (1 dot = 1 game pixel) standing on the block: cx = centre, by = the block's top ---- */
 function monBox(x,y,w,h,f,l,d){R(x-1,y-1,w+2,h+2,'#0d0a08');R(x,y,w,h,f);if(l)R(x,y,w,1,l);if(d)R(x+w-1,y+1,1,h-1,d);}
 function drawMon(k,cx,by,t,hurt,dir,dead,m){cx=Math.round(cx);by=Math.round(by);const step=((t*6)|0)%2,bob=Math.sin(t*4)>.3?1:0,fl=hurt>0&&((t*40)|0)%2;
+  if(k==='ghost'){drawGhost(cx,by,t,hurt,dir,dead,m);return;}
   if(k==='fire'){drawFireKing(cx,by,t,fl,dead,m);return;}
   if(k==='golem'){const S='#7c7886',SL='#a8a4b4',SD='#4e4a58',y=by-22+bob;
     monBox(cx-9,by-5,5,5-bob+(step?0:1),SD,SL);monBox(cx+4,by-5,5,5-bob+(step?1:0),SD,SL);                 /* legs */
@@ -2085,9 +2087,33 @@ function drawFireKing(cx,by,t,fl,dead,m){const ch=m&&m.charge>0,sl=m&&m.slam>0,b
   if(!dead)flame(cx-8,y+3,16,ch?16:10,ch?18:12);                                                                         /* the blazing mane */
   if(ch&&!dead)for(let i=0;i<6;i++){const a=t*7+i*1.05,r=16-((t*20+i*3)%12);R(Math.round(cx+Math.cos(a)*r),Math.round(y+12+Math.sin(a)*r*.6),1,1,i%2?Y:O);} /* heat sucked in */
 }
+/* v373 BLEH GHOST (the owner's pick): 8-bit on purpose - whole game dots, flat white, ONE shadow colour, a fat black line. No soft shading, no half dots.
+   It floats. charge = sucks in air and puffs up, slam = drops flat with its tongue out, hurt = '> <', dead = x x.
+   Drawn on its own little canvas first, so fading it (the escape, the death) never shows the layers under each other */
+const _ghCv=document.createElement('canvas');_ghCv.width=72;_ghCv.height=64;const GH_W=[4,7,9,10,11,11,12,12,13,13,13,13,13,13,13,13,13,13,13,14,14];
+function drawGhost(cx,by,t,hurt,dir,dead,m){const g=_ghCv.getContext('2d'),sv=ctx;g.clearRect(0,0,72,64);ctx=g;try{ghostDots(36,54,t,hurt>0,dir<0?-1:1,dead,m);}finally{ctx=sv;}ctx.imageSmoothingEnabled=false;ctx.drawImage(_ghCv,cx-36,by-54);}
+function ghostDots(cx,by,t,hurt,dir,dead,m){const K='#0d0a08',W='#ffffff',S='#8aa0ff',T='#ff3a5a',L=[],X=[],q=(x,y,w,h,c)=>L.push([x,y,w,h,c]),z=(x,y,w,h,c)=>X.push([x,y,w,h,c]);
+  const ch=!dead&&m&&m.charge>0,sl=!dead&&m&&m.slam>0,fl=Math.floor(t*2.4)%2,wv=Math.floor(t*4)%2;
+  let hw=GH_W,wide=0;if(ch){hw=[4,7,9,10,...GH_W.slice(3)];wide=2;cx+=Math.floor(t*24)%2;}else if(sl){hw=GH_W.filter((_,i)=>i<7||i>13);wide=4;}
+  const n=hw.length,top=sl?by-n-5:by-n-(dead?4:7)-(ch?2:fl),ar=ch?4:sl?-2:0;
+  hw.forEach((w,i)=>{const a=w+Math.min(wide,i);q(cx-a,top+i,a*2,1,W);z(cx+a-2,top+i,2,1,S);});
+  const b=hw[n-1]+wide,c=(b*2)/7;for(let i=0;i<7;i++){const h=(i+wv)%2?1:4,x=Math.round(cx-b+i*c),w=Math.round(cx-b+(i+1)*c)-x;q(x,top+n,w,h,W);z(x,top+n+h-1,w,1,S);if(i===6)z(x+w-2,top+n,2,h,S);} /* the ragged hem */
+  const e=hw[10]+wide,ay=top+11-ar;q(cx-e-5,ay-(fl?1:0),5,4,W);z(cx-e-5,ay+3-(fl?1:0),5,1,S);q(cx+e,ay+(fl?1:0)-1,5,4,W);z(cx+e+3,ay+(fl?1:0)-1,2,4,S);
+  const f=dead||hurt||ch||sl?0:dir,y=top+(sl?5:ch?9:8); /* the face looks where it goes */
+  if(dead||hurt)for(const s of [-1,1]){const x=cx+s*6-2; /* x x, or > < */
+    if(dead)for(let i=0;i<5;i++){z(x+i,y+i,1,1,K);z(x+4-i,y+i,1,1,K);}else for(let i=0;i<5;i++){const d=i<3?i:4-i;z(s<0?x+d:x+2-d,y+i,2,1,K);}}
+  else for(const s of [-7,4]){z(cx+s+f,y,3,5,K);z(cx+s+f+(dir>0?1:0),y+1,1,1,W);if(ch||sl)z(cx+s+(s<0?-1:0),y-2+(s<0?0:0),4,1,K);}
+  z(cx-11+f,y+5,3,2,'#ff7a9a');z(cx+8+f,y+5,3,2,'#ff7a9a');
+  if(ch){z(cx-14,y+4,5,4,'#ff7a9a');z(cx+9,y+4,5,4,'#ff7a9a');z(cx-1,y+6,3,3,K);} /* cheeks full of air */
+  else{const lick=sl?6:3+wv;z(cx-4+f,y+6,8,2,K);if(sl)z(cx-5,y+6,10,3,K);z(cx-2+f,y+7,4,lick,T);z(cx+f,y+7,1,Math.max(1,lick-2),'#c01a3a');}
+  const wp=(x,yy)=>{q(x+1,yy,1,1,'#3a8aff');q(x,yy+1,3,3,'#3a8aff');z(x+1,yy+2,1,2,W);};
+  if(!dead&&!ch&&!sl){wp(cx-24,top+2+fl*2);wp(cx+21,top+3-fl*2);}
+  if(ch)for(let i=0;i<6;i++){const a=t*7+i*1.05,rr=26-((t*30+i*4)%16);z(Math.round(cx+Math.cos(a)*rr),Math.round(y+4+Math.sin(a)*rr*.6),1,1,i%2?'#bff0ff':'#3a8aff');} /* the air it sucks in */
+  for(const [x,yy,w,h] of L){R(x-1,yy,w+2,h,K);R(x,yy-1,w,h+2,K);}for(const a of L)R(...a);for(const a of X)R(...a);}
 function drawMons(){
   for(let n=tgtN();n<=tgtN()+4;n++){const s=slabs[n];if(!s||s.broken||!s.mon)continue;const top=Math.round(-n*FH-camY-(s.bump||0));if(top<-40&&!s.mon.leap||top>H+10)continue;
-    const L=s.mon.leap;if(L){const u=Math.min(1,L.t/MON_LEAP),y0=Math.round(-L.from*FH-camY),yy=Math.round(y0+(top-y0)*u-Math.sin(u*Math.PI)*24);drawMon(s.mon.k,s.mon.x,yy,s.mon.ph,0,s.mon.dir,false,s.mon);continue;} /* v309: the leap up */
+    const L=s.mon.leap;if(L&&s.mon.k==='ghost'){const u=Math.min(1,L.t/MON_LEAP),a=u<.5?1-u*2:u*2-1,yy=u<.5?Math.round(-L.from*FH-camY-u*16):top;ctx.globalAlpha=Math.ceil(a*4)/4;if(a>.05)drawMon('ghost',s.mon.x,yy,s.mon.ph,0,s.mon.dir,false,s.mon);ctx.globalAlpha=1;continue;} /* v373: the ghost melts away and shows up again 3 floors higher */
+    if(L){const u=Math.min(1,L.t/MON_LEAP),y0=Math.round(-L.from*FH-camY),yy=Math.round(y0+(top-y0)*u-Math.sin(u*Math.PI)*24);drawMon(s.mon.k,s.mon.x,yy,s.mon.ph,0,s.mon.dir,false,s.mon);continue;} /* v309: the leap up */
     drawMon(s.mon.k,s.mon.x,top,s.mon.ph,s.mon.hurt,s.mon.v>0?1:s.mon.v<0?-1:s.mon.dir,false,s.mon);}
   for(const d of monDying){const a=1-Math.max(0,d.t-.6)/.5;if(a<=0||((d.t*16)|0)%3===0)continue;ctx.globalAlpha=a;drawMon(d.k,d.x,Math.round(d.y-camY),d.t,0,d.dir,true);ctx.globalAlpha=1;}}
 /* v309 BOSS RULES (owner): one boss every 50 floors, tougher, and it RUNS: at 2/3 and 1/3 of its life it leaps 3 floors up
@@ -2112,9 +2138,9 @@ function monFleeCheck(s){const m=s.mon;if(!m||m.flees>=2||m.leap||s.hp>s.max*(m.
 function monAttack(s){const m=s.mon,n=s.n,ph=m.flees||0,L=lanes(),me=laneOf(pl.x),W0=MON_WARN,
     add=(k,x,d,o)=>monShots.push(Object.assign({k,n,x:Math.round(x),t:-(W0+(d||0)),y:0,hit:false},o||{})),
     pick=(cnt,must)=>{const idx=L.map((_,i)=>i).filter(i=>i!==must).sort(()=>Math.random()-.5).slice(0,cnt-1);idx.push(must);return idx;};
-  if(m.k==='fire'){const CH=Math.max(.75,1.15-ph*.15),idx=pick(Math.min(L.length-2,3+ph),me);   /* v310: KI up, SLAM, lava from 3 (4, 5) spots - his own spot is always one */
-    idx.forEach(i=>add('geyser',L[i]+((Math.random()*5|0)-2),CH-W0,{w:CH,big:true}));m.charge=CH;m.slamAt=CH;
-    if(AC){const a=AC.currentTime;tone(a,CH,120,520,'sawtooth',.035);noise(a,CH,600,.8,.12,'bandpass',200);}}
+  if(m.k==='fire'||m.k==='ghost'){const CH=Math.max(.75,1.15-ph*.15),idx=pick(Math.min(L.length-2,3+ph),me);   /* v310: KI up, SLAM, lava from 3 (4, 5) spots - his own spot is always one */
+    idx.forEach(i=>add('geyser',L[i]+((Math.random()*5|0)-2),CH-W0,{w:CH,big:true,blue:m.k==='ghost'}));m.charge=CH;m.slamAt=CH;
+    if(AC){const a=AC.currentTime;if(m.k==='ghost'){tone(a,CH,240,900,'triangle',.08);noise(a,CH,1400,1,.1,'bandpass',500);}else{tone(a,CH,120,520,'sawtooth',.035);noise(a,CH,600,.8,.12,'bandpass',200);}}}
   else if(m.k==='golem'){const idx=pick(Math.min(L.length-2,4+ph*1),me);idx.forEach((i,j)=>add('rock',L[i]+((Math.random()*5|0)-2),j*.05));
     m.stomp=.3;shake=Math.max(shake,4);if(AC){const a=AC.currentTime;tone(a,.2,90,40,'square',.08);noise(a,.25,300,.8,.25,'lowpass',80);}}
   else if(m.k==='lava'){const dir=Math.random()<.5?1:-1,skip=[];let sk;do{sk=Math.random()*L.length|0;}while(sk===me&&L.length>1);skip.push(sk);if(ph<2&&sk+1<L.length)skip.push(sk+1);
@@ -2128,8 +2154,8 @@ function monAttack(s){const m=s.mon,n=s.n,ph=m.flees||0,L=lanes(),me=laneOf(pl.x
 function monShotTick(dt){if(monStun>0)monStun=Math.max(0,monStun-dt);
   {const n=tgtN(),s=slabs[n];if(s&&!s.broken&&s.mon&&mode==='play'&&kingT<=0&&!drillFly&&!blast){const m=s.mon;
     if(m.atk===undefined)m.atk=1.6;m.stomp=Math.max(0,(m.stomp||0)-dt);m.charge=Math.max(0,(m.charge||0)-dt);m.slam=Math.max(0,(m.slam||0)-dt);
-    if(m.slamAt>0&&(m.slamAt-=dt)<=0){m.slamAt=0;m.slam=.35;shake=Math.max(shake,9);hitstop=Math.max(hitstop,.05);vibe([50,20,40]);flashO=Math.max(flashO,.2);flashCol='#ff8a1a';
-      for(let i=0;i<16;i++){const a=-Math.PI*Math.random(),sp=50+Math.random()*90;parts.push({x:m.x+(Math.random()-.5)*20,y:-n*FH,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.45,col:i%2?'#ff8a1a':'#ffd04a',s:i%3?1:2,g:220});}
+    if(m.slamAt>0&&(m.slamAt-=dt)<=0){m.slamAt=0;m.slam=.35;shake=Math.max(shake,9);hitstop=Math.max(hitstop,.05);vibe([50,20,40]);flashO=Math.max(flashO,.2);const bz=m.k==='ghost';flashCol=bz?'#5ac8ff':'#ff8a1a';
+      for(let i=0;i<16;i++){const a=-Math.PI*Math.random(),sp=50+Math.random()*90;parts.push({x:m.x+(Math.random()-.5)*20,y:-n*FH,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.45,col:bz?(i%2?'#3a8aff':'#bff0ff'):i%2?'#ff8a1a':'#ffd04a',s:i%3?1:2,g:220});}
       if(AC){const a=AC.currentTime;tone(a,.3,80,30,'square',.1);noise(a,.35,500,.7,.35,'lowpass',90);}}
     if(m.seen&&!m.leap&&(m.atk-=dt)<=0&&!monShots.length){m.atk=monAtkGap(n,m);monAttack(s);}}}
   for(let i=monShots.length-1;i>=0;i--){const o=monShots[i],s=slabs[o.n];if(!s||s.broken||!s.mon||o.n!==tgtN()){monShots.splice(i,1);continue;}o.t+=dt;
@@ -2142,10 +2168,10 @@ function monShotTick(dt){if(monStun>0)monStun=Math.max(0,monStun-dt);
     o.vy=(o.vy||40)+560*dt;o.y+=o.vy*dt;const y=top+o.y;
     if(!o.hit&&y>=bot-14&&Math.abs(pl.x-o.x)<=6){o.hit=true;monStunHit(o);monShots.splice(i,1);continue;}
     if(y>=bot){monSplat(o,bot);monShots.splice(i,1);}}}
-function monSplat(o,y){const col=o.k==='rock'?['#7c7886','#a8a4b4']:o.k==='geyser'?['#ff8a1a','#ffd04a']:['#f4efe8','#ffd04a'];
+function monSplat(o,y){const col=o.k==='rock'?['#7c7886','#a8a4b4']:o.k==='geyser'?o.blue?['#3a8aff','#bff0ff']:['#ff8a1a','#ffd04a']:['#f4efe8','#ffd04a'];
   for(let i=0;i<7;i++){const a=-Math.PI*Math.random(),sp=30+Math.random()*50;parts.push({x:o.x,y:y-1,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.3,col:col[i%2],s:1,g:200});}
   if(AC){const a=AC.currentTime;if(o.k==='rock')noise(a,.08,700,1,.12,'lowpass',200);else tone(a,.06,o.k==='egg'?900:300,o.k==='egg'?500:120,'square',.03);}}
-function monStunHit(o){monStun=MON_STUN;combo=0;shake=Math.max(shake,7);hitstop=Math.max(hitstop,.07);vibe([40,20,40]);flashO=Math.max(flashO,.3);flashCol=o.k==='beam'?'#ff3a5a':o.k==='geyser'?'#ff8a1a':'#ffffff';
+function monStunHit(o){monStun=MON_STUN;combo=0;shake=Math.max(shake,7);hitstop=Math.max(hitstop,.07);vibe([40,20,40]);flashO=Math.max(flashO,.3);flashCol=o.k==='beam'?'#ff3a5a':o.k==='geyser'?o.blue?'#5ac8ff':'#ff8a1a':'#ffffff';
   if(!testMode)lavaY-=lavaV*1;                                                    /* the lava gets a second closer */
   pop(clamp(pl.x,WALL+30,W-WALL-30),pl.feet-34,'OUCH!','#ff3a5a',2,true);monSplat(o,pl.feet-14);
   if(AC){const a=AC.currentTime;tone(a,.16,520,180,'square',.07);noise(a,.12,1400,1,.2,'bandpass',600);}}
@@ -2154,10 +2180,10 @@ function drawMonShots(){const bl=((gt*10)|0)%2,fast=((gt*20)|0)%2;
     if(o.k==='beam'){if(o.t<0){const locked=o.t>=-.4;ctx.globalAlpha=locked?(fast?.95:.4):.45;for(let y=top+3;y<bot;y+=locked?2:3)R(x,y,1,1,'#ff3a5a');ctx.globalAlpha=1;
         if(locked&&fast){R(x-7,bot-1,15,1,'#ff3a5a');R(x-7,top,15,1,'#ff3a5a');}continue;}
       const k=o.t<.3?1:1-(o.t-.3)/.04;ctx.globalAlpha=Math.max(0,k);R(x-7,top,15,bot-top,'rgba(255,58,90,.4)');R(x-3,top,7,bot-top,'#ff3a5a');R(x-1,top,3,bot-top,'#ffffff');ctx.globalAlpha=1;continue;}
-    if(o.k==='geyser'){if(o.t<0){const u=Math.max(.05,1+o.t/(o.w||MON_WARN));if(u>0){for(let i=0;i<3;i++){const bx=x-5+((i*4+((gt*9)|0))%11),h=1+((u*3+i)|0)%2;R(bx,bot-h,2,h,u>.6&&bl?'#ffd04a':'#ff8a1a');}
+    if(o.k==='geyser'){const g1=o.blue?'#1a58d8':'#ff4a10',g2=o.blue?'#3a9aff':'#ff8a1a',g3=o.blue?'#d8f6ff':'#ffd04a';if(o.t<0){const u=Math.max(.05,1+o.t/(o.w||MON_WARN));if(u>0){for(let i=0;i<3;i++){const bx=x-5+((i*4+((gt*9)|0))%11),h=1+((u*3+i)|0)%2;R(bx,bot-h,2,h,u>.6&&bl?g3:g2);}
           if(bl)R(x-6,bot-1,13,1,'#ff3a5a');}continue;}
-      const hm=o.big?36:30,e=o.big?.42:.3,h=Math.round(Math.min(1,o.t/.08)*hm*(o.t>e?Math.max(0,1-(o.t-e)/.15):1)),bw=o.big?1:0;R(x-5-bw,bot-h,11+bw*2,h,'#0d0a08');R(x-4-bw,bot-h,9+bw*2,h,'#ff4a10');R(x-2,bot-h,5,h,'#ff8a1a');R(x-1,bot-h,3,h,'#ffd04a');
-      if(h>3){R(x-3,bot-h-2,7,2,'#ffd04a');}continue;}
+      const hm=o.big?36:30,e=o.big?.42:.3,h=Math.round(Math.min(1,o.t/.08)*hm*(o.t>e?Math.max(0,1-(o.t-e)/.15):1)),bw=o.big?1:0;R(x-5-bw,bot-h,11+bw*2,h,'#0d0a08');R(x-4-bw,bot-h,9+bw*2,h,g1);R(x-2,bot-h,5,h,g2);R(x-1,bot-h,3,h,g3);
+      if(h>3){R(x-3,bot-h-2,7,2,g3);}continue;}
     if(o.t<0){if(bl){R(x-2,top,5,1,'#ff3a5a');R(x-1,top+1,3,1,'#ff3a5a');R(x,top+2,1,1,'#ff3a5a');R(x-4,bot-1,9,1,'#ff3a5a');R(x-4,bot-2,1,1,'#ff3a5a');R(x+4,bot-2,1,1,'#ff3a5a');}
       if(o.gap&&bl){const g0=Math.round(o.gap[0]),g1=Math.round(o.gap[1]);R(g0,bot-1,g1-g0,1,'#7aff8a');}continue;}  /* the egg run shows its safe gap in green */
     const y=Math.round(top+o.y);
@@ -5521,7 +5547,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v372 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v373 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -7584,7 +7610,7 @@ const DEX=[
  {c:'block',k:'b_gold',nm:'금 블록',d:'깨면 용암이 아래로 내려가요.',ic:{block:'gold'}},
  {c:'block',k:'b_vibranium',nm:'비브라늄',d:'약점으로만 깨져요. 검정 보석이 있으면 아무 데나 깨져요.',ic:{block:'vibranium'}},
  {c:'block',k:'b_boss',nm:'보스 관문',d:'10층마다 나오는 아주 단단한 문. 깨면 잠깐 쉴 수 있어요. 20층마다는 위에 보스가 서 있어요.',ic:{block:'boss'}},
- {c:'block',k:'m_fire',nm:'보스: 불꽃 마왕',d:'100층마다 나와요. 몸통 밑을 치세요(90방). 두 주먹을 들고 기를 모았다가 바닥을 쾅 내리치면 용암이 3곳에서 솟아요 - 거품이 이는 곳에서 비키세요. 체력이 깎이면 3층 위로 도망가요(2번). 도망칠수록 용암이 4·5곳으로 늘어요.',ic:{mon:'fire'}},
+ {c:'block',k:'m_ghost',nm:'보스: 메롱 유령',d:'100층마다 나와요. 몸통 밑을 치세요(90방). 볼을 빵빵하게 부풀렸다가 바닥에 철퍽 내려앉으면 파란 불기둥이 3곳에서 솟아요 - 파란 불씨가 보이는 곳에서 비키세요. 체력이 깎이면 스르륵 사라져서 3층 위에 다시 나타나요(2번). 그때마다 불기둥이 4·5곳으로 늘어요.',ic:{mon:'ghost'}},
  {c:'item',k:'i_coins',nm:'금화 주머니',d:'금화 40~80개. 샵에서 스킨을 살 수 있어요.',ic:{item:'coins'}},
  {c:'item',k:'i_shoes',nm:'스피드 신발',d:'용암에 닿기 전까지 걷기·대시가 빨라져요.',ic:{sneaker:1}},
  {c:'item',k:'i_shield',nm:'구급상자',d:'용암에 한 번 닿아도 화상을 입지 않아요.',ic:{item:'shield'}},
@@ -7609,6 +7635,7 @@ function dexIcon(ic){const c=document.createElement('canvas');c.width=24;c.heigh
     else if(ic.king)drawKingCan(12,8);
     else if(ic.chest){R(6,4,12,9,'#0d0a08');R(7,5,10,7,'#c86aa8');R(7,7,10,1,'#ffd400');R(11,6,2,3,'#ffd400');}
     else if(ic.lava){for(let x=0;x<24;x++){const y=7+Math.round(Math.sin(x*.7)*1.2);R(x,y,1,16-y,'#ff4a10');R(x,y,1,1,'#ffd04a');}}
+    else if(ic.mon==='ghost')drawMon('ghost',12,27,1,0,1);
     else if(ic.mon){drawMon(ic.mon,ic.mon==='ptero'?20:ic.mon==='fire'?14:12,ic.mon==='ptero'?24:ic.mon==='fire'?32:25,1,0,-1);}
     else if(ic.block){const B={brick:['#b0483a','#7a2a20'],stone:['#8a8a96','#5a5a66'],gold:['#ffd400','#b08a00'],tnt:['#d8341a','#7a1008'],vibranium:['#6a5ab0','#3a2a70'],boss:['#4a4a5a','#22222c'],thick:['#8a5a2a','#5a3818']}[ic.block];
       R(2,3,20,10,'#0d0a08');R(3,4,18,8,B[0]);R(3,8,18,1,B[1]);R(9,4,1,4,B[1]);R(15,8,1,4,B[1]);R(3,4,18,1,'rgba(255,255,255,.35)');
@@ -10043,7 +10070,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
   /* v368: a cold start already loads the new page (network first), and its service worker takes over a few seconds later. That used to
      reload the page once more and the intro played twice. Now the page compares its own version with the new worker's cache name and
      reloads only if it really is the old page (the app was left open): on the title or the splash at once, anywhere else at the next title */
-  const MY=(/v(\d+)/.exec("v372 | ")||[])[1];
+  const MY=(/v(\d+)/.exec("v373 | ")||[])[1];
   window.__swGo=()=>{window.__swReload=2;const o=document.getElementById("ov");try{if(o&&!o.classList.contains("black"))sessionStorage.setItem("ptr.swre",Date.now());}catch(e){}location.reload();};
   navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(!had||window.__swReload)return;
     let v=null;try{v=Math.max(...(await caches.keys()).map(k=>+(/^punch-tower-v(\d+)$/.exec(k)||[])[1]||0));}catch(e){}
