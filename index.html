@@ -2357,7 +2357,7 @@ function gainGem(g,wx,wy){if(btNoItem())return;const I=GEM_INFO[g];dexSee('g_'+g
       if(g!=='black'&&GEM_ORDER.slice(0,3).every(k=>gemsEver[k])&&!gemsEver.black)setTimeout(()=>{if(mode==='play')pop(W/2,pl.feet-70,'BLACK GEM AWAKENS...','#c8c8e0',1);},900);}}
 /* v155 GEMS IN THE BLOCKS: the next gem sits embedded in the underside of a plain floor ahead, glinting faintly away from the weak point.
    Punch right under it (like a Mario block): each blow chips the floor away round it, a few more and it pops out to him */
-const GEM_HITS=5,GEM_HIT_R=6;
+const GEM_HITS=5,GEM_HIT_R=9; /* v371: 6 -> 9, half as wide again each way (the owner: too narrow to hit) */
 /* v173: ONE GEM IN EVERY 10 FLOORS, always (5-9F, 11-19F, 21-29F ...) */
 let gemBands=new Set();
 function placeGem(){if(mode!=='play'||btNoItem())return; /* v186: gems keep coming during SHOW TIME too (and get picked up as he smashes through) */const n0=tgtN();
@@ -5521,7 +5521,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v370 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v371 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -10043,7 +10043,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
   /* v368: a cold start already loads the new page (network first), and its service worker takes over a few seconds later. That used to
      reload the page once more and the intro played twice. Now the page compares its own version with the new worker's cache name and
      reloads only if it really is the old page (the app was left open): on the title or the splash at once, anywhere else at the next title */
-  const MY=(/v(\d+)/.exec("v370 | ")||[])[1];
+  const MY=(/v(\d+)/.exec("v371 | ")||[])[1];
   window.__swGo=()=>{window.__swReload=2;const o=document.getElementById("ov");try{if(o&&!o.classList.contains("black"))sessionStorage.setItem("ptr.swre",Date.now());}catch(e){}location.reload();};
   navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(!had||window.__swReload)return;
     let v=null;try{v=Math.max(...(await caches.keys()).map(k=>+(/^punch-tower-v(\d+)$/.exec(k)||[])[1]||0));}catch(e){}
