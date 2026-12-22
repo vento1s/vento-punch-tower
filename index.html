@@ -3807,7 +3807,7 @@ const BAG_PIX=['....KKKKK....','...KGgoGgK.w.','..KgoGgoGgK..','.KbKgGoGgKbK.','
 const BAG_PAL={K:'#3a1608',b:'#c47a2a',B:'#e8a24a',s:'#8a4a18',g:'#ffd400',G:'#fff3a0',o:'#e08a10',r:'#f0c060'};
 /* v315: items buried in the earth all show at about the same, bigger size (~18 dots): each is drawn once at its own size on a
    scratch canvas, its outline measured, then scaled by 1x / 1.5x / 2x / 2.5x (whole screen pixels on the 2x canvas, so no blur) */
-const DIG_GROW=true /* v333: owner picked option C - every buried item fitted to about 17 dots */,DIG_BIG=17,_digCv=document.createElement('canvas'),_digCv2=document.createElement('canvas'),_digBox={};_digCv.width=_digCv.height=40;
+const DIG_GROW=true /* v333: owner picked option C - every buried item fitted to about 17 dots */,DIG_BIG=13,_digCv=document.createElement('canvas'),_digCv2=document.createElement('canvas'),_digBox={};_digCv.width=_digCv.height=40;
 function digOutline(g){const im=g.getImageData(0,0,40,40),d=im.data,on=i=>d[i*4+3]>0,dark=i=>d[i*4]+d[i*4+1]+d[i*4+2]<120,add=[];
   for(let y=0;y<40;y++)for(let x=0;x<40;x++){const i=y*40+x;if(on(i))continue;
     for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>39||Y>39)continue;const j=Y*40+X;if(on(j)&&!dark(j)){add.push(i);break;}}}
@@ -3816,11 +3816,11 @@ function digOutline(g){const im=g.getImageData(0,0,40,40),d=im.data,on=i=>d[i*4+
 const DIG_PAL={'1':'#5a9cff','2':'#1f55d8','3':'#12307f',K:'#0d0a08',l:'#fff3a0',y:'#ffd400',o:'#d8860c',C:'#7a3a08',w:'#ffffff',W:'#c4cce0',g:'#a4b4d8',p:'#ff7a7a',r:'#e0283c',d:'#981428',D:'#4a0814',s:'#e4e6f2',S:'#9a9cb4',m:'#5c5870',k:'#322e3e',t:'#e8a050',b:'#b06a2c',n:'#6e3a16',e:'#f0d090'};
 const DIG_ART={"king":["..ssssSS..",".sSSSSSSm.",".12222223.",".1l2y2y23.",".1lyyyo23.",".1ooooo23.",".prrrrrrd.",".prrrrrrd.",".12222233.","..SSSSmm.."],"glass":["...sSS....","..kkkkkkk.","...sSS..k.",".pprrrd.k.",".pprrrd.k.",".wwwwwW.k.",".wwwwwW.S.",".pprrrd.S.",".pprrrd...",".prrddd..."],"coins":[".lyylyylo.",".ylyylyyo.",".tbbbbbbn.",".eeeeeeee.",".tbbbebbn.","tbbbbebbbn","tbbbbbbbbn","tbbbbbbbbn","tbbbbbbbnn","bnnnnnnnnn"],"fire":["...o.l....","....e.....","....e.....",".prkprkpr.",".prkprkpr.",".kkkkkkkk.",".prkprkpr.",".prkprkpr.",".rdkrdkrd."],"shield":["..mkkkkk..","..m....k..","pppppppppr","prrrwwrrrd","prrrwwrrrd","prwwwwwwrd","prwwwwwwrd","prrrwwrrrd","prrrwwrrrd","rddddddddd"],"drill":["mk......mk","mkssSSSSmk","mk.lyyo.mk","..llyyoo..","..kkkkkk..","..llyyoo..","..llyyoo..","....sS....","....sS....","....sS...."],"fuel":[".mkkk..lyo",".m..k..yoo","pppppppppr","prDrrrrDrd","prrDrrDrrd","prrrDDrrrd","prrrDDrrrd","prrDrrDrrd","prDrrrrDrd","rddddddddd"],"skin":["tttttttttt","tybbbbbbyn","tybbbbbbyn","llllyyyyyo","nnnnwynnnn","tybbyobbyn","tybbbbbbyn","tybbbbbbyn","tybbbbbbyn","nonnnnnnon"]};
 const DIG_SHOE={k:'#0d0a08',b:'#2a2632',x:'#ffffff',w:'#ffffff',g:'#aabedc'};
-function drawDigArt(k,ox,oy,sn){const shoe=k==='shoes',A=shoe?SNEAKER:DIG_ART[k],P=shoe?DIG_SHOE:DIG_PAL,q=1.5,h=A.length,w=A[0].length,x0=Math.round((ox-w*q/2)*2)/2,y0=Math.round((oy-h*q/2)*2)/2;
+function drawDigArt(k,ox,oy,sn){const shoe=k==='shoes',A=shoe?SNEAKER:DIG_ART[k],P=shoe?DIG_SHOE:DIG_PAL,q=1,/* v372: 1.5 -> 1, about a quarter smaller (the owner) */h=A.length,w=A[0].length,x0=Math.round((ox-w*q/2)*2)/2,y0=Math.round((oy-h*q/2)*2)/2;
   const each=f=>A.forEach((r,y)=>[...r].forEach((c,x)=>{if(c!=='.')f(c,x0+x*q,y0+y*q);}));
-  ctx.fillStyle=DIG_PAL.K;each((c,x,y)=>{const e=shoe&&c==='k'?1:2.5;ctx.fillRect(x-e,y-e,q+e*2,q+e*2);}); /* the black line: 2.5 dots, square corners (the shoe already has one of its own) */
+  ctx.fillStyle=DIG_PAL.K;each((c,x,y)=>{const e=shoe&&c==='k'?1:2;ctx.fillRect(x-e,y-e,q+e*2,q+e*2);}); /* the black line: 2 dots, square corners (the shoe already has one of its own) */
   each((c,x,y)=>{ctx.fillStyle=P[c];ctx.fillRect(x,y,q,q);});
-  if(((gt*4+sn)|0)%5===0){R(ox+10,oy-11,1,1,'#ffffff');R(ox-12,oy+8,1,1,'#ffffff');}}
+  if(((gt*4+sn)|0)%5===0){R(ox+7,oy-8,1,1,'#ffffff');R(ox-9,oy+6,1,1,'#ffffff');}}
 function drawDigItemBig(it,ox,oy,sn){if(DIG_ART[it.k]||it.k==='shoes'){drawDigArt(it.k,ox,oy,sn);return;}const g=_digCv.getContext('2d'),key=it.k+(it.g||''),sv=ctx;
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,40,40);ctx=g;try{drawDigItem(it,20,20,sn,true);}finally{ctx=sv;}
   digOutline(g); /* v319: every buried item gets the same 1-dot black outline (gems already had one) */
@@ -5521,7 +5521,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v371 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v372 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -10043,7 +10043,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
   /* v368: a cold start already loads the new page (network first), and its service worker takes over a few seconds later. That used to
      reload the page once more and the intro played twice. Now the page compares its own version with the new worker's cache name and
      reloads only if it really is the old page (the app was left open): on the title or the splash at once, anywhere else at the next title */
-  const MY=(/v(\d+)/.exec("v371 | ")||[])[1];
+  const MY=(/v(\d+)/.exec("v372 | ")||[])[1];
   window.__swGo=()=>{window.__swReload=2;const o=document.getElementById("ov");try{if(o&&!o.classList.contains("black"))sessionStorage.setItem("ptr.swre",Date.now());}catch(e){}location.reload();};
   navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(!had||window.__swReload)return;
     let v=null;try{v=Math.max(...(await caches.keys()).map(k=>+(/^punch-tower-v(\d+)$/.exec(k)||[])[1]||0));}catch(e){}
