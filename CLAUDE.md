@@ -1,7 +1,7 @@
 # 상남자 김주먹: 펀치펀치 타워: 개발 인수인계 (Claude용)
 
 이 파일은 새 대화에서 이 프로젝트를 이어서 개발할 때 Claude가 가장 먼저 읽는 안내서야.
-**v374 (2026-12-23, 정식 `main` = v374, 시험 `gem-test` = v349)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
+**v375 (2026-12-23, 정식 `main` = v375, 시험 `gem-test` = v349)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
 
 ---
 
@@ -65,7 +65,7 @@
 - v242 착암기: `useDrill`/`drillTick`(단계 `toss`→`catch`→`go`)/`drawDrillFX`(날아올 때만)/`drawHeldDrill`(들고 있을 때, `drawPlayer` 안), `DRILL_MAX=2`·`DRILL_FLOORS=10`·`DRILL_STEP=.07`, 그림 `DR_UP`/`DR_SPIN`, 작은 아이콘 `DRILL_MINI`, 소리 `airHammer`/`airThud`/`airRelease`. 양손 위로는 `upN()`(봉인 스위치 `ROCKET_ON`에 따라 로켓/착암기)
 - v273 충격파(보라 보석): `hit()` 안 `hasGem('purple')` 줄 - 위층에 절반 데미지(`up.shk`에 쌓임, 보라 금 `drawSlab`), 물결 `shocks`/`shockTick`/`drawShocks`(v274부터 보라 점 4개씩 2번이 위로 올라감 `SHOCK_V=230`, `SHOCK_UP=.11`초에 위층 도착. v275부터 점이 위층 밑면으로 파고들어 7도트 깊이까지 구멍 자국을 남기며 사라지고, 도착할 때 위층이 번쩍·들썩·부스러기·톡 소리), 보라 숫자, `SHOCK_EVERY=10`번째마다 위층을 **충전**(v282부터 `up.chg=true`, 보라 금 가득·깜빡, `CHARGED!`)만 하고, 아래 블럭이 `breakSlab`으로 깨지는 순간 충전된 위층을 `shockBreak`로 이어서 터뜨림(연쇄, 2층 한 번에). `breakSlab`은 위에 이미 깨진 층이 있으면 그만큼 더 올라감
 - v276 곡괭이 (**v279부터 보류·봉인**: `PICK_ITEM=false`라 흙벽·럭키 박스·테스트 모드·도감에 안 나옴, 코드는 그대로. `true`로 바꾸면 되살아남): `pickN`(남은 흙벽 수, `PICK_WALLS=2`), `PICK_DIG=3`(`digHit`에서 한 방 데미지), 흙벽 맨 위층이 깨질 때 `breakSlab`에서 1 줄고 0이면 `pickBreak`. 그림: 등에 멤 `drawPickBack`(휘어진 날 `PICK_HEAD`)+가슴 끈 `drawPickStrap`, 흙벽 밑에서는 `pickDig()`이면 손에 들고(`drawPickHand`), 칠 때는 `drawPickSwing`으로 돌려 휘두름: v278부터 **양손**으로 자루를 잡고(두 팔이 어깨에서 손잡이로, 머리 자리는 건너뜀) 손잡이가 허리 옆(오른손 차례면 오른쪽)에서 머리 위로 올라가며 날이 25°→-90°로 돎(`PICK_SWING=.2`초, `pickSwAt`/`pickSwSide`, 앞 60%에 돌고 나머지는 박힌 채, 날 궤적 점). 찍히기 전 연타는 휘두르기를 다시 시작하지 않음. 아이콘 `PICK_MINI`, 얻기 `giveLoot` 'pick'(흙벽 `DIG_ITEMS`·럭키 박스 `LUCKY_POOL`), 도감 `i_pick`. 점수 줄 아이템 칸에는 아직 없음(등에 멘 모습이 표시)
-- v311 테스트 보스 모드: `testBossMode`, `testBossTick`, 불사신 처리는 `hit()`의 `HP FULL` 줄
+- v311 테스트 보스 모드: `testBossMode`, `testBossTick`, 불사신 처리는 `bossEndDone`의 `HP FULL` 줄(v375)
 - v373: 보스는 메롱 유령 1명·100층마다(`drawGhost`, 공격 `m.k==='ghost'`, v310 불꽃 마왕 `drawFireKing`은 안 씀), 테스트 `bossTest`/`#bossbtn`
 - v309부터 보스 50층마다·도망(`monFleeCheck`)·패턴 공격(`monAttack`: rock/geyser/beam/egg, `lanes()`), 아래는 v286 설명
 - v286 보스 몬스터: `MON_EVERY=20`, `MON_KINDS`(golem·lava·robot·ptero)/`MON_INFO`, `makeSlab`이 철문(`type='boss'`)에 `s.mon=monNew(n)`을 붙임. `monTick`(걷기·멈춤, 매 프레임 `s.wx=mon.x`), `relocateWeak`·대시 끝 약점 옮기기는 보스면 안 함, `hit()`의 `monHit`(맞으면 번쩍), `breakSlab`에서 `monDown`(보상·`bossK`·`monDying` 떨어지는 연출), 그림 `drawMon(k,cx,by,t,hurt,dir,dead)`(1도트=게임 1픽셀, 블럭 윗면에 섬), `drawMons()`는 블럭 다음에 그림. 도감 `m_golem` 등 4장(`ic.mon`). v288 공격: `monShots`/`monAttack`/`monShotTick`/`drawMonShots`, 경고 `MON_WARN=.7`, 기절 `monStun`(`MON_STUN=.65`, `hit()` 맨 앞에서 막음), 간격 `monAtkGap`. 시험할 땐 `testMode=true;newCard=null;hopTo(19)`로 바로 갈 수 있음
@@ -317,6 +317,7 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 | v372 | **흙 속 아이템 약 25~30% 작게**(주인: 너무 크다): `drawDigArt` 한 칸 1.5→1도트, 검은 외곽선 2.5→2도트(전체 20→14도트), 보석 등은 `DIG_BIG` 17→13. 그림·외곽선 모양은 그대로 |
 | v373 | **보스 교체: 불꽃 마왕 → 메롱 유령**(`MON_KINDS=['ghost']`, `drawGhost`/`ghostDots`, 시안 여러 번 끝에 주인이 고름). 100층마다·체력·도망 2번·공격 횟수는 그대로. 둥둥 떠다님, 맞으면 `> <`, 기 모으기 = 볼 빵빵, 공격 = 납작하게 철퍽 + **파란 불기둥**(`o.blue`), 도망 = 스르륵 사라졌다 3층 위에 나타남, 도감 `m_ghost`. 작은 그림판 `_ghCv`에 먼저 그려서 투명해져도 겹침이 안 보임. `drawFireKing`은 코드만 남김. **그림 규칙(주인)**: 8비트 레트로 아케이드 = 게임 1도트 그대로, 단색 + 그림자 한 색, 굵은 검은 테두리. 여러 단계 명암·대각선 그늘·반 칸 잔 도트는 '3D 같다, 현대적이다'라고 싫어함. 사람형 악당(마왕·격투가·폭주족·도깨비·용)도 안 고름, 귀여운 몬스터가 좋음 |
 | v374 | **메롱 유령 공격 교체**(주인 아이디어: 입으로 후 하면 꼬마가 나옴): 파란 불기둥 대신 볼 빵빵 → 후~ 불면(`impBlow`, `m.blow`) **꼬마 유령** 2마리(도망 1번 뒤 3, 2번 뒤 4)가 블럭을 통과해 흔들흔들 2초 동안 내려옴(`k:'imp'`, `IMP_FALL`, 한 마리는 내 줄, 서로 두 줄 이상 떨어져 사이로 피할 수 있음, 바닥에 파란 착지 표시). 점프가 없어서 바닥으로 걸어오는 적은 못 피하니 위에서 내려오게 함. 옆으로 피하거나 밑에서 4번(도망마다 +1, `IMP_HP`) 치면 `POP!`(`impHit`, 기 펀치는 한 방, 보스 데미지도 같이 들어감, 용암 0.5초만큼 내려감). 닿으면 예전과 같은 0.8초 기절. 가만히 제자리 연타 실험: 초당 11번이면 안 맞고, 4~8번이면 6번 중 1~3번 맞음 |
+| v375 | **보스 죽는 장면**(주인: 블럭 부수듯 끝나서 죽었는지 모르겠다): `breakSlab`이 보스면 먼저 `bossEndStart`(`bossEnd`, 3.1초, 세상 멈춤: 용암·시간·SHOW TIME·입력 전부) - 0~1.15초 `x x` 눈으로 부들부들·빨갛게 깜빡·몸 곳곳 작은 폭발 → `BE_POP`에 크게 펑·금화·`BOSS DOWN!` → 후광·날개 단 꼬마 영혼이 하늘로 → `bossEndDone`이 블럭을 깨고 올라감(금화·아이템 보상은 `monDown`). **주인 녹음 목소리**는 폭발음·팡파르와 같은 순간에 겹쳐 묻혔던 것 → 펑 0.3초 뒤 배경음악을 줄이고 혼자 나오게(크기 1.35), 팡파르는 그 다음. 테스트 `보스 모드`에서도 체력 0이면 이 장면이 나온 뒤 `HP FULL`로 되살아남(전엔 아예 안 나옴) |
 ---
 
 ## 7. 남은 일 / 아이디어
