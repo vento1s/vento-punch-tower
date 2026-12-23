@@ -3811,20 +3811,16 @@ const WEAK_CRACKS=[
   {z:[0,1,1,1,0,-1,-1,0,0,1],b:[[-1,7,-1],[1,3,1]]}];
 /* v155: the embedded gem - a faint glint in the underside; each chip opens a darker pocket round it and shows more of the stone */
 function drawSlabGem(s,sy){if(!gemSeen&&mode==='play'&&sy>30&&sy<H-60){gemSeen=true;pop(s.gem.x,-s.n*FH+26,'GEM! HIT BELOW','#ffffff',1,true);}const G=s.gem,k=1-G.hp/G.max,x=G.x,K='#0d0a08',hit=G.hitT&&now()-G.hitT<.12;
-  /* v377: stuck in the wall - a chipped dark socket, neon light leaking through the cracks beside it (they grow with every hit), rubble over the lower half that falls away as he hits */
-  const P=NEO_PAL[G.g],x0=x-5,y0=sy-1,sd=s.n*7,pu=.5+.5*Math.sin(gt*5+s.n),hot=k>.7&&((gt*10)|0)%2;
-  R(x-6,sy+2,13,5,K);R(x-5,sy+1,11,7,K);R(x-3,sy,7,10,K);
-  /* hairline cracks out of the four corners, one dot thin and forked (one long line each side looked like a bug's legs) */
-  const CRK=[[[-6,1],[-7,0],[-8,0],[-9,1],[-10,1],[-9,-1]],[[6,1],[7,1],[8,0],[8,2],[9,3],[10,3]],[[-7,6],[-8,7],[-8,8],[-9,6],[-10,6],[-11,7]],[[6,7],[7,8],[8,8],[8,6],[9,6],[10,7]]],cn=1+Math.round(k*5);
-  CRK.forEach((L,q)=>{const m=Math.max(0,cn-((q+s.n)%3));for(let i=0;i<m;i++){const X=x+L[i][0],Y=sy+Math.max(0,Math.min(8,L[i][1]));if(X<0||X>=W)continue;R(X,Y,1,1,hot||(i<2&&pu>.35)?P.N:P.n);}});
-  drawNeoGem(G.g,x0,y0);
-  if(hot)R(x-1,sy+3,3,3,P.N);
-  const CR=['#2a1c14','#4a3426','#6a4c36','#3a281c'],top=6+Math.round(k*5);                               /* rubble line: covers rows below this */
-  for(let j=5;j<10;j++)for(let i=-5;i<=5;i++){const e=((i*7+j*13+sd)&7)/4-(Math.abs(i)>3?1.4:0);if(j<top+e)continue;if(NEO_GEM[j][i+5]==='.')continue;R(x+i,y0+j,1,1,CR[(i*3+j*5+s.n)&3]);}
-  const tw=(gt*.8+s.n*.37)%1;                                                                            /* a glint that runs over the rim, then a plus-shaped star */
-  if(tw<.24){const q=tw/.24,L=q<.5?1+(q*6|0):1+((1-q)*6|0),fx=x-2,fy=sy+3;R(fx-L,fy,L*2+1,1,'#ffffff');R(fx,fy-L,1,L*2+1,'#ffffff');}
-  if(k>0&&((gt*20)|0)%2)R(x+((gt*30|0)%9)-4,sy-2-((gt*17|0)%3),1,1,P.N);
-  if(hit){ctx.globalAlpha=.6;R(x-5,sy,11,10,'#ffffff');ctx.globalAlpha=1;}}
+  /* v378 (owner's pick 2): deep inside a split in the wall. The wall itself hides it - only what the gap shows is drawn, and every hit forces the gap wider. Grime on it wears off as it comes out */
+  const P=NEO_PAL[G.g],sd=s.n*7,hot=k>.7&&((gt*10)|0)%2,h=1.45+k*2.75,L=6+Math.round(k*3),dust=.1*(1-k),run=(gt*.45+s.n*.37)%1,rx=run<.3?Math.round(-L-2+run/.3*(L*2+4)):99; /* rx: a gleam that slides along the gap now and then, so it is not taken for a plain crack */
+  for(let i=-L;i<=L;i++){const X=x+i;if(X<0||X>=W)continue;const z=Math.round(Math.sin(i*.9+sd)*.8-i*.12),t=Math.max(.4,h*(1-Math.pow(Math.abs(i)/(L+1),1.6)));
+    for(let j=-4;j<=4;j++){const d=j-z,Y=sy+4+j;
+      if(Math.abs(d)<=t){const c=Math.abs(i)<=5?NEO_GEM[j+5][i+5]:'.';let q='#1c120c';
+        if(c!=='.'&&c!=='k'){q=neoGrime(P[c==='d'&&k<.3?'n':c],dust+(d<=-t+1?.3*(1-k*.5):0));if(Math.abs(i-rx)<=1)q=i===rx?'#ffffff':P.N;else if(hot&&c==='d')q=P.n;}
+        R(X,Y,1,1,q);}
+      else if(d>0&&d<=t+1)R(X,Y,1,1,'#a07a54');}}                                                           /* the lower lip of the gap catches the light */
+  if(k>0)for(let q=0,n=1+Math.round(k*2);q<n;q++){const f=(gt*(.7+q*.13)+q*.37)%1;ctx.globalAlpha=1-f*.6;R(x-4+((q*5+sd)%9),Math.round(sy+10+f*15),1,1,q&1?'#a8825a':'#8a6844');ctx.globalAlpha=1;}
+  if(hit){ctx.globalAlpha=.6;R(x-5,sy+1,11,8,'#ffffff');ctx.globalAlpha=1;}}
 function drawWeak(s,sy){
   const e=s.wT<1?(1-Math.pow(1-s.wT,3)):1;
   const cx=s.wFrom!=null&&s.wT<1?s.wFrom+(s.wx-s.wFrom)*e:s.wx;
@@ -3978,6 +3974,7 @@ function beltSlot(x,y,w,lit){if(!WALL)return; /* v246: no wall behind them - jus
 const NEO_GEM=['.....k.....','...kkNkk...','.kkNNnNNkk.','kNNnndnnNNk','kNnWWddnnNk','kNnWdddddNk','kNnddddWdNk','kNnndddndNk','.kNNnnnNNk.','...kNNNk...','....kkk....'];
 const NEO_PAL={red:{N:'#ff4a6a',n:'#c01438',d:'#4a0618'},blue:{N:'#4aa8ff',n:'#1a50d0',d:'#081a58'},yellow:{N:'#ffe03a',n:'#d89000',d:'#583000'},purple:{N:'#c86aff',n:'#7a20d0',d:'#2a0858'},black:{N:'#d8d8f0',n:'#6a6a8a',d:'#14141e'}};
 for(const k in NEO_PAL){NEO_PAL[k].k='#0d0a08';NEO_PAL[k].W='#ffffff';}
+const _grime={};function neoGrime(c,a){const t=Math.round(a*10)/10,key=c+t;if(_grime[key])return _grime[key];const n=parseInt(c.slice(1),16);return _grime[key]='#'+[[16,138],[8,110],[0,80]].map(([h,b])=>Math.round(((n>>h)&255)*(1-t)+b*t).toString(16).padStart(2,'0')).join('');} /* a neon colour under a film of old dirt */
 function drawNeoGem(k,x,y,s){pixArt(NEO_GEM,x,y,s||1,NEO_PAL[k]);}
 function drawInv(){const K='#0d0a08';gemSlotT=Math.max(0,gemSlotT-1/60);
   const HOR=INV_LAYOUT!=='col',SX=14,RX0=Math.round((W-SX*10)/2), /* v262: in a row the ten slots sit 14 apart, centred */
@@ -5625,7 +5622,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v377 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v378 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -10145,7 +10142,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
   /* v368: a cold start already loads the new page (network first), and its service worker takes over a few seconds later. That used to
      reload the page once more and the intro played twice. Now the page compares its own version with the new worker's cache name and
      reloads only if it really is the old page (the app was left open): on the title or the splash at once, anywhere else at the next title */
-  const MY=(/v(\d+)/.exec("v377 | ")||[])[1];
+  const MY=(/v(\d+)/.exec("v378 | ")||[])[1];
   window.__swGo=()=>{window.__swReload=2;const o=document.getElementById("ov");try{if(o&&!o.classList.contains("black"))sessionStorage.setItem("ptr.swre",Date.now());}catch(e){}location.reload();};
   navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(!had||window.__swReload)return;
     let v=null;try{v=Math.max(...(await caches.keys()).map(k=>+(/^punch-tower-v(\d+)$/.exec(k)||[])[1]||0));}catch(e){}
