@@ -4097,6 +4097,17 @@ function drawBuffs(){if(mode!=='play'&&mode!=='count')return;const fx=Math.round
   if(shieldN>0){const a=.3+.12*Math.sin(gt*6);ctx.globalAlpha=a;ctx.strokeStyle='#9aff7a';ctx.lineWidth=1;ctx.beginPath();ctx.arc(fx+.5,fy-9.5,12,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;} /* v152: a soothing green ring while the ointment is on (the tube itself is in the belt) */
   if(magT>0){const mx=fx+12,my=fy-24,blink=magT<2&&((gt*8)|0)%2;if(!blink){R(mx-1,my-1,7,7,'#0d0a08');R(mx,my,2,5,'#e8344a');R(mx+3,my,2,5,'#e8344a');R(mx,my+3,5,2,'#e8344a');R(mx,my,2,1,'#e8e8f0');R(mx+3,my,2,1,'#e8e8f0');}
     R(mx-1,my+7,7,2,'#0d0a08');R(mx,my+7,Math.ceil(5*magT/MAG_T),1,'#ff5a6a');}}
+/* v379: 100F race - the last floors (90, 95, 98, 99, 100) have their number engraved into the block itself */
+function goalNum(n,y){if(!(bt&&bt.state==='run'&&bt.mode==='goal'&&(n===90||n===95||(n>=98&&n<=BT_GOAL))))return false;
+  const s=String(n),x0=Math.round(W/2-(s.length*4-1)/2),y0=y+2.5;
+  const has=(k,i,j)=>i>=0&&i<3&&j>=0&&j<5&&F[s[k]][j*3+i]==='1';
+  const f=(x,yy,w,h,col)=>{ctx.fillStyle=col;ctx.fillRect(x,yy,w,h);};
+  for(let k=0;k<s.length;k++)for(let j=0;j<5;j++)for(let i=0;i<3;i++){if(!has(k,i,j))continue;const x=x0+k*4+i,yy=y0+j;
+    f(x,yy,1,1,'rgba(0,0,0,.42)'); /* the block's own colour, only darker */
+    if(!has(k,i,j-1))f(x,yy,1,.5,'rgba(0,0,0,.6)');
+    if(!has(k,i-1,j))f(x,yy,.5,1,'rgba(0,0,0,.45)');
+    if(!has(k,i,j+1))f(x,yy+1,1,.5,'rgba(255,255,255,.45)');} /* lit lower lip */
+  return true;}
 function drawSlab(s){
   const sy=Math.round(-s.n*FH-camY-s.bump);if(sy>H+26||sy<-14)return;
   const x0=WALL,z=zoneOfLevel(s.n);
@@ -5569,6 +5580,7 @@ function render(){
   drawOrbs();drawBox();
   if(!WALL){const nLo=Math.max(1,Math.floor(-(camY+H)/FH)-1),nHi=Math.ceil(-camY/FH)+2; /* v246: the floor number sits inside its own block, at the left end */
     for(let n=nLo;n<=nHi;n++){const sl=slabs[n];if(!sl||sl.broken)continue;const y=Math.round(-n*FH-camY);if(y<-10||y>H)continue;
+      if(goalNum(n,y))continue;
       if(n%10===0){ctx.globalAlpha=.55;text(String(n),3,y+3,1,'#ffffff','l','#0d0a08');ctx.globalAlpha=1;}}} /* v291: only every 10th floor */
   drawPlayer();drawRocketFX();drawDrillFX();drawBuffs();drawBattle();
   for(const c of cloth){ctx.globalAlpha=Math.min(1,c.life*2);sprite(c.rows,Math.round(c.x)-4,Math.round(c.y-camY),skinPal(CLOTH_PAL,'cloth'),((c.life*12)|0)%2===1);}ctx.globalAlpha=1; /* tumbling clothes */
@@ -5622,7 +5634,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v378 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v379 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -10142,7 +10154,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
   /* v368: a cold start already loads the new page (network first), and its service worker takes over a few seconds later. That used to
      reload the page once more and the intro played twice. Now the page compares its own version with the new worker's cache name and
      reloads only if it really is the old page (the app was left open): on the title or the splash at once, anywhere else at the next title */
-  const MY=(/v(\d+)/.exec("v378 | ")||[])[1];
+  const MY=(/v(\d+)/.exec("v379 | ")||[])[1];
   window.__swGo=()=>{window.__swReload=2;const o=document.getElementById("ov");try{if(o&&!o.classList.contains("black"))sessionStorage.setItem("ptr.swre",Date.now());}catch(e){}location.reload();};
   navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(!had||window.__swReload)return;
     let v=null;try{v=Math.max(...(await caches.keys()).map(k=>+(/^punch-tower-v(\d+)$/.exec(k)||[])[1]||0));}catch(e){}
