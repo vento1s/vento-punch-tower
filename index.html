@@ -908,12 +908,17 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
 /* v395: thin one-line bars beside Kim (the owner's pick 3): the icon sticks out on the left, the number sits on the right */
 .bk{position:absolute;z-index:2;box-sizing:border-box;width:80px;display:flex;flex-direction:column;gap:9px;font-family:var(--f-pixel);pointer-events:none}
 .pl{position:relative;box-sizing:border-box;width:100%;height:20px;padding:0 6px 0 20px;display:flex;align-items:center;justify-content:flex-end;background:#1c1236;box-shadow:inset 0 2px #3a2a66,0 0 0 2px #000,2px 3px 0 2px rgba(0,0,0,.45)}
-.pl svg,.pl .st{position:absolute;left:-6px;top:50%;transform:translateY(-50%)}.bk.r .pl svg{width:24.5px;height:19.25px}.bk.g .pl svg{width:22px;height:24px}
-.pl .st{width:25px;height:24px;line-height:24px;text-align:center;font-size:11px;text-decoration:none;color:#2a1206;background:#ffd23e;box-shadow:0 0 0 2px #000,inset 0 2px #fff3a0,inset 0 -3px #d87a10;text-shadow:none}
-.pl .in{position:absolute;inset:3px 3px 3px 20px;background:#000}.pl .in i{display:block;height:100%;width:0;background:#ff8a58;box-shadow:inset 0 3px #ffc09a}
-.pl em{position:relative;font-style:normal;font-size:8px;line-height:1;color:#fff;text-shadow:1px 1px #000,-1px 0 #000,0 -1px #000,1px 0 #000,0 1px #000}
-.bk b{position:relative;font-weight:400;font-size:9px;line-height:1;color:#fff;text-shadow:2px 2px #000,0 2px #000,2px 0 #000;white-space:nowrap}.bk b.up{color:#ffd400}
-.lvpop{position:absolute;left:50%;bottom:calc(100% + 9px);transform:translateX(-50%);font-style:normal;font-size:11px;white-space:nowrap;color:#2a1206;background:#ffd23e;padding:4px 6px;box-shadow:0 0 0 2px #000;text-shadow:none;animation:arcBlink .4s steps(1) infinite}.bk .lvpop[hidden]{display:none}
+.pl svg{position:absolute;left:-6px;top:50%;transform:translateY(-50%)}.bk.r .pl svg{width:24.5px;height:19.25px}.bk.g .pl svg{width:22px;height:24px}
+/* v396: the level bar across the menu width (the owner's pick 3): LV plate, bricks now / bricks for the next level, % of this level */
+.lvx{position:absolute;z-index:2;box-sizing:border-box;height:24px;padding:6px 40px 0 64px;background:#1c1236;font-family:var(--f-pixel);pointer-events:none;box-shadow:inset 0 2px #3a2a66,0 0 0 2px #000,2px 3px 0 2px rgba(0,0,0,.45)}
+.lvx .st{position:absolute;left:0;top:-3px;width:58px;height:30px;display:flex;align-items:baseline;justify-content:center;gap:4px;padding-top:9px;box-sizing:border-box;color:#2a1206;background:#ffd23e;box-shadow:0 0 0 2px #000,inset 0 2px #fff3a0,inset 0 -3px #d87a10;text-shadow:none;line-height:1}
+.lvx .st i{font-style:normal;font-size:8px;color:#8a3a10}.lvx .st u{text-decoration:none;font-size:14px}
+.lvx .in{position:relative;height:12px;background:#000;box-shadow:0 0 0 1px #5a4a8a}.lvx .in i{display:block;height:100%;width:0;background:#ff8a58;box-shadow:inset 0 3px #ffc09a}
+.lvx .in em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:8px;line-height:1;white-space:pre;color:#fff;text-shadow:1px 1px #000,-1px 0 #000,0 -1px #000,1px 0 #000,0 1px #000}.lvx .in em.up{color:#ffd400}
+.lvx .pc{position:absolute;right:0;width:40px;top:8px;text-align:center;font-size:9px;line-height:1;color:#ffd400;text-shadow:1px 1px #000,1px 0 #000,0 1px #000}
+.bk .nx{position:relative;font-family:var(--f-body);font-size:11px;line-height:1;white-space:nowrap;color:#ffa070;text-shadow:1px 1px #000,1px 0 #000,0 1px #000}
+.bk b{position:relative;font-weight:400;font-size:9px;line-height:1;color:#fff;text-shadow:2px 2px #000,0 2px #000,2px 0 #000;white-space:nowrap}
+.lvpop{position:absolute;left:0;top:calc(100% + 9px);font-style:normal;font-size:11px;white-space:nowrap;color:#2a1206;background:#ffd23e;padding:4px 6px;box-shadow:0 0 0 2px #000;text-shadow:none;animation:arcBlink .4s steps(1) infinite}.lvx .lvpop[hidden]{display:none}
 .coinslot{position:relative;flex:none;width:46px;height:84px;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(3px 3px 0 rgba(0,0,0,.6))}
 .coinslot .csl{display:block;width:46px;height:84px;image-rendering:pixelated}
 .coinslot:active .csl{transform:translateY(1px)}
@@ -5682,7 +5687,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v395 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v396 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -5878,8 +5883,8 @@ const inApp=/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps|everytim
 const isStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;}catch(e){return false;}};
 const canInstall=()=>!isStandalone()&&!!(instEvt||isIOS||inApp);
 function refreshInstall(){document.querySelectorAll('[data-act="install"]').forEach(b=>{b.hidden=!canInstall();});}
-addEventListener('beforeinstallprompt',e=>{instEvt=e;refreshInstall();});
-addEventListener('appinstalled',()=>{instEvt=null;refreshInstall();document.querySelectorAll('.insthelp').forEach(h=>h.remove());});
+addEventListener('beforeinstallprompt',e=>{instEvt=e;refreshInstall();coinSlotLift();});
+addEventListener('appinstalled',()=>{instEvt=null;refreshInstall();coinSlotLift();document.querySelectorAll('.insthelp').forEach(h=>h.remove());});
 async function doInstall(btn){try{sfx.select();}catch(e){}
   if(instEvt&&!inApp){const ev=instEvt;try{ev.prompt();const r=await ev.userChoice;if(r&&r.outcome==='accepted')instEvt=null;}catch(e){}refreshInstall();return;}
   const b=btn||document.querySelector('[data-act="install"]');if(!b)return;
@@ -6134,26 +6139,30 @@ let runBricks=0,brickSeen=null;
 const lvNeed=n=>100*n+10*n*(n-1),lvOf=b=>{let n=Math.floor((Math.sqrt(8100+40*Math.max(0,b))-90)/20);while(lvNeed(n+1)<=b)n++;while(n>0&&lvNeed(n)>b)n--;return n;};
 const bankNum=v=>v>=1e6?(Math.floor(v/1e4)/100)+'M':num(v); /* the bar is short: 1,234,567 reads 1.23M */
 const bankFit=el=>{el.style.fontSize=Math.max(6,Math.min(9,Math.floor((el.parentNode.clientWidth-24)/el.textContent.length)))+'px';};
-function bankUI(){const $=q=>ov.querySelector(q),g=$('#arc1'),b=$('#arcb'),l=$('#arclv'),f=$('#lvfill'),pp=$('.lvpop'),pe=$('#arcpc');if(!g||!b||!l||!f)return;
+function bankUI(){const $=q=>ov.querySelector(q),g=$('#arc1'),b=$('#arcb'),l=$('#arclv'),f=$('#lvfill'),pp=$('.lvpop'),pe=$('#arcpc'),nx=$('#arcnx');if(!g||!b||!l||!f)return;
   g.textContent=bankNum(goldBank);bankFit(g);let lv=-1;
-  const put=v=>{b.textContent=bankNum(v);bankFit(b);const n=lvOf(v),pc=Math.floor((v-lvNeed(n))/(lvNeed(n+1)-lvNeed(n))*100)+'%';f.style.width=pc;if(pe)pe.textContent=pc;l.textContent=n;l.style.fontSize=n>99?'8px':'';
+  const put=v=>{const n=lvOf(v),to2=lvNeed(n+1),lo=n?lvNeed(n):0,pc=Math.floor((v-lo)/(to2-lo)*100)+'%';b.textContent=bankNum(v)+' / '+bankNum(to2);f.style.width=pc;if(pe)pe.textContent=pc;if(nx){nx.textContent=(to2-v)+' 남음';nxFit(nx);}l.textContent=n;l.style.fontSize=n>99?'11px':'';
     if(lv>=0&&n>lv){if(pp){pp.hidden=false;clearTimeout(put.t);put.t=setTimeout(()=>{pp.hidden=true;},2600);}if(AC){const a=AC.currentTime;[784,988,1175,1568].forEach((q,i)=>tone(a+i*.08,.13,q,q,'square',.07));}}lv=n;};
   const to=pstats.brick||0,from=brickSeen==null||brickSeen>to?to:brickSeen;brickSeen=to;put(from);
   if(from<to){const gen=ovGen,t0=performance.now()+350;b.classList.add('up'); /* back from a run: count the new ones up */
     const st=()=>{if(ovGen!==gen||!b.isConnected)return;const k=Math.min(1,Math.max(0,(performance.now()-t0)/900));put(Math.round(from+(to-from)*k));if(k<1)requestAnimationFrame(st);else setTimeout(()=>b.classList.remove('up'),500);};requestAnimationFrame(st);}}
 /* bricks and level on Kim's left, gold on his right, between the menu and the CREDIT line */
-function bankPlace(){const a=ov.querySelector('.bk.r'),z=ov.querySelector('.bk.g'),b=ov.querySelector('.cabscr'),ic=ov.querySelector('.menu .icons'),ch=ov.querySelector('.menu .instchip'),sl=ov.querySelector('.coinslot'),cr=ov.querySelector('.acred');if(!a||!z||!b||!ic||!sl||!cr||!a.offsetParent)return;
+/* the lowest thing in the menu: the install chip when it shows, else the icon row */
+const menuBot=()=>{const c=ov.querySelector('.menu .instchip'),i=ov.querySelector('.menu .icons');return Math.max(i.getBoundingClientRect().bottom,c&&c.offsetHeight?c.getBoundingClientRect().bottom:0);};
+const LVX_GAP=12,nxFit=el=>{for(let s=11;s>=7;s--){el.style.fontSize=s+'px';if(el.offsetWidth<=el.parentNode.clientWidth-28)break;}};
+function bankPlace(){const lx=ov.querySelector('.lvx');const a=ov.querySelector('.bk.r'),z=ov.querySelector('.bk.g'),b=ov.querySelector('.cabscr'),ic=ov.querySelector('.menu .icons'),ch=ov.querySelector('.menu .instchip'),sl=ov.querySelector('.coinslot'),cr=ov.querySelector('.acred');if(!a||!z||!b||!ic||!sl||!cr||!a.offsetParent)return;
   const r=b.getBoundingClientRect(),o=a.offsetParent.getBoundingClientRect(),cx=r.left+r.width/2,half=r.width/144*13.2+8,w=Math.min(92,Math.floor(sl.getBoundingClientRect().left-9-cx-half),Math.floor(r.width/2-half-16));
-  const lo=ic.getBoundingClientRect().bottom+10,hi=cr.getBoundingClientRect().top-6,mid=r.top+r.height*.955-r.width/144*27; /* level with Kim */
+  const lo=menuBot()+LVX_GAP+36,hi=cr.getBoundingClientRect().top-6,mid=r.top+r.height*.955-r.width/144*27; /* level with Kim */
+  const ir=ic.getBoundingClientRect();if(lx){lx.style.left=Math.round(ir.left-o.left+(a.offsetParent.scrollLeft||0))+'px';lx.style.width=Math.round(ir.width)+'px';lx.style.top=Math.round(menuBot()-o.top+(a.offsetParent.scrollTop||0)+LVX_GAP)+'px';}
   for(const [e,x,ew] of [[a,cx-half-w,w],[z,cx+half+7,w-7]]){const h=e.offsetHeight,y=Math.max(lo,Math.min(hi-h,mid-h/2));e.style.width=ew+'px';e.style.left=Math.round(x-o.left+(a.offsetParent.scrollLeft||0))+'px';e.style.top=Math.round(y-o.top+(a.offsetParent.scrollTop||0))+'px';}
-  ov.querySelectorAll('.bk b').forEach(bankFit);}
+  ov.querySelectorAll('.bk b').forEach(bankFit);ov.querySelectorAll('.bk .nx').forEach(nxFit);}
 const COIN_ICO=(()=>{const P={K:'#1a0a04',y:'#fff3a0',Y:'#ffd400',o:'#d87a10',W:'#fff8d0'};
   return '<svg class="coinic" width="27.5" height="30" viewBox="0 0 11 12" shape-rendering="crispEdges" aria-hidden="true">'+['...KKKKK...','.KKyyyyyKK.','.KyYYYYYoK.','KyYYWWYYYoK','KyYWoooYYoK','KyYWoYYYYoK','KyYWoWWYYoK','KyYWooWoYoK','KyYYWWWoYoK','.KyYYYYooK.','.KKoooooKK.','...KKKKK...'].map((r,y)=>[...r].map((c,x)=>P[c]?`<rect x="${x}" y="${y}" width="1" height="1" fill="${P[c]}"/>`:'').join('')).join('')+'</svg>';})();
 /* v387: the coin slot stands on the stone ledge, clear of the lava (drawCabBg: lava line at 95.5% of the screen) */
 /* v389: title, flame lettering and menu move up together until Kim (drawCabBg: his head is 51 dots above the lava line) shows below the menu.
    Short screens: first the gaps close, then the lettering shrinks a step at a time */
 function titleFit(){const $=q=>ov.querySelector(q),b=$('.cabscr'),t=$('.arctop'),f=$('.fire'),m=$('.menu'),ic=$('.menu .icons'),st=$('.lstage'),ko=$('.kofire img');if(!b||!t||!f||!ko||!m||!ic||!st)return;
-  const r=b.getBoundingClientRect(),head=r.top+r.height*.955-r.width/144*51,over=()=>ic.getBoundingClientRect().bottom+3-head;
+  const r=b.getBoundingClientRect(),head=r.top+r.height*.955-r.width/144*51,over=()=>menuBot()+LVX_GAP+24-head;
   const size=n=>{f.style.width=225*n+'px';f.style.height=28*n+'px';ko.style.width=201*n+'px';ko.style.height=136*n+'px';};
   t.style.marginBottom=m.style.gap=f.style.marginTop='';let n=4/3;size(n);
   const up=()=>{t.style.marginBottom='';const gap=st.getBoundingClientRect().top-t.getBoundingClientRect().bottom,room=gap-over();t.style.marginBottom=Math.max(2,Math.floor(Math.min(gap,room,Math.max(8,room*.1))))+'px';return over()<=1;}; /* v394: room to spare goes under the menu, not over the title */
@@ -7571,7 +7580,8 @@ function showTitle(){if(window.__swReload===1){window.__swGo();return;}endTest()
     <div class="icons five four"><button class="ico" type="button" data-act="rank">${pxIcon('rank')}<span>랭킹</span></button><button class="ico" type="button" data-act="battle">${pxIcon('battle')}<span>배틀</span></button><button class="ico" type="button" data-act="shop">${pxIcon('shop')}<span>샵</span></button><button class="ico" type="button" data-act="howto">${pxIcon('howto')}<span>도감</span></button></div>
     <button class="instchip" type="button" data-act="install"${canInstall()?'':' hidden'}>앱으로 설치하기</button>
   </div>
-  <div class="bk r" aria-label="레벨과 깨진 벽돌"><em class="lvpop" hidden>LEVEL UP!</em><div class="pl"><div class="in"><i id="lvfill"></i></div><u class="st" id="arclv"></u><em id="arcpc"></em></div><div class="pl">${BRICK_ICO}<b id="arcb"></b></div></div>
+  <div class="lvx" aria-label="레벨과 경험치"><div class="st"><i>LV</i><u id="arclv"></u></div><div class="in"><i id="lvfill"></i><em id="arcb"></em></div><span class="pc" id="arcpc"></span><em class="lvpop" hidden>LEVEL UP!</em></div>
+  <div class="bk r" aria-label="다음 레벨까지 남은 벽돌"><div class="pl">${BRICK_ICO}<span class="nx" id="arcnx"></span></div></div>
   <div class="bk g" aria-label="골드"><div class="pl">${COIN_ICO}<b id="arc1"></b></div></div>
   <div class="arcbot"><div class="acred"><span id="credn">CREDIT ${String(credits).padStart(2,'0')}</span><span class="ic" id="credic">${credits>0?'PUSH START':'INSERT COIN ▶'}</span><small class="acopy">© 2026 VENTO AI STUDIO</small></div>
     <button class="coinslot" type="button" data-act="coin" aria-label="코인 넣기"><canvas class="csl" width="23" height="42"></canvas><i class="cfly" aria-hidden="true"></i></button></div>
@@ -10244,7 +10254,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
   /* v368: a cold start already loads the new page (network first), and its service worker takes over a few seconds later. That used to
      reload the page once more and the intro played twice. Now the page compares its own version with the new worker's cache name and
      reloads only if it really is the old page (the app was left open): on the title or the splash at once, anywhere else at the next title */
-  const MY=(/v(\d+)/.exec("v395 | ")||[])[1];
+  const MY=(/v(\d+)/.exec("v396 | ")||[])[1];
   window.__swGo=()=>{window.__swReload=2;const o=document.getElementById("ov");try{if(o&&!o.classList.contains("black"))sessionStorage.setItem("ptr.swre",Date.now());}catch(e){}location.reload();};
   navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(!had||window.__swReload)return;
     let v=null;try{v=Math.max(...(await caches.keys()).map(k=>+(/^punch-tower-v(\d+)$/.exec(k)||[])[1]||0));}catch(e){}
