@@ -2041,11 +2041,36 @@ function monRoar(s){try{if(AC)loadSfx();}catch(e){}const m=s.mon,I=MON_INFO[m.k]
   if(m.k==='ghost'){if(AC){const a=AC.currentTime;tone(a,.35,420,760,'triangle',.12);tone(a+.35,.55,760,300,'triangle',.12);tone(a+.95,.1,520,900,'square',.05);tone(a+1.08,.12,520,900,'square',.05);}return;} /* v373: whoooo - bleh bleh */
   if(AC){const a=AC.currentTime;noise(a,.7,500,.9,.45,'lowpass',90);tone(a,.6,160,60,'sawtooth',.09);tone(a+.05,.5,120,48,'square',.06);}}
 function monHit(s,weak){const m=s.mon;if(!m)return;m.hurt=weak?.16:.07;if(weak&&AC&&Math.random()<.35){const a=AC.currentTime;tone(a,.08,260+Math.random()*80,140,'square',.04);}}
-function monDown(s){const m=s.mon,x=m.x,y=-s.n*FH;bossK++;try{pstats.boss=(pstats.boss||0)+1;saveStats();}catch(e){}s.mon=null; /* v375: the show itself is bossEnd; this is what is left when the block goes */
-  /* the reward: a gold bundle (more the higher it was) and one sure item */
-  if(!testMode){const c=60+s.n*2;runGold+=c;goldBank+=c;saveGold();setTimeout(()=>{if(mode==='play'){sfx.coin();pop(clamp(x,WALL+44,W-WALL-44),y-48,'GOLD +'+c,'#ffd400',2,true);}},350);}
-  const pool=LUCKY_POOL.filter(p=>p[0]!=='coins');let r=Math.random()*pool.reduce((a,b)=>a+b[1],0),k=pool[0][0];for(const [kk,w] of pool){if((r-=w)<0){k=kk;break;}}
-  setTimeout(()=>{if(mode==='play')giveLoot({k},x,y-6);},700);}
+function monDown(s){s.mon=null;} /* v384: the kill is counted and paid in bossLootStart; this is only the safety when a boss block breaks */
+/* v384 BOSS LOOT (the owner: the items should drop on the floor I was on, let me walk left and right and pick them up, with time to do it).
+   After the death scene he stays on his floor for LOOT_T seconds: gold bags and one sure item fall around him, lava and SHOW TIME wait,
+   punches only step him sideways. All picked up (or time over) = the boss block breaks and he climbs on */
+const LOOT_T=8,LOOT_FALL=.6,LOOT_GET=8;let bossLoot=null;
+function bossLootStart(s){const m=s.mon,bx=Math.round(m.x),back=testMode&&testBossMode;
+  if(!back){bossK++;try{pstats.boss=(pstats.boss||0)+1;saveStats();}catch(e){}}
+  const bags=4,gold=back||testMode?0:60+s.n*2,list=[];
+  for(let i=0;i<bags;i++)list.push({k:'coins',gold:Math.floor(gold/bags)+(i<gold%bags?1:0)});
+  if(!btNoItem()){const pool=LUCKY_POOL.filter(p=>p[0]!=='coins');let r=Math.random()*pool.reduce((a,b)=>a+b[1],0),k=pool[0][0];for(const [kk,w] of pool){if((r-=w)<0){k=kk;break;}}
+    list.splice(1+((Math.random()*3)|0),0,{k:k==='drill'||k==='fuel'?itemFix(k):k});}
+  const lo=XMIN+4,hi=XMAX-4;list.forEach((it,i)=>{let x=lo+(hi-lo)*i/Math.max(1,list.length-1);if(Math.abs(x-pl.x)<15)x=clamp(x+(x<pl.x||pl.x>hi-20?-16:16),lo,hi);it.x=Math.round(x);it.sx=bx;it.sy=-s.n*FH+8;it.d=i*.07;});
+  bossLoot={s,list,t:0,end:0,mon:back?m:null};s.mon=null;s.hp=1;s.loot=true;dashT=0;pl.tx=clamp(pl.x,XMIN,XMAX);
+  btToast('좌우로 걸어가서 주워!','gold',true);}
+function bossLootTick(dt){const B=bossLoot;if(!B)return;if(mode!=='play'){bossLoot=null;return;}
+  B.t+=dt;if(started)tStart+=dt;lavaHold=Math.max(lavaHold,.15);lastTap=now();const fy=pl.feet-7;
+  for(const it of B.list){if(it.got)continue;const u=clamp((B.t-it.d)/LOOT_FALL,0,1);it.cx=it.sx+(it.x-it.sx)*u;it.cy=it.sy+(fy-it.sy)*u-Math.sin(u*Math.PI)*26;
+    if(u>=1&&Math.abs(pl.x-it.x)<=LOOT_GET){it.got=true;
+      if(it.k==='coins'){if(it.gold){runGold+=it.gold;goldBank+=it.gold;saveGold();pop(clamp(it.x,WALL+30,W-WALL-30),pl.feet-22,'+'+it.gold,'#ffd400',2,true);}sfx.coin();vibe(15);
+        for(let i=0;i<10;i++){const a=-Math.PI*Math.random(),sp=40+Math.random()*60;parts.push({x:it.x,y:fy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.35,col:i%2?'#ffd400':'#ffffff',s:1,g:220});}}
+      else{giveLoot({k:it.k},it.x,fy);vibe(30);}}}
+  if(!B.end&&B.list.every(it=>it.got))B.end=B.t+.6;
+  if(B.end?B.t>=B.end:B.t>=LOOT_T)bossLootDone();}
+function bossLootDone(){const B=bossLoot,s=B.s;bossLoot=null;lastTap=now();s.loot=false;
+  if(B.mon){s.mon=B.mon;s.hp=s.max;s.mon.atk=2;s.mon.hurt=0;pop(clamp(s.mon.x,WALL+30,W-WALL-30),-s.n*FH-24,'HP FULL','#7aff8a',2,true);flashO=Math.max(flashO,.3);flashCol='#7aff8a';return;} /* test boss mode: it comes back */
+  s.hp=0;s.quiet=true;breakSlab(s);}
+function drawBossLoot(){const B=bossLoot;if(!B)return;const left=Math.max(0,LOOT_T-B.t);
+  B.list.forEach((it,i)=>{if(it.got||it.cx==null)return;if(left<2.5&&!B.end&&((B.t*10)|0)%2)return; /* about to go: blinks */
+    const bob=B.t>it.d+LOOT_FALL?Math.round(Math.sin(B.t*5+i)*1):0,x=Math.round(it.cx),y=Math.round(it.cy-camY)+bob;R(x-5,Math.round(pl.feet-camY),11,1,'rgba(0,0,0,.45)');drawDigItemBig({k:it.k},x,y,i);});
+  if(!B.end)text('GET IT! '+Math.ceil(left),W/2,HUD_H+14,2,left<2.5?'#ff3a5a':((B.t*6)|0)%2?'#ffd400':'#ffffff','c','#0d0a08');}
 /* v375 THE BOSS'S LAST SCENE (the owner: 'it just ends like any block, I can't tell it died'). The world holds still for BE_ALL seconds:
    0 - BE_POP  it shakes with x x eyes, blinks, and little blasts go off all over it
    BE_POP      one big burst, the owner's shout ON ITS OWN (music down, nothing else playing), BOSS DOWN! and gold
@@ -2072,8 +2097,8 @@ function bossEndTick(dt){const B=bossEnd,y=-B.s.n*FH;if(mode!=='play'||!B.s.mon)
   for(const b of B.bl)b.t+=dt;B.bl=B.bl.filter(b=>b.t<.26);
   if(B.t>=BE_ALL)bossEndDone();}
 function bossEndDone(){const B=bossEnd,s=B.s;bossEnd=null;lastTap=now();if(B.g&&AC)try{B.g.gain.setTargetAtTime(B.gv,AC.currentTime,.2);}catch(e){}
-  if(testMode&&testBossMode){s.hp=s.max;s.mon.atk=2;s.mon.hurt=0;if(rush)rush.over=true; /* the test boss comes back: this show's clock runs again */pop(clamp(B.x,WALL+30,W-WALL-30),-s.n*FH-24,'HP FULL','#7aff8a',2,true);flashO=Math.max(flashO,.3);flashCol='#7aff8a';return;}
-  s.mon.over=true;breakSlab(s);}
+  if(testMode&&testBossMode&&rush)rush.over=true; /* the test boss comes back: this show's clock runs again */
+  bossLootStart(s);}
 function drawBossEnd(){const B=bossEnd;if(!B)return;const top=Math.round(-B.s.n*FH-camY),K='#0d0a08';
   if(B.t<BE_POP){const j=B.t*2.2+1,bk=((B.t*18)|0)%2;drawMon(B.s.mon.k,B.x+Math.round(Math.sin(B.t*70)*j),top+3-Math.round(B.t*3),1,0,B.s.mon.dir,true);
     if(bk&&B.s.mon.k==='ghost'){ctx.globalAlpha=.55;ctx.save();ctx.globalCompositeOperation='source-over';const g=_ghCv.getContext('2d');g.save();g.globalCompositeOperation='source-in';g.fillStyle='#ff3a5a';g.fillRect(0,0,72,64);g.restore();ctx.drawImage(_ghCv,B.x+Math.round(Math.sin(B.t*70)*j)-36,top+3-Math.round(B.t*3)-54);ctx.restore();ctx.globalAlpha=1;}}
@@ -2487,7 +2512,7 @@ function gemChip(s){const G=s.gem,I=GEM_INFO[G.g],y=-s.n*FH+9;G.hp--;G.hitT=now(
 /* v176 DYNAMITE: thumb slid a long way UP from the lower half = throw it. It flies up, and every wall on the screen goes */
 /* v240: throw another while one is still in the air and they go off together: 2 sticks = 3x the floors, 3 = 5x ... */
 const dynMult=k=>1+2*(k-1);
-function useDyn(){if(dynN<=0||bossEnd||mode!=='play'||timeUp)return false;
+function useDyn(){if(dynN<=0||bossEnd||bossLoot||mode!=='play'||timeUp)return false;
   if(dynFly){dynN--;dynFly.k++;dynFly.t=Math.min(dynFly.t,.3);const m=dynMult(dynFly.k);
     pop(W/2,pl.feet-50,'x'+m+' BLAST!','#ffd400',2);shake=Math.max(shake,4);vibe([20,20,40]);
     if(AC){const a=AC.currentTime;noise(a,.35,3000,1,.08,'highpass');tone(a,.15,660,1320,'square',.06);}return true;}
@@ -2574,7 +2599,7 @@ function drawRobo(x,y,s){pixArt(ROBO_PIX,x,y,s,ROBO_PAL);}
 function roboFlame(x,y,s,len){const f=((gt*20)|0)%2;for(let i=0;i<len;i++){const w=Math.max(1,4-((i*4/len)|0));
   R(x-w*s,y+i*s,w*2*s,s,i<2?'#ffffff':i<len*.5?(f?'#ffd400':'#fff3a0'):(f?'#ff6a1a':'#ff9a3a'));}}
 const RK_FLY=.38,RK_LOCK=.16;
-function useRocket(){if(rocketN<=0||bossEnd||mode!=='play'||timeUp||rocketFly)return false;rocketN--;dexSee('i_rocket');
+function useRocket(){if(rocketN<=0||bossEnd||bossLoot||mode!=='play'||timeUp||rocketFly)return false;rocketN--;dexSee('i_rocket');
   rocketFly={ph:'fly',t:0,x:W+14,y:pl.feet+30,sx:W+14,sy:pl.feet+30};lavaHold=Math.max(lavaHold,RK_FLY+RK_LOCK+.8);
   if(AC){const a=AC.currentTime;noise(a,.4,1400,.6,.25,'bandpass',700);tone(a,.38,160,420,'sawtooth',.05);}return true;}
 function rocketTick(dt){if(!rocketFly)return;const f=rocketFly;f.t+=dt;
@@ -2644,7 +2669,7 @@ function airHammer(t,dur,r0,r1,vol,jit){if(!AC||!sfxOk())return;
 /* the big DONG when it locks in, and the air let out at the end */
 function airThud(t,vol){tone(t,.16,120,38,'sine',vol);noise(t,.05,300,1.2,vol*.7,'bandpass');}
 function airRelease(t){noise(t,.4,3200,.7,.07,'highpass',1600);}
-function useDrill(){if(drillN<=0||bossEnd||mode!=='play'||timeUp||drillFly||rocketFly)return false;
+function useDrill(){if(drillN<=0||bossEnd||bossLoot||mode!=='play'||timeUp||drillFly||rocketFly)return false;
   if(fuelN<=0){pop(W/2,pl.feet-50,'NO FUEL!','#ff6a50',2);sfx.same();return false;} /* v317: the jackhammer stays; each run burns one can */
   const fu=fuelN;fuelN=0;dexSee('i_drill');const max=drillFloors(fu);
   drillFly={ph:'toss',t:0,x:-16,y:pl.feet-20,sx:-16,sy:pl.feet-20,done:0,st:0,max,fu};lavaHold=Math.max(lavaHold,DR_TOSS+DR_CATCH+max*DRILL_STEP+.6);
@@ -2689,7 +2714,7 @@ function drawHeldDrill(px,top){const f=drillFly,j=f.ph==='go'?((gt*50)|0)%2:0,dx
 function luckyGain(){if(luckyN>=LUCKY_MAX||btNoItem())return;luckyN++;luckyHintT=4;
   pop(popX(40),pl.feet-58,'LUCKY BOX!','#ffd400',2);pop(popX(40),pl.feet-44,'BOTH THUMBS DOWN','#ffffff',1);
   if(AC){const a=AC.currentTime;[784,988,1175,1568].forEach((f,i)=>tone(a+i*.06,.1,f,f,'square',.06));}}
-function useLucky(){if(luckyN<=0||bossEnd||mode!=='play'||timeUp||box)return false;const n=tgtN(),s=slabs[n];if(!s||s.broken)return false;
+function useLucky(){if(luckyN<=0||bossEnd||bossLoot||mode!=='play'||timeUp||box)return false;const n=tgtN(),s=slabs[n];if(!s||s.broken)return false;
   luckyN--;dexSee('i_lucky');const x=clamp(Math.round(pl.x),WALL+10,W-WALL-10);
   /* v241: an earth wall is several storeys of packed dirt - the crate lands on TOP of all of it, not half buried in it */
   if(s.type!=='thick'){const top=-n*FH; /* v270: on a plain ceiling it slams in half buried; punch it out from below like a gem */
@@ -2741,7 +2766,7 @@ function drawBox(){if(!box)return;const x=box.x-4,y=Math.round(box.y-camY);
   else{const sq=box.lt<.08?1:0;const chute=box.lt<.3;
     if(sq){pixArt(CRATE_PIX.slice(0,8),x-1,y+1,1,CHEST_PAL);}else drawCrate(x,y-(box.lt>.08&&box.lt<.2?1:0));
     if(chute)pixArt(box.lt<.15?['..KKKKKKK..','.KrrwwwrrK.','KKKKKKKKKKK']:['KKKKKKKKKKK','KrrwwwwwrrK','KKKKKKKKKKK'],x-1,y-3+(box.lt<.15?-2:0),1,{K:'#0d0a08',r:'#e8344a',w:'#f4efe8'});}} /* the chute folds down onto the lid */
-function useGlass(){if(glassN<=0||bossEnd||mode!=='play'||timeUp)return false;glassN--;dexSee('a_glass'); /* v138: time, and the lava stops and drops back a little */
+function useGlass(){if(glassN<=0||bossEnd||bossLoot||mode!=='play'||timeUp)return false;glassN--;dexSee('a_glass'); /* v138: time, and the lava stops and drops back a little */
   lavaY+=GLASS_PUSH;addTime(GLASS_T);lavaHold=Math.max(lavaHold,GLASS_HOLD);glassHintT=0;
   pop(W/2,pl.feet-50,'COOL DOWN!','#bff6ff',2);pop(W/2,pl.feet-36,'+'+GLASS_T.toFixed(1)+'s','#7af0ff',1);flashO=.45;flashCol='#e8fbff';vibe([30,20,60]);coolT=GLASS_HOLD+1.2;
   const ly=Math.min(lavaY,pl.feet+60);sprayT=SPRAY_T;sprayW=0; /* v194: the white blast now swings left-right 3 times */
@@ -2823,7 +2848,7 @@ function newGame(){
   pl={level:0,reach:0,feet:0,from:0,to:0,jt:-1,jd:.15,punchT:0,side:0,sink:0,x:W/2,tx:W/2,weakT:0};
   started=false;endShown=false;lavaY=70;lavaOff=null;lavaSurged=false;combo=0;maxCombo=0;lastTap=-9;lastSide=-1;fever=0;camY=-190-HX;shake=0;hitstop=0;hsLag=0;
   parts=[];pops=[];rings=[];tStart=0;tNow=0;warnT=0;endT=0;tapFX=[0,0];impact=0;impactK=0;zoom=0;weakCount=0;weakStreak=0;
-  altStreak=0;bannerSeen={};shocks=[];shockN=0;bossK=0;flyReset();fxSpr=[];monDying=[];bossEnd=null;drCnt=null;rush=null;monShots=[];monStun=0;pickN=0;fuelN=0;superReady=false;kingLevel=0;maxHits=0;lootFX=[];coolT=0;sprayT=0;egg=null;eggTaps=0;eggDone=false;dynN=0;dynFly=null;blast=null;rocketN=0;rocketFly=null;drillN=0;drillFly=null;luckyN=0;box=null;rocketHintT=0;luckyHintT=0;gemBands=new Set();redRun=0;redLv=0;orbs=[];sup=null;hint=null;sameSide=0;offHits=0;superCount=0;flashO=0;holds.clear();bothT=0;comboFX={dx:12,at:-9};hum(-1);ghosts=[];riseT=0;bolts=[];megaLv=-1;dashCD=0;dashT=0;powerLv=0;powAmmo=0;lastPowN=0;gems={};gemsEver={};lastGemAt=0;gemSeen=false;shoesOn=false;gemBanner=null;gemSlotT=0;gemGotK=null;magT=0;shieldN=0;gemPts=0;runGold=0;runBag=0;glassN=0;echoFX=[0,0];kingSlowT=0;timeScale=1;timeLeft=TIME_START;hudSc=0;vsBeat=false;hudScT=0;judge=null;jCount=[0,0,0,0];kingT=0;showIntro=0;confs=[];crowdK=0;tGains=[];gainSum=0;gainT=0;chill=0;timeUp=false;lavaHold=0;burns=0;burnT=0;cloth=[];timeFlash=0;timeBeep=0;lastZone=null;
+  altStreak=0;bannerSeen={};shocks=[];shockN=0;bossK=0;flyReset();fxSpr=[];monDying=[];bossEnd=null;bossLoot=null;drCnt=null;rush=null;monShots=[];monStun=0;pickN=0;fuelN=0;superReady=false;kingLevel=0;maxHits=0;lootFX=[];coolT=0;sprayT=0;egg=null;eggTaps=0;eggDone=false;dynN=0;dynFly=null;blast=null;rocketN=0;rocketFly=null;drillN=0;drillFly=null;luckyN=0;box=null;rocketHintT=0;luckyHintT=0;gemBands=new Set();redRun=0;redLv=0;orbs=[];sup=null;hint=null;sameSide=0;offHits=0;superCount=0;flashO=0;holds.clear();bothT=0;comboFX={dx:12,at:-9};hum(-1);ghosts=[];riseT=0;bolts=[];megaLv=-1;dashCD=0;dashT=0;powerLv=0;powAmmo=0;lastPowN=0;gems={};gemsEver={};lastGemAt=0;gemSeen=false;shoesOn=false;gemBanner=null;gemSlotT=0;gemGotK=null;magT=0;shieldN=0;gemPts=0;runGold=0;runBag=0;glassN=0;echoFX=[0,0];kingSlowT=0;timeScale=1;timeLeft=TIME_START;hudSc=0;vsBeat=false;hudScT=0;judge=null;jCount=[0,0,0,0];kingT=0;showIntro=0;confs=[];crowdK=0;tGains=[];gainSum=0;gainT=0;chill=0;timeUp=false;lavaHold=0;burns=0;burnT=0;cloth=[];timeFlash=0;timeBeep=0;lastZone=null;
 }
 newGame();
 
@@ -2914,6 +2939,7 @@ const s0ok=()=>{const s=tgt();return !!s;};
 const WEAK_SCALE_EXP=.8;function weakScale(n){return Math.max(1,Math.pow(D.hp*(10+.8*n)/34,WEAK_SCALE_EXP));}
 function hit(side,power,echo){
   if(mode!=='play'||kingSlowT>0||bossEnd)return;if(!echo)lastHitT=now();
+  if(bossLoot){if(!echo&&!(power>0))pl.tx=clamp(pl.tx+(side?NUDGE:-NUDGE)*2,XMIN,XMAX);return;} /* v384: picking up - a tap is a step */
   if(monStun>0&&!echo)return; /* v288: stunned by a boss */
   power=power||0;const charged=power>0;
   if(!echo&&s0ok())gemSpend();
@@ -3035,7 +3061,7 @@ function breakSlab(s){
   if(s.type==='tnt'){sfx.boom();shake=8;pop(popX(38),pl.feet-30,'BOOM!','#ff6a50',2);
     for(let k=1;k<=2;k++){const n2=slabs[s.n+k];if(n2&&!n2.broken&&n2.type!=='boss'&&n2.type!=='vibranium'&&n2.type!=='thick'){ /* v123: a blast stops at earth */n2.broken=true;debris(n2);dest=n2.n;}else break;}}
   if(s.type==='gold'){lavaY+=D.gold;sfx.coin();pop(popX(36),pl.feet-30,'LAVA DOWN','#ffe27a',1);}
-  if(s.mon)monDown(s);else if(s.type==='boss'||s.type==='vibranium')pop(popX(44),pl.feet-30,s.type==='boss'?'GATE BROKEN':'SMASHED!',s.type==='boss'?'#a4b5c6':'#b7a8ff',1);
+  if(s.mon)monDown(s);else if(s.quiet){}else if(s.type==='boss'||s.type==='vibranium')pop(popX(44),pl.feet-30,s.type==='boss'?'GATE BROKEN':'SMASHED!',s.type==='boss'?'#a4b5c6':'#b7a8ff',1);
   {const u=slabs[s.n+1];if(u&&u.chg&&!u.broken)shockBreak(u,pl.x);} /* v282: a charged wall above bursts right after this one - chain break */
   while(slabs[dest+1]&&slabs[dest+1].broken&&slabs[dest+1].type!=='thick')dest++; /* v273: a shock wave may have broken the wall above already */
   const nx=slabs[dest+1];ensureSlabs(dest+31);
@@ -3056,7 +3082,7 @@ const cutin=document.getElementById('cutin'),band=cutin.querySelector('.band');
 function showCutin(){cutin.hidden=false;band.style.animation='none';void band.offsetWidth;band.style.animation='';
   setTimeout(()=>{cutin.hidden=true;},500);}
 function doSuper(pre,cutinShown){
-  if(mode!=='play'||!superReady)return;
+  if(mode!=='play'||!superReady||bossLoot)return;
   if(pl.jt>=0){pl.jt=-1;pl.feet=pl.to;}
   if(pl.reach){pl.level+=pl.reach;pl.feet=-pl.level*FH;pl.reach=0;}
   const start=pl.level+1,dest=pl.level+SUPER_FLOORS;ensureSlabs(dest+30);
@@ -3486,7 +3512,7 @@ function update(dt){
   if(bgm&&(bgm.kind==='game'||bgm.kind==='max')&&bgm.kind!==gameTrack())bgmStart(gameTrack()); // MAX reached / spent: swap the music
   if(showIntro>0&&mode==='play')showIntro=Math.max(0,showIntro-dt);
   if(kingT<=0||!rushOn())rush=null;
-  if(kingT>0&&mode==='play'){if(!(rushOn()&&rushTick(dt)))kingT=Math.max(0,kingT-dt); // ticks even through hit-stop, so KING TIME is real seconds
+  if(kingT>0&&mode==='play'&&!bossLoot){if(!(rushOn()&&rushTick(dt)))kingT=Math.max(0,kingT-dt); // ticks even through hit-stop, so KING TIME is real seconds
     if(kingT===0){pop(W/2,pl.feet-50,'SHOW END','#ffd400',2,true);if(KING_STYLE!=='rub'&&showBrk>0)showFinale(showBrk,0);if(AC){const t=AC.currentTime;tone(t,.25,660,330,'square',.06);}}}
   if(mode==='play'&&started&&kingT<=0&&showIntro<=0&&bothT<=0&&kingSlowT<=0)for(const k of SKILL_ORDER)if(!skillOn(k)&&tgtN()>=SKILL_AT[k]){openSkill(k);return;}
   if(false&&mode==='play'&&started&&kingT<=0&&showIntro<=0&&bothT<=0&&kingSlowT<=0&&!vibCardShown&&!knows('vib') /* v134: no vibranium card mid-game */&&tgtN()>=practiceTo){const v=tgt();if(v&&v.type==='vibranium'&&!v.broken&&pl.jt<0){vibCardShown=true;showCard('vib','TIP',VIB_CARD[0],VIB_CARD[1],3.2);return;}}
@@ -3503,7 +3529,7 @@ function update(dt){
     for(let i=0;i<n;i++){const a=aim+(Math.random()-.5)*.35,sp=150+Math.random()*110;parts.push({x:pl.x+sw*3+(Math.random()-.5)*4,y:pl.feet-6,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.45,col:Math.random()<.33?'#d8e8f4':'#ffffff',s:2,g:60});}
     const w=Math.floor(u*SPRAY_SW*2+.5);if(w>sprayW&&sprayT>.05){sprayW=w;shake=Math.max(shake,3);vibe(15);if(AC){const a=AC.currentTime;noise(a,.18,2800,.5,.07,'bandpass',1100);}}} /* a whoosh at each turn */
   if(coolT>0){coolT=Math.max(0,coolT-ldt);if(Math.random()<.3)parts.push({x:WALL+Math.random()*IN,y:lavaY-2,vx:(Math.random()-.5)*10,vy:-20-Math.random()*20,life:.8,col:'#c8d0dc',s:2,g:-10});}
-  gemPlaceT-=ldt;if(gemPlaceT<=0){gemPlaceT=.5;placeGem();}redKeep();dynTick(ldt);blastTick(ldt);shockTick(ldt);rocketTick(ldt);drillTick(ldt);testBossTick();boxTick(ldt);monTick(ldt);monShotTick(ldt);eggTick();testFill();
+  gemPlaceT-=ldt;if(gemPlaceT<=0){gemPlaceT=.5;placeGem();}redKeep();dynTick(ldt);blastTick(ldt);shockTick(ldt);rocketTick(ldt);drillTick(ldt);bossLootTick(ldt);testBossTick();boxTick(ldt);monTick(ldt);monShotTick(ldt);eggTick();testFill();
   if(magT>0){magT=Math.max(0,magT-ldt); /* v137 MAGNET: the weak point drifts toward him */
     const tg=mode==='play'&&kingT<=0?tgt():null;if(tg&&!tg.broken&&tg.type!=='thick'){const hw=wkW(tg)/2,lo=WALL+4+hw,hi=W-WALL-4-hw;tg.wx=clamp(tg.wx+clamp(pl.x-tg.wx,-MAG_PULL*ldt,MAG_PULL*ldt),Math.min(lo,hi),Math.max(lo,hi));}}
   const t=now();
@@ -4169,7 +4195,7 @@ function drawSlab(s){
     R(x0,sy-4,cut,2,col);                            // remaining HP
     if(cut>0&&cut<IN){ctx.globalAlpha=.7;R(x0+cut-1,sy,1,10,'#ffffff');ctx.globalAlpha=1;}}
   if(s.gem&&!s.gem.got)drawSlabGem(s,sy);
-  if(s.n<=tgtN()+2&&!s.mon)drawWeak(s,sy); /* v291: no weak-point mark on a boss - hit its body */
+  if(s.n<=tgtN()+2&&!s.mon&&!s.loot)drawWeak(s,sy); /* v291: no weak-point mark on a boss - hit its body */
   if(s.mon){const bw=30,bx=Math.round(clamp(s.mon.x-bw/2,1,W-bw-1)),f=Math.max(0,Math.ceil(bw*s.hp/s.max));R(bx-1,sy+3,bw+2,5,'#0d0a08');R(bx,sy+4,bw,3,'#3a1018');R(bx,sy+4,f,3,s.hp/s.max<.3?'#ffd400':'#ff3a5a');R(bx,sy+4,f,1,'#ff9aaa');}
   if(typeof kingT==='number'&&kingT>0)weakMarquee(s,sy);
 }
@@ -5460,7 +5486,7 @@ function drawRubStick(dt){
     for(const sx of [cx-22,cx+22])for(let c=0;c<3;c++){const yy=top-6+c*9+((gt*24)|0)%9;for(let i=0;i<4;i++)R(sx-3+i,yy+i,7-2*i,1,'#ffd400');}
     ctx.globalAlpha=1;}
 }
-function drawHint(){if(bossEnd){hintMsg='';return;}
+function drawHint(){if(bossEnd||bossLoot){hintMsg='';return;}
   /* ONE LOOK FOR EVERY TIP: the arrow and a one-word label (TAP / HOLD / LET GO!) in gold sit over the fist to use,
      and the sentence goes in Korean into the hint bar (same face and gold rim as the cards). */
   hintMsg='';
@@ -5603,7 +5629,7 @@ function render(){
   drawFxSpr();drawLv6Vignette();
   drawRings();drawBlast();drawShocks();
   drawLava();if(camX){ctx.save();ctx.beginPath();const lx=camX<0?-EDGE_W:W;ctx.rect(lx,0,EDGE_W,H);ctx.clip();ctx.translate(camX<0?-EDGE_W:EDGE_W,0);drawLava();ctx.restore();} /* v257: lava fills the wall column too */
-  drawComboFX();drawJudge();drawBreakFX();tickShowCnt();
+  drawBossLoot();drawComboFX();drawJudge();drawBreakFX();tickShowCnt();
   for(const p of pops){ctx.globalAlpha=Math.min(1,p.life*3);text(p.t,p.x,p.y-camY,p.sc,p.col,'c');}ctx.globalAlpha=1;
   ctx.restore();
   if(flashO>0&&!RM){ctx.globalAlpha=Math.min(1,flashO);R(0,0,W,H,flashCol);ctx.globalAlpha=1;}
@@ -5645,7 +5671,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v383 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v384 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -10164,7 +10190,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
   /* v368: a cold start already loads the new page (network first), and its service worker takes over a few seconds later. That used to
      reload the page once more and the intro played twice. Now the page compares its own version with the new worker's cache name and
      reloads only if it really is the old page (the app was left open): on the title or the splash at once, anywhere else at the next title */
-  const MY=(/v(\d+)/.exec("v383 | ")||[])[1];
+  const MY=(/v(\d+)/.exec("v384 | ")||[])[1];
   window.__swGo=()=>{window.__swReload=2;const o=document.getElementById("ov");try{if(o&&!o.classList.contains("black"))sessionStorage.setItem("ptr.swre",Date.now());}catch(e){}location.reload();};
   navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(!had||window.__swReload)return;
     let v=null;try{v=Math.max(...(await caches.keys()).map(k=>+(/^punch-tower-v(\d+)$/.exec(k)||[])[1]||0));}catch(e){}
