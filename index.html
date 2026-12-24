@@ -3847,7 +3847,7 @@ const WEAK_CRACKS=[
   {z:[-1,0,1,0,-1,0,1,0,-1,0],b:[[-1,3,-1],[1,6,1]]},
   {z:[0,1,1,1,0,-1,-1,0,0,1],b:[[-1,7,-1],[1,3,1]]}];
 /* v155: the embedded gem - a faint glint in the underside; each chip opens a darker pocket round it and shows more of the stone */
-function drawSlabGem(s,sy){if(!gemSeen&&mode==='play'&&sy>30&&sy<H-60){gemSeen=true;pop(s.gem.x,-s.n*FH+26,'GEM! HIT BELOW','#ffffff',1,true);}const G=s.gem,k=1-G.hp/G.max,x=G.x,K='#0d0a08',hit=G.hitT&&now()-G.hitT<.12;
+function drawSlabGem(s,sy){if(!gemSeen&&mode==='play'&&sy>30&&sy<H-60){gemSeen=true;pop(s.gem.x,-s.n*FH+26,'GEM! HIT BELOW','#ffffff',1,true);}const G=s.gem,k=.4+.5*(1-G.hp/G.max) /* v386 (owner): untouched it already looks the way it did after 2 hits */,x=G.x,K='#0d0a08',hit=G.hitT&&now()-G.hitT<.12;
   /* v378 (owner's pick 2): deep inside a split in the wall. The wall itself hides it - only what the gap shows is drawn, and every hit forces the gap wider. Grime on it wears off as it comes out */
   const P=NEO_PAL[G.g],sd=s.n*7,hot=k>.7&&((gt*10)|0)%2,h=1.45+k*2.75,L=6+Math.round(k*3),dust=.1*(1-k),run=(gt*.45+s.n*.37)%1,rx=run<.3?Math.round(-L-2+run/.3*(L*2+4)):99; /* rx: a gleam that slides along the gap now and then, so it is not taken for a plain crack */
   for(let i=-L;i<=L;i++){const X=x+i;if(X<0||X>=W)continue;const z=Math.round(Math.sin(i*.9+sd)*.8-i*.12),t=Math.max(.4,h*(1-Math.pow(Math.abs(i)/(L+1),1.6)));
@@ -5671,7 +5671,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v385 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v386 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -10190,7 +10190,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
   /* v368: a cold start already loads the new page (network first), and its service worker takes over a few seconds later. That used to
      reload the page once more and the intro played twice. Now the page compares its own version with the new worker's cache name and
      reloads only if it really is the old page (the app was left open): on the title or the splash at once, anywhere else at the next title */
-  const MY=(/v(\d+)/.exec("v385 | ")||[])[1];
+  const MY=(/v(\d+)/.exec("v386 | ")||[])[1];
   window.__swGo=()=>{window.__swReload=2;const o=document.getElementById("ov");try{if(o&&!o.classList.contains("black"))sessionStorage.setItem("ptr.swre",Date.now());}catch(e){}location.reload();};
   navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(!had||window.__swReload)return;
     let v=null;try{v=Math.max(...(await caches.keys()).map(k=>+(/^punch-tower-v(\d+)$/.exec(k)||[])[1]||0));}catch(e){}
