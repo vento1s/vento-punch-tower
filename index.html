@@ -905,10 +905,14 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
 @media (max-height:860px){.cab .lstage{padding-top:0}.cab .logo.ko{font-size:42px}.cab .menu{gap:9px}.cab .arcbot{padding-top:6px}.acred{gap:5px}.cab .daybtn{margin:4px 0 0}}.acred #credn{color:#fff}.acopy{font-size:7px;letter-spacing:.08em;color:var(--muted);margin-top:2px}
 .kofire{margin:0!important;line-height:0!important}.kofire img{display:block;image-rendering:pixelated}
 .lstage .fire{position:relative;z-index:2;display:block;image-rendering:pixelated;margin-top:2px}
-.bk{position:absolute;z-index:2;box-sizing:border-box;width:96px;height:58px;padding:5px 6px 6px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:#1c1236;font-family:var(--f-pixel);--bc:#ffd23e;box-shadow:inset 0 3px #3a2a66,inset 0 -3px #0c0720,0 0 0 2px #000,0 0 0 4px var(--bc),0 0 0 6px #000,3px 5px 0 6px rgba(0,0,0,.45);pointer-events:none}.bk.r{--bc:#ff8a58}
-.bkt{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;height:26px}.bkt svg{flex:none;display:block}.bk .lv{display:flex;align-items:baseline;gap:2px;color:#ffd400;font-size:15px;line-height:1;text-shadow:2px 2px #000,0 2px #000,2px 0 #000}.bk .lv i{font-style:normal;font-size:8px;color:#fff}.bk .lv u{text-decoration:none}.bk .lv.gd{font-size:10px}
-.bk b{font-weight:400;font-size:14px;line-height:1;color:#fff;text-shadow:2px 2px #000,0 2px #000,2px 0 #000;white-space:nowrap}.bk b.up{color:#ffd400}
-.lvbar{width:100%;height:6px;background:#000;box-shadow:0 0 0 1px #5a4a8a}.lvbar i{display:block;height:100%;width:0;background:#ff8a58;box-shadow:inset 0 2px #ffc09a}
+/* v395: thin one-line bars beside Kim (the owner's pick 3): the icon sticks out on the left, the number sits on the right */
+.bk{position:absolute;z-index:2;box-sizing:border-box;width:80px;display:flex;flex-direction:column;gap:9px;font-family:var(--f-pixel);pointer-events:none}
+.pl{position:relative;box-sizing:border-box;width:100%;height:20px;padding:0 6px 0 20px;display:flex;align-items:center;justify-content:flex-end;background:#1c1236;box-shadow:inset 0 2px #3a2a66,0 0 0 2px #000,2px 3px 0 2px rgba(0,0,0,.45)}
+.pl svg,.pl .st{position:absolute;left:-6px;top:50%;transform:translateY(-50%)}.bk.r .pl svg{width:24.5px;height:19.25px}.bk.g .pl svg{width:22px;height:24px}
+.pl .st{width:25px;height:24px;line-height:24px;text-align:center;font-size:11px;text-decoration:none;color:#2a1206;background:#ffd23e;box-shadow:0 0 0 2px #000,inset 0 2px #fff3a0,inset 0 -3px #d87a10;text-shadow:none}
+.pl .in{position:absolute;inset:3px 3px 3px 20px;background:#000}.pl .in i{display:block;height:100%;width:0;background:#ff8a58;box-shadow:inset 0 3px #ffc09a}
+.pl em{position:relative;font-style:normal;font-size:8px;line-height:1;color:#fff;text-shadow:1px 1px #000,-1px 0 #000,0 -1px #000,1px 0 #000,0 1px #000}
+.bk b{position:relative;font-weight:400;font-size:9px;line-height:1;color:#fff;text-shadow:2px 2px #000,0 2px #000,2px 0 #000;white-space:nowrap}.bk b.up{color:#ffd400}
 .lvpop{position:absolute;left:50%;bottom:calc(100% + 9px);transform:translateX(-50%);font-style:normal;font-size:11px;white-space:nowrap;color:#2a1206;background:#ffd23e;padding:4px 6px;box-shadow:0 0 0 2px #000;text-shadow:none;animation:arcBlink .4s steps(1) infinite}.bk .lvpop[hidden]{display:none}
 .coinslot{position:relative;flex:none;width:46px;height:84px;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(3px 3px 0 rgba(0,0,0,.6))}
 .coinslot .csl{display:block;width:46px;height:84px;image-rendering:pixelated}
@@ -5678,7 +5682,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v394 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v395 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -6128,19 +6132,20 @@ let runBricks=0,brickSeen=null;
 /* v393 LEVEL: LV n needs 100n + 10n(n-1) bricks in all (100, 220, 360 ... LV10 1,900, LV30 11,700, LV50 29,500): every step costs 20 more than the last.
    Fitted to the real runs on the board: a first-timer brings home 5-30 bricks a run, a good player 200-500 */
 const lvNeed=n=>100*n+10*n*(n-1),lvOf=b=>{let n=Math.floor((Math.sqrt(8100+40*Math.max(0,b))-90)/20);while(lvNeed(n+1)<=b)n++;while(n>0&&lvNeed(n)>b)n--;return n;};
-const bankFit=el=>{el.style.fontSize=Math.max(7,Math.min(15,Math.floor((el.parentNode.clientWidth-12)/el.textContent.length)))+'px';};
-function bankUI(){const $=q=>ov.querySelector(q),g=$('#arc1'),b=$('#arcb'),l=$('#arclv'),f=$('#lvfill'),pp=$('.lvpop');if(!g||!b||!l||!f)return;
-  g.textContent=num(goldBank);bankFit(g);let lv=-1;
-  const put=v=>{b.textContent=num(v);bankFit(b);const n=lvOf(v);f.style.width=Math.floor((v-lvNeed(n))/(lvNeed(n+1)-lvNeed(n))*100)+'%';l.textContent=n;l.style.fontSize=n>99?'11px':'';
+const bankNum=v=>v>=1e6?(Math.floor(v/1e4)/100)+'M':num(v); /* the bar is short: 1,234,567 reads 1.23M */
+const bankFit=el=>{el.style.fontSize=Math.max(6,Math.min(9,Math.floor((el.parentNode.clientWidth-24)/el.textContent.length)))+'px';};
+function bankUI(){const $=q=>ov.querySelector(q),g=$('#arc1'),b=$('#arcb'),l=$('#arclv'),f=$('#lvfill'),pp=$('.lvpop'),pe=$('#arcpc');if(!g||!b||!l||!f)return;
+  g.textContent=bankNum(goldBank);bankFit(g);let lv=-1;
+  const put=v=>{b.textContent=bankNum(v);bankFit(b);const n=lvOf(v),pc=Math.floor((v-lvNeed(n))/(lvNeed(n+1)-lvNeed(n))*100)+'%';f.style.width=pc;if(pe)pe.textContent=pc;l.textContent=n;l.style.fontSize=n>99?'8px':'';
     if(lv>=0&&n>lv){if(pp){pp.hidden=false;clearTimeout(put.t);put.t=setTimeout(()=>{pp.hidden=true;},2600);}if(AC){const a=AC.currentTime;[784,988,1175,1568].forEach((q,i)=>tone(a+i*.08,.13,q,q,'square',.07));}}lv=n;};
   const to=pstats.brick||0,from=brickSeen==null||brickSeen>to?to:brickSeen;brickSeen=to;put(from);
   if(from<to){const gen=ovGen,t0=performance.now()+350;b.classList.add('up'); /* back from a run: count the new ones up */
     const st=()=>{if(ovGen!==gen||!b.isConnected)return;const k=Math.min(1,Math.max(0,(performance.now()-t0)/900));put(Math.round(from+(to-from)*k));if(k<1)requestAnimationFrame(st);else setTimeout(()=>b.classList.remove('up'),500);};requestAnimationFrame(st);}}
 /* bricks and level on Kim's left, gold on his right, between the menu and the CREDIT line */
 function bankPlace(){const a=ov.querySelector('.bk.r'),z=ov.querySelector('.bk.g'),b=ov.querySelector('.cabscr'),ic=ov.querySelector('.menu .icons'),ch=ov.querySelector('.menu .instchip'),sl=ov.querySelector('.coinslot'),cr=ov.querySelector('.acred');if(!a||!z||!b||!ic||!sl||!cr||!a.offsetParent)return;
-  const r=b.getBoundingClientRect(),o=a.offsetParent.getBoundingClientRect(),cx=r.left+r.width/2,half=r.width/144*13.2+8,w=Math.min(100,Math.floor(sl.getBoundingClientRect().left-9-cx-half),Math.floor(r.width/2-half-16));
-  const lo=ic.getBoundingClientRect().bottom+12,hi=cr.getBoundingClientRect().top-10-58,y=Math.max(lo,Math.min(hi,r.top+r.height*.955-r.width/144*27-29));
-  for(const [e,x] of [[a,cx-half-w],[z,cx+half]]){e.style.width=w+'px';e.style.left=Math.round(x-o.left+(a.offsetParent.scrollLeft||0))+'px';e.style.top=Math.round(y-o.top+(a.offsetParent.scrollTop||0))+'px';}
+  const r=b.getBoundingClientRect(),o=a.offsetParent.getBoundingClientRect(),cx=r.left+r.width/2,half=r.width/144*13.2+8,w=Math.min(92,Math.floor(sl.getBoundingClientRect().left-9-cx-half),Math.floor(r.width/2-half-16));
+  const lo=ic.getBoundingClientRect().bottom+10,hi=cr.getBoundingClientRect().top-6,mid=r.top+r.height*.955-r.width/144*27; /* level with Kim */
+  for(const [e,x,ew] of [[a,cx-half-w,w],[z,cx+half+7,w-7]]){const h=e.offsetHeight,y=Math.max(lo,Math.min(hi-h,mid-h/2));e.style.width=ew+'px';e.style.left=Math.round(x-o.left+(a.offsetParent.scrollLeft||0))+'px';e.style.top=Math.round(y-o.top+(a.offsetParent.scrollTop||0))+'px';}
   ov.querySelectorAll('.bk b').forEach(bankFit);}
 const COIN_ICO=(()=>{const P={K:'#1a0a04',y:'#fff3a0',Y:'#ffd400',o:'#d87a10',W:'#fff8d0'};
   return '<svg class="coinic" width="27.5" height="30" viewBox="0 0 11 12" shape-rendering="crispEdges" aria-hidden="true">'+['...KKKKK...','.KKyyyyyKK.','.KyYYYYYoK.','KyYYWWYYYoK','KyYWoooYYoK','KyYWoYYYYoK','KyYWoWWYYoK','KyYWooWoYoK','KyYYWWWoYoK','.KyYYYYooK.','.KKoooooKK.','...KKKKK...'].map((r,y)=>[...r].map((c,x)=>P[c]?`<rect x="${x}" y="${y}" width="1" height="1" fill="${P[c]}"/>`:'').join('')).join('')+'</svg>';})();
@@ -7566,8 +7571,8 @@ function showTitle(){if(window.__swReload===1){window.__swGo();return;}endTest()
     <div class="icons five four"><button class="ico" type="button" data-act="rank">${pxIcon('rank')}<span>랭킹</span></button><button class="ico" type="button" data-act="battle">${pxIcon('battle')}<span>배틀</span></button><button class="ico" type="button" data-act="shop">${pxIcon('shop')}<span>샵</span></button><button class="ico" type="button" data-act="howto">${pxIcon('howto')}<span>도감</span></button></div>
     <button class="instchip" type="button" data-act="install"${canInstall()?'':' hidden'}>앱으로 설치하기</button>
   </div>
-  <div class="bk r" aria-label="깨진 벽돌과 레벨"><em class="lvpop" hidden>LEVEL UP!</em><div class="bkt">${BRICK_ICO}<span class="lv"><i>LV</i><u id="arclv"></u></span></div><div class="lvbar"><i id="lvfill"></i></div><b id="arcb"></b></div>
-  <div class="bk g" aria-label="골드"><div class="bkt">${COIN_ICO}<span class="lv gd">GOLD</span></div><b id="arc1"></b></div>
+  <div class="bk r" aria-label="레벨과 깨진 벽돌"><em class="lvpop" hidden>LEVEL UP!</em><div class="pl"><div class="in"><i id="lvfill"></i></div><u class="st" id="arclv"></u><em id="arcpc"></em></div><div class="pl">${BRICK_ICO}<b id="arcb"></b></div></div>
+  <div class="bk g" aria-label="골드"><div class="pl">${COIN_ICO}<b id="arc1"></b></div></div>
   <div class="arcbot"><div class="acred"><span id="credn">CREDIT ${String(credits).padStart(2,'0')}</span><span class="ic" id="credic">${credits>0?'PUSH START':'INSERT COIN ▶'}</span><small class="acopy">© 2026 VENTO AI STUDIO</small></div>
     <button class="coinslot" type="button" data-act="coin" aria-label="코인 넣기"><canvas class="csl" width="23" height="42"></canvas><i class="cfly" aria-hidden="true"></i></button></div>
   </div></div></div>`,{shop:()=>{initAudio();sfx.select();showShop();},battle:()=>{initAudio();sfx.select();btLobby();},install:()=>doInstall(ov.querySelector('.instchip')),go:startGame,coin:insertCoin,daily:startDaily,cloudload:()=>{initAudio();cloudLoadModal();},rank:()=>showRanking(),howto:showHowto,settings:showSettings,dprev:()=>stepDiff(-1),dnext:()=>stepDiff(1)});
@@ -10239,7 +10244,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
   /* v368: a cold start already loads the new page (network first), and its service worker takes over a few seconds later. That used to
      reload the page once more and the intro played twice. Now the page compares its own version with the new worker's cache name and
      reloads only if it really is the old page (the app was left open): on the title or the splash at once, anywhere else at the next title */
-  const MY=(/v(\d+)/.exec("v394 | ")||[])[1];
+  const MY=(/v(\d+)/.exec("v395 | ")||[])[1];
   window.__swGo=()=>{window.__swReload=2;const o=document.getElementById("ov");try{if(o&&!o.classList.contains("black"))sessionStorage.setItem("ptr.swre",Date.now());}catch(e){}location.reload();};
   navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(!had||window.__swReload)return;
     let v=null;try{v=Math.max(...(await caches.keys()).map(k=>+(/^punch-tower-v(\d+)$/.exec(k)||[])[1]||0));}catch(e){}
