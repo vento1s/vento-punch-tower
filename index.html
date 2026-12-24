@@ -903,6 +903,7 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
 .cab .arcbot{margin-top:auto;padding-top:14px;width:100%;max-width:340px;align-items:flex-end;font-size:11px}
 .acred{display:grid;justify-items:start;gap:7px;padding-bottom:6px;text-shadow:2px 2px 0 #000}
 @media (max-height:860px){.cab .lstage{padding-top:0}.cab .logo.ko{font-size:42px}.cab .menu{gap:9px}.cab .arcbot{padding-top:6px}.acred{gap:5px}.cab .daybtn{margin:4px 0 0}}.acred #credn{color:#fff}.acopy{font-size:7px;letter-spacing:.08em;color:var(--muted);margin-top:2px}
+.kofire{margin:0!important;line-height:0!important}.kofire img{display:block;image-rendering:pixelated}
 .lstage .fire{position:relative;z-index:2;display:block;image-rendering:pixelated;margin-top:2px}
 .bk{position:absolute;z-index:2;box-sizing:border-box;width:96px;height:58px;padding:5px 6px 6px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:#1c1236;font-family:var(--f-pixel);--bc:#ffd23e;box-shadow:inset 0 3px #3a2a66,inset 0 -3px #0c0720,0 0 0 2px #000,0 0 0 4px var(--bc),0 0 0 6px #000,3px 5px 0 6px rgba(0,0,0,.45);pointer-events:none}.bk.r{--bc:#ff8a58}
 .bkt{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;height:26px}.bkt svg{flex:none;display:block}.bk .lv{display:flex;align-items:baseline;gap:2px;color:#ffd400;font-size:15px;line-height:1;text-shadow:2px 2px #000,0 2px #000,2px 0 #000}.bk .lv i{font-style:normal;font-size:8px;color:#fff}.bk .lv u{text-decoration:none}.bk .lv.gd{font-size:10px}
@@ -5677,7 +5678,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v393 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v394 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -5856,13 +5857,12 @@ function tutPrompts(){ /* arrows over the fists: the same look as the in-game ti
 function tutStrip(){syncPauseBtn();syncHintBar();if(cv.style.transform)cv.style.transform='';drawClassicFists();tutPrompts();}
 /* ---------- overlays ---------- */
 const fmt=s=>{const m=Math.floor(s/60);return m+':'+(s%60).toFixed(1).padStart(4,'0');};
-function bestLine(){const b=bestOf();return b.floor?`${D.ko} 최고 <span>${b.floor}F</span>`:`${D.ko} 기록 없음`;}
 function diffPicker(){return `<div class="diff" role="group" aria-label="난이도">${DIFFS.map((d,i)=>`<button type="button" id="diff-${d.key}" data-d="${i+1}" data-i="${i}" aria-pressed="${i===diffIdx}">${d.ko}</button>`).join('')}</div>
   <p class="ddesc" id="ddesc">${D.desc}</p>`;}
 function wireDiff(){ov.querySelectorAll('.diff button[data-i]').forEach(b=>b.addEventListener('click',()=>{
   initAudio();diffIdx=+b.dataset.i;D=DIFFS[diffIdx];try{localStorage.setItem('punchtower.diff',diffIdx);}catch(e){}
   ov.querySelectorAll('.diff button[data-i]').forEach(x=>x.setAttribute('aria-pressed',x===b));
-  ov.querySelector('#ddesc').textContent=D.desc;const bl=ov.querySelector('#bestline');if(bl)bl.innerHTML=bestLine();sfx.select();if(onDiff)onDiff();}));}
+  ov.querySelector('#ddesc').textContent=D.desc;sfx.select();if(onDiff)onDiff();}));}
 let ovGen=0,onDiff=null;
 /* v81 INSTALL: Chrome/Edge/Samsung give us the install prompt (beforeinstallprompt) - we keep it and show our own button.
    We do NOT preventDefault, so Chrome may still show its own mini bar too. iPhone and in-app browsers (KakaoTalk...) can't
@@ -6138,20 +6138,20 @@ function bankUI(){const $=q=>ov.querySelector(q),g=$('#arc1'),b=$('#arcb'),l=$('
     const st=()=>{if(ovGen!==gen||!b.isConnected)return;const k=Math.min(1,Math.max(0,(performance.now()-t0)/900));put(Math.round(from+(to-from)*k));if(k<1)requestAnimationFrame(st);else setTimeout(()=>b.classList.remove('up'),500);};requestAnimationFrame(st);}}
 /* bricks and level on Kim's left, gold on his right, between the menu and the CREDIT line */
 function bankPlace(){const a=ov.querySelector('.bk.r'),z=ov.querySelector('.bk.g'),b=ov.querySelector('.cabscr'),ic=ov.querySelector('.menu .icons'),ch=ov.querySelector('.menu .instchip'),sl=ov.querySelector('.coinslot'),cr=ov.querySelector('.acred');if(!a||!z||!b||!ic||!sl||!cr||!a.offsetParent)return;
-  const r=b.getBoundingClientRect(),o=a.offsetParent.getBoundingClientRect(),cx=r.left+r.width/2,half=r.width/144*12+8,w=Math.min(100,Math.floor(sl.getBoundingClientRect().left-9-cx-half),Math.floor(r.width/2-half-16));
-  const lo=ic.getBoundingClientRect().bottom+12,hi=cr.getBoundingClientRect().top-10-58,y=Math.max(lo,Math.min(hi,(lo+hi)/2));
+  const r=b.getBoundingClientRect(),o=a.offsetParent.getBoundingClientRect(),cx=r.left+r.width/2,half=r.width/144*13.2+8,w=Math.min(100,Math.floor(sl.getBoundingClientRect().left-9-cx-half),Math.floor(r.width/2-half-16));
+  const lo=ic.getBoundingClientRect().bottom+12,hi=cr.getBoundingClientRect().top-10-58,y=Math.max(lo,Math.min(hi,r.top+r.height*.955-r.width/144*27-29));
   for(const [e,x] of [[a,cx-half-w],[z,cx+half]]){e.style.width=w+'px';e.style.left=Math.round(x-o.left+(a.offsetParent.scrollLeft||0))+'px';e.style.top=Math.round(y-o.top+(a.offsetParent.scrollTop||0))+'px';}
   ov.querySelectorAll('.bk b').forEach(bankFit);}
 const COIN_ICO=(()=>{const P={K:'#1a0a04',y:'#fff3a0',Y:'#ffd400',o:'#d87a10',W:'#fff8d0'};
   return '<svg class="coinic" width="27.5" height="30" viewBox="0 0 11 12" shape-rendering="crispEdges" aria-hidden="true">'+['...KKKKK...','.KKyyyyyKK.','.KyYYYYYoK.','KyYYWWYYYoK','KyYWoooYYoK','KyYWoYYYYoK','KyYWoWWYYoK','KyYWooWoYoK','KyYYWWWoYoK','.KyYYYYooK.','.KKoooooKK.','...KKKKK...'].map((r,y)=>[...r].map((c,x)=>P[c]?`<rect x="${x}" y="${y}" width="1" height="1" fill="${P[c]}"/>`:'').join('')).join('')+'</svg>';})();
 /* v387: the coin slot stands on the stone ledge, clear of the lava (drawCabBg: lava line at 95.5% of the screen) */
-/* v389: title, flame lettering and menu move up together until Kim (drawCabBg: his head is 47 dots above the lava line) shows below the menu.
+/* v389: title, flame lettering and menu move up together until Kim (drawCabBg: his head is 51 dots above the lava line) shows below the menu.
    Short screens: first the gaps close, then the lettering shrinks a step at a time */
-function titleFit(){const $=q=>ov.querySelector(q),b=$('.cabscr'),t=$('.arctop'),f=$('.fire'),m=$('.menu'),ic=$('.menu .icons'),st=$('.lstage');if(!b||!t||!f||!m||!ic||!st)return;
-  const r=b.getBoundingClientRect(),head=r.top+r.height*.955-r.width/144*47,over=()=>ic.getBoundingClientRect().bottom+3-head;
-  const size=n=>{f.style.width=225*n+'px';f.style.height=28*n+'px';};
+function titleFit(){const $=q=>ov.querySelector(q),b=$('.cabscr'),t=$('.arctop'),f=$('.fire'),m=$('.menu'),ic=$('.menu .icons'),st=$('.lstage'),ko=$('.kofire img');if(!b||!t||!f||!ko||!m||!ic||!st)return;
+  const r=b.getBoundingClientRect(),head=r.top+r.height*.955-r.width/144*51,over=()=>ic.getBoundingClientRect().bottom+3-head;
+  const size=n=>{f.style.width=225*n+'px';f.style.height=28*n+'px';ko.style.width=201*n+'px';ko.style.height=136*n+'px';};
   t.style.marginBottom=m.style.gap=f.style.marginTop='';let n=4/3;size(n);
-  const up=()=>{t.style.marginBottom='';const o=over();if(o<=0)return true;const gap=st.getBoundingClientRect().top-t.getBoundingClientRect().bottom;t.style.marginBottom=Math.max(2,Math.floor(gap-o))+'px';return over()<=1;};
+  const up=()=>{t.style.marginBottom='';const gap=st.getBoundingClientRect().top-t.getBoundingClientRect().bottom,room=gap-over();t.style.marginBottom=Math.max(2,Math.floor(Math.min(gap,room,Math.max(8,room*.1))))+'px';return over()<=1;}; /* v394: room to spare goes under the menu, not over the title */
   if(up())return;m.style.gap='6px';if(up())return;f.style.marginTop='-6px';if(up())return;
   while(n>1.05){size(n-=.05);if(up())return;}
   while(n>.7){size(n-=.05);if(up())return;}}
@@ -7554,14 +7554,13 @@ window.__busy=()=>{try{return mode==='play'||mode==='super'||mode==='count'||mod
 function showTitle(){if(window.__swReload===1){window.__swGo();return;}endTest();daily=null;menuMusic();showOverlay(`<div class="cab"><div class="cabscr"><canvas class="scrbg" aria-hidden="true"></canvas><div class="scrin">
   <div class="arctop"><div class="a1"></div><div class="ahi"><i>HI-SCORE</i><b id="archi">----</b></div><button class="gearb" type="button" data-act="settings" aria-label="설정">${pxIcon('set')}</button></div>
   <div class="lstage">
-  <h1 class="logo ko" aria-label="상남자 김주먹: 펀치펀치 타워"><span class="lw sm"><span class="lo" aria-hidden="true">상남자</span><span class="lf">상남자</span></span><span class="lw"><span class="lo" aria-hidden="true">김주먹</span><span class="lf">김주먹</span></span></h1>
+  <h1 class="logo ko kofire"><img src="art/title_ko.png?v=394" width="201" height="136" alt="상남자 김주먹: 펀치펀치 타워" draggable="false"></h1>
   <img class="fire" src="art/title_fire.png?v=390" width="225" height="28" alt="TOUGH GUY KIM JUMEOK" draggable="false"></div>
   ${vs?'<div class="vsban" id="vsban"></div>':''}
   <div class="menu">
     <button class="btn primary arcgo" id="go" data-act="go"><span class="ps"><i aria-hidden="true">▶</i>PUSH START</span><small>시작</small></button>
     <div class="selhd" aria-hidden="true">SELECT LEVEL</div>
     <div class="dsel" role="group" aria-label="난이도"><button class="darr" type="button" data-act="dprev" aria-label="쉬운 난이도">◀</button><b id="dname" aria-live="polite"></b><button class="darr" type="button" data-act="dnext" aria-label="어려운 난이도">▶</button></div>
-    <div class="stat best" id="bestline"></div>
     <button class="daybtn" type="button" data-act="daily"><span class="dbt">🔥 오늘의 도전</span><small>${dayLeft()} 남음</small></button>
     ${cloudFresh()?'<button class="daybtn loadbtn" type="button" data-act="cloudload"><span class="dbt">📥 전에 하던 기록 불러오기</span><small>코드</small></button>':''}
     <div class="icons five four"><button class="ico" type="button" data-act="rank">${pxIcon('rank')}<span>랭킹</span></button><button class="ico" type="button" data-act="battle">${pxIcon('battle')}<span>배틀</span></button><button class="ico" type="button" data-act="shop">${pxIcon('shop')}<span>샵</span></button><button class="ico" type="button" data-act="howto">${pxIcon('howto')}<span>도감</span></button></div>
@@ -7583,8 +7582,8 @@ function showTitle(){if(window.__swReload===1){window.__swGo();return;}endTest()
    as drawCabBgVolcano: set TITLE_BG='volcano' to bring it back */
 const TITLE_BG='wall';
 function drawCabBg(c){if(TITLE_BG!=='wall')return drawCabBgVolcano(c);if(!c)return;
-  const r=c.getBoundingClientRect(),w=144,h=Math.max(120,Math.round(w*r.height/Math.max(1,r.width)));c.width=w;c.height=h;
-  const g=c.getContext('2d');g.imageSmoothingEnabled=false;const P=(x,y,a,b,col)=>{g.fillStyle=col;g.fillRect(x|0,y|0,a,b);};
+  const r=c.getBoundingClientRect(),w=144,h=Math.max(120,Math.round(w*r.height/Math.max(1,r.width)));const Q=4;c.width=w*Q;c.height=h*Q; /* v394: 4 real pixels a dot, so Kim can stand 10% bigger with even dots */
+  const g=c.getContext('2d');g.setTransform(Q,0,0,Q,0,0);g.imageSmoothingEnabled=false;const P=(x,y,a,b,col)=>{g.fillStyle=col;g.fillRect(x|0,y|0,a,b);};
   const yL=Math.round(h*.955);
   const bg=document.createElement('canvas');bg.width=w;bg.height=h;const b=bg.getContext('2d'),B=(x,y,a,bb,col)=>{b.fillStyle=col;b.fillRect(x|0,y|0,a,bb);};
   /* the wall: brick rows, mortar, a few lighter and darker bricks */
@@ -7623,7 +7622,7 @@ function drawCabBg(c){if(TITLE_BG!=='wall')return drawCabBgVolcano(c);if(!c)retu
     /* crumbs drop off the lower lip of the hole */
     if(lip.length&&Math.random()<.35){const [x,y]=lip[(Math.random()*lip.length)|0];parts.push({x,y:y+1,vy:0,c:Math.random()<.5?'#a84a2a':'#6a2a18',s:Math.random()<.25?2:1});}
     for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.vy+=6;p.y+=p.vy*.066;if(p.y>yL-4){parts.splice(i,1);continue;}P(p.x,p.y,p.s,p.s,p.c);}
-    if(hero){const bob=Math.sin(t*2.2)>.6?1:0;g.drawImage(hero,72-20,yL-6-40-bob,40,42);}
+    if(hero){const bob=Math.sin(t*2.2)>.6?1:0;g.drawImage(hero,72-22,yL-4-46-bob,44,46.2);}
     /* the lava sea */
     for(let x=0;x<w;x++){const sy=yL+Math.round(Math.sin(x*.18+t*2.4)*1.2+Math.sin(x*.07-t*1.3)*1.4);P(x,sy,1,h-sy,'#c83010');P(x,sy+3,1,6,'#e85010');P(x,sy+1,1,2,'#ffa020');P(x,sy,1,1,'#fff0a0');}
     if(Math.random()<.5)parts.push({x:Math.random()*w,y:yL-5,vy:-30-Math.random()*20,c:'#ffb030',s:1});
@@ -7714,8 +7713,7 @@ function drawCabBgVolcano(c){if(!c)return;const r=c.getBoundingClientRect(),w=14
   tick();}
 function syncDiff(){const n=ov.querySelector('#dname');if(!n)return;n.textContent=D.ko;n.className='t-'+D.key;
   ov.querySelector('[data-act="dprev"]').disabled=diffIdx<=0;ov.querySelector('[data-act="dnext"]').disabled=diffIdx>=DIFFS.length-1;
-  const bl=ov.querySelector('#bestline');if(bl)bl.innerHTML=bestLine();
-  {const hi=ov.querySelector('#archi'),m=bl&&bl.textContent.match(/(\d+)\s*F/);if(hi)hi.textContent=m?String(m[1]).padStart(3,'0')+'F':'----';bankUI();}
+  {const hi=ov.querySelector('#archi'),f=bestOf().floor;if(hi)hi.textContent=f?String(f).padStart(3,'0')+'F':'----';bankUI();} /* my best on this level: HI-SCORE at the top */
   const vb=ov.querySelector('#vsban');if(vb)vb.innerHTML=vsBanHTML();}
 function stepDiff(d){const i=clamp(diffIdx+d,0,DIFFS.length-1);if(i===diffIdx){sfx.same();return;}
   initAudio();diffIdx=i;D=DIFFS[diffIdx];try{localStorage.setItem('punchtower.diff',diffIdx);}catch(e){}sfx.select();syncDiff();}
@@ -10241,7 +10239,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
   /* v368: a cold start already loads the new page (network first), and its service worker takes over a few seconds later. That used to
      reload the page once more and the intro played twice. Now the page compares its own version with the new worker's cache name and
      reloads only if it really is the old page (the app was left open): on the title or the splash at once, anywhere else at the next title */
-  const MY=(/v(\d+)/.exec("v393 | ")||[])[1];
+  const MY=(/v(\d+)/.exec("v394 | ")||[])[1];
   window.__swGo=()=>{window.__swReload=2;const o=document.getElementById("ov");try{if(o&&!o.classList.contains("black"))sessionStorage.setItem("ptr.swre",Date.now());}catch(e){}location.reload();};
   navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(!had||window.__swReload)return;
     let v=null;try{v=Math.max(...(await caches.keys()).map(k=>+(/^punch-tower-v(\d+)$/.exec(k)||[])[1]||0));}catch(e){}
