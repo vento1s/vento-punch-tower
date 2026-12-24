@@ -5673,7 +5673,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v389 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v390 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -6123,7 +6123,7 @@ const COIN_ICO=(()=>{const P={K:'#1a0a04',y:'#fff3a0',Y:'#ffd400',o:'#d87a10',W:
    Short screens: first the gaps close, then the lettering shrinks a step at a time */
 function titleFit(){const $=q=>ov.querySelector(q),b=$('.cabscr'),t=$('.arctop'),f=$('.fire'),m=$('.menu'),ic=$('.menu .icons'),st=$('.lstage');if(!b||!t||!f||!m||!ic||!st)return;
   const r=b.getBoundingClientRect(),head=r.top+r.height*.955-r.width/144*47,over=()=>ic.getBoundingClientRect().bottom+3-head;
-  const size=n=>{f.style.width=186*n+'px';f.style.height=78*n+'px';};
+  const size=n=>{f.style.width=225*n+'px';f.style.height=28*n+'px';};
   t.style.marginBottom=m.style.gap=f.style.marginTop='';let n=4/3;size(n);
   const up=()=>{t.style.marginBottom='';const o=over();if(o<=0)return true;const gap=st.getBoundingClientRect().top-t.getBoundingClientRect().bottom;t.style.marginBottom=Math.max(2,Math.floor(gap-o))+'px';return over()<=1;};
   if(up())return;m.style.gap='6px';if(up())return;f.style.marginTop='-6px';if(up())return;
@@ -7529,7 +7529,7 @@ function showTitle(){if(window.__swReload===1){window.__swGo();return;}endTest()
   <div class="arctop"><div class="a1 gold" aria-label="골드">${COIN_ICO}<b id="arc1"></b></div><div class="ahi"><i>HI-SCORE</i><b id="archi">----</b></div><button class="gearb" type="button" data-act="settings" aria-label="설정">${pxIcon('set')}</button></div>
   <div class="lstage">
   <h1 class="logo ko" aria-label="상남자 김주먹: 펀치펀치 타워"><span class="lw sm"><span class="lo" aria-hidden="true">상남자</span><span class="lf">상남자</span></span><span class="lw"><span class="lo" aria-hidden="true">김주먹</span><span class="lf">김주먹</span></span></h1>
-  <img class="fire" src="art/title_fire.png?v=389" width="186" height="78" alt="TOUGH GUY KIM JUMEOK" draggable="false"></div>
+  <img class="fire" src="art/title_fire.png?v=390" width="225" height="28" alt="TOUGH GUY KIM JUMEOK" draggable="false"></div>
   ${vs?'<div class="vsban" id="vsban"></div>':''}
   <div class="menu">
     <button class="btn primary arcgo" id="go" data-act="go"><span class="ps"><i aria-hidden="true">▶</i>PUSH START</span><small>시작</small></button>
@@ -10211,7 +10211,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
   /* v368: a cold start already loads the new page (network first), and its service worker takes over a few seconds later. That used to
      reload the page once more and the intro played twice. Now the page compares its own version with the new worker's cache name and
      reloads only if it really is the old page (the app was left open): on the title or the splash at once, anywhere else at the next title */
-  const MY=(/v(\d+)/.exec("v389 | ")||[])[1];
+  const MY=(/v(\d+)/.exec("v390 | ")||[])[1];
   window.__swGo=()=>{window.__swReload=2;const o=document.getElementById("ov");try{if(o&&!o.classList.contains("black"))sessionStorage.setItem("ptr.swre",Date.now());}catch(e){}location.reload();};
   navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(!had||window.__swReload)return;
     let v=null;try{v=Math.max(...(await caches.keys()).map(k=>+(/^punch-tower-v(\d+)$/.exec(k)||[])[1]||0));}catch(e){}
