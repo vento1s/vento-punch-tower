@@ -5671,7 +5671,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v386 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v387 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -6113,6 +6113,12 @@ function coinSlotDraw(c){if(!c)return;const g=c.getContext('2d'),P=(x,y,w,h,col)
   P(10,26,3,7,k);P(11,27,1,5,b);                                                         // return chute
   P(7,33,9,6,k);P(8,34,7,4,C);P(8,34,7,1,S);P(9,35,5,2,D);P(15,34,1,4,d);}               // coin cup
 let coinBusy=0;
+/* v387: the coin slot stands on the stone ledge, clear of the lava (drawCabBg: lava line at 95.5% of the screen) */
+function coinSlotLift(){const c=ov.querySelector('.coinslot'),b=ov.querySelector('.cabscr'),m=ov.querySelector('.menu .icons'),v=ov.querySelector('.csl');if(!c||!b||!m||!v)return;c.style.bottom='0px';
+  const r=b.getBoundingClientRect(),fl=r.top+r.height*.955-r.width/144*5,room=fl-m.getBoundingClientRect().bottom-5,h=room>=84?84:room>=63?63:42; /* short screens: a smaller slot, so it never covers the menu */
+  v.style.height=c.style.height=h+'px';v.style.width=c.style.width=h*23/42+'px';
+  c.style.bottom=Math.max(0,Math.round(c.getBoundingClientRect().bottom-fl-Math.max(0,h-room)))+'px';}
+addEventListener('resize',coinSlotLift);
 function insertCoin(){initAudio();const bt=ov.querySelector('.coinslot');if(!bt)return;
   if(credits>=CREDIT_MAX){sfx.same();return;}
   bt.classList.remove('drop','need');void bt.offsetWidth;bt.classList.add('drop');
@@ -7508,7 +7514,7 @@ function showTitle(){if(window.__swReload===1){window.__swGo();return;}endTest()
   <div class="arctop"><div class="a1"><i>1UP</i><b id="arc1"></b></div><div class="ahi"><i>HI-SCORE</i><b id="archi">----</b></div><button class="gearb" type="button" data-act="settings" aria-label="설정">${pxIcon('set')}</button></div>
   <div class="lstage">
   <h1 class="logo ko" aria-label="상남자 김주먹: 펀치펀치 타워"><span class="lw sm"><span class="lo" aria-hidden="true">상남자</span><span class="lf">상남자</span></span><span class="lw"><span class="lo" aria-hidden="true">김주먹</span><span class="lf">김주먹</span></span></h1>
-  <div class="logosub" aria-hidden="true">PUNCH PUNCH TOWER</div></div>
+  <div class="logosub" aria-hidden="true">TOUGH GUY KIM JUMEOK</div></div>
   ${vs?'<div class="vsban" id="vsban"></div>':''}
   <div class="menu">
     <button class="btn primary arcgo" id="go" data-act="go"><span class="ps"><i aria-hidden="true">▶</i>PUSH START</span><small>시작</small></button>
@@ -7523,7 +7529,7 @@ function showTitle(){if(window.__swReload===1){window.__swGo();return;}endTest()
   <div class="arcbot"><div class="acred"><span id="credn">CREDIT ${String(credits).padStart(2,'0')}</span><span class="ic" id="credic">${credits>0?'PUSH START':'INSERT COIN ▶'}</span><small class="acopy">© 2026 VENTO AI STUDIO</small></div>
     <button class="coinslot" type="button" data-act="coin" aria-label="코인 넣기"><canvas class="csl" width="23" height="42"></canvas><i class="cfly" aria-hidden="true"></i></button></div>
   </div></div></div>`,{shop:()=>{initAudio();sfx.select();showShop();},battle:()=>{initAudio();sfx.select();btLobby();},install:()=>doInstall(ov.querySelector('.instchip')),go:startGame,coin:insertCoin,daily:startDaily,cloudload:()=>{initAudio();cloudLoadModal();},rank:()=>showRanking(),howto:showHowto,settings:showSettings,dprev:()=>stepDiff(-1),dnext:()=>stepDiff(1)});
-  syncDiff();prefetchTop();drawCabBg(ov.querySelector('.scrbg'));coinSlotDraw(ov.querySelector('.csl'));
+  syncDiff();prefetchTop();drawCabBg(ov.querySelector('.scrbg'));coinSlotDraw(ov.querySelector('.csl'));coinSlotLift();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(coinSlotLift);setTimeout(coinSlotLift,400);
   const g=ovGen,onKey=e=>{if(ovGen!==g){removeEventListener('keydown',onKey);return;}
     if(ov.hidden||mode==='play'||mode==='super'||mode==='count')return; /* the title is gone (game running): arrows are punches, not the difficulty */
     if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();stepDiff(e.key==='ArrowLeft'?-1:1);}};
@@ -7680,6 +7686,7 @@ function showSettings(){menuMusic();showOverlay(`
     <span class="lbl" style="--d:2">소리 · 조작</span>
     <div class="setgrid" style="--d:2">${togHTML('bgmbtn','music','음악',bgmOn)}${togHTML('sndlink','sound','소리',soundOn)}${togHTML('tiltbtn','tilt','기울기',tiltOn)}${togHTML('hintbtn','hints','힌트',hintsOn)}</div>
     <button class="tog setstory" id="shakebtn" type="button" data-act="shakelv" style="--d:2"><span>화면 흔들림</span><b>${SHAKE_KO[shakeLv]}</b></button>
+    <button class="tog setstory" id="rehintbtn" type="button" data-act="rehint" style="--d:2"><span>힌트 다시 보기</span><b>처음부터</b></button>
     <button class="tog setstory" id="instbtn" type="button" data-act="install" style="--d:2"${canInstall()?'':' hidden'}><span>앱으로 설치</span><b>설치</b></button>
     <span class="lbl" style="--d:3">그래픽</span>
     <button class="tog setstory" id="gfxbtn" type="button" data-act="gfx" style="--d:3"><span>그래픽 모드</span><b>${gfxLabel()}</b></button>
@@ -7697,6 +7704,8 @@ function showSettings(){menuMusic();showOverlay(`
       const b=ov.querySelector('#shakebtn');if(b){b.querySelector('b').textContent=SHAKE_KO[shakeLv];const m=SHAKE_MUL[shakeLv]*9;
         b.animate([{transform:'translate(0,0)'},{transform:`translate(${-m}px,${m*.6}px)`},{transform:`translate(${m*.8}px,${-m*.5}px)`},{transform:'translate(0,0)'}],{duration:240});}
       sfx.select();},
+    rehint:()=>{learned={alt:0,walk:0,dash:0,king:0,ki:0,tap:0,vib:0,aim:0,got:{}};runOpen={};saveLearned();hintsOn=true;setTog('hintbtn',true);try{localStorage.setItem('punchtower.hints','on');}catch(e){} /* v387: moved here from the dex */
+      sfx.select();const b=ov.querySelector('#rehintbtn');if(b){b.querySelector('span').textContent='다음 판부터 다시 나와요!';b.querySelector('b').textContent='완료';b.disabled=true;}},
     hints:()=>{hintsOn=!hintsOn;if(hintsOn){for(const k in HINT_GOAL)learned[k]=0;saveLearned();aimSlowUsed=false;} /* v66: switching tips on shows them again (unlocked moves stay) */setTog('hintbtn',hintsOn);try{localStorage.setItem('punchtower.hints',hintsOn?'on':'off');}catch(e){}sfx.select();},
     tilt:()=>{const set=on=>{tiltOn=on;setTog('tiltbtn',on);try{localStorage.setItem('punchtower.tilt',on?'on':'off');}catch(e){}};
       if(tiltOn){set(false);sfx.same();return;}
@@ -7771,12 +7780,9 @@ function showHowto(){menuMusic();cancelAnimationFrame(dexRAF);
     <p class="ddesc" style="margin:0 0 8px">만난 것 <b style="color:var(--gold)">${seen}</b> / ${DEX.length}</p>
     <div class="shoptabs dextabs">${DEX_CATS.map(([k,n])=>`<button type="button" class="${k===dexCat?'on':''}" data-act="cat_${k}">${n} ${DEX.filter(e=>e.c===k&&dexHas(e)).length}/${DEX.filter(e=>e.c===k).length}</button>`).join('')}</div>
     <div class="dexlist">${list.map(e=>`<div class="dexrow${dexHas(e)?' got':''}"><i class="dxslot" data-k="${e.k}"></i><div><b>${esc(e.nm)}${dexHas(e)?' <em>✓</em>':''}</b><span>${esc(e.d)}</span></div></div>`).join('')}</div>
-    <div class="hint">PC: ← → 펀치 · 꾹 = 걷기 · 테스트 모드 Z = 버프 끄기/켜기 · 걷다가 SPACE = 대시 · ↑ = 다이너마이트 · ↓ = 소화기 · D = 착암기 · E = 럭키 박스 · W / 양쪽 같이 꾹 = SHOW TIME</div>
-    <button class="ghost" type="button" data-act="rehint">게임 중 힌트 처음부터 다시 받기</button></div>`,
+    <div class="hint">PC: ← → 펀치 · 꾹 = 걷기 · 테스트 모드 Z = 버프 끄기/켜기 · 걷다가 SPACE = 대시 · ↑ = 다이너마이트 · ↓ = 소화기 · D = 착암기 · E = 럭키 박스 · W / 양쪽 같이 꾹 = SHOW TIME</div></div>`,
     {back:()=>{cancelAnimationFrame(dexRAF);showTitle();},
-     ...Object.fromEntries(DEX_CATS.map(([k])=>['cat_'+k,()=>{dexCat=k;sfx.select();showHowto();}])),
-     rehint:()=>{learned={alt:0,walk:0,dash:0,king:0,ki:0,tap:0,vib:0,aim:0,got:{}};runOpen={};saveLearned();hintsOn=true;try{localStorage.setItem('punchtower.hints','on');}catch(e){}
-      sfx.select();const b=ov.querySelector('[data-act="rehint"]');if(b){b.textContent='다음 판부터 처음부터 다시 배워요!';b.disabled=true;}}});
+     ...Object.fromEntries(DEX_CATS.map(([k])=>['cat_'+k,()=>{dexCat=k;sfx.select();showHowto();}])),});
   const demos=[];
   ov.querySelectorAll('.dxslot').forEach(el=>{const e=DEX.find(x=>x.k===el.dataset.k);
     if(e.ic.demo){const c=document.createElement('canvas');c.width=120;c.height=64;c.className='dxdemo';el.replaceWith(c);demos.push([c,c.getContext('2d'),e.ic.demo]);}
@@ -10190,7 +10196,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
   /* v368: a cold start already loads the new page (network first), and its service worker takes over a few seconds later. That used to
      reload the page once more and the intro played twice. Now the page compares its own version with the new worker's cache name and
      reloads only if it really is the old page (the app was left open): on the title or the splash at once, anywhere else at the next title */
-  const MY=(/v(\d+)/.exec("v386 | ")||[])[1];
+  const MY=(/v(\d+)/.exec("v387 | ")||[])[1];
   window.__swGo=()=>{window.__swReload=2;const o=document.getElementById("ov");try{if(o&&!o.classList.contains("black"))sessionStorage.setItem("ptr.swre",Date.now());}catch(e){}location.reload();};
   navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(!had||window.__swReload)return;
     let v=null;try{v=Math.max(...(await caches.keys()).map(k=>+(/^punch-tower-v(\d+)$/.exec(k)||[])[1]||0));}catch(e){}
