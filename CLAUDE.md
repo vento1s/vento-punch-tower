@@ -335,7 +335,7 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 
 | 우선 | 내용 |
 |---|---|
-| 진행 중 | **카카오·구글 로그인**(2026-12-21 시작): 카카오 앱 ID 1703755(REST 키 `4ec4df471a39c96edac01e6ac87c5462`, 로그인 ON, Redirect = Supabase 콜백, 동의항목 닉네임 필수·사진 선택) 끝. 구글 프로젝트 `vento-punch-tower`(이름 Tough Guy Kim Jumeok), 웹 클라이언트 ID `445045716029-mfpuljlpmrmdp78n91obd7silasu5vvu.apps.googleusercontent.com`. 남은 것: 구글 Secret 확인(못 보관했으면 재발급) → 개인정보처리방침 `/privacy.html` → 구글 브랜딩 채우고 앱 게시 → Supabase 회원·결제 표 RLS 확인 → Supabase에 키 → 게임 로그인 버튼·계정 저장(DB적용) |
+| 진행 중 | **카카오·구글 로그인**(2026-12-21 시작): 카카오 앱 ID 1703755(REST 키 `4ec4df471a39c96edac01e6ac87c5462`, 로그인 ON, Redirect = Supabase 콜백, 동의항목 닉네임 필수·사진 선택) 끝. 회원·결제 표 RLS 확인 끝(2026-12-24, 직원만 읽고 씀 → 게임 가입자는 못 봄). 구글 프로젝트 `vento-punch-tower`(이름 Tough Guy Kim Jumeok), 웹 클라이언트 ID `445045716029-mfpuljlpmrmdp78n91obd7silasu5vvu.apps.googleusercontent.com`. 남은 것: 구글 Secret 확인(못 보관했으면 재발급) → 개인정보처리방침 `/privacy.html` → 구글 브랜딩 채우고 앱 게시 → Supabase에 키 → 게임 로그인 버튼·계정 저장(DB적용) |
 | 중간 | 배틀에 크레딧 차감 여부. 크레딧은 v351부터 타이틀 동전 투입구로 무료 충전(광고·구매 충전은 나중에) |
 | 출시 전 | DIAG 진단 패널 제거, 실기기 배틀 시험, TWA(안드로이드 앱) 포장 |
 | 보류 | **고무고무펀치**(STRETCH PUNCH, v291 `STRETCH_ON=false`로 끔) |
