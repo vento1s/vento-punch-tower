@@ -904,7 +904,9 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
 .acred{display:grid;justify-items:start;gap:7px;padding-bottom:6px;text-shadow:2px 2px 0 #000}
 @media (max-height:860px){.cab .lstage{padding-top:0}.cab .logo.ko{font-size:42px}.cab .menu{gap:9px}.cab .arcbot{padding-top:6px}.acred{gap:5px}.cab .daybtn{margin:4px 0 0}}.acred #credn{color:#fff}.acopy{font-size:7px;letter-spacing:.08em;color:var(--muted);margin-top:2px}
 .lstage .fire{position:relative;z-index:2;display:block;image-rendering:pixelated;margin-top:2px}
-.a1.gold{margin-left:-6px;display:flex;align-items:center;gap:6px;white-space:nowrap}.a1 .coinic{flex:none;display:block}.arctop .a1.gold b{font-size:16px;color:#ffd400;text-shadow:2px 0 #1a0a04,-2px 0 #1a0a04,0 2px #1a0a04,0 -2px #1a0a04,2px 2px #1a0a04,-2px -2px #1a0a04,2px -2px #1a0a04,-2px 2px #1a0a04,2px 4px #a34a00}
+.a1.bank{display:flex;flex-direction:column;gap:15px;padding:4px 0 0}
+.bk{position:relative;box-sizing:border-box;height:26px;width:clamp(76px,calc(50cqw - 82px),112px);margin-left:6px;padding-right:8px;display:flex;align-items:center;justify-content:flex-end;background:#1c1236;--bc:#ffd23e;box-shadow:inset 0 3px #3a2a66,inset 0 -3px #0c0720,0 0 0 2px #000,0 0 0 4px var(--bc),0 0 0 6px #000,3px 5px 0 6px rgba(0,0,0,.45)}.bk.r{--bc:#ff8a58}
+.bk svg{position:absolute;left:16px;top:50%;transform:translate(-50%,-50%);display:block}.arctop .bk b{font-size:15px;color:#fff;text-shadow:2px 2px #000,0 2px #000,2px 0 #000;white-space:nowrap}.arctop .bk b.up{color:#ffd400}
 .coinslot{position:relative;flex:none;width:46px;height:84px;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(3px 3px 0 rgba(0,0,0,.6))}
 .coinslot .csl{display:block;width:46px;height:84px;image-rendering:pixelated}
 .coinslot:active .csl{transform:translateY(1px)}
@@ -5673,7 +5675,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v391 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v392 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -6116,6 +6118,17 @@ function coinSlotDraw(c){if(!c)return;const g=c.getContext('2d'),P=(x,y,w,h,col)
   P(7,33,9,6,k);P(8,34,7,4,C);P(8,34,7,1,S);P(9,35,5,2,D);P(15,34,1,4,d);}               // coin cup
 let coinBusy=0;
 /* v388: a fat pixel coin beside the gold on the title (the owner's pick A) */
+const BRICK_ICO=(()=>{const P={K:'#1a0a04',L:'#ff8a58',R:'#d8502c',r:'#a8321c'};
+  return '<svg width="35" height="27.5" viewBox="0 0 14 11" shape-rendering="crispEdges" aria-hidden="true">'+['.........KK...','.KKKKKK.KLRK..','KLLLLLK.KRrK..','KLRRRRK..KK...','KLRRRKK.KKKKK.','KLRRKRKKLLLLRK','KLRRRKKLRRRRrK','KLRRRRKRRRRRrK','KLRRRKLRRRRRrK','KrrrrKrrrrrrrK','.KKKKKKKKKKKK.'].map((r,y)=>[...r].map((c,x)=>P[c]?`<rect x="${x}" y="${y}" width="1" height="1" fill="${P[c]}"/>`:'').join('')).join('')+'</svg>';})();
+/* v392 broken bricks, our trophies: one per floor climbed, x2 on HARD, x3 on GOD. They only ever go up (pstats.brick, travels with the cloud save) */
+const BRICK_X={easy:1,normal:1,hard:2,master:2,god:3};const bricksOf=(floor,diff)=>Math.max(0,floor|0)*(BRICK_X[diff]||1);
+let runBricks=0,brickSeen=null;
+const bankFit=el=>{el.style.fontSize=Math.max(7,Math.min(15,Math.floor((el.parentNode.clientWidth-(el.id==='arcb'?45:41))/el.textContent.length)))+'px';};
+function bankUI(){const g=ov.querySelector('#arc1'),b=ov.querySelector('#arcb');if(!g||!b)return;
+  const put=(el,v)=>{el.textContent=num(v);bankFit(el);};
+  put(g,goldBank);const to=pstats.brick||0,from=brickSeen==null||brickSeen>to?to:brickSeen;brickSeen=to;put(b,from);
+  if(from<to){const gen=ovGen,t0=performance.now()+350;b.classList.add('up'); /* back from a run: count the new ones up */
+    const st=()=>{if(ovGen!==gen||!b.isConnected)return;const k=Math.min(1,Math.max(0,(performance.now()-t0)/700));put(b,Math.round(from+(to-from)*k));if(k<1)requestAnimationFrame(st);else setTimeout(()=>b.classList.remove('up'),500);};requestAnimationFrame(st);}}
 const COIN_ICO=(()=>{const P={K:'#1a0a04',y:'#fff3a0',Y:'#ffd400',o:'#d87a10',W:'#fff8d0'};
   return '<svg class="coinic" width="27.5" height="30" viewBox="0 0 11 12" shape-rendering="crispEdges" aria-hidden="true">'+['...KKKKK...','.KKyyyyyKK.','.KyYYYYYoK.','KyYYWWYYYoK','KyYWoooYYoK','KyYWoYYYYoK','KyYWoWWYYoK','KyYWooWoYoK','KyYYWWWoYoK','.KyYYYYooK.','.KKoooooKK.','...KKKKK...'].map((r,y)=>[...r].map((c,x)=>P[c]?`<rect x="${x}" y="${y}" width="1" height="1" fill="${P[c]}"/>`:'').join('')).join('')+'</svg>';})();
 /* v387: the coin slot stands on the stone ledge, clear of the lava (drawCabBg: lava line at 95.5% of the screen) */
@@ -6129,7 +6142,7 @@ function titleFit(){const $=q=>ov.querySelector(q),b=$('.cabscr'),t=$('.arctop')
   if(up())return;m.style.gap='6px';if(up())return;f.style.marginTop='-6px';if(up())return;
   while(n>1.05){size(n-=.05);if(up())return;}
   while(n>.7){size(n-=.05);if(up())return;}}
-function coinSlotLift(){titleFit();const c=ov.querySelector('.coinslot'),b=ov.querySelector('.cabscr'),m=ov.querySelector('.menu .icons'),v=ov.querySelector('.csl');if(!c||!b||!m||!v)return;c.style.bottom='0px';
+function coinSlotLift(){ov.querySelectorAll('.bk b').forEach(bankFit);titleFit();const c=ov.querySelector('.coinslot'),b=ov.querySelector('.cabscr'),m=ov.querySelector('.menu .icons'),v=ov.querySelector('.csl');if(!c||!b||!m||!v)return;c.style.bottom='0px';
   const r=b.getBoundingClientRect(),fl=r.top+r.height*.955-r.width/144*8,room=fl-m.getBoundingClientRect().bottom-5,q=window.devicePixelRatio||1,h=42*Math.max(1,Math.floor(Math.min(1.6,room/42)*q)/q); /* short screens: a smaller slot, so it never covers the menu */
   v.style.height=c.style.height=h+'px';v.style.width=c.style.width=h*23/42+'px';
   c.style.bottom=Math.max(0,Math.round(c.getBoundingClientRect().bottom-fl-Math.max(0,h-room)))+'px';}
@@ -7526,7 +7539,7 @@ const pxIcon=k=>`<svg viewBox="0 0 12 12" aria-hidden="true">${PX_ICON[k].map((r
 // No nickname here: it is asked on the result page the first time a run goes on the board.
 window.__busy=()=>{try{return mode==='play'||mode==='super'||mode==='count'||mode==='dead'||!!(typeof bt!=='undefined'&&bt);}catch(e){return false;}};
 function showTitle(){if(window.__swReload===1){window.__swGo();return;}endTest();daily=null;menuMusic();showOverlay(`<div class="cab"><div class="cabscr"><canvas class="scrbg" aria-hidden="true"></canvas><div class="scrin">
-  <div class="arctop"><div class="a1 gold" aria-label="골드">${COIN_ICO}<b id="arc1"></b></div><div class="ahi"><i>HI-SCORE</i><b id="archi">----</b></div><button class="gearb" type="button" data-act="settings" aria-label="설정">${pxIcon('set')}</button></div>
+  <div class="arctop"><div class="a1 bank"><div class="bk g" aria-label="골드">${COIN_ICO}<b id="arc1"></b></div><div class="bk r" aria-label="깨진 벽돌">${BRICK_ICO}<b id="arcb"></b></div></div><div class="ahi"><i>HI-SCORE</i><b id="archi">----</b></div><button class="gearb" type="button" data-act="settings" aria-label="설정">${pxIcon('set')}</button></div>
   <div class="lstage">
   <h1 class="logo ko" aria-label="상남자 김주먹: 펀치펀치 타워"><span class="lw sm"><span class="lo" aria-hidden="true">상남자</span><span class="lf">상남자</span></span><span class="lw"><span class="lo" aria-hidden="true">김주먹</span><span class="lf">김주먹</span></span></h1>
   <img class="fire" src="art/title_fire.png?v=390" width="225" height="28" alt="TOUGH GUY KIM JUMEOK" draggable="false"></div>
@@ -7687,7 +7700,7 @@ function drawCabBgVolcano(c){if(!c)return;const r=c.getBoundingClientRect(),w=14
 function syncDiff(){const n=ov.querySelector('#dname');if(!n)return;n.textContent=D.ko;n.className='t-'+D.key;
   ov.querySelector('[data-act="dprev"]').disabled=diffIdx<=0;ov.querySelector('[data-act="dnext"]').disabled=diffIdx>=DIFFS.length-1;
   const bl=ov.querySelector('#bestline');if(bl)bl.innerHTML=bestLine();
-  {const hi=ov.querySelector('#archi'),m=bl&&bl.textContent.match(/(\d+)\s*F/);if(hi)hi.textContent=m?String(m[1]).padStart(3,'0')+'F':'----';const a1=ov.querySelector('#arc1');if(a1){const t=num(goldBank);a1.textContent=t;a1.style.fontSize=(t.length<7?16:t.length<8?13:11)+'px';}}
+  {const hi=ov.querySelector('#archi'),m=bl&&bl.textContent.match(/(\d+)\s*F/);if(hi)hi.textContent=m?String(m[1]).padStart(3,'0')+'F':'----';bankUI();}
   const vb=ov.querySelector('#vsban');if(vb)vb.innerHTML=vsBanHTML();}
 function stepDiff(d){const i=clamp(diffIdx+d,0,DIFFS.length-1);if(i===diffIdx){sfx.same();return;}
   initAudio();diffIdx=i;D=DIFFS[diffIdx];try{localStorage.setItem('punchtower.diff',diffIdx);}catch(e){}sfx.select();syncDiff();}
@@ -9800,6 +9813,7 @@ function shopHeadHTML(sets){return neoHead(['SKIN','SHOP'],'back','SKIN SHOP')+`
 /* v205: lifetime numbers on this device - runs, time played, average board rank of the runs that were posted */
 let pstats=null;try{pstats=JSON.parse(localStorage.getItem('punchtower.stats')||'null');}catch(e){}
 if(!pstats||typeof pstats!=='object'){const lb=localBoard();pstats={plays:lb.length,secs:Math.round(lb.reduce((a,x)=>a+(+x.time||0),0)),rkSum:0,rkN:0};}
+if(!Number.isFinite(pstats.brick))pstats.brick=localBoard().reduce((a,x)=>a+bricksOf(+x.floor||0,x.diff),0); /* v392: past runs count too */
 const saveStats=()=>{try{localStorage.setItem('punchtower.stats',JSON.stringify(pstats));}catch(e){}};saveStats();
 const fmtPlay=t=>{t=Math.round(t);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),sc=t%60;return h?`${h}<small>시간</small> ${m}<small>분</small>`:m?`${m}<small>분</small> ${sc}<small>초</small>`:`${sc}<small>초</small>`;};
 function statHTML(){const avg=pstats.rkN?Math.round(pstats.rkSum/pstats.rkN):0;
@@ -9963,7 +9977,8 @@ function showShop(){menuMusic();const cats=['top','bot','shoe','char','beard','h
   shopMe();if(full)shopDress();}
 function resultScreen(cleared){btSpecEnd();
   setTimeout(()=>cloudSoon(1500),0); /* v312: back the run up */
-  try{pstats.plays++;pstats.secs+=Math.max(0,+(cleared?clearTime:tNow)||0);saveStats();}catch(e){}
+  runBricks=testMode?0:bricksOf(pl.level,D.key);if(brickSeen==null)brickSeen=pstats.brick||0;
+  try{pstats.plays++;pstats.secs+=Math.max(0,+(cleared?clearTime:tNow)||0);pstats.brick=(pstats.brick||0)+runBricks;saveStats();}catch(e){}
   setTimeout(()=>{if(!ov.hidden&&mode!=='play')menuMusic();},900); // after the death sting
   const floor=pl.level,time=Math.round((cleared?clearTime:tNow)*10)/10;
   if(vsOn()&&floor>vs.floor)vsWon=true; /* challenge passed: the title banner says so from now on */
@@ -10053,7 +10068,7 @@ function ezResult(floor,score,time){const acc=accOf(),tot=jCount.reduce((a,b)=>a
   const bar=(cls,v,label)=>`<div class="ezbar ${cls}" style="--d:${d++}">${n(v,4)}<i>${label}</i></div>`;
   const top=bar('tot',tot,'TOTAL PUNCH');
   const list=bar('jp',jCount[0],'PERFECT!')+bar('jc',jCount[1],'COOOOL!')+bar('j9',jCount[2],'GOOD')+bar('jm',jCount[3],'MOVE! MOVE!');
-  const cmb=bar('cmb',maxCombo,'MAX COMBO')+(bossK?bar('cmb',bossK,'BOSS DOWN'):'');
+  const cmb=bar('cmb',maxCombo,'MAX COMBO')+(bossK?bar('cmb',bossK,'BOSS DOWN'):'')+(runBricks?bar('cmb',runBricks,'BRICKS'):'');
   return `<div class="ezr" aria-label="결과">
     <div class="ezhead" style="--d:0">RESULT</div>${top}
     <div class="ezmid" style="--d:1"><div class="ezgrade">
@@ -10211,7 +10226,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
   /* v368: a cold start already loads the new page (network first), and its service worker takes over a few seconds later. That used to
      reload the page once more and the intro played twice. Now the page compares its own version with the new worker's cache name and
      reloads only if it really is the old page (the app was left open): on the title or the splash at once, anywhere else at the next title */
-  const MY=(/v(\d+)/.exec("v391 | ")||[])[1];
+  const MY=(/v(\d+)/.exec("v392 | ")||[])[1];
   window.__swGo=()=>{window.__swReload=2;const o=document.getElementById("ov");try{if(o&&!o.classList.contains("black"))sessionStorage.setItem("ptr.swre",Date.now());}catch(e){}location.reload();};
   navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(!had||window.__swReload)return;
     let v=null;try{v=Math.max(...(await caches.keys()).map(k=>+(/^punch-tower-v(\d+)$/.exec(k)||[])[1]||0));}catch(e){}
