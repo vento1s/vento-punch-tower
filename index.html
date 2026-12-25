@@ -4321,7 +4321,8 @@ for(let y=15;y<=18;y++){row(y,5,6,'#ffffff');row(y,9,10,'#ffffff');}row(19,4,11,
   if(arms){const sc=B2?'s':T.st==='tank'?'s':T.st==='varsity'?'#f4efe8':tc,sd=B2||T.st==='tank'?'S':T.st==='varsity'?'#c4bccd':ts; /* hanging arms (shop) */
     for(let y=14;y<=22;y++){const sl=y<=19;set(-1,y,sl?sc:'s');set(0,y,sl?sc:'s');set(1,y,sl?sc:'s');set(14,y,sl?sd:'S');set(15,y,sl?sd:'S');set(16,y,sl?sd:'S');}
     if(T.st==='brick'&&!B2)for(let y=14;y<=19;y++)for(const x of [-1,0,1,14,15,16])set(x,y,brk(x,y,x<13));if(T.st==='rider'&&!B2){row(19,-1,1,'#dcdcec');row(19,14,16,'#a8a8c0');}set(-1,14,null);set(16,14,null);row(23,-1,1,'S');row(23,14,16,'S');
-    if(pal.__hand){const [gr,gq]=pal.__hand.split(',');for(let y=20;y<=24;y++){row(y,-2,2,gr);row(y,13,17,gr);set(2,y,gq);set(17,y,gq);}row(20,-2,2,'#f4efe8');row(20,13,17,'#f4efe8');set(-1,21,hairLight(gr));set(14,21,hairLight(gr));set(-2,24,null);set(17,24,null);}}
+    const [gr,gq]=pal.__hand?pal.__hand.split(','):[pal.s,pal.S],C=kfCol(gr,gq),F=KF[pal.__hand?'gd':'dn'];for(let y=20;y<=23;y++)for(const x of [-1,0,1,14,15,16])set(x,y,null); /* v399: the big fists */
+    F.forEach((w,j)=>{for(let i=0;i<7;i++){const a=w[6-i],b=w[i];if(a!=='.')set(-3+i,20+j,flat?'s':C[a]);if(b!=='.')set(12+i,20+j,flat?'s':C[b]);}});}
   /* --- colours --- */
   const hair=pal.k,P={s:pal.s,S:pal.S,e:pal.e,w:'#ffffff',m:'#8a2a34',p:'#ffa08c',h:hair,H:pal.__hH||lt(hair),D:dk(hair),r:pal.r,R:dk(pal.r),q:lt(pal.r),u:pal.u||'#e8344a',d:pal.d,o:'#f4efe8',W:'#ffe8d8'};
   cv0=document.createElement('canvas');cv0.width=HB_W;cv0.height=HB_H;const g=cv0.getContext('2d');
@@ -4351,6 +4352,13 @@ function heroEyes(x,y,pal){if(pal.s===pal.r||!pal.k||!pal.e||pal.k===pal.s||pal.
    accBack is drawn before him, accFront after. Not on flat silhouettes or the charred body. On the game screen cape and scarf move */
 const accR=(x,y,m)=>(cx,cy,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x+(m?16-cx-w:cx)/2,y+cy/2,w/2,h/2);};
 const accT=()=>ctx.canvas===cv?gt:0;
+/* v399 KIM'S FISTS (the owner's pick 4): big closed fists in half dots, like his eyes. up = punching up (four fingers over the thumb), dn = hanging or in guard, gu = up in a glove.
+   s skin, S its shade, L light, d finger lines, w/G cuff. Drawn thumb side in, the other hand is the mirror image */
+const KF={up:['.LLLLLLL.','LLsLsLssS','LsdsdsdsS','ssdsdsdsS','ssdsdsdsS','dddddddsS','LLssssdsS','LsssssSSS','.ssssSSS.'],dn:['.ssssS.','LsssssS','LsssssS','ssdsdsS','ssdsdsS','.SSSSS.'],
+  gu:['..LLLss..','.LLssssS.','LLssssssS','LsssssssS','sssssdddS','sssssdssS','.ssssssS.','.wwwwwwG.','.wwwwwwG.'],gd:['.wwwwG.','LsssssS','LsssssS','sssssdS','ssssssS','.SSSSS.']};
+const kfCol=(s,S)=>s===S?{s,S,L:s,d:s,w:s,G:s}:s==='#f2b68a'?{s,S,L:'#ffdcb8',d:'#a05a38',w:'#f4efe8',G:'#c4bccd'}:{s,S,L:hairLight(s),d:shadeOf(S),w:'#f4efe8',G:'#c4bccd'};
+function kFist(k,hx,hy,flip,C){const rows=KF[k];for(let j=0;j<rows.length;j++){const w=rows[j],n=w.length;for(let i=0;i<n;i++){const c=w[flip?n-1-i:i];if(c==='.')continue;ctx.fillStyle=C[c];ctx.fillRect((hx+i)/2,(hy+j)/2,.5,.5);}}}
+const kfUp=(ax,side,hy,C,gl)=>kFist(gl?'gu':'up',ax*2-(side?2:3),hy,!side,C),kfDn=(ax,side,hy,C,gl)=>kFist(gl?'gd':'dn',ax*2-(side?1:2),hy,!side,C); /* ax = the arm's left dot, hy in half dots */
 const HAMMER=['...KKK....','..KLLGK...','.KLGGGGK..','KLGGGGGGK.','KGGGGGGGGK','.KGGGGGGDK','..KGGGGDDK','...KGGDDK.','....KDDK..','.....KK...'],HAMMER_P={K:'#1a1420',L:'#e8ecf8',G:'#9aa2b8',D:'#5a6278'};
 function accBack(x,y,pal,m,end){if(pal.s===pal.r)return;const k=pal.__ak;if(k!=='ak_cape'&&k!=='ak_board'&&k!=='ak_hammer')return;const Q=accR(x,y,m);
   if(k==='ak_hammer'){for(let i=0;i<25;i++){Q(-4+i,25-i,3,2,'#7a4a20');Q(-4+i,25-i,2,1,'#e0a050');}HAMMER.forEach((l,j)=>[...l].forEach((c,i)=>{if(c!=='.')Q(15+i,-6+j,1,1,HAMMER_P[c]);}));return;} /* v398 limited: a sledgehammer across his back */
@@ -4534,15 +4542,15 @@ function drawPlayer(){
   if(!NO_TAIL(pal.__hat)){ctx.save();ctx.translate(0,-LEG);R(px+7,top+2,1,1,pal.r);R(px+8+lean,top+3-tail,1,1,pal.r);R(px+9+lean,top+3,1,1,pal.r);
     if(pal.__hat==='ht_long'){const rs=shadeOf(pal.r);R(px+10+lean,top+4-tail,1,1,pal.r);R(px+11+lean,top+4,1,1,rs);R(px+12+lean,top+5-tail,1,1,rs);}ctx.restore();} /* v234: no tail under a cap or beanie; a long one streams further */
   const gl=gloveOn(),bf=kingLevel>=6&&mode==='play',fs=bf?'#8ac8ff':gl?gl.r:pal.s,fS=bf?'#2a6ad8':gl?gl.q:pal.S,cuf=gl&&!bf?'#f4efe8':null; // MAX: blue burning fists
-  const flame=(x,y)=>{if(!bf)return;for(let i=0;i<4;i++){const k=Math.random();R(x+((Math.random()*4)|0)-1,y-1-((Math.random()*5)|0),1,1,BLUEPAL(k));}};
+  const FC=kfCol(fs,fS),FG=!!cuf;const flame=(x,y)=>{if(!bf)return;for(let i=0;i<4;i++){const k=Math.random();R(x+((Math.random()*4)|0)-1,y-1-((Math.random()*5)|0),1,1,BLUEPAL(k));}};
   /* v233: arms one dot outside the body, the inner column in shade - before, a sleeve in the top's own colour sat on the body's edge and vanished */
   const slvS=shadeOf(slv),AXL=px-2,AXR=px+8,inr=side=>side?0:1;
-  const up=(side)=>{const ax=side?AXR:AXL;R(ax,top+4,2,4,slv);R(ax+inr(side),top+4,1,4,slvS);R(ax,top-6,2,10,pal.s);R(ax+inr(side),top-6,1,10,pal.S);if(cuf)R(ax,top-6,2,1,cuf);R(side?ax:ax-1,top-9,3,3,fs);R(side?ax+2:ax-1,top-9,1,1,fS);flame(side?ax:ax-1,top-9);};
-  const guard=(side)=>{const ax=side?AXR:AXL;ctx.save();ctx.translate(0,-LEG);R(ax,top+7,2,3,slv);R(ax+inr(side),top+7,1,3,slvS);R(ax,top+10,2,2,fs);R(ax,top+11,2,1,fS);flame(ax,top+10);ctx.restore();};
+  const up=(side)=>{const ax=side?AXR:AXL;R(ax,top+4,2,4,slv);R(ax+inr(side),top+4,1,4,slvS);R(ax,top-6,2,10,pal.s);R(ax+inr(side),top-6,1,10,pal.S);kfUp(ax,side,top*2-20,FC,FG);flame(side?ax:ax-1,top-10);};
+  const guard=(side)=>{const ax=side?AXR:AXL;ctx.save();ctx.translate(0,-LEG);R(ax,top+7,2,3,slv);R(ax+inr(side),top+7,1,3,slvS);kfDn(ax,side,top*2+19,FC,FG);flame(ax,top+10);ctx.restore();};
   const reachTop=Math.round(-tgtN()*FH-camY+10); // underside of the floor being punched
   const upLong=(side)=>{const ax=side?AXR:AXL,fy=reachTop+1; // rubbery arm all the way up, striped like a spring
     R(ax,top+4,2,4,slv);for(let y=fy+3;y<top-2;y+=2)R(ax,y,2,1,((y>>1)&1)?pal.s:pal.S);
-    R(side?ax:ax-1,fy,3,3,fs);R(side?ax+2:ax-1,fy,1,1,fS);if(cuf)R(ax,fy+3,2,1,cuf);
+    kfUp(ax,side,fy*2-2,FC,FG);
     ctx.globalAlpha=.5;for(let i=0;i<3;i++)R(ax+(side?3:-2),fy+6+i*9+((gt*40)|0)%9,1,4,'#ffffff');ctx.globalAlpha=1;};
   if(mode==='dead'){up(0);up(1);return;}
   if(pl.jt>=0||mode==='clear'||drillHeld()){up(0);up(1);} /* v243: both hands up on the jackhammer's handles */
@@ -4558,7 +4566,7 @@ function drawPlayer(){
     else{guard(0);guard(1);const hx=AXR+3;drawPickHand(hx,top-3,top+10,false);R(AXR,top+10,3,2,fs);}}
   else if(pl.punchT>0){const ds=tgt(),dig1=mode==='play'&&digFirst(ds)&&ds.digX!=null&&digDepth(ds)>2;
     if(dig1){const fy=Math.round(-ds.n*FH-camY+10-digDepth(ds)),ax=pl.side?AXR:AXL;              /* v126: a rubbery arm up into the hole he's digging */
-      R(ax,top+4,2,4,slv);for(let y=fy+3;y<top-2;y+=2)R(ax,y,2,1,((y>>1)&1)?pal.s:pal.S);R(pl.side?ax:ax-1,fy,3,3,pal.s);R(pl.side?ax+2:ax-1,fy,1,1,pal.S);}
+      R(ax,top+4,2,4,slv);for(let y=fy+3;y<top-2;y+=2)R(ax,y,2,1,((y>>1)&1)?pal.s:pal.S);kfUp(ax,pl.side,fy*2-2,FC,FG);}
     else if(pl.reach>0)upLong(pl.side);else up(pl.side);guard(pl.side^1);
     if(pl.weakT>0){ // impact-frame big fist planted on the weak point
       const fx=Math.round(pl.weakX)-4,fy=pl.reach>0?reachTop-4:top-16;
@@ -4573,7 +4581,7 @@ function drawPlayer(){
     const g=ctx.createRadialGradient(gx+1,gy+1,0,gx+1,gy+1,3+c*6);
     g.addColorStop(0,`rgba(122,240,255,${.3+.4*c})`);g.addColorStop(1,'rgba(122,240,255,0)');
     ctx.fillStyle=g;ctx.fillRect(gx-10,gy-9,22,22);ctx.globalCompositeOperation='source-over';
-    R(gx,gy,2,2,c>=1&&((gt*16)|0)%2?'#ffffff':'#bff8ff');
+    {const w=c>=1&&((gt*16)|0)%2?'#ffffff':'#bff8ff';kfDn(h.side?px+8:px-2,h.side,top*2+18,{s:w,S:'#7af0ff',L:'#ffffff',d:'#3aa8d8',w,G:'#7af0ff'},FG);}
     // tiny charge pips under the boxer: 3 steps
     const n=c>=1?3:c>=.5?2:c>=.15?1:0;for(let i=0;i<3;i++)R(Math.round(pl.x)-4+i*3,top+16,2,1,i<n?'#7af0ff':'rgba(122,240,255,.2)');}
 }
@@ -5294,8 +5302,7 @@ function drawDrop(){const DROP_PAL=skinPal(DROP_ROOT,'drop'),pc=paraOn();
     ctx.globalAlpha=.15+.35*u;R(px-Math.round(u*3),Math.round(floorY)+1,8+Math.round(u*6),1,'#0d0a08');ctx.globalAlpha=1;
     if(u>.45){ctx.globalAlpha=Math.min(.6,(u-.45)*1.6);const L=Math.round(6+u*u*22);R(px+1,top-L-2,1,L,'#fff3e0');R(px+6,top-L+2,1,L-4,'#fff3e0');R(px-2,top-L+6,1,L-8,'#fff3e0');ctx.globalAlpha=1;} /* speed streaks once he is really dropping */
     sprite(bodyRows(),px,top,DROP_PAL,false);
-    R(px-1,top+2,2,5,DROP_PAL.s);R(px+7,top+2,2,5,DROP_PAL.s);   // arms up while falling
-    R(px-2,top-7,4,4,DROP_PAL.s);R(px+6,top-7,4,4,DROP_PAL.s);
+    {const g=gloveOn(),C=g?kfCol(g.r,g.q):kfCol(DROP_PAL.s,DROP_PAL.S);for(const sd of [0,1]){const ax=sd?px+8:px-2;R(ax,top-3,2,10,DROP_PAL.s);R(ax+(sd?0:1),top-3,1,10,DROP_PAL.S);kfUp(ax,sd,top*2-14,C,!!g);}}   // arms up while falling
   } else { /* touchdown: superhero landing, sinking a pixel deeper on the hit, then holding it */
     const fx=Math.round(pl.x);
     if(tNow<.5)sprite(LAND,fx-6,Math.round(floorY)-13+(tNow<.08?1:0),DROP_PAL,false);                            // planted: the hit, then holding it
@@ -5705,7 +5712,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v398 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v399 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -9871,8 +9878,8 @@ function skinPreview(c,id,scale){ /* a little canvas: the boxer in that outfit/l
   else if(c==='fx'){const sv=ctx;cvs=hiCanvas(18,22);cvs.__lw=18;cvs.__lh=22;ctx=cvs.getContext('2d');
     try{const pal=applySkin({k:'#2a1a14',r:'#e8344a',s:'#f2b68a',S:'#c88a60',e:'#1a1020',g:'#f4efe8',G:'#c4bccd',b:'#1e1a24',d:'#3a2a24',u:'#e8344a'},false),x=4,y=8,slv=pal.__ot?pal.__ot.top.c:pal.g;
       R(0,0,18,2,'#7a4a2a');R(0,0,18,1,'#a86a3a');for(let k=1;k<18;k+=5)R(k,1,1,1,'#5a3420');
-      hiBody(0,x,y,pal,false,false);ctx.save();ctx.translate(0,-LEG);R(x-2,y+7,2,3,slv);R(x-1,y+7,1,3,shadeOf(slv));R(x-2,y+10,2,2,pal.s);ctx.restore();
-      R(x+8,y+4,2,4,slv);R(x+8,y-5,2,9,pal.s);R(x+8,y-5,1,9,pal.S);R(x+8,y-7,3,3,pal.s);
+      hiBody(0,x,y,pal,false,false);ctx.save();ctx.translate(0,-LEG);R(x-2,y+7,2,3,slv);R(x-1,y+7,1,3,shadeOf(slv));{const g=gloveOn(),C=g?kfCol(g.r,g.q):kfCol(pal.s,pal.S);kfDn(x-2,0,y*2+19,C,!!g);ctx.restore();
+      R(x+8,y+4,2,4,slv);R(x+8,y-4,2,8,pal.s);R(x+8,y-4,1,8,pal.S);kfUp(x+8,1,(y-7)*2,C,!!g);}
       const fx=x+9,fy=1,P=(a,b,c2)=>R(fx+a,fy+b,1,1,c2),rnd=(()=>{let q=7;return()=>(q=(q*16807)%2147483647)/2147483647;})();
       if(id==='fx_fire')for(let i=0;i<14;i++){const a=rnd()*3.14,r=rnd()*3.5;P(Math.round(Math.cos(a)*r),Math.round(Math.sin(a)*r*.8)+1,FIREPAL(1-r/4.5));}
       else if(id==='fx_bolt')[[0,1],[1,2],[0,3],[-2,2],[-3,3],[-2,4],[3,1],[4,2],[5,2],[2,4]].forEach(([a,b],i)=>P(a,b,i%3?'#ffe060':'#ffffff'));
@@ -10309,7 +10316,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
   /* v368: a cold start already loads the new page (network first), and its service worker takes over a few seconds later. That used to
      reload the page once more and the intro played twice. Now the page compares its own version with the new worker's cache name and
      reloads only if it really is the old page (the app was left open): on the title or the splash at once, anywhere else at the next title */
-  const MY=(/v(\d+)/.exec("v398 | ")||[])[1];
+  const MY=(/v(\d+)/.exec("v399 | ")||[])[1];
   window.__swGo=()=>{window.__swReload=2;const o=document.getElementById("ov");try{if(o&&!o.classList.contains("black"))sessionStorage.setItem("ptr.swre",Date.now());}catch(e){}location.reload();};
   navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(!had||window.__swReload)return;
     let v=null;try{v=Math.max(...(await caches.keys()).map(k=>+(/^punch-tower-v(\d+)$/.exec(k)||[])[1]||0));}catch(e){}
