@@ -729,6 +729,27 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
 .newsk.coach{top:15%;background:rgba(13,10,8,.55);box-shadow:0 2px 0 var(--gold),0 -2px 0 var(--gold);gap:8px;padding:10px 8px 12px}
 .newsk.coach b{font-size:clamp(26px,10cqw,40px)}
 .newsk.coach em{animation:none}
+/* v402 START TIP: while he falls the floor below is empty (the fists are still hidden) - a card there, a different control or tip every run */
+.tipcard{position:absolute;left:3.6cqw;right:3.6cqw;bottom:12cqw;height:37cqw;z-index:2;pointer-events:none;display:grid;align-content:center;justify-items:center;gap:2.8cqw;padding-top:3.4cqw;color:#fff;background:#1a1033;border:3px solid var(--gold);box-shadow:0 0 0 3px #0d0a08,inset 0 0 0 3px #5a3a8a,0 6px 0 3px #0d0a08;animation:tipIn .2s steps(4)}
+.tipcard[hidden]{display:none}
+.tipcard.out{transform:translateY(60cqw);transition:transform .12s steps(3)}
+.tipcard em{position:absolute;top:-16px;left:50%;transform:translateX(-50%);white-space:nowrap;font-style:normal;font-family:var(--f-display);font-size:clamp(14px,4.2cqw,18px);line-height:1;color:#2a1400;background:var(--gold);padding:6px 12px 5px;box-shadow:0 0 0 3px #0d0a08}
+.tipcard.h em{background:#7af0ff;color:#0a2438}.tipcard.h{border-color:#7af0ff}.tipcard.h b{color:#7af0ff}
+.tipcard>div{display:flex;align-items:center;justify-content:center;gap:2.6cqw}
+.tipcard b{white-space:nowrap;font-family:var(--f-display);font-weight:400;font-size:8.6cqw;line-height:1.1;color:var(--gold);text-shadow:3px 0 0 #0d0a08,-3px 0 0 #0d0a08,0 3px 0 #0d0a08,0 -3px 0 #0d0a08,3px 3px 0 #0d0a08,-3px 3px 0 #0d0a08,3px 6px 0 #0d0a08}
+.tipcard p{margin:0;white-space:nowrap;font-family:var(--f-display);font-size:4.6cqw;line-height:1.2;color:#fff}
+.tipcard p u{text-decoration:none;color:#ff5a6e}
+.tipcard canvas{display:block;height:15.6cqw;image-rendering:pixelated;image-rendering:crisp-edges;animation:none}
+.tipcard canvas.it{height:auto}
+.tipcard .a0{animation:tipTap .36s steps(1) infinite}.tipcard .a1{animation:tipTap .36s steps(1) -.18s infinite}
+.tipcard .up{animation:tipUp .6s steps(5) infinite}.tipcard .dn{animation:tipDn .6s steps(5) infinite}
+.tipcard .hold{animation:tipHold .8s steps(1) infinite}
+@keyframes tipIn{0%{transform:translateY(45cqw)}}
+@keyframes tipTap{0%{transform:translateY(-2cqw)}50%{transform:translateY(1.4cqw);filter:brightness(.62)}}
+@keyframes tipUp{0%{transform:translateY(1.4cqw)}100%{transform:translateY(-4cqw)}}
+@keyframes tipDn{0%{transform:translateY(-4cqw)}100%{transform:translateY(1.4cqw)}}
+@keyframes tipHold{0%{transform:none}25%{transform:translateY(1.6cqw);filter:brightness(1.35)}}
+@media (prefers-reduced-motion:reduce){.tipcard,.tipcard canvas{animation:none!important}}
 /* hint bar: the sentence for whatever tip is up, just above the fists (same face and gold rim as the cards) */
 .hintbar{position:absolute;left:0;right:0;top:calc(84 / var(--H,256) * 100%);margin:0 auto;width:max-content;max-width:calc(100% - 16px);box-sizing:border-box;
   padding:6px 12px 5px;background:rgba(13,10,8,.5);border-radius:4px;pointer-events:none;z-index:2; /* v129: bigger words, no gold rules, see-through */
@@ -1103,6 +1124,7 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
     <div id="finale" class="finale" hidden><em class="fst" aria-hidden="true">SHOW TIME</em><b></b><i></i></div>
     <div id="newsk" class="newsk" hidden><em>NEW!</em><b></b><i></i><canvas class="demo" width="120" height="64" hidden aria-hidden="true"></canvas><small>화면을 탭하면 계속</small></div>
     <div id="coach" class="newsk coach" hidden><em>HOW TO</em><b>L R 번갈아 탁탁!</b><i>두 주먹을 누르면 펀치!<br>윗층을 깨고 올라가요</i></div>
+    <div id="tipcard" class="tipcard" hidden aria-hidden="true"></div>
     <div id="hintbar" class="hintbar" hidden></div>
     <div id="cutin" class="cutin" hidden><div class="band"><b>왕펀치!!</b><i>SHOW PUNCH</i></div></div>
     <div id="ov" class="ov"></div>
@@ -1884,6 +1906,48 @@ function syncHintBar(){const t=ov.hidden&&(mode==='play'||mode==='tut')&&!(bt&&b
   if(hintEl.textContent!==t)hintEl.textContent=t;if(hintEl.hidden===!!t)hintEl.hidden=!t;}
 const coaching=()=>mode==='count'&&!knows('tap')&&ov.hidden; /* first run, during the leaf */
 function syncCoach(){const show=coaching();if(coachEl.hidden===show)coachEl.hidden=!show;}
+/* v402 START TIP, one per run in this order, then round again. t: c = a control, h = a tip. l/r: 'L'/'R' a fist or a dexIcon; m = how they move. need = a move he must have learned first, i = about items (left out of an item-free battle) */
+const TIPS=[
+  {t:'c',b:'번갈아 탁탁!',p:'<u>빨간 약점</u> 밑에서 치면 더 빨리 깨져요',l:'L',r:'R',m:'tap'},
+  {t:'h',b:'TIME이 목숨!',p:'블록을 깨면 시간이 늘어나요',l:{lava:1},r:{lava:1}},
+  {t:'c',b:'꾹 누르면 걷기!',p:'누르고 있는 쪽으로 걸어가요',r:'R',m:'hold',need:'walk'},
+  {t:'h',b:'반짝이면 5번!',p:'벽 틈 보석은 밑에서 5번 치면 나와요',l:{gem:'red'},r:{gem:'yellow'},i:1},
+  {t:'c',b:'위로 쓱! 펑!',p:'가운데 다이너마이트를 위로 밀어요',l:{item:'fire'},r:{item:'fire'},m:'up',i:1},
+  {t:'c',b:'반대쪽 탭! 대시!',p:'걷는 중에 반대쪽 주먹을 탭하세요',l:{sneaker:1},need:'dash'},
+  {t:'h',b:'흙벽을 파요!',p:'아이템 바로 밑을 파야 먹을 수 있어요',l:{block:'thick'},r:{item:'coins'},i:1},
+  {t:'c',b:'아래로 쓱! 칙!',p:'가운데 소화기를 내리면 용암이 식어요',l:{item:'glass'},r:{item:'glass'},m:'dn',i:1},
+  {t:'c',b:'손 떼면 기 펀치!',p:'꾹 눌러 걷다가 놓으면 강한 한 방',r:'R',m:'hold',need:'walk'},
+  {t:'h',b:'금 블록 깨기!',p:'금 블록을 깨면 용암이 내려가요',l:{block:'gold'},r:{block:'gold'}},
+  {t:'c',b:'양손 위로 쭉!',p:'착암기로 여러 층을 한 번에 뚫어요',l:'L',r:'R',m:'up',i:1},
+  {t:'h',b:'약점을 25번!',p:'5초 동안 데미지 2배, FEVER!',l:{txt:'x2',col:'#ff7af0'},r:{txt:'x2',col:'#ff7af0'}},
+  {t:'c',b:'양쪽 같이 꾹!',p:'게이지가 차면 꾹, 그다음 연타!',l:'L',r:'R',m:'hold',need:'king'},
+  {t:'h',b:'기름을 모아요!',p:'기름 3통이면 한 번에 40층을 뚫어요',l:{item:'drill'},r:{item:'fuel'},i:1},
+  {t:'c',b:'양손 아래로 쭉!',p:'콤보 100마다 럭키 박스를 쓸 수 있어요',l:'L',r:'R',m:'dn',i:1},
+  {t:'h',b:'약점만 통해요!',p:'비브라늄은 약점으로만 깨져요',l:{block:'vibranium'},r:{block:'vibranium'}},
+  {t:'h',b:'두 개면 3배!',p:'다이너마이트를 연달아 던져 봐요',l:{item:'fire'},r:{item:'fire'},i:1},
+  {t:'h',b:'구급상자!',p:'용암에 한 번 닿아도 괜찮아요',l:{item:'shield'},r:{item:'shield'},i:1},
+  {t:'h',b:'100층엔 유령!',p:'꼬마 유령은 옆으로 피하거나 터뜨려요',l:{mon:'ghost'}},
+];
+const tipEl=document.getElementById('tipcard');let tipOn=false;
+function tipPick(){let n=0;try{n=+localStorage.getItem('punchtower.tip')||0;}catch(e){}
+  let tp=TIPS[0];for(let k=0;k<TIPS.length;k++){const x=TIPS[(n+k)%TIPS.length];if((x.need&&!learned.got[x.need])||(x.i&&btNoItem()))continue;tp=x;n=(n+k+1)%TIPS.length;break;}
+  try{localStorage.setItem('punchtower.tip',n);}catch(e){}return tp;}
+function tipIcon(ic,side,m){let c;
+  if(typeof ic==='string'){c=document.createElement('canvas');c.width=17;c.height=20;const g=c.getContext('2d'),P={k:'#0d0a08',L:'#b4584a',D:'#c87864',s:'#f2a08c',H:'#ffd8c8',n:'#e8a8a0'};
+    FIST_MINI[ic==='R'?1:0].forEach((w,y)=>[...w].forEach((ch,x)=>{if(ch!=='.'){g.fillStyle=P[ch];g.fillRect(x,y,1,1);}}));c.className='';}
+  else{const s=dexIcon(ic),d=s.getContext('2d').getImageData(0,0,s.width,s.height).data;let x0=99,y0=99,x1=0,y1=0; /* trimmed to the drawing, so small items show big */
+    for(let y=0;y<s.height;y++)for(let x=0;x<s.width;x++)if(d[(y*s.width+x)*4+3]>40){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}
+    c=document.createElement('canvas');c.width=Math.max(1,x1-x0+1);c.height=Math.max(1,y1-y0+1);c.getContext('2d').drawImage(s,-x0,-y0);c.className='it';c.style.width=(Math.min(1.15,17/c.width,14/c.height)*c.width).toFixed(2)+'cqw';}
+  if(m)c.classList.add(m==='tap'?(side?'a1':'a0'):m);return c;}
+function tipBuild(){const tp=tipPick(),row=document.createElement('div'),b=document.createElement('b'),em=document.createElement('em'),q=document.createElement('p');
+  em.textContent=tp.t==='c'?'조작법':'힌트';b.textContent=tp.b;q.innerHTML=tp.p;
+  if(tp.l)row.append(tipIcon(tp.l,0,tp.m));row.append(b);if(tp.r)row.append(tipIcon(tp.r,1,tp.m));
+  tipEl.className='tipcard '+tp.t;tipEl.replaceChildren(em,row,q);tipEl.hidden=false;
+  for(const [el,s0] of [[row,8.6],[q,4.6]]){const w=tipEl.clientWidth*.94,sw=el.scrollWidth>el.clientWidth?el.scrollWidth:el.getBoundingClientRect().width;if(sw>w)(el===row?b:q).style.fontSize=(s0*(el===row?Math.max(.6,(b.offsetWidth-(sw-w))/b.offsetWidth):w/sw)).toFixed(2)+'cqw';}}
+function syncTip(){const show=hintsOn&&mode==='count'&&ov.hidden&&!coaching()&&!egg; /* the first run keeps its HOW TO card, the slot machine gets the screen */
+  if(show&&!tipOn){tipOn=true;tipBuild();}
+  else if(!show&&tipOn){tipOn=false;tipEl.hidden=true;}
+  if(tipOn)tipEl.classList.toggle('out',countT<FIST_RISE_AT+.1);} /* steps aside just before the fists come up */
 /* first VIBRANIUM block in the way: only alternating hands on its weak point really hurt it */
 const VIB_CARD=['비브라늄','엄청 단단한 블록!\n약점 아래서 양손을 번갈아 때려야\n데미지가 훨씬 세져요'];let vibCardShown=false;
 function showCard(k,tag,nm,sub,dur){if(bt&&bt.state==='run')return; /* BATTLE: no teaching cards that stop one player while the other keeps climbing */newCard={k,t:0,dur};hint=null;startDemo(k);
@@ -4857,12 +4921,7 @@ function drawHUD(){
     const sy=lavaY-camY;
     if(dist<60){const a=(1-dist/60)*.5*(.7+.3*Math.sin(gt*16));const g=ctx.createLinearGradient(0,H-90,0,H);g.addColorStop(0,'rgba(255,30,10,0)');g.addColorStop(1,`rgba(255,30,10,${a})`);ctx.fillStyle=g;ctx.fillRect(0,H-90,W,90);}
   }
-  if((mode==='count'||(mode==='play'&&!started))&&ov.hidden&&!coaching()){const b=((gt*3)|0)%2;
-    const lines=[];
-    text('TAP: PUNCH',W/2,120,2,b?'#ffd04a':'#f4efe8','c');
-    lines.forEach((l,i)=>text(l,W/2,138+i*9,1,'#7af0ff','c',false));
-    const y2=142+lines.length*9;
-    text('L R L R UNDER THE',W/2,y2,1,'#a597b8','c',false);text('RED WEAK POINT',W/2,y2+8,1,'#ff3a5a','c',false);}
+  /* v402: the start tip is a real card now (syncTip) */
 }
 function pxDisc(cx,cy,r,col){for(let dy=-r;dy<=r;dy++){const w=Math.round(Math.sqrt(r*r-dy*dy));R(Math.round(cx)-w,Math.round(cy)+dy,w*2+1,1,col);}}
 function pxRing(cx,cy,r,col){for(let i=0;i<r*7;i++){const a=i/(r*7)*Math.PI*2;R(Math.round(cx+Math.cos(a)*r),Math.round(cy+Math.sin(a)*r),1,1,col);}}
@@ -5602,7 +5661,7 @@ function drawKingFire(){
     for(let i=0;i<lv*2;i++){const sx=x0+((hash(i,(gt*6)|0)*w)|0),sy=base-full-((gt*40+i*17)%(14+lv*3));R(sx,sy,1,1,PAL(.7));} // sparks
 }
 function drawStrip(){
-  syncMash();syncPauseBtn();syncBuffBtn();syncNewCard();syncCoach();syncHintBar();
+  syncMash();syncPauseBtn();syncBuffBtn();syncNewCard();syncCoach();syncTip();syncHintBar();
   drawKingHud(1/60);
   drawCountdown();
   drawSlowMo();
@@ -5713,7 +5772,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v401 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v402 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -6308,7 +6367,7 @@ let countT=0,countShown=0;
 const LEAF_T=2.4,DROP_AT=.85,LEAF_BEEPS=[1.25,1.6,1.95]; /* the lava pours down first; as it nearly reaches the floor he drops in on a fast 3-2-1 and lands on GO */
 const LETS_T=LEAF_T;
 let leafBeeps=0,leafLand=null;
-function beginCountdown(){newGame();startRunToken(D.key);gcrack=null;landQ=[];landEnd=false;offStreak=0;offShow=OFF_BREAK;comboBreak=null;for(const v of BURN_VOICES)clipDecode(v);mode='count';countT=LETS_T;countShown=0;leafBeeps=0;bgmStop();delete LP_POS[skins.on.gbgm];if(LP_FILES[skins.on.gbgm]&&AC&&bgmOn&&soundOn)lpLoad(skins.on.gbgm); /* v365: a new run starts the tune from the top, loaded during the drop */holds.clear();}
+function beginCountdown(){tipOn=false;tipEl.hidden=true;newGame();startRunToken(D.key);gcrack=null;landQ=[];landEnd=false;offStreak=0;offShow=OFF_BREAK;comboBreak=null;for(const v of BURN_VOICES)clipDecode(v);mode='count';countT=LETS_T;countShown=0;leafBeeps=0;bgmStop();delete LP_POS[skins.on.gbgm];if(LP_FILES[skins.on.gbgm]&&AC&&bgmOn&&soundOn)lpLoad(skins.on.gbgm); /* v365: a new run starts the tune from the top, loaded during the drop */holds.clear();}
 function updateCountdown(dt){
   countT-=dt;const el=LEAF_T-countT;
   while(leafBeeps<LEAF_BEEPS.length&&el>=LEAF_BEEPS[leafBeeps]){leafBeeps++;sfx.count(false);vibe(8);} // ti... ti... ti...
@@ -10317,7 +10376,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
   /* v368: a cold start already loads the new page (network first), and its service worker takes over a few seconds later. That used to
      reload the page once more and the intro played twice. Now the page compares its own version with the new worker's cache name and
      reloads only if it really is the old page (the app was left open): on the title or the splash at once, anywhere else at the next title */
-  const MY=(/v(\d+)/.exec("v401 | ")||[])[1];
+  const MY=(/v(\d+)/.exec("v402 | ")||[])[1];
   window.__swGo=()=>{window.__swReload=2;const o=document.getElementById("ov");try{if(o&&!o.classList.contains("black"))sessionStorage.setItem("ptr.swre",Date.now());}catch(e){}location.reload();};
   navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(!had||window.__swReload)return;
     let v=null;try{v=Math.max(...(await caches.keys()).map(k=>+(/^punch-tower-v(\d+)$/.exec(k)||[])[1]||0));}catch(e){}
