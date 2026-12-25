@@ -4322,7 +4322,7 @@ for(let y=15;y<=18;y++){row(y,5,6,'#ffffff');row(y,9,10,'#ffffff');}row(19,4,11,
     for(let y=14;y<=22;y++){const sl=y<=19;set(-1,y,sl?sc:'s');set(0,y,sl?sc:'s');set(1,y,sl?sc:'s');set(14,y,sl?sd:'S');set(15,y,sl?sd:'S');set(16,y,sl?sd:'S');}
     if(T.st==='brick'&&!B2)for(let y=14;y<=19;y++)for(const x of [-1,0,1,14,15,16])set(x,y,brk(x,y,x<13));if(T.st==='rider'&&!B2){row(19,-1,1,'#dcdcec');row(19,14,16,'#a8a8c0');}set(-1,14,null);set(16,14,null);row(23,-1,1,'S');row(23,14,16,'S');
     const [gr,gq]=pal.__hand?pal.__hand.split(','):[pal.s,pal.S],C=kfCol(gr,gq),F=KF[pal.__hand?'gd':'dn'];for(let y=20;y<=23;y++)for(const x of [-1,0,1,14,15,16])set(x,y,null); /* v399: the big fists */
-    F.forEach((w,j)=>{for(let i=0;i<7;i++){const a=w[6-i],b=w[i];if(a!=='.')set(-3+i,20+j,flat?'s':C[a]);if(b!=='.')set(12+i,20+j,flat?'s':C[b]);}});}
+    F.forEach((w,j)=>{for(let i=0;i<7;i++){const a=w[6-i],b=w[i];if(a!=='.')set(-3+i,26-F.length+j,flat?'s':C[a]);if(b!=='.')set(12+i,26-F.length+j,flat?'s':C[b]);}});}
   /* --- colours --- */
   const hair=pal.k,P={s:pal.s,S:pal.S,e:pal.e,w:'#ffffff',m:'#8a2a34',p:'#ffa08c',h:hair,H:pal.__hH||lt(hair),D:dk(hair),r:pal.r,R:dk(pal.r),q:lt(pal.r),u:pal.u||'#e8344a',d:pal.d,o:'#f4efe8',W:'#ffe8d8'};
   cv0=document.createElement('canvas');cv0.width=HB_W;cv0.height=HB_H;const g=cv0.getContext('2d');
@@ -4355,10 +4355,11 @@ const accT=()=>ctx.canvas===cv?gt:0;
 /* v399 KIM'S FISTS (the owner's pick 4): big closed fists in half dots, like his eyes. up = punching up (four fingers over the thumb), dn = hanging or in guard, gu = up in a glove.
    s skin, S its shade, L light, d finger lines, w/G cuff. Drawn thumb side in, the other hand is the mirror image */
 const KF={up:['.LLLLLLL.','LLsLsLssS','LsdsdsdsS','ssdsdsdsS','ssdsdsdsS','dddddddsS','LLssssdsS','LsssssSSS','.ssssSSS.'],dn:['.ssssS.','LsssssS','LsssssS','ssdsdsS','ssdsdsS','.SSSSS.'],
-  gu:['..LLLss..','.LLssssS.','LLssssssS','LsssssssS','sssssdddS','sssssdssS','.ssssssS.','.wwwwwwG.','.wwwwwwG.'],gd:['.wwwwG.','LsssssS','LsssssS','sssssdS','ssssssS','.SSSSS.']};
-const kfCol=(s,S)=>s===S?{s,S,L:s,d:s,w:s,G:s}:s==='#f2b68a'?{s,S,L:'#ffdcb8',d:'#a05a38',w:'#f4efe8',G:'#c4bccd'}:{s,S,L:hairLight(s),d:shadeOf(S),w:'#f4efe8',G:'#c4bccd'};
+  gu:['..LLLss..','.LLssssS.','LLssssssS','LsssssssS','sssssdddS','sssssdssS','.ssssssS.','..ssss...','..dddd...','.wwwwwww.','.wwwwwGG.','.LssssS..','.LssssS..','.dddddd..','..hhhh...'], /* v400: narrow wrist, velcro strap, the glove's neck, the arm's shadow (h) */
+  gd:['LssssS.','wwwwwGG','.dddd..','LsssssS','LssssdS','ssssssS','.SSSSS.']};
+const kfCol=(s,S)=>s===S?{s,S,L:s,d:s,w:s,G:s,h:s}:s==='#f2b68a'?{s,S,L:'#ffdcb8',d:'#a05a38',w:'#f4efe8',G:'#c4bccd'}:{s,S,L:hairLight(s),d:shadeOf(S),w:'#f4efe8',G:'#c4bccd',h:'#9a5636'};
 function kFist(k,hx,hy,flip,C){const rows=KF[k];for(let j=0;j<rows.length;j++){const w=rows[j],n=w.length;for(let i=0;i<n;i++){const c=w[flip?n-1-i:i];if(c==='.')continue;ctx.fillStyle=C[c];ctx.fillRect((hx+i)/2,(hy+j)/2,.5,.5);}}}
-const kfUp=(ax,side,hy,C,gl)=>kFist(gl?'gu':'up',ax*2-(side?2:3),hy,!side,C),kfDn=(ax,side,hy,C,gl)=>kFist(gl?'gd':'dn',ax*2-(side?1:2),hy,!side,C); /* ax = the arm's left dot, hy in half dots */
+const kfUp=(ax,side,hy,C,gl)=>kFist(gl?'gu':'up',ax*2-(side?2:3),hy,!side,C),kfDn=(ax,side,hy,C,gl)=>kFist(gl?'gd':'dn',ax*2-(side?1:2),hy-(gl?KF.gd.length-6:0),!side,C); /* ax = the arm's left dot, hy in half dots */
 const HAMMER=['...KKK....','..KLLGK...','.KLGGGGK..','KLGGGGGGK.','KGGGGGGGGK','.KGGGGGGDK','..KGGGGDDK','...KGGDDK.','....KDDK..','.....KK...'],HAMMER_P={K:'#1a1420',L:'#e8ecf8',G:'#9aa2b8',D:'#5a6278'};
 function accBack(x,y,pal,m,end){if(pal.s===pal.r)return;const k=pal.__ak;if(k!=='ak_cape'&&k!=='ak_board'&&k!=='ak_hammer')return;const Q=accR(x,y,m);
   if(k==='ak_hammer'){for(let i=0;i<25;i++){Q(-4+i,25-i,3,2,'#7a4a20');Q(-4+i,25-i,2,1,'#e0a050');}HAMMER.forEach((l,j)=>[...l].forEach((c,i)=>{if(c!=='.')Q(15+i,-6+j,1,1,HAMMER_P[c]);}));return;} /* v398 limited: a sledgehammer across his back */
@@ -5712,7 +5713,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v399 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v400 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -10316,7 +10317,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
   /* v368: a cold start already loads the new page (network first), and its service worker takes over a few seconds later. That used to
      reload the page once more and the intro played twice. Now the page compares its own version with the new worker's cache name and
      reloads only if it really is the old page (the app was left open): on the title or the splash at once, anywhere else at the next title */
-  const MY=(/v(\d+)/.exec("v399 | ")||[])[1];
+  const MY=(/v(\d+)/.exec("v400 | ")||[])[1];
   window.__swGo=()=>{window.__swReload=2;const o=document.getElementById("ov");try{if(o&&!o.classList.contains("black"))sessionStorage.setItem("ptr.swre",Date.now());}catch(e){}location.reload();};
   navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(!had||window.__swReload)return;
     let v=null;try{v=Math.max(...(await caches.keys()).map(k=>+(/^punch-tower-v(\d+)$/.exec(k)||[])[1]||0));}catch(e){}
