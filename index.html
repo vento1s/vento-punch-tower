@@ -919,13 +919,12 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
 .bk .nx{position:relative;font-family:var(--f-body);font-size:11px;line-height:1;white-space:nowrap;color:#ffa070;text-shadow:1px 1px #000,1px 0 #000,0 1px #000}
 .bk b{position:relative;font-weight:400;font-size:9px;line-height:1;color:#fff;text-shadow:2px 2px #000,0 2px #000,2px 0 #000;white-space:nowrap}
 .lvpop{position:absolute;left:0;top:calc(100% + 9px);font-style:normal;font-size:11px;white-space:nowrap;color:#2a1206;background:#ffd23e;padding:4px 6px;box-shadow:0 0 0 2px #000;text-shadow:none;animation:arcBlink .4s steps(1) infinite}.lvx .lvpop[hidden]{display:none}
-.coinslot{position:relative;flex:none;width:46px;height:84px;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(3px 3px 0 rgba(0,0,0,.6))}
+.coinslot{position:relative;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;flex:none;width:46px;height:84px;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(3px 3px 0 rgba(0,0,0,.6))}
 .coinslot .csl{display:block;width:46px;height:84px;image-rendering:pixelated}
 .coinslot:active .csl{transform:translateY(1px)}
 .cfly{position:absolute;left:50%;top:-16px;width:12px;height:12px;margin-left:-6px;opacity:0;pointer-events:none;
   background:#ffcc33;box-shadow:inset 2px 2px 0 #fff3a0,inset -2px -2px 0 #b8741a;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
-.coinslot.drop .cfly{animation:cdrop .32s steps(8) forwards}
-.coinslot.drop .csl{animation:cshk .16s steps(2) .28s}
+.cfly.go{animation:cdrop .32s steps(8) forwards}
 @keyframes cdrop{0%{opacity:1;transform:translateY(-14px) scaleX(1)}70%{opacity:1;transform:translateY(16px) scaleX(.35)}100%{opacity:0;transform:translateY(22px) scaleX(.15)}}
 @keyframes cshk{0%{transform:translate(1px,1px)}100%{transform:none}}
 .coinslot.need{animation:cneed .25s steps(2) 6}
@@ -1236,7 +1235,7 @@ function mediaChannel(on){
     else if(silentEl)silentEl.pause();}catch(e){}}
 /* v267 RECORDED SOUNDS: short clips in art/sfx (the extinguisher spray is from a free sound-effect track the owner picked:
    the spray part cut out, the fire roar under it taken away - spectral subtraction + a 350Hz high-pass, 1.7 s with a long fade) */
-const SFX_FILES={spray:'art/sfx/extinguisher.mp3',breaker:'art/sfx/breaker.mp3',boss:'art/sfx/boss_down.mp3'}, /* v343: the owner's shout when a boss goes down (0.8 s cut, noise taken out) */sfxBuf={}; /* v268: the owner's breaker recording (cut, room noise taken out); v269: the dynamite recording dropped for the synth 'D' */
+const SFX_FILES={spray:'art/sfx/extinguisher.mp3',breaker:'art/sfx/breaker.mp3',boss:'art/sfx/boss_down.mp3',coin:'art/sfx/coin.mp3'}, /* v343: the owner's shout when a boss goes down (0.8 s cut, noise taken out) */sfxBuf={}; /* v268: the owner's breaker recording (cut, room noise taken out); v269: the dynamite recording dropped for the synth 'D' */
 function loadSfx(){for(const k in SFX_FILES){if(sfxBuf[k])continue;sfxBuf[k]='…';
   fetch(SFX_FILES[k]).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{sfxBuf[k]=buf;}).catch(()=>{sfxBuf[k]=null;});}}
 function playSfx(k,vol,stopAt){const b=sfxBuf[k];if(!AC||!b||b==='…')return false;try{const src=AC.createBufferSource(),g=AC.createGain();src.buffer=b;g.gain.value=vol;src.connect(g);g.connect(master);src.start();
@@ -5687,7 +5686,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v396 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v397 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -6127,7 +6126,7 @@ function coinSlotDraw(c){if(!c)return;const g=c.getContext('2d'),P=(x,y,w,h,col)
   P(13,16,8,6,k);P(14,17,6,4,'#2b3fa0');P(15,18,4,1,'#fff');P(15,19,2,1,'#7a90ff');       // blue label
   P(10,26,3,7,k);P(11,27,1,5,b);                                                         // return chute
   P(7,33,9,6,k);P(8,34,7,4,C);P(8,34,7,1,S);P(9,35,5,2,D);P(15,34,1,4,d);}               // coin cup
-let coinBusy=0;
+let coinSeq=0,coinCombo=0,coinPend=0,coinDownAt=-9e9;
 /* v388: a fat pixel coin beside the gold on the title (the owner's pick A) */
 const BRICK_ICO=(()=>{const P={K:'#1a0a04',L:'#ff8a58',R:'#d8502c',r:'#a8321c'};
   return '<svg width="35" height="27.5" viewBox="0 0 14 11" shape-rendering="crispEdges" aria-hidden="true">'+['.........KK...','.KKKKKK.KLRK..','KLLLLLK.KRrK..','KLRRRRK..KK...','KLRRRKK.KKKKK.','KLRRKRKKLLLLRK','KLRRRKKLRRRRrK','KLRRRRKRRRRRrK','KLRRRKLRRRRRrK','KrrrrKrrrrrrrK','.KKKKKKKKKKKK.'].map((r,y)=>[...r].map((c,x)=>P[c]?`<rect x="${x}" y="${y}" width="1" height="1" fill="${P[c]}"/>`:'').join('')).join('')+'</svg>';})();
@@ -6174,13 +6173,32 @@ function coinSlotLift(){titleFit();const c=ov.querySelector('.coinslot'),b=ov.qu
   v.style.height=c.style.height=h+'px';v.style.width=c.style.width=h*23/42+'px';
   c.style.bottom=Math.max(0,Math.round(c.getBoundingClientRect().bottom-fl-Math.max(0,h-room)))+'px';bankPlace();}
 addEventListener('resize',coinSlotLift);
-function insertCoin(){initAudio();const bt=ov.querySelector('.coinslot');if(!bt)return;
-  if(credits>=CREDIT_MAX){sfx.same();return;}
-  bt.classList.remove('drop','need');void bt.offsetWidth;bt.classList.add('drop');
-  if(AC){const a=AC.currentTime;tone(a,.03,2600,2200,'square',.04);}
-  clearTimeout(coinBusy);credits=Math.min(CREDIT_MAX,credits+1);saveCredits();
-  coinBusy=setTimeout(()=>{if(AC){const a=AC.currentTime;tone(a,.05,180,90,'triangle',.18);tone(a+.04,.06,1760,1760,'square',.05);tone(a+.11,.14,2349,2349,'square',.05);}credUI();},300);}
-function credUI(){const n=ov.querySelector('#credn'),ic=ov.querySelector('#credic');if(n)n.textContent='CREDIT '+String(credits).padStart(2,'0');if(ic)ic.textContent=credits>0?'PUSH START':'INSERT COIN ▶';
+/* v397 COIN SLOT (the owner's pick 5: a real coin, then an 8-bit chirp), built to be mashed: the coin smacks the slit the instant you hit,
+   every coin lands with a clink and one note, the notes climb as you keep going, and when you stop the last coin plays the full ending
+   (a long mash ends with a spill of coins). art/sfx/coin.mp3 holds the pieces at these times (tools/make_coin_sfx.py) */
+const COIN_CUT={in0:[.1,.3],in1:[.46,.3],in2:[.82,.3],in3:[1.18,.3],land0:[1.54,.36],land1:[1.96,.36],land2:[2.38,.36],end:[2.8,.8],pip:[3.66,.11],long:[3.83,.36]};
+const COIN_FALL=290,COIN_NOTES=[0,2,4,7,9,12,14,16,19,21,24]; /* a happy five-note ladder, two octaves */
+let coinOff=null;
+function coinSnd(k,vol,rate,when){const b=sfxBuf.coin,c=COIN_CUT[k];if(!AC||!b||b==='…')return false;
+  if(coinOff===null){const d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.05)i++;coinOff=Math.max(-.06,Math.min(.08,i/b.sampleRate-.1));} /* some phones keep the mp3's silent start */
+  try{const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.playbackRate.value=rate||1;g.gain.value=vol;s.connect(g);g.connect(master);s.start(AC.currentTime+(when||0),Math.max(0,c[0]+coinOff-.002),c[1]);return true;}catch(e){return false;}}
+const coinUp=n=>{const L=COIN_NOTES.length;return Math.pow(2,(n<L?COIN_NOTES[n]:COIN_NOTES[L-3+(n-L)%3])/12);}; /* past the top the last three notes keep rolling */
+function coinLand(bt,seq){coinPend=Math.max(0,coinPend-1);credUI();const n=coinCombo++,last=seq===coinSeq,up=coinUp(n);
+  if(bt.isConnected){const c=bt.querySelector('.csl');if(c){c.style.animation='none';void c.offsetWidth;c.style.animation='cshk .12s steps(2)';}}
+  if(!last){if(coinSnd('land'+(n%3),.5,.97+Math.random()*.06)){coinSnd('pip',.2,up);}else if(AC)tone(AC.currentTime,.06,784*up,784*up,'square',.05);return;}
+  coinCombo=0;vibe(n>=8?40:18);
+  if(!coinSnd('end',.62)){if(AC){const a=AC.currentTime;tone(a,.05,180,90,'triangle',.18);tone(a+.04,.06,1760,1760,'square',.05);tone(a+.11,.14,2349,2349,'square',.05);}return;}
+  const b=n?Math.min(up,2):1; /* pick 5's own three notes, starting from where the ladder got to */
+  coinSnd('pip',.22,b,.14);coinSnd('pip',.22,b*1.5,.205);coinSnd('long',.24,b,.27);
+  if(n>=8)for(let i=0;i<7;i++)coinSnd('land'+(i%3),.34-i*.03,1+Math.random()*.25,.05+i*.055+Math.random()*.02);} /* a good long mash: coins spill */
+function coinTap(e){coinDownAt=performance.now();insertCoin();}
+function insertCoin(ev){initAudio();const bt=ov.querySelector('.coinslot');if(!bt)return;bt.classList.remove('need');
+  if(credits<CREDIT_MAX){credits++;coinPend++;saveCredits();}
+  const seq=++coinSeq,k=Math.min(coinCombo,20);
+  if(!coinSnd('in'+(seq&3),.6,(1+k*.008)*(.98+Math.random()*.04))&&AC)tone(AC.currentTime,.03,2600,2200,'square',.04);vibe(10);
+  const fl=document.createElement('i');fl.className='cfly go';fl.setAttribute('aria-hidden','true');fl.style.marginLeft=(-6+(seq%3-1)*2)+'px';bt.appendChild(fl);setTimeout(()=>fl.remove(),340); /* one coin on screen for every hit */
+  setTimeout(()=>coinLand(bt,seq),COIN_FALL);}
+function credUI(){const n=ov.querySelector('#credn'),ic=ov.querySelector('#credic');if(n)n.textContent='CREDIT '+String(Math.max(0,credits-coinPend)).padStart(2,'0');if(ic)ic.textContent=credits>0?'PUSH START':'INSERT COIN ▶';
   const ab=ov.querySelector('.arcbot .ic');if(ab){ab.style.animation='none';void ab.offsetWidth;ab.style.animation='';}}
 function startGame0(){if(!TUT_SEALED&&!tutSeen()){startTutorial(()=>{lockPortrait();ov.hidden=true;beginCountdown();});return;}lockPortrait();ov.hidden=true;beginCountdown();} /* v104: the very first start goes through the tutorial */ /* no nickname gate: it is asked on the result page */
 // ---- pause / restart / back to menu ----
@@ -7584,9 +7602,9 @@ function showTitle(){if(window.__swReload===1){window.__swGo();return;}endTest()
   <div class="bk r" aria-label="다음 레벨까지 남은 벽돌"><div class="pl">${BRICK_ICO}<span class="nx" id="arcnx"></span></div></div>
   <div class="bk g" aria-label="골드"><div class="pl">${COIN_ICO}<b id="arc1"></b></div></div>
   <div class="arcbot"><div class="acred"><span id="credn">CREDIT ${String(credits).padStart(2,'0')}</span><span class="ic" id="credic">${credits>0?'PUSH START':'INSERT COIN ▶'}</span><small class="acopy">© 2026 VENTO AI STUDIO</small></div>
-    <button class="coinslot" type="button" data-act="coin" aria-label="코인 넣기"><canvas class="csl" width="23" height="42"></canvas><i class="cfly" aria-hidden="true"></i></button></div>
-  </div></div></div>`,{shop:()=>{initAudio();sfx.select();showShop();},battle:()=>{initAudio();sfx.select();btLobby();},install:()=>doInstall(ov.querySelector('.instchip')),go:startGame,coin:insertCoin,daily:startDaily,cloudload:()=>{initAudio();cloudLoadModal();},rank:()=>showRanking(),howto:showHowto,settings:showSettings,dprev:()=>stepDiff(-1),dnext:()=>stepDiff(1)});
-  syncDiff();prefetchTop();drawCabBg(ov.querySelector('.scrbg'));coinSlotDraw(ov.querySelector('.csl'));coinSlotLift();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(coinSlotLift);setTimeout(coinSlotLift,400);
+    <button class="coinslot" type="button" data-act="coin" aria-label="코인 넣기"><canvas class="csl" width="23" height="42"></canvas></button></div>
+  </div></div></div>`,{shop:()=>{initAudio();sfx.select();showShop();},battle:()=>{initAudio();sfx.select();btLobby();},install:()=>doInstall(ov.querySelector('.instchip')),go:startGame,coin:()=>{if(performance.now()-coinDownAt>800)insertCoin();},daily:startDaily,cloudload:()=>{initAudio();cloudLoadModal();},rank:()=>showRanking(),howto:showHowto,settings:showSettings,dprev:()=>stepDiff(-1),dnext:()=>stepDiff(1)});
+  syncDiff();prefetchTop();drawCabBg(ov.querySelector('.scrbg'));coinSlotDraw(ov.querySelector('.csl'));ov.querySelector('.coinslot').addEventListener('pointerdown',coinTap);coinSlotLift();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(coinSlotLift);setTimeout(coinSlotLift,400);
   const g=ovGen,onKey=e=>{if(ovGen!==g){removeEventListener('keydown',onKey);return;}
     if(ov.hidden||mode==='play'||mode==='super'||mode==='count')return; /* the title is gone (game running): arrows are punches, not the difficulty */
     if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();stepDiff(e.key==='ArrowLeft'?-1:1);}};
@@ -10254,7 +10272,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
   /* v368: a cold start already loads the new page (network first), and its service worker takes over a few seconds later. That used to
      reload the page once more and the intro played twice. Now the page compares its own version with the new worker's cache name and
      reloads only if it really is the old page (the app was left open): on the title or the splash at once, anywhere else at the next title */
-  const MY=(/v(\d+)/.exec("v396 | ")||[])[1];
+  const MY=(/v(\d+)/.exec("v397 | ")||[])[1];
   window.__swGo=()=>{window.__swReload=2;const o=document.getElementById("ov");try{if(o&&!o.classList.contains("black"))sessionStorage.setItem("ptr.swre",Date.now());}catch(e){}location.reload();};
   navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(!had||window.__swReload)return;
     let v=null;try{v=Math.max(...(await caches.keys()).map(k=>+(/^punch-tower-v(\d+)$/.exec(k)||[])[1]||0));}catch(e){}
