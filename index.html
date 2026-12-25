@@ -729,6 +729,28 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
 .newsk.coach{top:15%;background:rgba(13,10,8,.55);box-shadow:0 2px 0 var(--gold),0 -2px 0 var(--gold);gap:8px;padding:10px 8px 12px}
 .newsk.coach b{font-size:clamp(26px,10cqw,40px)}
 .newsk.coach em{animation:none}
+/* v403 title: one START, attendance stamps, the day windows */
+.dgo{width:100%;min-height:72px;padding:9px 6px 8px;font-family:var(--f-display);line-height:1;color:#fff;cursor:pointer;background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px),#d8301a;border:4px solid;border-color:#ff9a6a #8a1408 #8a1408 #ff9a6a;box-shadow:0 0 0 4px #0d0a08,0 9px 0 0 #0d0a08;display:grid;align-content:center;justify-items:center;gap:8px}
+.dgo:active{transform:translateY(4px);box-shadow:0 0 0 4px #0d0a08,0 5px 0 0 #0d0a08}
+.dgo b{font-weight:400;font-size:33px;letter-spacing:.12em;margin-right:-.12em;color:#ffe14a;text-shadow:3px 3px 0 #3a0a04}.dgo small{font-size:14px;color:#ffe6d0;text-shadow:none;white-space:nowrap}
+.dgo.ok{min-height:54px;background:repeating-linear-gradient(0deg,rgba(0,0,0,.08) 0 1px,transparent 1px 3px),#ffd400;border-color:#fff3a0 #ff9d1a #ff9d1a #fff3a0}.dgo.ok b{font-size:21px;letter-spacing:0;margin:0;color:#1a0e04;text-shadow:none}
+.attp{width:100%;margin-top:6px;padding:9px 8px 8px;cursor:pointer;font-family:var(--f-display);line-height:1;color:#fff;background:#140c26;border:3px solid #7a5cff;box-shadow:0 0 0 3px #0d0a08;display:grid;gap:8px}
+.attp .ah{display:flex;justify-content:space-between;align-items:baseline;gap:6px;white-space:nowrap}.attp .ah b{font-weight:400;font-size:15px;color:#ffd400}.attp .ah i{font-style:normal;font-size:12px;color:#c4bccd}
+.a7{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.a7 s,.dwin .gr s{text-decoration:none;background:#241640;border:2px solid #5a3a8a;color:#a597b8;display:grid;place-items:center;text-shadow:none}
+.a7 s{height:32px;font-size:12px}.a7 s.big,.dwin .gr s.big{color:#ffd400;border-color:#ffd400}
+.a7 s.on,.dwin .gr s.on{background:#c42a18;border-color:#ffb07a;color:#fff}.a7 s.now,.dwin .gr s.now{background:#ffd400;border-color:#fff;color:#1a0e04}.a7 s.now{animation:attNow .8s steps(1) infinite}
+@keyframes attNow{50%{background:#fff3a0}}
+.dwin{position:relative;box-sizing:border-box;width:min(88vw,336px);padding:32px 16px 20px;font-family:var(--f-display);line-height:1.15;color:#fff;background:#1a1033;border:4px solid #ffd400;box-shadow:0 0 0 4px #0d0a08,inset 0 0 0 3px #5a3a8a,0 10px 0 4px #0d0a08;display:grid;gap:14px;justify-items:center;text-align:center}
+.dwin p{margin:0}.dwin em{position:absolute;top:-19px;left:50%;transform:translateX(-50%);white-space:nowrap;font-style:normal;background:#ffd400;color:#2a1400;font-size:19px;line-height:1;padding:9px 16px 7px;box-shadow:0 0 0 4px #0d0a08;text-shadow:none}
+.dwin .dn{font-size:19px}.dwin .dbig{font-size:56px;line-height:1;color:#ffd400;text-shadow:4px 0 0 #0d0a08,-4px 0 0 #0d0a08,0 4px 0 #0d0a08,0 -4px 0 #0d0a08,5px 9px 0 #c24e00}
+.dwin .dg{font-size:24px;color:#ffe14a}.dwin .dp{font-size:15px;line-height:1.55;color:#e4dcf0;word-break:keep-all}.dwin .dp u{text-decoration:none;color:#ffe14a}.dwin .dp i{font-style:normal;color:#ff8a8a}
+.dwin .rws{width:100%;box-sizing:border-box;background:#140c26;border:3px solid #7a5cff;padding:7px 8px}.dwin .rw{display:grid;grid-template-columns:44px 1fr auto;align-items:center;text-align:left;font-size:17px;height:30px;padding:0 6px}
+.dwin .rw u{text-decoration:none;color:#ffd400}.dwin .rw i{font-style:normal;color:#7af0ff}.dwin .rw span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.dwin .rw.me,.dwin .rw.me u,.dwin .rw.me i{background:#ffd400;color:#1a0e04;text-shadow:none}
+.dwin .gr{width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.dwin .gr s{height:74px;border-width:3px;align-content:center;gap:8px;font-size:15px;line-height:1}.dwin .gr s b{font-weight:400;font-size:16px;color:#ffe14a}
+.dwin .gr s.on b{color:#ffd8b8}.dwin .gr s.now b{color:#8a2a04}.dwin .gr s.big{grid-column:span 2}.dwin .gr s.big b{font-size:19px}
+.rkp .dt,.rkp .dchip{display:none!important} /* one level now: no level name on the board */
+@media (prefers-reduced-motion:reduce){.a7 s.now{animation:none}}
 /* v402 START TIP: while he falls the floor below is empty (the fists are still hidden) - a card there, a different control or tip every run */
 .tipcard{position:absolute;left:3.6cqw;right:3.6cqw;bottom:12cqw;height:37cqw;z-index:2;pointer-events:none;display:grid;align-content:center;justify-items:center;gap:2.8cqw;padding-top:3.4cqw;color:#fff;background:#1a1033;border:3px solid var(--gold);box-shadow:0 0 0 3px #0d0a08,inset 0 0 0 3px #5a3a8a,0 6px 0 3px #0d0a08;animation:tipIn .2s steps(4)}
 .tipcard[hidden]{display:none}
@@ -5772,7 +5794,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v402 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v403 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -6090,8 +6112,35 @@ function cloudKeepCard(){const c=cloudCode();cloud.nag=(pstats&&pstats.plays)|0;
 let runTokP=null;
 function startRunToken(diff){runTokP=!ONLINE?Promise.resolve(null):daily?rpc('punch_tower_start_day',{p_player:PID,p_day:daily.day}).catch(()=>null):rpc('punch_tower_start',{p_player:PID,p_diff:diff}).catch(()=>null);}
 /* v336 DAILY CHALLENGE: one tower for everybody each Korean day (same seeded floors as a battle), always HARD, its own board.
-   Unlimited tries (best counts), each costs a credit. First finished run of the day: +DAILY_GOLD */
-const DAILY_GOLD=100;
+   Unlimited tries (best counts), each costs a credit */
+/* v403: today's tower IS the game (no free runs, one level). ATTENDANCE: the first finished run of a day stamps it - 7 stamps in a row, the gold grows, a missed day starts over.
+   Kept in pstats (so it follows the cloud save): att={d:last stamped day, n:1-7, s:days in a row}, ydq=days whose final rank was not shown yet */
+const ATT_GOLD=[100,120,150,200,250,300,1000],DAY_PRIZE=[500,300,200],DAY_JOIN=100;
+let attPop=null;
+const dayBefore=d=>new Date(Date.parse(d+'T00:00:00Z')-864e5).toISOString().slice(0,10);
+function attNow(){const a=pstats.att,t=dayKST();if(a&&a.d>=t)return {n:a.n,s:a.s,done:true};if(a&&a.d===dayBefore(t))return {n:a.n%7,s:a.s,done:false};return {n:0,s:0,done:false};}
+function attStamp(day){const a=pstats.att;if(a&&a.d>=day)return 0;const on=a&&a.d===dayBefore(day);
+  pstats.att={d:day,n:on?a.n%7+1:1,s:on?a.s+1:1};pstats.ydq=(Array.isArray(pstats.ydq)?pstats.ydq:[]).concat(day).slice(-7);
+  const g=ATT_GOLD[pstats.att.n-1];goldBank+=g;saveGold();saveStats();attPop=g;return g;}
+function attPanel(){const a=attNow(),h=a.done?a.s+'일 연속 출석!':a.s?a.s+'일 연속 중 · 오늘도 쾅!':'한 판 하면 출석 도장!';
+  return `<span class="ah"><b>${h}</b><i>새 탑까지 ${dayLeft()}</i></span><span class="a7">${ATT_GOLD.map((g,i)=>{const on=i<a.n,now=!a.done&&i===a.n;return `<s class="${on?'on':now?'now':''}${i===6?' big':''}">${on?'완료':now?'오늘':i===6?g:(i+1)+'일'}</s>`;}).join('')}</span>`;}
+function dayWin(tag,body,btn){const d=document.createElement('div');d.className='shconf dayw';d.innerHTML=`<div class="dwin"><em>${tag}</em>${body}<button class="dgo ok" type="button"><b>${btn}</b></button></div>`;ov.appendChild(d);
+  const x=d.querySelector('.ok');x.onclick=e=>{e.stopPropagation();sfx.coin();d.remove();};d.addEventListener('pointerup',e=>e.stopPropagation());return d;}
+function attCard(got){const a=attNow();dayWin('출석 도장',`<p class="dg">${got?a.s+'일 연속 출석!':a.s?a.s+'일 연속 출석 중!':'매일 한 판, 도장 쾅!'}</p>
+  <div class="gr">${ATT_GOLD.map((g,i)=>{const on=i<a.n&&!(got&&i===a.n-1),now=got?i===a.n-1:!a.done&&i===a.n;return `<s class="${on?'on':now?'now':''}${i===6?' big':''}">${i===6?'7일째 선물':(i+1)+'일'}<b>${on?'완료':i===6?num(g)+' 골드':now&&got?'+'+g:g}</b></s>`;}).join('')}</div>
+  <p class="dp">${got?`<u>+${num(got)} 골드</u>를 받았어요`:a.done?'오늘 도장은 찍었어요. 내일 또 만나요!':'오늘의 탑을 한 판 하면 도장이 찍혀요'}<br><i>하루 빠지면 1일부터 다시!</i></p>`,got?'좋아!':'확인');}
+function attShow(){if(!attPop||ov.hidden)return;if(ov.querySelector('.shconf')){const g=ovGen;setTimeout(()=>{if(ovGen===g)attShow();},500);return;}
+  const g=attPop;attPop=null;attCard(g);vibe(40);if(AC){const t=AC.currentTime;[523,659,784,1047].forEach((q,i)=>tone(t+i*.08,.14,q,q,'square',.07));}}
+/* once the day is over: where you finished, and the prize for it */
+function dayResult(){const T=dayKST(),q=(Array.isArray(pstats.ydq)?pstats.ydq:[]).filter(d=>d<T);if(!q.length||!ONLINE)return;const day=q[q.length-1],g=ovGen;
+  getTopDay(day).then(r=>{if(ovGen!==g||r.err||!r.online)return;const drop=()=>{pstats.ydq=(pstats.ydq||[]).filter(d=>d>day);saveStats();};
+    if(!r.me){drop();return;}
+    const show=()=>{if(ovGen!==g)return;if(ov.querySelector('.shconf')){setTimeout(show,500);return;}
+      if(!(pstats.ydq||[]).includes(day))return;drop();const me=r.me,L=r.list,n=Math.max(L.length,me.rk),gold=DAY_PRIZE[me.rk-1]||DAY_JOIN;goldBank+=gold;saveGold();const gc=ov.querySelector('#arc1');if(gc){gc.textContent=bankNum(goldBank);bankFit(gc);}
+      const rows=(me.rk<=3?L.slice(0,3):L.slice(0,2).concat([me])).map(x=>`<div class="rw${x.pid===me.pid?' me':''}"><u>${x.rk}등</u><span>${esc(x.name)}</span><i>${x.floor}층</i></div>`).join('');
+      dayWin(day===dayBefore(T)?'어제의 결과':day.slice(5).replace('-','/')+' 결과',`<p class="dn">${L.length>=LIMIT?'오늘의 탑':n>1?n+'명 중':'나 혼자 도전'}</p><p class="dbig">${me.rk}등!</p><div class="rws">${rows}</div><p class="dg">상금 +${gold} 골드</p>`,'받고 오늘 탑 보기');
+      vibe(40);if(AC){const t=AC.currentTime;[784,988,1175,1568].forEach((q,i)=>tone(t+i*.09,.15,q,q,'square',.07));}};
+    setTimeout(show,500);}).catch(()=>{});}
 const dayKST=(off=0)=>new Date(Date.now()+9*36e5+off*864e5).toISOString().slice(0,10);
 const dayLeft=()=>{const t=Date.now()+9*36e5,m=Math.max(1,Math.ceil((864e5-t%864e5)/6e4));return String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');};
 function dailyNew(){const day=dayKST();return {day,seed:(Math.imul(+day.replace(/-/g,''),2654435761)^0x5bd1e995)|0};}
@@ -7686,17 +7735,15 @@ const pxIcon=k=>`<svg viewBox="0 0 12 12" aria-hidden="true">${PX_ICON[k].map((r
 // title: logo, one big START, the difficulty on one line (◀ 중급 ▶), then ranking / how to / settings as icons.
 // No nickname here: it is asked on the result page the first time a run goes on the board.
 window.__busy=()=>{try{return mode==='play'||mode==='super'||mode==='count'||mode==='dead'||!!(typeof bt!=='undefined'&&bt);}catch(e){return false;}};
-function showTitle(){if(window.__swReload===1){window.__swGo();return;}endTest();daily=null;menuMusic();showOverlay(`<div class="cab"><div class="cabscr"><canvas class="scrbg" aria-hidden="true"></canvas><div class="scrin">
+function showTitle(){if(window.__swReload===1){window.__swGo();return;}endTest();daily=null;D=DIFFS.find(x=>x.key===DAILY_DIFF);menuMusic();showOverlay(`<div class="cab"><div class="cabscr"><canvas class="scrbg" aria-hidden="true"></canvas><div class="scrin">
   <div class="arctop"><div class="a1"></div><div class="ahi"><i>HI-SCORE</i><b id="archi">----</b></div><button class="gearb" type="button" data-act="settings" aria-label="설정">${pxIcon('set')}</button></div>
   <div class="lstage">
   <h1 class="logo ko kofire"><img src="art/title_ko.png?v=394" width="201" height="136" alt="상남자 김주먹: 펀치펀치 타워" draggable="false"></h1>
   <img class="fire" src="art/title_fire.png?v=390" width="225" height="28" alt="TOUGH GUY KIM JUMEOK" draggable="false"></div>
-  ${vs?'<div class="vsban" id="vsban"></div>':''}
+  ${vsOn()?'<div class="vsban" id="vsban"></div>':''}
   <div class="menu">
-    <button class="btn primary arcgo" id="go" data-act="go"><span class="ps"><i aria-hidden="true">▶</i>PUSH START</span><small>시작</small></button>
-    <div class="selhd" aria-hidden="true">SELECT LEVEL</div>
-    <div class="dsel" role="group" aria-label="난이도"><button class="darr" type="button" data-act="dprev" aria-label="쉬운 난이도">◀</button><b id="dname" aria-live="polite"></b><button class="darr" type="button" data-act="dnext" aria-label="어려운 난이도">▶</button></div>
-    <button class="daybtn" type="button" data-act="daily"><span class="dbt">🔥 오늘의 도전</span><small>${dayLeft()} 남음</small></button>
+    <button class="dgo" id="go" type="button" data-act="go"><b>시작</b><small id="dgosub">오늘의 탑</small></button>
+    <button class="attp" type="button" data-act="att" aria-label="출석 도장">${attPanel()}</button>
     ${cloudFresh()?'<button class="daybtn loadbtn" type="button" data-act="cloudload"><span class="dbt">📥 전에 하던 기록 불러오기</span><small>코드</small></button>':''}
     <div class="icons five four"><button class="ico" type="button" data-act="rank">${pxIcon('rank')}<span>랭킹</span></button><button class="ico" type="button" data-act="battle">${pxIcon('battle')}<span>배틀</span></button><button class="ico" type="button" data-act="shop">${pxIcon('shop')}<span>샵</span></button><button class="ico" type="button" data-act="howto">${pxIcon('howto')}<span>도감</span></button></div>
     <button class="instchip" type="button" data-act="install"${canInstall()?'':' hidden'}>앱으로 설치하기</button>
@@ -7706,12 +7753,8 @@ function showTitle(){if(window.__swReload===1){window.__swGo();return;}endTest()
   <div class="bk g" aria-label="골드"><div class="pl">${COIN_ICO}<b id="arc1"></b></div></div>
   <div class="arcbot"><div class="acred"><span id="credn">CREDIT ${String(credits).padStart(2,'0')}</span><span class="ic" id="credic">${credits>0?'PUSH START':'INSERT COIN ▶'}</span><small class="acopy">© 2026 VENTO AI STUDIO</small></div>
     <button class="coinslot" type="button" data-act="coin" aria-label="코인 넣기"><canvas class="csl" width="23" height="42"></canvas></button></div>
-  </div></div></div>`,{shop:()=>{initAudio();sfx.select();showShop();},battle:()=>{initAudio();sfx.select();btLobby();},install:()=>doInstall(ov.querySelector('.instchip')),go:startGame,coin:()=>{if(performance.now()-coinDownAt>800)insertCoin();},daily:startDaily,cloudload:()=>{initAudio();cloudLoadModal();},rank:()=>showRanking(),howto:showHowto,settings:showSettings,dprev:()=>stepDiff(-1),dnext:()=>stepDiff(1)});
-  syncDiff();prefetchTop();drawCabBg(ov.querySelector('.scrbg'));coinSlotDraw(ov.querySelector('.csl'));ov.querySelector('.coinslot').addEventListener('pointerdown',coinTap);coinSlotLift();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(coinSlotLift);setTimeout(coinSlotLift,400);
-  const g=ovGen,onKey=e=>{if(ovGen!==g){removeEventListener('keydown',onKey);return;}
-    if(ov.hidden||mode==='play'||mode==='super'||mode==='count')return; /* the title is gone (game running): arrows are punches, not the difficulty */
-    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();stepDiff(e.key==='ArrowLeft'?-1:1);}};
-  addEventListener('keydown',onKey);}
+  </div></div></div>`,{shop:()=>{initAudio();sfx.select();showShop();},battle:()=>{initAudio();sfx.select();btLobby();},install:()=>doInstall(ov.querySelector('.instchip')),go:startDaily,att:()=>{sfx.select();attCard();},coin:()=>{if(performance.now()-coinDownAt>800)insertCoin();},cloudload:()=>{initAudio();cloudLoadModal();},rank:()=>showRanking(),howto:showHowto,settings:showSettings});
+  titleSync();drawCabBg(ov.querySelector('.scrbg'));coinSlotDraw(ov.querySelector('.csl'));ov.querySelector('.coinslot').addEventListener('pointerdown',coinTap);coinSlotLift();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(coinSlotLift);setTimeout(coinSlotLift,400);}
 /* v198: the cabinet screen shows the whole climb - lava at the bottom, a volcano and mountains, the sky, then space - animated at ~15fps while the title is up */
 /* v285: title backdrop = a brick wall with a fist-shaped hole punched through it at the top (night sky behind, stars, a shooting star),
    cracks running out from the hole, crumbs dropping off its lip, Kim at the foot of the wall over the lava. The v198 volcano scene is kept
@@ -7847,10 +7890,18 @@ function drawCabBgVolcano(c){if(!c)return;const r=c.getBoundingClientRect(),w=14
       if(s>.7&&v>.8){g.globalAlpha*=.8;P(x-1,y,3,1,col);P(x,y-1,1,3,col);if(s>.9&&v>.93){g.globalAlpha*=.6;P(x-2,y,5,1,col);P(x,y-2,1,5,col);}}}
     g.globalAlpha=1;};
   tick();}
+/* v403: the title has one START = today's tower. Under it: how today's board stands and the attendance stamps */
+function titleSync(){const hi=ov.querySelector('#archi'),f=bestOf().floor;if(hi)hi.textContent=f?String(f).padStart(3,'0')+'F':'----';bankUI();const vb=ov.querySelector('#vsban');if(vb)vb.innerHTML=vsBanHTML();
+  const g=ovGen,put=r=>{const s=ov.querySelector('#dgosub');if(!s||!r||r.err||ovGen!==g)return;const L=r.list||[],me=r.online?r.me:null,a=L[0];
+    if(!a){s.textContent='오늘의 탑 · 첫 1등을 노려요!';return;}
+    if(!me){s.textContent='오늘의 탑 · 1등은 '+a.floor+'층';return;}
+    const up=L.find(x=>x.rk===me.rk-1),d=up?up.floor-me.floor:0;s.textContent=me.rk===1?'오늘의 탑 · 지금 1등! '+me.floor+'층':'오늘의 탑 · 지금 '+me.rk+'등 · '+(d>0?(me.rk-1)+'등까지 '+d+'층':'1등은 '+a.floor+'층');};
+  if(topCacheD.day&&topCacheD.day._d===dayKST())put(topCacheD.day);
+  getTopDay(dayKST()).then(r=>{r._d=dayKST();if(!r.err)topCacheD.day=r;put(r);}).catch(()=>{});
+  dayResult();if(attPop)setTimeout(()=>{if(ovGen===g)attShow();},500);}
 function syncDiff(){const n=ov.querySelector('#dname');if(!n)return;n.textContent=D.ko;n.className='t-'+D.key;
   ov.querySelector('[data-act="dprev"]').disabled=diffIdx<=0;ov.querySelector('[data-act="dnext"]').disabled=diffIdx>=DIFFS.length-1;
-  {const hi=ov.querySelector('#archi'),f=bestOf().floor;if(hi)hi.textContent=f?String(f).padStart(3,'0')+'F':'----';bankUI();} /* my best on this level: HI-SCORE at the top */
-  const vb=ov.querySelector('#vsban');if(vb)vb.innerHTML=vsBanHTML();}
+}
 function stepDiff(d){const i=clamp(diffIdx+d,0,DIFFS.length-1);if(i===diffIdx){sfx.same();return;}
   initAudio();diffIdx=i;D=DIFFS[diffIdx];try{localStorage.setItem('punchtower.diff',diffIdx);}catch(e){}sfx.select();syncDiff();}
 // settings: nickname, music / sound / tilt / hints, and 'learn the moves again'
@@ -7972,12 +8023,11 @@ let topCacheD={},topAtD={},rankDiff=null; /* v190: one board per difficulty */
 /* v187: the scoring rule hides behind a square ? next to the X */
 function rankQ(){const h=ov.querySelector('.ezhead');if(!h||h.querySelector('.shq'))return;const b=document.createElement('button');b.className='shq';b.type='button';b.textContent='?';b.setAttribute('aria-label','점수 계산 방법');
   b.onclick=()=>{sfx.select();const d=document.createElement('div');d.className='shconf';
-    const rows=DIFFS.map(x=>x.key).map(k=>`<div class="rqr"><span class="dchip d-${k}">${DIFF_KO[k]}</span><i class="rqbar"><em style="width:${DIFF_MUL[k]/8*100}%"></em></i><b>×${DIFF_MUL[k]}</b></div>`).join('');
+    const M=1000*DIFF_MUL[DAILY_DIFF]; /* v403: one level */
     d.innerHTML=`<div class="shconfbox rqbox"><p class="q1">점수 계산</p>
-      <div class="rqf"><div class="rqc"><b>오른 층</b><i>FLOOR</i></div><span>×</span><div class="rqc"><b>1,000</b><i>점</i></div><span>×</span><div class="rqc"><b>배율</b><i>난이도</i></div></div>
-      <p class="rqh">난이도 배율</p><div class="rqt">${rows}</div>
-      <p class="rqh">예시</p><div class="rqx">어려움으로 <b>120층</b>까지 오르면<br>120 × 1,000 × 3 = <em>360,000점</em></div>
-      <ul class="rqn"><li>어려울수록 같은 층도 점수가 훨씬 커요</li><li>점수가 같으면 더 빨리 오른 사람이 위</li></ul>
+      <div class="rqf"><div class="rqc"><b>오른 층</b><i>FLOOR</i></div><span>×</span><div class="rqc"><b>${num(M)}</b><i>점</i></div></div>
+      <p class="rqh">예시</p><div class="rqx"><b>120층</b>까지 오르면<br>120 × ${num(M)} = <em>${num(120*M)}점</em></div>
+      <ul class="rqn"><li>보석을 캐면 점수가 조금 더 붙어요</li><li>점수가 같으면 더 빨리 오른 사람이 위</li><li>매일 밤 12시에 탑이 새로 바뀌어요</li></ul>
       <div class="ezbtns one"><button class="ezb go" type="button">확인</button></div></div>`;
     ov.appendChild(d);const close=()=>{sfx.select();d.remove();};d.querySelector('button').onclick=close;d.onclick=e=>{if(e.target===d)close();};};h.appendChild(b);}
 async function getTopD(d){
@@ -7986,14 +8036,14 @@ async function getTopD(d){
   return {online:false,list:localAll().filter(x=>x.diff===d)};}
 function prefetchTop(){const d=D.key;if(performance.now()-(topAtD[d]||-1e9)<20000)return;topAtD[d]=performance.now();getTopD(d).then(r=>{topCacheD[d]=r;}).catch(()=>{});}
 function rankTabs(){const h=ov.querySelector('.ezhead');if(!h||ov.querySelector('.rktabs'))return;const w=document.createElement('div');w.className='shoptabs rktabs';
-  w.innerHTML=`<button type="button" class="dtab${rankDiff==='day'?' on':''}" data-d="day">오늘</button>`+DIFFS.map(x=>x.key).map(k=>`<button type="button" class="${k===rankDiff?'on':''}" data-d="${k}">${DIFF_KO[k]}</button>`).join('');
+  w.innerHTML=`<button type="button" class="dtab${rankDiff==='day'?' on':''}" data-d="day">오늘</button>`+[['yday','어제'],[DAILY_DIFF,'역대']].map(([k,n])=>`<button type="button" class="${k===rankDiff?'on':''}" data-d="${k}">${n}</button>`).join('');
   h.after(w);w.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.d===rankDiff)return;rankDiff=b.dataset.d;sfx.select();showRanking(true);});}
-function showRanking(keepDiff){menuMusic();loadCrowns();if(!keepDiff||!rankDiff)rankDiff=D.key;const d=rankDiff,c=topCacheD[d];
-  const empty=`<div class="ezr rkp"><div class="ezhead">RANKING</div><p class="bnote" style="margin:auto">${d==='day'?'오늘의 도전 첫 기록의 주인공이 되어 보세요<br><small>남은 시간 '+dayLeft()+'</small>':'아직 '+DIFF_KO[d]+' 기록이 없어요'}</p></div>`;
+function showRanking(keepDiff){menuMusic();loadCrowns();if(!keepDiff||!rankDiff)rankDiff='day';const d=rankDiff,c=topCacheD[d]&&(d===DAILY_DIFF||topCacheD[d]._d===dayKST())?topCacheD[d]:null;
+  const empty=`<div class="ezr rkp"><div class="ezhead">RANKING</div><p class="bnote" style="margin:auto">${d==='day'?'오늘의 탑 첫 기록의 주인공이 되어 보세요<br><small>남은 시간 '+dayLeft()+'</small>':d==='yday'?'어제는 도전한 사람이 없었어요':'아직 기록이 없어요'}</p></div>`;
   const first=c?(c.list.length||c.me?boardHTML(c,'',true):empty):`<div class="ezr rkp"><div class="ezhead">RANKING</div><p class="bnote blinky" style="margin:auto">LOADING…</p></div>`;
   showOverlay(`<div id="board" class="boardwrap">${first}</div>`,{back:showTitle});
   const deco=()=>{if(neoify())shopDress();addX(showTitle);rankQ();rankTabs();fitHeads();};deco();const had=!!c;if(had)fitBoard();const g=ovGen;
-  (d==='day'?getTopDay(dayKST()):getTopD(d)).then(r=>{topCacheD[d]=r;topAtD[d]=performance.now();if(g!==ovGen||rankDiff!==d)return;const el=ov.querySelector('#board');if(!el)return;if(had)el.classList.add('noanim');
+  (d==='day'||d==='yday'?getTopDay(dayKST(d==='day'?0:-1)):getTopD(d)).then(r=>{r._d=dayKST();topCacheD[d]=r;topAtD[d]=performance.now();if(g!==ovGen||rankDiff!==d)return;const el=ov.querySelector('#board');if(!el)return;if(had)el.classList.add('noanim');
     el.innerHTML=r.list.length||r.me?boardHTML(r,'',true):empty;deco();fitBoard();}).catch(()=>{});}
 /* qrcode-generator 1.4.4 - Copyright (c) 2009 Kazuhiko Arase - MIT license (http://www.opensource.org/licenses/mit-license.php) */
 const QRGEN=(function(){
@@ -10134,8 +10184,8 @@ function resultScreen(cleared){btSpecEnd();
   if(vsOn()&&floor>vs.floor)vsWon=true; /* challenge passed: the title banner says so from now on */
   try{shareSnap=document.createElement('canvas');shareSnap.width=W;shareSnap.height=H;shareSnap.getContext('2d').drawImage(cv,0,0,W,H);}catch(e){shareSnap=null;}
   const en={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:playerName||'???',diff:D.key,floor,time,bonus:Math.min(gemPts,bonusCap(floor))};if(daily)en.day=daily.day;
-  let dGift=0;if(daily&&floor>=1&&!testMode){try{if(localStorage.getItem('punchtower.dailygold')!==daily.day){localStorage.setItem('punchtower.dailygold',daily.day);dGift=DAILY_GOLD;goldBank+=dGift;saveGold();}}catch(e){}}
-  const dHead=daily?`<div class="eyebrow dayeb">오늘의 도전 · ${daily.day.slice(5).replace('-','/')}${dGift?` · 첫 완주 보너스 💰${dGift}`:''}</div>`:'';
+  const dGift=daily&&floor>=1&&!testMode?attStamp(daily.day):0; /* v403 */
+  const dHead=daily?`<div class="eyebrow dayeb">오늘의 탑 · ${daily.day.slice(5).replace('-','/')}${dGift?` · 출석 ${pstats.att.n}일째 💰${dGift}`:''}</div>`:'';
   const head=dHead+(cleared
     ?`<div class="eyebrow">TOWER CLEAR · ${D.tag}</div><h2 class="big">정상 정복!</h2>`
     :bt&&bt.finished&&bt.state==='run'&&btIsWin(bt)?`<h2 class="big">VICTORY</h2>`:''); /* v272: no GAME OVER title, the card says it all. BATTLE: finished on the WIN card, not by falling */
@@ -10197,6 +10247,7 @@ function scorePage(cleared,floor,en,sub){
     if(!v){box.classList.remove('bad');void box.offsetWidth;box.classList.add('bad');sfx.same();inp.focus();return;}
     playerName=v;isGuest=false;try{localStorage.setItem('punchtower.name',v);}catch(e){}sfx.select();sub=ask();
     const w=ov.querySelector('#namereg');if(w)w.outerHTML=`<div class="ezr rkp rk2"><div class="ezhead" style="--d:0">MY RANK</div><div class="nrec"><i>이번 기록</i><b>${floor}F</b></div><div class="rankbig" id="myrank">기록 등록 중…</div></div>`;try{neoify();}catch(e){}show(sub);};
+  if(attPop)setTimeout(()=>{if(gen===ovGen)attShow();},600); /* v403: today's stamp */
   if(ask){const inp=ov.querySelector('#rname');inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();reg();}});return;} /* the board comes once the name is in */
   if(cloudKeepDue())setTimeout(()=>{if(gen===ovGen&&!ov.querySelector('.shconf'))cloudKeepCard();},700);
   if(!sub)return;
@@ -10376,7 +10427,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
   /* v368: a cold start already loads the new page (network first), and its service worker takes over a few seconds later. That used to
      reload the page once more and the intro played twice. Now the page compares its own version with the new worker's cache name and
      reloads only if it really is the old page (the app was left open): on the title or the splash at once, anywhere else at the next title */
-  const MY=(/v(\d+)/.exec("v402 | ")||[])[1];
+  const MY=(/v(\d+)/.exec("v403 | ")||[])[1];
   window.__swGo=()=>{window.__swReload=2;const o=document.getElementById("ov");try{if(o&&!o.classList.contains("black"))sessionStorage.setItem("ptr.swre",Date.now());}catch(e){}location.reload();};
   navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(!had||window.__swReload)return;
     let v=null;try{v=Math.max(...(await caches.keys()).map(k=>+(/^punch-tower-v(\d+)$/.exec(k)||[])[1]||0));}catch(e){}
