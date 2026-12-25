@@ -1,7 +1,7 @@
 // PUNCH TOWER service worker: the game opens and plays offline.
 // Game files: network first (so updates show up), falling back to the cached copy.
 // Fonts: cache first. The ranking server (Supabase) is never cached.
-const CACHE = 'punch-tower-v404';
+const CACHE = 'punch-tower-v405';
 const MUSIC = 'punch-tower-music';   // bought LPs (v365): written by the page, kept across versions
 const CORE = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/art/sfx/extinguisher.mp3', '/art/sfx/breaker.mp3', '/art/sfx/boss_down.mp3', '/art/sfx/coin.mp3', '/art/smash_fist.png?v=364', '/art/rocket_fist_fly.png?v=242', '/art/rocket_fist_up.png?v=242', '/art/drill_up.png?v=242', '/art/drill_spin.png?v=242', '/art/launch.png?v=229', '/art/title_fire.png?v=390', '/art/title_ko.png?v=394'];
 
