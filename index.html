@@ -2120,6 +2120,19 @@ const monSpeed=n=>Math.min(44,16+n*.22);
 const RUSH_DMG=[3,3,4,4,5,6],RUSH_IDLE=1.2;let rush=null;
 const rushOn=()=>{if(kingT<=0||mode!=='play')return false;const s=tgt();return !!(s&&!s.broken&&s.mon&&!s.mon.leap);};
 const rushDmg=()=>RUSH_DMG[clamp((kingShowLv||1)-1,0,5)];
+/* v406: a SHOW TIME is never cut in two by a boss. Every boss on the floors the show can reach is lifted out (its floor becomes a plain gate)
+   and flies down 2 floors above him once the show is over. Only a boss he was already standing under when he started the show stays (BOSS RUSH) */
+let bossHold=null,showBoss=null,bossHoldAt=0;
+function bossHoldTick(){
+  if(kingT>0){bossHoldAt=gt+1.7; /* after the N floors sign has gone */const a=tgtN(),b=Math.min(slabs.length-1,Math.max(a+8,Math.min(showCapN+2,a+40)));
+    for(let n=a;n<=b;n++){const s=slabs[n];if(!s||s.broken||!s.mon||s===showBoss)continue;const m=s.mon;if(!bossHold)bossHold={m,hp:s.hp,max:s.max};m.leap=null;m.charge=m.blow=m.slam=m.slamAt=0;
+      s.mon=null;s.hp=s.max=s.trail=Math.max(6,Math.round((40+n*2)*D.hp));s.wx=newWeakX(null);s.wT=1;s.wFrom=null;monShots=monShots.filter(o=>o.n!==n);}
+    return;}
+  if(!bossHold||mode!=='play'||gt<bossHoldAt||pl.jt>=0||blast||drillFly||bossEnd||bossLoot)return;
+  const a=tgtN();ensureSlabs(a+8);const ok=n=>{const d=slabs[n];return d&&!d.broken&&!d.mon;},n=[a+2,a+3].find(n=>ok(n)&&!slabs[n].gem&&!slabs[n].dig)||[a+2,a+3,a+1].find(ok);if(!n)return;
+  const h=bossHold,m=h.m,d=slabs[n];bossHold=null;Object.assign(d,{type:'boss',dig:null,hp:h.hp,max:h.max,trail:h.hp,mon:m,wx:Math.round(m.x),wT:1,wFrom:null});
+  m.seen=false;m.hurt=0;m.atk=MON_LEAP+1.6;m.rest=.8;m.leap={t:0,from:n+5,land:true};
+  if(AC){const c=AC.currentTime,D=MON_LEAP*(1-FLEE_DIP);tone(c+MON_LEAP*FLEE_DIP,D,1250,240,'triangle',.1);tone(c+MON_LEAP*FLEE_DIP,D,620,120,'square',.03);}}
 function rushTick(dt){const s=tgt(),m=s.mon;
   if(!rush||rush.s!==s){rush={s,n:0,t:0,at:now(),pop:0,over:false};m.seen=true;dexSee('m_'+m.k);m.charge=m.blow=m.slam=m.slamAt=0;monShots=[];monStun=0;lastHitT=Math.max(lastHitT,now());pops=[];
     flashO=Math.max(flashO,.5);flashCol='#ffd400';shake=Math.max(shake,9);vibe([40,20,80]);
@@ -2138,7 +2151,7 @@ function drawRush(){{const h=!!bossEnd||rushOn();if(h!==rushHid){rushHid=h;if(h)
 function monTick(dt){
   for(let n=tgtN();n<=tgtN()+3;n++){const s=slabs[n];if(!s||s.broken||!s.mon)continue;const m=s.mon,lo=WALL+24,hi=W-WALL-24;
     m.hurt=Math.max(0,m.hurt-dt);m.ph+=dt;
-    if(m.leap){m.leap.t+=dt;if(m.k==='ghost'&&m.leap.t>MON_LEAP*FLEE_DIP&&m.leap.t<MON_LEAP&&Math.random()<dt*40){const v=fleePos(m.leap.t/MON_LEAP,m.leap.from,n);parts.push({x:m.x+v[0]+(Math.random()-.5)*20,y:v[1]-4,vx:(Math.random()-.5)*16,vy:20+Math.random()*30,life:.45,col:Math.random()<.5?'#ffffff':'#b8c8ff',s:Math.random()<.3?2:1,g:30});}if(m.leap.t>=MON_LEAP){m.leap=null;btToast('보스 도망! '+MON_FLEE_UP+'층 위에 있어','boss',true);shake=Math.max(shake,7);vibe([30,20,50]);for(let i=0;i<14;i++){const a=-Math.PI*Math.random(),sp=40+Math.random()*80;parts.push({x:m.x,y:-n*FH,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.4,col:i%2?MON_INFO[m.k].col:'#ffffff',s:1,g:220});}if(AC){const a=AC.currentTime;tone(a,.2,110,40,'square',.08);noise(a,.2,400,.8,.25,'lowpass',90);}}s.wx=Math.round(m.x);s.wT=1;continue;}
+    if(m.leap){m.leap.t+=dt;if(m.k==='ghost'&&m.leap.t>MON_LEAP*FLEE_DIP&&m.leap.t<MON_LEAP&&Math.random()<dt*40){const v=fleePos(m.leap.t/MON_LEAP,m.leap.from,n);parts.push({x:m.x+v[0]+(Math.random()-.5)*20,y:v[1]-4,vx:(Math.random()-.5)*16,vy:20+Math.random()*30,life:.45,col:Math.random()<.5?'#ffffff':'#b8c8ff',s:Math.random()<.3?2:1,g:30});}if(m.leap.t>=MON_LEAP){m.leap0=!!m.leap.land;m.leap=null;{const L=n-tgtN();btToast(m.leap0?'보스 등장!'+(L>0?' '+L+'층 위에 있어':''):'보스 도망! '+MON_FLEE_UP+'층 위에 있어','boss',true);m.leap0=false;}shake=Math.max(shake,7);vibe([30,20,50]);for(let i=0;i<14;i++){const a=-Math.PI*Math.random(),sp=40+Math.random()*80;parts.push({x:m.x,y:-n*FH,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.4,col:i%2?MON_INFO[m.k].col:'#ffffff',s:1,g:220});}if(AC){const a=AC.currentTime;tone(a,.2,110,40,'square',.08);noise(a,.2,400,.8,.25,'lowpass',90);}}s.wx=Math.round(m.x);s.wT=1;continue;}
     if(n===tgtN()&&!m.seen&&mode==='play'){m.seen=true;dexSee('m_'+m.k);monRoar(s);}
     if(kingT>0){s.wx=Math.round(m.x);s.wFrom=null;s.wT=1;continue;}      /* SHOW TIME: it just stands there and takes it */
     if(m.rest>0){m.rest-=dt;m.v*=.8;}
@@ -2962,7 +2975,7 @@ function newGame(){
   pl={level:0,reach:0,feet:0,from:0,to:0,jt:-1,jd:.15,punchT:0,side:0,sink:0,x:W/2,tx:W/2,weakT:0};
   started=false;endShown=false;lavaY=70;lavaOff=null;lavaSurged=false;combo=0;maxCombo=0;lastTap=-9;lastSide=-1;fever=0;camY=-190-HX;shake=0;hitstop=0;hsLag=0;
   parts=[];pops=[];rings=[];tStart=0;tNow=0;warnT=0;endT=0;tapFX=[0,0];impact=0;impactK=0;zoom=0;weakCount=0;weakStreak=0;
-  altStreak=0;bannerSeen={};shocks=[];shockN=0;bossK=0;flyReset();fxSpr=[];monDying=[];bossEnd=null;bossLoot=null;drCnt=null;rush=null;monShots=[];monStun=0;pickN=0;fuelN=0;superReady=false;kingLevel=0;maxHits=0;lootFX=[];coolT=0;sprayT=0;egg=null;eggTaps=0;eggDone=false;dynN=0;dynFly=null;blast=null;rocketN=0;rocketFly=null;drillN=0;drillFly=null;luckyN=0;box=null;rocketHintT=0;luckyHintT=0;gemBands=new Set();redRun=0;redLv=0;orbs=[];sup=null;hint=null;sameSide=0;offHits=0;superCount=0;flashO=0;holds.clear();bothT=0;comboFX={dx:12,at:-9};hum(-1);ghosts=[];riseT=0;bolts=[];megaLv=-1;dashCD=0;dashT=0;powerLv=0;powAmmo=0;lastPowN=0;gems={};gemsEver={};lastGemAt=0;gemSeen=false;shoesOn=false;gemBanner=null;gemSlotT=0;gemGotK=null;magT=0;shieldN=0;gemPts=0;runGold=0;runBag=0;glassN=0;echoFX=[0,0];kingSlowT=0;timeScale=1;timeLeft=TIME_START;hudSc=0;vsBeat=false;hudScT=0;judge=null;jCount=[0,0,0,0];kingT=0;showIntro=0;confs=[];crowdK=0;tGains=[];gainSum=0;gainT=0;chill=0;timeUp=false;lavaHold=0;burns=0;burnT=0;cloth=[];timeFlash=0;timeBeep=0;lastZone=null;
+  altStreak=0;bannerSeen={};shocks=[];shockN=0;bossK=0;flyReset();fxSpr=[];monDying=[];bossEnd=null;bossLoot=null;drCnt=null;rush=null;bossHold=showBoss=null;monShots=[];monStun=0;pickN=0;fuelN=0;superReady=false;kingLevel=0;maxHits=0;lootFX=[];coolT=0;sprayT=0;egg=null;eggTaps=0;eggDone=false;dynN=0;dynFly=null;blast=null;rocketN=0;rocketFly=null;drillN=0;drillFly=null;luckyN=0;box=null;rocketHintT=0;luckyHintT=0;gemBands=new Set();redRun=0;redLv=0;orbs=[];sup=null;hint=null;sameSide=0;offHits=0;superCount=0;flashO=0;holds.clear();bothT=0;comboFX={dx:12,at:-9};hum(-1);ghosts=[];riseT=0;bolts=[];megaLv=-1;dashCD=0;dashT=0;powerLv=0;powAmmo=0;lastPowN=0;gems={};gemsEver={};lastGemAt=0;gemSeen=false;shoesOn=false;gemBanner=null;gemSlotT=0;gemGotK=null;magT=0;shieldN=0;gemPts=0;runGold=0;runBag=0;glassN=0;echoFX=[0,0];kingSlowT=0;timeScale=1;timeLeft=TIME_START;hudSc=0;vsBeat=false;hudScT=0;judge=null;jCount=[0,0,0,0];kingT=0;showIntro=0;confs=[];crowdK=0;tGains=[];gainSum=0;gainT=0;chill=0;timeUp=false;lavaHold=0;burns=0;burnT=0;cloth=[];timeFlash=0;timeBeep=0;lastZone=null;
 }
 newGame();
 
@@ -3225,7 +3238,7 @@ function startKingTime(lv,pw,cutinShown){dexSee('king');
   for(let i=0;i<40;i++){const a=Math.random()*Math.PI*2,sp=60+Math.random()*140,l=.5+Math.random()*.4;
     parts.push({x:pl.x,y:pl.feet-12,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:l,max:l,s:2,g:40,col:i%3?'#ff8a1a':'#ffd400'});}
   showFrom=pl.level;}
-function beginShow(){kingT=kingTmax;showStartT=now();showCapN=pl.level+SHOW_CAP[(kingShowLv||1)-1];/* v190: earth walls stay in SHOW TIME - smashed in two punches, item and all */showFrom=pl.level;showBrk=0;brkFX=[];vibe(30);showFanfare();for(let i=0;i<46;i++)confetti(true);}
+function beginShow(){{const s=tgt();showBoss=s&&!s.broken&&s.mon&&!s.mon.leap?s:null;}kingT=kingTmax;showStartT=now();showCapN=pl.level+SHOW_CAP[(kingShowLv||1)-1];/* v190: earth walls stay in SHOW TIME - smashed in two punches, item and all */showFrom=pl.level;showBrk=0;brkFX=[];vibe(30);showFanfare();for(let i=0;i<46;i++)confetti(true);}
 // SHOW TIME stage dressing: a row of fans seen from behind at the bottom, cheering with their arms up,
 // a little fanfare, and confetti shooting up from below (same colours as the PUSH button's shards)
 const CONF_COL=['#e8344a','#ff6a7a','#ffd400','#f4efe8','#ff8a1a','#c8c0d0'];
@@ -3579,6 +3592,7 @@ function update(dt){
   dashCD=Math.max(0,dashCD-dt);
   for(const g of ghosts)g.life-=dt;ghosts=ghosts.filter(g=>g.life>0);
   if(dashT>0){dashT-=dt;ghosts.push({x:pl.x,life:.16});}
+  bossHoldTick();
   if(kingT>0&&mode==='play'){if(pl.level>=showCapN&&kingT>.05&&!rushOn())kingT=.05;} /* v131: no earth in view during SHOW TIME; the show stops at its cap */
   if(kingT>0&&mode==='play'){const mega=megaShow(),f=pl.feet-digLift()-(pl.jt>=0?Math.sin(Math.PI*pl.jt)*10:0); /* v108 SHOW TIME afterimages */
     if(megaLv>=0&&pl.level>megaLv){riseT=.45;if(mega)spawnBolt(f);}megaLv=pl.level;if(mega&&Math.random()<real*5)spawnBolt(f);}
@@ -5803,7 +5817,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v405 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v406 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -7983,7 +7997,7 @@ const DEX=[
  {c:'block',k:'b_gold',nm:'금 블록',d:'깨면 용암이 아래로 내려가요.',ic:{block:'gold'}},
  {c:'block',k:'b_vibranium',nm:'비브라늄',d:'약점으로만 깨져요. 검정 보석이 있으면 아무 데나 깨져요.',ic:{block:'vibranium'}},
  {c:'block',k:'b_boss',nm:'보스 관문',d:'10층마다 나오는 아주 단단한 문. 깨면 잠깐 쉴 수 있어요. 100층마다는 위에 보스가 서 있어요.',ic:{block:'boss'}},
- {c:'block',k:'m_ghost',nm:'보스: 메롱 유령',d:'100층마다 나와요. 몸통 밑을 치세요. 볼을 빵빵하게 부풀렸다가 후~ 불면 꼬마 유령 2마리가 흔들흔들 내려와요 - 옆으로 비키거나, 밑에서 여러 번 쳐서 터뜨리세요(용암이 조금 내려가요). 닿으면 잠깐 기절해요. SHOW TIME으로 만나면 겁먹고 꼼짝 못 해요 - 어디서 치든 다 맞고, 잡을 때까지 시간이 멈춰요. 체력이 깎이면 블럭을 뚫고 3층 위로 날아서 도망가요(2번). 그때마다 꼬마가 3·4마리로 늘어요.',ic:{mon:'ghost'}},
+ {c:'block',k:'m_ghost',nm:'보스: 메롱 유령',d:'100층마다 나와요. 쇼타임 중이면 쇼타임이 끝난 뒤에 나타나요. 몸통 밑을 치세요. 볼을 빵빵하게 부풀렸다가 후~ 불면 꼬마 유령 2마리가 흔들흔들 내려와요 - 옆으로 비키거나, 밑에서 여러 번 쳐서 터뜨리세요(용암이 조금 내려가요). 닿으면 잠깐 기절해요. SHOW TIME으로 만나면 겁먹고 꼼짝 못 해요 - 어디서 치든 다 맞고, 잡을 때까지 시간이 멈춰요. 체력이 깎이면 블럭을 뚫고 3층 위로 날아서 도망가요(2번). 그때마다 꼬마가 3·4마리로 늘어요.',ic:{mon:'ghost'}},
  {c:'item',k:'i_coins',nm:'금화 주머니',d:'금화 40~80개. 샵에서 스킨을 살 수 있어요.',ic:{item:'coins'}},
  {c:'item',k:'i_shoes',nm:'스피드 신발',d:'용암에 닿기 전까지 걷기·대시가 빨라져요.',ic:{sneaker:1}},
  {c:'item',k:'i_shield',nm:'구급상자',d:'용암에 한 번 닿아도 화상을 입지 않아요.',ic:{item:'shield'}},
@@ -10439,7 +10453,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
   /* v368: a cold start already loads the new page (network first), and its service worker takes over a few seconds later. That used to
      reload the page once more and the intro played twice. Now the page compares its own version with the new worker's cache name and
      reloads only if it really is the old page (the app was left open): on the title or the splash at once, anywhere else at the next title */
-  const MY=(/v(\d+)/.exec("v405 | ")||[])[1];
+  const MY=(/v(\d+)/.exec("v406 | ")||[])[1];
   window.__swGo=()=>{window.__swReload=2;const o=document.getElementById("ov");try{if(o&&!o.classList.contains("black"))sessionStorage.setItem("ptr.swre",Date.now());}catch(e){}location.reload();};
   navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(!had||window.__swReload)return;
     let v=null;try{v=Math.max(...(await caches.keys()).map(k=>+(/^punch-tower-v(\d+)$/.exec(k)||[])[1]||0));}catch(e){}
