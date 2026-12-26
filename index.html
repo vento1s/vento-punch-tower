@@ -1938,6 +1938,7 @@ function syncCoach(){const show=coaching();if(coachEl.hidden===show)coachEl.hidd
 const TIPS=[
   {t:'c',b:'번갈아 탁탁!',p:'<u>빨간 약점</u> 밑에서 치면 더 빨리 깨져요',l:'L',r:'R',m:'tap'},
   {t:'h',b:'TIME이 목숨!',p:'블록을 깨면 시간이 늘어나요',l:{lava:1},r:{lava:1}},
+  {t:'h',b:'약점 밖은 손해!',p:'MOVE!가 이어지면 시간이 줄어요',l:{lava:1},r:{lava:1},need:'walk'},
   {t:'c',b:'꾹 누르면 걷기!',p:'누르고 있는 쪽으로 걸어가요',r:'R',m:'hold',need:'walk'},
   {t:'h',b:'반짝이면 5번!',p:'벽 틈 보석은 밑에서 5번 치면 나와요',l:{gem:'red'},r:{gem:'yellow'},i:1},
   {t:'c',b:'위로 쓱! 펑!',p:'가운데 다이너마이트를 위로 밀어요',l:{item:'fire'},r:{item:'fire'},m:'up',i:1},
@@ -2093,6 +2094,19 @@ let lavaV=10;const LAVA_TOP=3,LAVA_CREEP=.35,LAVA_CAP_S=4,lavaCap=()=>(D.tMax||9
 function addTime(v,label){if(timeUp)return;const was=lavaY;lavaY=Math.max(lavaY,Math.min(lavaY+v*lavaV,pl.feet+lavaCap())); /* v83: a bonus never pulls the lava UP */timeFlash=.35;
   const g=(lavaY-was)/lavaV;if(g>.01){tGains.push({v:g,a:0,x:(Math.random()-.5)*10});if(tGains.length>8)tGains.shift();gainSum=(gainT>0?gainSum:0)+g;gainT=1.1;}
   if(label)pop(popX(30),pl.feet-44,label,'#7af0ff',1);}
+/* v407 MISS PENALTY (numbers agreed with the owner: half of what was first proposed - a quick burst is about 3 punches).
+   MOVE! twice in a row: PEN_CUT s off the clock, at most once per PEN_GAP however fast he mashes. GOOD PEN_GOOD_N times in a row: for PEN_GOOD_T s the
+   clock runs PEN_GOOD_X as fast. A hit on the weak point clears it all. Free: the first PEN_GRACE s on a floor (the weak point has just moved),
+   gems, lucky boxes, earth, bosses, SHOW TIME, practice floors, ki punches, the double punch's echo */
+const PEN_MOVE_N=2,PEN_CUT=.25,PEN_GAP=.5,PEN_GOOD_N=5,PEN_GOOD_T=1.5,PEN_GOOD_X=1.5,PEN_GRACE=.6;
+const penNew=()=>({lv:-1,at:0,mv:0,gd:0,cut:-9,slow:0,cuts:[],flash:0});let pen=penNew();
+function penHit(g,s){
+  if(g<=1){pen.mv=pen.gd=0;pen.slow=0;return;}
+  if(s.mon||s.practice||s.gem&&!s.gem.got&&Math.abs(pl.x-s.gem.x)<=GEM_HIT_R||timeUp||gt-pen.at<PEN_GRACE)return;
+  if(g===3){if(++pen.mv>=PEN_MOVE_N&&gt-pen.cut>=PEN_GAP){pen.cut=gt;let c=PEN_CUT;if(lavaHold>0){const h=Math.min(lavaHold,c);lavaHold-=h;c-=h;}lavaY-=c*lavaV;
+      pen.flash=.35;pen.cuts.push({a:0});if(AC){const a=AC.currentTime;tone(a,.09,300,150,'square',.07);}}}
+  else if(++pen.gd>=PEN_GOOD_N){pen.gd=0;pen.slow=PEN_GOOD_T;if(AC){const a=AC.currentTime;tone(a,.07,420,420,'square',.05);tone(a+.09,.1,300,300,'square',.05);}}}
+function penTick(dt){if(pl.level!==pen.lv){pen.lv=pl.level;pen.at=gt;pen.mv=pen.gd=0;}pen.slow=kingT>0?0:Math.max(0,pen.slow-dt);pen.flash=Math.max(0,pen.flash-dt);}
 const WEAK_WIDEN=1.3;
 // every KING level you're carrying widens ALL weak points by 8% (Lv6 = +48%): a clear payoff for saving up
 const WEAK_PER_LV=.08;const wkW=s=>(typeof kingT==='number'&&kingT>0)?IN*2.4:s.ww*(1+WEAK_PER_LV*(typeof kingLevel==='number'?kingLevel:0))*(magT>0?MAG_W:1)*(typeof gems==='object'&&gems.yellow?GEM_WEAK:1); /* v137 MAGNET widens it; GEM TEST yellow too */ // weak points are 30% wider than each difficulty's base width
@@ -2975,7 +2989,7 @@ function newGame(){
   pl={level:0,reach:0,feet:0,from:0,to:0,jt:-1,jd:.15,punchT:0,side:0,sink:0,x:W/2,tx:W/2,weakT:0};
   started=false;endShown=false;lavaY=70;lavaOff=null;lavaSurged=false;combo=0;maxCombo=0;lastTap=-9;lastSide=-1;fever=0;camY=-190-HX;shake=0;hitstop=0;hsLag=0;
   parts=[];pops=[];rings=[];tStart=0;tNow=0;warnT=0;endT=0;tapFX=[0,0];impact=0;impactK=0;zoom=0;weakCount=0;weakStreak=0;
-  altStreak=0;bannerSeen={};shocks=[];shockN=0;bossK=0;flyReset();fxSpr=[];monDying=[];bossEnd=null;bossLoot=null;drCnt=null;rush=null;bossHold=showBoss=null;monShots=[];monStun=0;pickN=0;fuelN=0;superReady=false;kingLevel=0;maxHits=0;lootFX=[];coolT=0;sprayT=0;egg=null;eggTaps=0;eggDone=false;dynN=0;dynFly=null;blast=null;rocketN=0;rocketFly=null;drillN=0;drillFly=null;luckyN=0;box=null;rocketHintT=0;luckyHintT=0;gemBands=new Set();redRun=0;redLv=0;orbs=[];sup=null;hint=null;sameSide=0;offHits=0;superCount=0;flashO=0;holds.clear();bothT=0;comboFX={dx:12,at:-9};hum(-1);ghosts=[];riseT=0;bolts=[];megaLv=-1;dashCD=0;dashT=0;powerLv=0;powAmmo=0;lastPowN=0;gems={};gemsEver={};lastGemAt=0;gemSeen=false;shoesOn=false;gemBanner=null;gemSlotT=0;gemGotK=null;magT=0;shieldN=0;gemPts=0;runGold=0;runBag=0;glassN=0;echoFX=[0,0];kingSlowT=0;timeScale=1;timeLeft=TIME_START;hudSc=0;vsBeat=false;hudScT=0;judge=null;jCount=[0,0,0,0];kingT=0;showIntro=0;confs=[];crowdK=0;tGains=[];gainSum=0;gainT=0;chill=0;timeUp=false;lavaHold=0;burns=0;burnT=0;cloth=[];timeFlash=0;timeBeep=0;lastZone=null;
+  altStreak=0;bannerSeen={};shocks=[];shockN=0;bossK=0;flyReset();fxSpr=[];monDying=[];bossEnd=null;bossLoot=null;drCnt=null;rush=null;bossHold=showBoss=null;pen=penNew();monShots=[];monStun=0;pickN=0;fuelN=0;superReady=false;kingLevel=0;maxHits=0;lootFX=[];coolT=0;sprayT=0;egg=null;eggTaps=0;eggDone=false;dynN=0;dynFly=null;blast=null;rocketN=0;rocketFly=null;drillN=0;drillFly=null;luckyN=0;box=null;rocketHintT=0;luckyHintT=0;gemBands=new Set();redRun=0;redLv=0;orbs=[];sup=null;hint=null;sameSide=0;offHits=0;superCount=0;flashO=0;holds.clear();bothT=0;comboFX={dx:12,at:-9};hum(-1);ghosts=[];riseT=0;bolts=[];megaLv=-1;dashCD=0;dashT=0;powerLv=0;powAmmo=0;lastPowN=0;gems={};gemsEver={};lastGemAt=0;gemSeen=false;shoesOn=false;gemBanner=null;gemSlotT=0;gemGotK=null;magT=0;shieldN=0;gemPts=0;runGold=0;runBag=0;glassN=0;echoFX=[0,0];kingSlowT=0;timeScale=1;timeLeft=TIME_START;hudSc=0;vsBeat=false;hudScT=0;judge=null;jCount=[0,0,0,0];kingT=0;showIntro=0;confs=[];crowdK=0;tGains=[];gainSum=0;gainT=0;chill=0;timeUp=false;lavaHold=0;burns=0;burnT=0;cloth=[];timeFlash=0;timeBeep=0;lastZone=null;
 }
 newGame();
 
@@ -3108,7 +3122,7 @@ function hit(side,power,echo){
   // aim judgement (4 grades) from how far the boxer is from the weak point's centre
   {const d=Math.abs(pl.x-(bxX!==null?bxX:s.wx)),half=bxX!==null?BOX_HIT_R-1:wkW(s)/2;
    const g=kingT>0?0:(s.wT<1&&bxX===null)?null:d<=half*.55?0:d<=half+1?1:(s.practice&&s.n<practiceTo)?3:d<=half+12?2:3;
-   if(g!==null&&(kingT>0||!(onWeak&&!alt&&!charged))){if(kingT<=0)judge={g,at:t,n:tgtN()};jCount[g]++;}} // SHOW TIME counts them but shows one big sign instead
+   if(g!==null&&(kingT>0||!(onWeak&&!alt&&!charged))){if(kingT<=0){judge={g,at:t,n:tgtN()};if(!charged&&!echo)penHit(g,s);}jCount[g]++;}} // SHOW TIME counts them but shows one big sign instead
   // hints: same hand over and over on the weak point -> "alternate"; punching far from the weak point -> "hold to walk"
   if(!charged){if(onWeak){offHits=0;if(alt){sameSide=0;learn('alt');}else if(++sameSide>=3)showHint('alt');}
     else if(skillOn('walk')&&Math.abs(pl.x-s.wx)>wkW(s)/2+10&&++offHits>=4)showHint('walk');}
@@ -3681,11 +3695,12 @@ function update(dt){
       v=Math.min(v,D.lava*LAVA_TOP); /* v57: top speed, 3x the start speed of this difficulty */
       timeFlash=Math.max(0,timeFlash-dt);
       {const z=zoneOfLevel(pl.level+1);if(lastZone&&z!==lastZone){pop(W/2,pl.feet-58,z.name,'#ffd04a',2);if(AC){const t=AC.currentTime;[660,880,1320].forEach((f,i)=>tone(t+i*.07,.12,f,f,'square',.07));}}lastZone=z;}
-      if(tg&&(tg.type==='boss'||tg.type==='final'))v*=.6;if(fever>0)v*=.85;
+      if(tg&&(tg.type==='boss'||tg.type==='final'))v*=.6;if(fever>0)v*=.85;penTick(ldt);
       lavaV=Math.max(1,v);
       /* v57: once the lava is on screen it creeps: full speed at the bottom edge, down to x0.65 right under his feet.
          Only the climb slows; lavaV (TIME and the bonus push-back) keeps the full speed, so TIME reads a little short of the truth */
       {const sy=lavaY-camY,fy=pl.feet-camY;if(sy<H&&fy<H-4){const k=Math.min(1,Math.max(0,(H-sy)/(H-fy)));v*=1-LAVA_CREEP*k;}}
+      if(pen.slow>0){if(lavaHold>0)lavaHold=Math.max(0,lavaHold-ldt*(PEN_GOOD_X-1));else v*=PEN_GOOD_X;} /* v407 */
       if(lavaHold>0){lavaHold-=ldt;v=0;} // frozen right after a KING PUNCH landing
       else if(practicing()||landing())v=0; /* walk + dash practice, or he is still getting up: the lava waits */
       if(bt&&bt.lavaRush){lavaHold=0;v=Math.max(v,260+(lavaY-pl.feet)*3);} /* BATTLE: too far behind - the lava surges up and takes him */
@@ -4925,7 +4940,7 @@ function drawHUD(){
     if(timeLeft>dispT&&started)dispT=Math.min(timeLeft,dispT+Math.max(2.5,(timeLeft-dispT)*10)*hdt);else dispT=timeLeft;
     const T=dispT,low=T<=2,blink=low&&((gt*(T<=1?8:4))|0)%2,rx=W-4; // the pause button sits below the bar now, so TIME can use the corner
     const gaining=gainT>0&&timeFlash>0;
-    const col=gaining?'#9aff7a':low?(blink?'#ffffff':'#ff3a5a'):T>=8?'#7af0ff':T>=5?'#ffd04a':'#ff8a1a'; // green = buying time
+    const col=pen.flash>0?'#ff3a5a':gaining?'#9aff7a':low?(blink?'#ffffff':'#ff3a5a'):T>=8?'#7af0ff':T>=5?'#ffd04a':'#ff8a1a'; // green = buying time
     const ts=T>=10?String(Math.ceil(T)):T.toFixed(1);
     const bump=timeFlash>.25?-1:0;
     text(ts,rx,3+bump,2,col,'r');text('TIME',rx-3-tw(ts,2),4,1,low?'#ff3a5a':'#a597b8','r',false);
@@ -4935,7 +4950,10 @@ function drawHUD(){
     for(const g of tGains){g.a+=hdt;const k=g.a/.55;if(k>=1)continue;
       ctx.globalAlpha=1-k*k;text('+'+g.v.toFixed(1)+'s',W-22+g.x*.5,Math.round(40-k*10),1,'#9aff7a','c');} /* left of the pause button */
     ctx.globalAlpha=1;tGains=tGains.filter(g=>g.a<.55);
-    if(gainT>0&&gainSum>=.05){ctx.globalAlpha=Math.min(1,gainT*3);
+    for(const g of pen.cuts)g.a+=hdt;pen.cuts=pen.cuts.filter(g=>g.a<.6);
+    if(pen.cuts.length){const g=pen.cuts[pen.cuts.length-1],tx='-'+PEN_CUT+'s',gx=W-3,dy=g.a<.08?1:0;R(gx-tw(tx,1)-3,20,tw(tx,1)+4,8,'#5a0a18');text(tx,gx-1,21+dy,1,g.a<.12?'#ffffff':'#ff6a7a','r');} /* v407: right under TIME */
+    else if(pen.slow>0&&mode==='play'){const tx='x'+PEN_GOOD_X,gx=W-3;R(gx-tw(tx,1)-3,20,tw(tx,1)+4,8,'rgba(10,6,16,.7)');text(tx,gx-1,21,1,((gt*8)|0)%2?'#ffffff':'#ff8a1a','r');} /* v407: the clock is running fast */
+    else if(gainT>0&&gainSum>=.05){ctx.globalAlpha=Math.min(1,gainT*3);
       const tx='+'+gainSum.toFixed(1)+'s',gx=W-3;R(gx-tw(tx,1)-3,20,tw(tx,1)+4,8,'rgba(10,6,16,.7)');text(tx,gx-1,21,1,'#9aff7a','r');ctx.globalAlpha=1;}}
   if(tiltOn&&(mode==='play'||mode==='count')){ // tilt meter: a bubble that slides the way you lean
     const cx=W/2,y=21,tw2=36;R(cx-tw2/2-1,y-1,tw2+2,4,'rgba(10,6,16,.75)');R(cx,y-2,1,6,'#5a4a6a');
@@ -5817,7 +5835,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v406 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v407 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -7983,7 +8001,7 @@ const DEX_KEYS=[['펀치','좌우 주먹 탭',['←','→']],['걷기','한쪽 �
 const dexKeysHTML=()=>`<div class="dkh"><span>동작</span><span>폰</span><span>PC</span></div>`+DEX_KEYS.map(([n,ph,k,w])=>`<div class="dexrow got dk"><b>${n}</b><span>${ph}</span><i>${k.map(x=>`<kbd>${x}</kbd>`).join('')}${w?`<small>${w}</small>`:''}</i></div>`).join('');
 const DEX=[
  {c:'act',k:'punch',nm:'펀치 (왼손·오른손)',d:'화면 아래 두 주먹을 누르면 펀치. 왼손 오른손 번갈아 쳐야 약점 보너스가 들어가요.',ic:{demo:'tap'}},
- {c:'act',k:'weak',nm:'약점 공략',d:'블록의 빨간 표적 밑에서 번갈아 치면 큰 데미지. 가운데일수록 PERFECT!',ic:{demo:'tap'}},
+ {c:'act',k:'weak',nm:'약점 공략',d:'블록의 빨간 표적 밑에서 번갈아 치면 큰 데미지. 가운데일수록 PERFECT! 약점 밖을 계속 치면 남은 시간이 줄어요.',ic:{demo:'tap'}},
  {c:'act',k:'walk',nm:'걷기',d:'주먹을 꾹 누르고 있으면 그쪽으로 걸어가요. 약점 밑으로 이동할 때.',ic:{demo:'walk'}},
  {c:'act',k:'dash',nm:'대시',d:'걷는 중에 반대쪽 주먹을 탭! 순식간에 멀리 이동해요.',ic:{demo:'dash'}},
  {c:'act',k:'ki',nm:'기 펀치',d:'꾹 눌러 걷다가 손을 떼면 모은 힘으로 한 방!',ic:{demo:'walk'}},
@@ -10453,7 +10471,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
   /* v368: a cold start already loads the new page (network first), and its service worker takes over a few seconds later. That used to
      reload the page once more and the intro played twice. Now the page compares its own version with the new worker's cache name and
      reloads only if it really is the old page (the app was left open): on the title or the splash at once, anywhere else at the next title */
-  const MY=(/v(\d+)/.exec("v406 | ")||[])[1];
+  const MY=(/v(\d+)/.exec("v407 | ")||[])[1];
   window.__swGo=()=>{window.__swReload=2;const o=document.getElementById("ov");try{if(o&&!o.classList.contains("black"))sessionStorage.setItem("ptr.swre",Date.now());}catch(e){}location.reload();};
   navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(!had||window.__swReload)return;
     let v=null;try{v=Math.max(...(await caches.keys()).map(k=>+(/^punch-tower-v(\d+)$/.exec(k)||[])[1]||0));}catch(e){}
