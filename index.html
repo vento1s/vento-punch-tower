@@ -1044,9 +1044,36 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
 .specbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 64px);z-index:6;display:flex;align-items:center;gap:8px;padding:6px 8px;background:rgba(13,10,8,.78);color:#fff;font-family:PunchTowerKR,sans-serif;font-size:13px;white-space:nowrap;box-shadow:0 0 0 2px #7af0ff}
 .specbar small{font-size:10px;color:#b8b0ff}.specbar .spx{font:inherit;font-size:12px;padding:5px 8px;border:0;background:#ffd400;color:#2a1408;cursor:pointer}
 .specbar[hidden]{display:none}
-.vsgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 2px}
-.vsgrid .vsfig{height:60px}.vsgrid .vscv{width:53px;height:56px}.vsgrid dl{grid-template-columns:auto auto;column-gap:6px}.vsgrid dt{margin-top:1px}.vsgrid dl dt:nth-of-type(2),.vsgrid dl dd:nth-of-type(2){display:none}
-.vsn{margin:2px 0 0!important;color:#b8b0ff}
+/* v408 the room on one screen */
+#ov .ezr.b1{width:calc(100% - 16px);max-width:460px;min-height:0!important;box-sizing:border-box;padding:10px 12px 14px!important;gap:12px!important;grid-template-rows:auto auto minmax(0,1fr) auto auto auto!important;align-content:stretch}
+#ov .ezr.b1.gst{grid-template-rows:auto auto minmax(0,1fr) auto auto!important}
+.b1 .code{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:12px;align-items:stretch;padding:0 4px}.b1 .code.solo{grid-template-columns:minmax(0,1fr)}
+.b1 .code .btcode{justify-self:stretch;min-width:0;min-height:80px;margin:0;padding:6px 4px;font-size:46px;display:grid;align-content:center;line-height:1;gap:6px;letter-spacing:.1em}
+.b1 .code .btcode small{font-family:var(--f-display);font-size:12px;color:#b8b0ff;letter-spacing:0;text-shadow:2px 2px 0 #0a0420}
+.b1 .btqr{margin:0;cursor:pointer}.b1 .btqr canvas{width:92px;height:92px;image-rendering:pixelated}
+.b1 .btqr.zoom{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:rgba(10,4,32,.86)}.b1 .btqr.zoom canvas{width:min(78vw,320px);height:min(78vw,320px)}
+.b1 .btst{position:relative;margin:0 4px;min-height:0;overflow:hidden;box-shadow:0 0 0 2px #0a0420,0 0 0 4px #7a8cff;background:#120a36}
+.btst .bg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.btst .bp{position:absolute;transform:translateX(-50%);display:grid;justify-items:center}
+.btst .tg{position:relative;z-index:1;font-family:var(--f-display);font-size:14px;line-height:1;color:#fff;background:#0a0420;padding:4px 5px 3px;white-space:nowrap;box-shadow:0 0 0 2px var(--c)}.btst .wait .tg{color:#b8b0ff;font-size:12px}
+.btst .vscv{display:block}.btst .q{font-family:var(--f-pixel);font-weight:400;line-height:1;color:#ff9a1a;text-shadow:4px 4px 0 #8a2a00;margin:10px 0 6px;animation:pushBlink 1.2s steps(1) infinite}
+.b1 .set{display:grid;gap:10px;padding:0 4px}.b1 .set p{margin:0!important;font-size:13px;line-height:1.3}
+.b1 .btmodes{gap:10px;margin:0!important}.b1 .btmodes button{font-size:16px;padding:9px 2px}
+.b1 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 4px}.b1 .btmodes.two button{font-size:14px;padding:11px 0}
+.b1 .dsel{grid-template-columns:34px minmax(0,1fr) 34px;gap:4px;padding:0!important}.b1 .dsel b{font-size:16px}.b1 .darr{height:38px;min-height:0;padding:0;width:34px}
+.b1 .go2{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;padding:0 4px;width:auto;max-width:none;margin:0}.b1 .go2 .ezb{padding:14px 2px 12px;font-size:21px}.b1 .go2 .ezb:not(.go){font-size:16px}.b1 .go2 .ezb:disabled{font-size:17px}
+/* v408 battle result: towers */
+.pod{width:calc(100% - 8px);max-width:460px;display:grid;gap:9px;justify-items:center;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto}
+.pod .ttl{display:grid;justify-items:center;gap:8px;padding-top:4px}.pod h2.big{margin:0;white-space:nowrap}.pod h2.lose{color:#9ab0ff;text-shadow:4px 4px 0 #2a2a7a}.pod .sub{font-family:var(--f-display);font-size:14px;color:#ffd96a;text-shadow:2px 2px 0 #0a0420;margin:0;text-align:center}
+.pod .sc{width:100%;min-height:0;display:grid;justify-items:center;align-items:end;overflow:hidden}.pod .scw{position:relative}.pod .scw canvas{display:block;image-rendering:pixelated}
+.pod .lb{position:absolute;display:grid;justify-items:center;gap:3px;font-family:var(--f-display);color:#fff;line-height:1;text-align:center}.pod .lb i,.pod .lb b{font-style:normal;font-weight:400;font-family:var(--f-pixel);line-height:1}.pod .lb span{white-space:nowrap;text-shadow:2px 2px 0 #0a0420}.pod .lb b{text-shadow:2px 2px 0 #0a0420}
+.pod .lb.me span{color:#0a0420;background:#fff;padding:2px 3px 1px;text-shadow:none}.pod .lb small{font-size:10px;color:#fff;background:#0a0420;padding:2px 3px 1px}
+.pod .my{width:calc(100% - 14px);box-sizing:border-box;display:grid;gap:7px;padding:11px 12px;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px),#1c1254;box-shadow:0 0 0 2px #0a0420,0 0 0 5px #7a6cf0,0 0 0 7px #0a0420}
+.my .r1{display:grid;grid-template-columns:82px minmax(0,1fr);gap:12px;align-items:center}.my .gr{display:grid;justify-items:center;gap:5px;font-family:var(--f-pixel)}.my .gr b{font-weight:400;font-size:44px;line-height:1;color:#ffd400;text-shadow:3px 3px 0 #a33f00}.my .gr small{font-size:12px;color:#ffe680}
+.my .kv{display:grid;grid-template-columns:1fr 1fr;gap:7px}.my .jd{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.my .kv div,.my .jd div{min-width:0;background:#0d0a1c;padding:7px 2px 6px;text-align:center;display:grid;gap:5px;font-family:var(--f-pixel)}.my .kv i,.my .jd i{font-style:normal;font-size:8px;color:#9a90d0;white-space:nowrap}.my .kv b{font-weight:400;font-size:14px;color:#fff}.my .jd b{font-weight:400;font-size:13px;color:#fff}
+.pod .bk1{width:calc(100% - 12px);max-width:none;margin:4px 0 6px}
+@media (max-height:720px){#ov .ezr.b1{gap:9px!important;padding:8px 10px 11px!important}.b1 .code{grid-template-columns:minmax(0,1fr) 72px}.b1 .code .btcode{min-height:62px;font-size:36px;gap:4px;padding:3px}.b1 .btqr:not(.zoom) canvas{width:72px;height:72px}.b1 .btmodes button{padding:7px 2px}.b1 .btmodes.two button{padding:9px 0}.b1 .darr{height:32px}.b1 .set{gap:7px}.b1 .go2 .ezb{padding:10px 2px 9px}
+  .pod{gap:6px}.pod .my{gap:5px;padding:8px 9px}.my .kv,.my .jd{gap:5px}.my .kv div,.my .jd div{padding:4px 2px 3px;gap:3px}.my .gr b{font-size:32px}.my .gr{gap:3px}.pod .bk1 .ezb{padding:9px 4px 8px}}
 .vsrow{display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);align-items:stretch;gap:4px;margin:4px 0 2px}
 .vsmid{align-self:center;text-align:center;font-family:var(--f-pixel);font-size:15px;color:#ff5a6a;text-shadow:2px 2px 0 #3a0a10,0 0 10px rgba(255,90,106,.6);animation:pushBlink 1s steps(1) infinite}
 .vsc{display:grid;justify-items:center;align-content:start;gap:4px;padding:8px 6px 8px;border-radius:10px;background:radial-gradient(130% 55% at 50% 0%,rgba(170,160,255,.30),transparent 62%),linear-gradient(180deg,#2c1f78,#1c1052 50%,#120a36);
@@ -5835,7 +5862,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v407 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v408 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -9725,8 +9752,6 @@ function btLeader(b){let m=null;for(const o of btAlive(b))if(!m||o.f>m.f)m=o;ret
 function btLast(b){let m=null;for(const o of btAlive(b))if(!m||o.f<m.f)m=o;return m;}
 function btMkOpp(p,i){return {id:p.id,name:String(p.name||'친구').slice(0,8),f:0,x:W/2,last:now(),look:p.look,st:btSt(p.st),col:BT_COLS[i%BT_COLS.length],pal:null};}
 function btRoster(b){if(!b.host)return;btSend('roster',{d:diffIdx,m:b.mode||'surv',ni:b.noItem?1:0,list:[{id:b.id,name:btName(),look:myLook(),st:myStats()}].concat(b.opps.map(o=>({id:o.id,name:o.name,look:o.look,st:o.st})))});}
-function btOppText(b){if(!b.opps.length)return '상대가 나갔어요';const race=b.mode&&b.mode!=='surv';
-  return b.opps.map(o=>o.name+' '+(o.left?'나감':o.goal?o.f+'F 도착!':o.dead?o.f+'F'+(race?'':' 탈락')+(o.far?'(뒤처짐)':''):o.f+'F 올라가는 중…')).join(' · ');}
 function btIsWin(b){if(b.mode&&b.mode!=='surv'){const my=b.myF!=null?b.myF:pl.level;return !b.opps.some(o=>o.f>my);}return b.res==='win';}
 /* v206: the socket comes back by itself - a phone that went to the home screen (or lost signal) for a moment rejoins the same room */
 function btConnect(b){let ws;try{ws=new WebSocket(BT_WS);}catch(e){b.err='연결 실패';btRetry(b);return;}b.ws=ws;b.joined=false;
@@ -9767,14 +9792,13 @@ function btOnMsg(b,ev,p){if(!p||p.id===b.id)return;
   const o=btOpp(b,p.id);if(!o)return;o.last=now();
   if(ev==='away'){o.away=true;if(b.state==='run'&&!o.dead&&(mode==='play'||mode==='super'))pop(W/2,pl.feet-60,(b.opps.length>1?o.name+' ':'OPPONENT ')+'AWAY','#7af0ff',1);if(b.state==='lobby')btLobby();return;}
   if(ev==='back'||ev==='ping'){o.away=false;return;}
-  if(ev==='st'){o.away=false;o.f=p.f|0;o.x=+p.x||W/2;if(b.state==='done'){const el=document.getElementById('btopp');if(el)el.textContent=btOppText(b);}return;}
+  if(ev==='st'){o.away=false;o.f=p.f|0;o.x=+p.x||W/2;if(b.state==='done')podSync(b);return;}
   if(ev==='goal'){o.f=p.f|0;o.goal=true;btOppDead(b,o,false);btRaceOver(b);return;}
   if(ev==='dead'){o.f=p.f|0;o.far=!!p.far;btOppDead(b,o,false);return;}
   if(ev==='bye'){if(b.state==='run'||b.state==='done')btOppDead(b,o,true);
     else{if(!b.host&&p.id===b.hostId){b.opps=[];b.gotRoster=false;b.err='방장이 나갔어요';}else{b.opps=b.opps.filter(q=>q!==o);if(b.host)btRoster(b);}btLobby();}}}
 function btOppDead(b,o,left){if(o.dead)return;o.dead=true;o.left=left;o.deadAt=now();
-  const el=document.getElementById('btopp');if(el)el.textContent=btOppText(b);
-  {const rs=document.getElementById('btres');if(rs&&(b.res||b.mode!=='surv'))rs.innerHTML=btResHTML(b);}
+  podSync(b);
   const left2=btAlive(b).length;
   if(b.state==='run'&&!b.raceDone&&!(b.mode==='min'&&b.raceT0&&now()-b.raceT0>BT_MIN_T-1.5))btToast(`<b style="color:${o.col}">${esc(o.name)}</b> ${left?'나감':o.goal?'100층 도착!':'사망!'}`+(left2?`<small>남은 사람 ${left2+(b.meDead?0:1)}명</small>`:''),o.goal?'gold':'red');
   if(left2)return; /* v348: others still climbing - a note in the game, nothing stops */
@@ -9783,7 +9807,7 @@ function btOppDead(b,o,left){if(o.dead)return;o.dead=true;o.left=left;o.deadAt=n
   if(!b.meDead){b.res='win';b.rank=1;if(mode==='play'||mode==='super'||mode==='count'){pop(W/2,pl.feet-70,'YOU WIN!','#ffd400',2);pop(W/2,pl.feet-54,b.opps.length>1?'LAST ONE STANDING':left?'OPPONENT LEFT':o.far?'OPPONENT TOO FAR BEHIND':'OPPONENT OUT AT '+o.f+'F','#ffffff',1);flashO=.5;flashCol='#ffd400';vibe([40,30,40,30,120]);
     if(AC){const a=AC.currentTime;[523,659,784,1047,1319].forEach((f,i)=>tone(a+i*.08,.2,f,f,'square',.07));}
     setTimeout(()=>{if(bt===b&&!b.meDead)btToast('🏆 최후의 1인! <small>계속 올라가서 기록을 쌓아요 · 멈춤에서 끝내기</small>','gold');},900);}} /* v348: no WIN pause card any more */
-  const rs=document.getElementById('btres');if(rs&&b.res)rs.innerHTML=btResHTML(b);}
+  podSync(b);}
 function btOppGone(b,o){btOppDead(b,o,true);}
 /* v348: short in-game notes over the canvas (Korean names need real text): '민준 사망!' */
 let btToastEl=null;
@@ -9841,12 +9865,52 @@ function btFinish(b){if(started&&mode==='pause')tStart+=now()-pausedAt;pausedFro
   mode='dead';endT=0;endShown=true;bgmStop();const bb=bestOf();if(pl.level>bb.floor)saveBest({floor:pl.level,time:bb.time});
   if(bt===b){b.meDead=true;b.finished=true;b.myF=pl.level;if(!b.rank)b.rank=btAlive(b).length+1;btSend('dead',{f:pl.level});}resultScreen(false);}
 function btOnDie(){const b=bt;if(!b||b.state!=='run')return;b.meDead=true;b.lavaRush=false;btSend('dead',{f:pl.level,far:b.tooFar?1:0});b.myF=pl.level;if(!b.oppDead){b.res='lose';b.rank=btAlive(b).length+1;}}
-function btResHTML(b){const n0=b.n||2;
-  if(b.mode&&b.mode!=='surv'){const my=b.myF!=null?b.myF:pl.level,rk=1+b.opps.filter(o=>o.f>my).length;b.rank=rk;b.res=rk===1?'win':'lose';const w=rk===1,M=btModeOf(b.mode);const ni=b.noItem?' · 노템전':'';
-    return `<div style="font-family:var(--f-display);font-size:28px;color:${w?'var(--gold)':'#ff5a6a'};text-shadow:3px 3px 0 #000;margin:2px 0">${n0>2?(w?'🏆 1등!':rk+'등 / '+n0+'명'):(w?'🏆 승리!':'패배…')}</div><p class="ddesc" style="margin:0;color:#ffd96a">${M.ko} 모드${ni} · ${my}F${b.goalMe?' · 100층 도착!':''}</p>`;}
-  const w=b.res==='win',n=n0;if(!w&&b.myF!=null)b.rank=1+b.opps.filter(o=>!o.dead||o.f>b.myF).length; /* v344: survivors first, then by floor */
-  if(n>2)return `<div style="font-family:var(--f-display);font-size:28px;color:${w?'var(--gold)':'#ff5a6a'};text-shadow:3px 3px 0 #000;margin:2px 0">${w?'🏆 1등!':(b.rank||n)+'등 / '+n+'명'}</div>${!w&&b.tooFar?'<p class="ddesc" style="margin:0;color:#ff7a8a">20층 넘게 뒤처져서 탈락</p>':''}`;
-  return `<div style="font-family:var(--f-display);font-size:28px;color:${w?'var(--gold)':'#ff5a6a'};text-shadow:3px 3px 0 #000;margin:2px 0">${w?'🏆 승리!':'패배…'}</div>${!w&&b.tooFar?'<p class="ddesc" style="margin:0;color:#ff7a8a">20층 넘게 뒤처져서 탈락</p>':''}`;}
+/* v408 BATTLE RESULT (the owner picked B): everybody on a brick tower as tall as the floors he climbed, 1st in the middle with a crown and his fists up.
+   Survivors first in the survival mode, then by floor; the towers rise 3rd, 2nd, 1st and keep growing while somebody is still climbing */
+function btRankList(b){const surv=!b.mode||b.mode==='surv',me={me:true,name:btName(),f:b.myF!=null?b.myF:pl.level,look:myLook(),alive:b.res==='win',goal:!!b.goalMe};
+  const L=[me].concat(b.opps.map(o=>({id:o.id,name:o.name,f:o.f,look:o.look,alive:!o.dead&&!o.left,goal:!!o.goal,st:o.left?'나감':o.goal?'도착!':o.dead?(surv?'탈락':''):b.raceDone?'':'오르는 중'})));
+  const k=p=>(surv&&p.alive?1e6:0)+p.f*2+(p.goal?1:0);L.forEach(p=>{p.k=k(p);});L.forEach(p=>{p.rk=1+L.filter(q=>q.k>p.k).length;});L.sort((a,c)=>a.rk-c.rk);
+  b.rank=me.rk;if(!surv)b.res=me.rk===1?'win':'lose';return L;}
+const btWon=(b,L)=>(!b.mode||b.mode==='surv')?b.res==='win':L.find(p=>p.me).rk===1;
+function btHeadHTML(b,L){const me=L.find(p=>p.me),w=btWon(b,L),n=L.length,surv=!b.mode||b.mode==='surv';
+  const why=w?(me.goal?'100층 먼저 도착!':surv?'최후의 1인!':''):b.tooFar?'20층 넘게 뒤처져서 탈락':'';
+  return `<h2 class="big${w?'':' lose'}">${w?'VICTORY':me.rk===1?'DRAW':n<=2?'DEFEAT':ord(me.rk)+' PLACE'}</h2><p class="sub">${btModeOf(b.mode).ko} 모드${b.noItem?' · 노템전':''}${why?' · '+why:''}</p>`;}
+const POD_C=[null,{f:'#e8a818',l:'#ffe35a',s:'#b87408',d:'#6a3a04'},{f:'#8a9ac8',l:'#e6eeff',s:'#6474a4',d:'#2e3a64'},{f:'#c06a34',l:'#ffb878',s:'#944a20',d:'#4e220c'},{f:'#4a3a90',l:'#b0a4ff',s:'#382a72',d:'#1c1244'}];
+const POD_W=72,POD_H=80,CROWN=['y..yy..y','yy.yy.yy','yyyyyyyy','yryrryry','oooooooo'];
+function podCrown(g,x,y){const D=(dx,dy,f)=>CROWN.forEach((l,j)=>[...l].forEach((q,i)=>{if(q!=='.'){g.fillStyle=f||{y:'#ffe04a',r:'#e8344a',o:'#c88410'}[q];g.fillRect(x+i+dx,y+j+dy,1,1);}}));for(const [a,c] of [[1,0],[-1,0],[0,1],[0,-1]])D(a,c,'#1a0a08');D(0,0);}
+function podBoy(g,x,y,pal,win){const sv=ctx;ctx=g;try{if(!win){hiBody(0,x,y,pal,false,true);return;}
+  const hd=pal.__hand?pal.__hand.split(','):null,C=hd?kfCol(hd[0],hd[1]):kfCol(pal.s,pal.S),ot=pal.__ot.top,bare=ot.st==='tank',c=bare?pal.s:ot.c,s=bare?pal.S:ot.s;hiBody(0,x,y,pal,false,false);
+  for(const sd of [0,1]){const ax=sd?x+9:x-3;R(ax+(sd?-1:1),y+7,2,2,c);R(ax,y+4,2,5,c);R(ax+(sd?0:1),y+4,1,5,s);R(ax,y-2,2,6,pal.s);R(ax+(sd?0:1),y-2,1,6,pal.S);kfUp(ax,sd,(y-5)*2,C,!!hd);}}finally{ctx=sv;}}
+let pod=null;
+/* new numbers from the others: same towers, new targets */
+function podSync(b){const h=document.getElementById('btres');if(!pod||pod.b!==b||!h)return;const L=btRankList(b);h.innerHTML=btHeadHTML(b,L);podSet(L);}
+function podSet(L){const n=L.length,cw=n>=4?18:n===3?23:27,ord0=n===1?[0]:n===2?[1,0]:n===3?[1,0,2]:[1,0,2,3],x0=(POD_W-cw*n)>>1,top=Math.max(1,...L.map(p=>p.f)),old=pod.L||[],box=pod.el.querySelector('.lbs');
+  const hs=L.map(p=>Math.round(16+p.f/top*34));for(let i=L.length-2;i>=0;i--)if(L[i].rk<L[i+1].rk)hs[i]=Math.min(50,Math.max(hs[i],hs[i+1]+2)); /* a survivor may be lower than a fallen one: 1st is still the tallest */
+  for(let i=1;i<L.length;i++)if(L[i].rk>L[i-1].rk)hs[i]=Math.min(hs[i],hs[i-1]-2);
+  pod.L=L.map((p,i)=>{const o=old.find(q=>q.me?p.me:q.id===p.id&&!p.me);return Object.assign(p,{x:x0+ord0.indexOf(i)*cw,w:cw,H:Math.max(10,hs[i]),h:o?o.h:0,hit:o?o.hit:0,pal:o?o.pal:lookPal(p.look),at:o?o.at:(n-1-i)*.34+.25});});
+  const q=pod.q;box.innerHTML=pod.L.map(p=>{const C=POD_C[Math.min(4,p.rk)],nw=p.w*q-8,nl=[...p.name].reduce((a,c)=>a+(/[ -~]/.test(c)?.62:1),0);
+    return `<div class="lb${p.me?' me':''}" style="left:${p.x*q}px;width:${p.w*q}px">${p.rk<4?`<i style="font-size:${Math.round(q*[0,7.6,6,4.6][p.rk])}px;color:${C.l};text-shadow:3px 3px 0 ${C.d}">${p.rk}</i>`:''}<span style="font-size:${Math.max(8,Math.floor(Math.min(q*3.5,nw/Math.max(1,nl))))}px">${esc(p.name)}</span><b style="font-size:${Math.round(q*3)}px">${p.f}F</b>${p.st?`<small>${p.st}</small>`:''}</div>`;}).join('');
+  pod.lb=[...box.children];}
+function podDraw(){const {g,L,q}=pod,t=pod.t,P=(x,y,a,b,k)=>{g.fillStyle=k;g.fillRect(x,y,a,b);};g.clearRect(0,0,POD_W,POD_H);
+  const done=L.every(p=>p.hit);if(done)for(let i=0;i<34;i++){const v=5+hash(i,14)*7,y=((hash(i,12)*POD_H+(t-pod.t1)*v)%(POD_H+6))-4,x=hash(i,11)*POD_W+Math.sin(t*2+i)*1.5;P(x|0,y|0,1,(((t*6+i)|0)%2)?1:2,['#ffd400','#ff5a6a','#7af0ff','#9aff7a','#ff8ad8'][i%5]);}
+  L.forEach((p,i)=>{const C=POD_C[Math.min(4,p.rk)],h=Math.round(p.h),y=POD_H-h,x=p.x,w=p.w;if(h>0){P(x,y-1,w,h+1,'#0a0420');P(x+1,y,w-2,h,C.f);
+      for(let yy=y+3,j=0;yy<POD_H;yy+=5,j++){P(x+1,yy+4,w-2,1,C.s);for(let xx=x+1+(j%2?3:7);xx<x+w-1;xx+=8)P(xx,yy,1,4,C.s);}
+      P(x+1,y,w-2,2,C.l);P(x+1,y+2,w-2,1,C.s);P(x+w-2,y+2,1,h,C.s);}
+    const win=p.rk===1&&done,hop=win&&!RM?Math.round(Math.abs(Math.sin((t-pod.t1)*5))*2):0,bx=x+(w>>1)-4,by=y-15-hop;if(h>0||t>p.at){podBoy(g,bx,by,p.pal,win);if(win)podCrown(g,bx,by-5);}
+    const l=pod.lb[i];if(l){l.style.top=Math.round((y+3.6)*q)+'px';l.style.visibility=p.hit?'visible':'hidden';}});}
+function podTick(ts){const o=pod;if(!o)return;if(ovGen!==o.gen||ov.hidden){pod=null;return;}const dt=Math.min(.05,(ts-(o.ts||ts))/1000);o.ts=ts;o.t+=dt;
+  for(const p of o.L){if(o.t<p.at&&!RM)continue;const d=p.H-p.h;if(Math.abs(d)<.6||RM)p.h=p.H;else p.h+=Math.sign(d)*Math.min(Math.abs(d),(p.hit?20:190)*dt);
+    if(!p.hit&&p.h===p.H){p.hit=1;if(AC){const a=AC.currentTime;tone(a,.16,170-p.rk*20,46,'triangle',.3);noise(a,.1,500,1,.14,'lowpass',120);
+      if(p.rk===1)[523,659,784,1047].forEach((f,k)=>tone(a+.1+k*.09,k===3?.3:.09,f,f,'square',.05));}}}
+  if(o.t1==null&&o.L.every(p=>p.hit))o.t1=o.t;
+  if(!RM||!o.drawn||ts-o.drawn>400){podDraw();o.drawn=ts;}requestAnimationFrame(podTick);}
+/* the size follows the space left between the title and my own numbers */
+function podStart(b,gen){const sc=ov.querySelector('.pod .sc');if(!sc)return;const c=ov.querySelector('.pod'),cs=getComputedStyle(ov);c.style.height=Math.floor(ov.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-6)+'px';
+  const q=clamp(Math.floor(Math.min(sc.clientWidth/POD_W,sc.clientHeight/POD_H)*4)/4,2,8),cv2=hiCanvas(POD_W,POD_H),el=document.createElement('div');el.className='scw';el.style.width=POD_W*q+'px';el.style.height=POD_H*q+'px';cv2.style.width='100%';cv2.style.height='100%';el.appendChild(cv2);const lb=document.createElement('div');lb.className='lbs';el.appendChild(lb);sc.replaceChildren(el);
+  const was=pod&&pod.gen===gen?pod:null;pod={b,gen,el,q,g:cv2.getContext('2d'),t:was?was.t:0,t1:was?was.t1:null,L:was?was.L:null};podSet(btRankList(b));if(!was)requestAnimationFrame(podTick);else podDraw();}
+function btMineHTML(time){const acc=accOf(),tot=jCount.reduce((a,b)=>a+b,0),kv=(k,v,c)=>`<div><i>${k}</i><b${c?` style="color:${c}"`:''}>${v}</b></div>`;
+  return `<div class="my"><div class="r1"><div class="gr"><small>GRADE</small><b>${ezGrade(acc,tot)}</b><small>${acc.toFixed(1)}%</small></div><div class="kv">${kv('TOTAL PUNCH',num(tot))}${kv('MAX COMBO',num(maxCombo))}${kv('TIME',fmt(time))}${bossK&&!runBricks?kv('BOSS DOWN',bossK):kv('BRICKS','+'+num(runBricks||0),'#7af0ff')}</div></div>
+    <div class="jd">${[['PERFECT','#ffd400'],['COOOOL','#5a9aff'],['GOOD','#ff9a3a'],['MOVE!','#ff5a6a']].map(([k,c],i)=>`<div><i style="color:${c}">${k}</i><b>${num(jCount[i])}</b></div>`).join('')}</div></div>`;}
 /* v208 BATTLE LOBBY VS: each side sends its look (clothes, hair, gloves) and lifetime numbers with 'hi' */
 const HEXC=/^#[0-9a-f]{6}$/i;
 const btSt=x=>x&&typeof x==='object'?{p:Math.max(0,x.p|0),s:Math.max(0,x.s|0),a:Math.min(100,x.a|0)}:null;
@@ -9860,21 +9924,31 @@ function lookPal(L){const pal={k:'#2a1a14',r:'#e8344a',s:'#f2b68a',S:'#c88a60',e
   if(typeof L.g==='string'&&/^#[0-9a-f]{6},#[0-9a-f]{6}$/i.test(L.g))pal.__hand=L.g;
   const ok=(c,v)=>SKINS[c].some(x=>x.id===v)?v:null;pal.__af=ok('af',L.af);pal.__an=ok('an',L.an);pal.__ak=ok('ak',L.ak);return gearPal(pal,ok('shoe',L.sh),HEXC.test(L.shc)?L.shc:null,ok('beard',L.bd),ok('hat',L.ht),HEXC.test(L.htc)?L.htc:null);}
 function lookCanvas(L){const sv=ctx,c=hiCanvas(20,21);ctx=c.getContext('2d');try{hiBody(0,6,4,lookPal(L),false,true);}finally{ctx=sv;}c.className='vscv';return c;}
-function vsSide(name,st,mine,wait,slot){if(wait)return `<div class="vsc wait"><div class="vsfig"><b class="vsq">?</b></div><div class="vsnm">${esc(name)}</div><p class="vswait">${esc(st)}</p></div>`;
-  const a=st&&st.a>=0?st.a+'<small>%</small>':'-';
-  return `<div class="vsc${mine?' me':''}"><div class="vsfig"><i class="vsslot" data-who="${mine?'me':slot}"></i></div><div class="vsnm">${esc(name)}</div>
-    <dl><dt>평균 정확도</dt><dd>${a}</dd><dt>플레이 타임</dt><dd>${fmtPlay(st?st.s|0:0)}</dd><dt>총 판수</dt><dd>${num(st?st.p|0:0)}<small>판</small></dd></dl></div>`;}
-/* v344: 2 players keep the VS row; 3-4 players (or a host still waiting) get a 2x2 grid of smaller cards */
-function vsHTML(b){const waitTxt=b.joined?(b.host?'친구를 기다리는 중…':'방을 찾는 중…'):'연결하는 중…';
-  if(b.opps.length<=1&&!(b.host&&b.opps.length===1))return `<div class="vsrow" style="--d:1">${vsSide(btName(),myStats(),true)}<div class="vsmid">VS</div>${b.opps.length?vsSide(b.opps[0].name,b.opps[0].st,false,false,0):vsSide('???',waitTxt,false,true)}</div>`;
-  const cells=[vsSide(btName(),myStats(),true)].concat(b.opps.map((o,i)=>vsSide(o.name,o.st,false,false,i)));
-  if(b.host)while(cells.length<BT_MAX)cells.push(vsSide('???','기다리는 중',false,true));
-  return `<div class="vsgrid" style="--d:1">${cells.join('')}</div><p class="ddesc vsn" style="--d:1">${b.opps.length+1}/${BT_MAX}명</p>`;}
+/* v408 THE ROOM ON ONE SCREEN (the owner picked C): everybody stands on one brick stage - 1st and 3rd in front, 2nd and 4th on the wall behind - no scrolling.
+   btFit() sizes the card to the screen, the boxers to the stage and paints the stage */
+function stageHTML(b){const col=['#ffd400',...BT_COLS],P=[{n:btName(),w:'me'}].concat(b.opps.map((o,i)=>({n:o.name,w:i})));
+  const wait=b.joined?(b.host?'기다리는 중':'방 찾는 중'):'연결하는 중';if(b.host)while(P.length<BT_MAX)P.push(null);else if(P.length<2)P.push(null);
+  return `<div class="btst" style="--d:1"><canvas class="bg" aria-hidden="true"></canvas>${P.map((p,i)=>`<div class="bp${p?'':' wait'}" data-i="${i}" style="--c:${p?col[i]:'#5a4ab0'}"><div class="tg">${p?esc(p.n):wait}</div>${p?`<i class="vsslot" data-who="${p.w}"></i>`:'<b class="q">?</b>'}</div>`).join('')}</div>`;}
 function vsFill(b){const m=ov.querySelector('.vsslot[data-who="me"]');if(m)m.replaceWith(lookCanvas(myLook()));
-  b.opps.forEach((o,i)=>{const e=ov.querySelector(`.vsslot[data-who="${i}"]`);if(e)e.replaceWith(lookCanvas(o.look));});}
+  b.opps.forEach((o,i)=>{const e=ov.querySelector(`.vsslot[data-who="${i}"]`);if(e)e.replaceWith(lookCanvas(o.look));});btFit();const q=ov.querySelector('.btqr');if(q)q.onclick=()=>{q.classList.toggle('zoom');sfx.select();};}
+function btFit(){const c=ov.querySelector('.ezr.b1');if(!c||ov.hidden)return;const cs=getComputedStyle(ov);c.style.height=Math.floor(ov.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-8)+'px';
+  const st=c.querySelector('.btst'),bg=st&&st.querySelector('.bg');if(!bg)return;const w=st.clientWidth,h=st.clientHeight,tag=26,fr=Math.max(10,Math.round(h*.07)),n=st.querySelectorAll('.bp').length;
+  /* css px per boxer dot: two rows, each a boxer (17 dots) + his name tag; two in a row must fit side by side */
+  const two=n<=2,q=clamp(Math.floor(two?Math.min((h-tag-fr-12)/24,w*.46/16):Math.min((h-fr-tag*2-6)/33,w*.42/14)),3,11),row=two?Math.round(q*5):17*q+tag,X=two?[.29,.71]:[.2,.45,.62,.81];
+  if(!two){X[0]=.23;X[1]=.37;X[2]=.63;X[3]=.79;}
+  st.querySelectorAll('.bp').forEach((e,i)=>{const v=e.querySelector('.vscv'),bk=i%2;if(v){v.style.width=q*20+'px';v.style.height=q*21+'px';v.style.margin=`${-Math.round(q*2.4)}px 0 ${-Math.round(q*2.6)}px`;}
+    const k=e.querySelector('.q');if(k)k.style.fontSize=Math.round(q*10)+'px';
+    e.style.left=Math.round(w*X[i])+'px';e.style.bottom=(bk?fr+row:fr)+'px';e.style.zIndex=bk?1:2;const tg=e.querySelector('.tg');if(tg){tg.style.transform='';const a=st.getBoundingClientRect(),r=tg.getBoundingClientRect(),d=r.right>a.right-4?a.right-4-r.right:r.left<a.left+4?a.left+4-r.left:0;if(d)tg.style.transform=`translateX(${Math.round(d)}px)`;}});
+  const Q=5,W0=Math.ceil(w/Q),H0=Math.ceil(h/Q);bg.width=W0;bg.height=H0;const g=bg.getContext('2d'),P=(x,y,a,b,k)=>{g.fillStyle=k;g.fillRect(x,y,a,b);};
+  const f1=H0-Math.round((fr+row)/Q),f2=H0-Math.round(fr/Q);P(0,0,W0,H0,'#1a1050');P(0,0,W0,f1>>1,'#140b40');
+  for(let i=0;i<26;i++)P(hash(i,1)*W0|0,hash(i,2)*f1*.7|0,1,1,hash(i,3)>.6?'#ffffff':'#7a6ac0');
+  for(let x=0;x<W0;){const a=5+hash(x,3)*6|0,b=Math.min(f1-4,8+hash(x,5)*16|0);P(x,f1-b,a,b,'#251868');for(let y=f1-b+2;y<f1-2;y+=3)for(let k=x+1;k<x+a-1;k+=2)if(hash(k,y)>.65)P(k,y,1,1,'#ffd860');x+=a+1;}
+  const wall=(y0,y1,a,b,m,o)=>{P(0,y0,W0,y1-y0,a);for(let y=y0+4,j=0;y<y1+4;y+=4,j++){if(y<y1)P(0,y,W0,1,m);for(let x=(j%2)*4;x<W0;x+=8)P(x,y-3,1,Math.min(3,y1-y+3),m);}P(0,y0,W0,1,b);if(o)P(0,y0-1,W0,1,'#0a0420');};
+  wall(f1,f2,'#6a3420','#ffb060','#3a1a14',false);wall(f2,H0,'#8a4a2a','#ffc070','#4a2016',true);}
+addEventListener('resize',()=>{if(bt)try{btFit();}catch(e){}});
 /* the lobby: make a room / join one / wait */
 function btLobby(){if(mode==='play'||mode==='super'||mode==='count'||mode==='pause'||mode==='dead')return;menuMusic();const b=bt;
-  const box=(inner,acts)=>{if(shopShow(`<div class="ezr setp neo btl" data-scr="bt">${neoHead(['BATTLE'],'xclose','BATTLE')}${inner}</div>`,Object.assign({xclose:()=>{if(bt)btClose();showTitle();}},acts),'bt'))shopDress();};
+  const box=(inner,acts)=>{if(shopShow(`<div class="ezr setp neo btl${b?' b1':''}${b&&!b.host?' gst':''}" data-scr="bt">${neoHead(['BATTLE'],'xclose','BATTLE')}${inner}</div>`,Object.assign({xclose:()=>{if(bt)btClose();showTitle();}},acts),'bt'))shopDress();};
   if(!b){box(`<p class="ddesc" style="--d:1">최대 4명이 같은 탑을 동시에 올라요. 방을 만들고 모드(생존 · 1분 · 100층)를 골라요.</p>
       <div class="ezbtns one" style="--d:1"><button class="ezb go" type="button" id="go" data-act="make">방 만들기</button></div>
       <span class="lbl" style="--d:2">친구 방에 들어가기</span>
@@ -9886,23 +9960,21 @@ function btLobby(){if(mode==='play'||mode==='super'||mode==='count'||mode==='pau
     const inp=ov.querySelector('#btcode');if(inp)inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ov.querySelector('[data-act="join"]').click();}});return;}
   const err=b.err?`<p class="ddesc" style="--d:1;color:#ff7a8a">${esc(b.err)}</p>`:'';
   const dk=DIFFS[b.host?diffIdx:(b.hostD!=null&&DIFFS[b.hostD]?b.hostD:diffIdx)];
-  const codeBig=`<div class="btcode" style="--d:1">${b.code}</div>`,full=b.opps.length>=BT_MAX-1;
-  if(b.host)box(`<span class="lbl" style="--d:1">방 코드 (친구에게 알려 주세요)</span>${codeBig}${vsHTML(b)}${err}
-      <div class="btmodes" role="group" aria-label="게임 모드" style="--d:2">${BT_MODES.map(x=>`<button type="button" class="${(b.mode||'surv')===x.k?'on':''}" data-act="mode_${x.k}">${x.ko}</button>`).join('')}</div>
-      <p class="ddesc btmd" style="--d:2">${btModeOf(b.mode).d}</p>
-      <div class="btmodes two" role="group" aria-label="아이템" style="--d:2"><button type="button" class="${b.noItem?'':'on'}" data-act="itemon">아이템 있음</button><button type="button" class="${b.noItem?'on':''}" data-act="itemoff">노템전</button></div>
-      <div class="dsel" role="group" aria-label="난이도" style="--d:2"><button class="darr" type="button" data-act="dprev">◀</button><b id="dname" class="t-${dk.key}">${dk.ko}</b><button class="darr" type="button" data-act="dnext">▶</button></div>
-      <div class="ezbtns one" style="--d:2"><button class="ezb go" type="button" id="go" data-act="start"${b.opps.length?'':' disabled'}>${b.opps.length?`대결 시작 (${b.opps.length+1}명)`:'친구 기다리는 중'}</button></div>
-      <div class="ezbtns one" style="--d:3"><button class="ezb" type="button" data-act="leave">방 나가기</button></div>
-      ${full?'':`<div class="btqr" style="--d:3"><canvas id="btqr" aria-label="방 입장 QR 코드"></canvas><p>친구가 카메라로 찍으면 바로 이 방에 들어와요 (최대 4명)</p></div>`}`,
+  const full=b.opps.length>=BT_MAX-1,code=`<div class="code${b.host&&!full?'':' solo'}" style="--d:1"><div class="btcode"><small>${b.host?'방 코드 (친구에게 알려 주세요)':'방 코드'}</small>${b.code}</div>${b.host&&!full?'<div class="btqr" role="button" aria-label="방 입장 QR 코드, 누르면 크게"><canvas id="btqr"></canvas></div>':''}</div>`;
+  if(b.host)box(`${code}${stageHTML(b)}
+      <div class="set" style="--d:2"><div class="btmodes" role="group" aria-label="게임 모드">${BT_MODES.map(x=>`<button type="button" class="${(b.mode||'surv')===x.k?'on':''}" data-act="mode_${x.k}">${x.ko}</button>`).join('')}</div>
+      ${err||`<p class="ddesc btmd">${btModeOf(b.mode).d}</p>`}</div>
+      <div class="row2" style="--d:2"><div class="btmodes two" role="group" aria-label="아이템"><button type="button" class="${b.noItem?'':'on'}" data-act="itemon">아이템</button><button type="button" class="${b.noItem?'on':''}" data-act="itemoff">노템전</button></div>
+      <div class="dsel" role="group" aria-label="난이도"><button class="darr" type="button" data-act="dprev">◀</button><b id="dname" class="t-${dk.key}">${dk.ko}</b><button class="darr" type="button" data-act="dnext">▶</button></div></div>
+      <div class="ezbtns go2" style="--d:3"><button class="ezb" type="button" data-act="leave">나가기</button><button class="ezb go" type="button" id="go" data-act="start"${b.opps.length?'':' disabled'}>${b.opps.length?`대결 시작 (${b.opps.length+1}명)`:'친구 기다리는 중'}</button></div>`,
       {start:()=>{if(!b.opps.length){sfx.same();return;}const seed=(Math.random()*2147483647)|0;btSend('start',{seed,d:diffIdx,m:b.mode||'surv',ni:b.noItem?1:0,ids:b.opps.map(o=>o.id)});btBegin(seed,diffIdx,b.mode||'surv');},
        dprev:()=>{stepDiff(-1);btRoster(b);btLobby();},dnext:()=>{stepDiff(1);btRoster(b);btLobby();},
        itemon:()=>{b.noItem=false;btRoster(b);sfx.select();btLobby();},itemoff:()=>{b.noItem=true;btRoster(b);sfx.select();btLobby();},
        ...Object.fromEntries(BT_MODES.map(x=>['mode_'+x.k,()=>{b.mode=x.k;btRoster(b);sfx.select();btLobby();}])),
        leave:()=>{btClose();btLobby();}});
   if(b.host){btQR(b.code);vsFill(b);}
-  else box(`<span class="lbl" style="--d:1">방 코드</span>${codeBig}${vsHTML(b)}${err}
-      ${b.opps.length?`<p class="ddesc" style="--d:2">모드 <b style="color:#ffd400">${btModeOf(b.mode).ko}${b.noItem?' · 노템전':''}</b> · ${btModeOf(b.mode).d}</p><p class="ddesc" style="--d:2">난이도 <b class="t-${dk.key}">${dk.ko}</b> · 방장이 시작하면 바로 카운트다운!</p>`:''}
+  else box(`${code}${stageHTML(b)}
+      <div class="set" style="--d:2">${err||(b.opps.length?`<p class="ddesc">모드 <b style="color:#ffd400">${btModeOf(b.mode).ko}${b.noItem?' · 노템전':''}</b> · 난이도 <b class="t-${dk.key}">${dk.ko}</b></p><p class="ddesc btmd">${btModeOf(b.mode).d}</p><p class="ddesc">방장이 시작하면 바로 카운트다운!</p>`:'')}</div>
       <div class="ezbtns one" style="--d:3"><button class="ezb" type="button" data-act="leave">방 나가기</button></div>`,
       {leave:()=>{btClose();btLobby();}});vsFill(b);}
 /* v206: a QR code of the room link - a friend's camera opens the game straight into this room */
@@ -10246,10 +10318,10 @@ function resultScreen(cleared){btSpecEnd();
   const next=()=>{if(performance.now()-t1<500)return; /* ignore the leftover mashing */
     removeEventListener('keydown',nextKey);scorePage(cleared,floor,en,askName&&!sub?post:post());}; /* still nameless: page 2 asks, then posts */
   const inBt=!!(bt&&bt.state==='run');if(inBt)bt.state='done';
-  showOverlay(`${inBt?`<div id="btres">${bt.res||bt.mode&&bt.mode!=='surv'?btResHTML(bt):''}</div><p class="ddesc" id="btopp" style="color:#7af0ff;margin:0">${esc(btOppText(bt))}</p>`:''}${head}${ezResult(floor,scoreOf(en),time)}
-    ${inBt?'<div class="ezbtns"><button class="ezb" type="button" data-act="btlobby">배틀 방으로</button></div>':'<p class="restap">TOUCH ▶</p>'}`,
+  showOverlay(inBt?`<div class="ezr neo" style="display:none"></div><div class="pod"><div class="ttl" id="btres">${btHeadHTML(bt,btRankList(bt))}</div><div class="sc"></div>${btMineHTML(time)}<div class="ezbtns one bk1"><button class="ezb go" type="button" data-act="btlobby">배틀 방으로</button></div></div>`
+    :`${head}${ezResult(floor,scoreOf(en),time)}<p class="restap">TOUCH ▶</p>`,
     {retry,next,btlobby:()=>{if(performance.now()-t1<500)return;removeEventListener('keydown',nextKey);if(floor>=1&&!sub){if(askName){playerName='GUEST'+String(100+Math.floor(Math.random()*900));isGuest=true;}post();}if(bt){bt.state='lobby';bt.err=null;}mode='title';btLobby();}});
-  const g1=ovGen,t1=performance.now();ezCount(g1);
+  const g1=ovGen,t1=performance.now();ezCount(g1);if(inBt){const b=bt,go=()=>{if(ovGen===g1&&ov.querySelector('.pod'))podStart(b,g1);};shopDress();go();try{document.fonts.ready.then(go);}catch(e){}addEventListener('resize',go);}
   /* v272: the result card fills the screen; a tap anywhere goes on */
   if(!inBt){ov.classList.add('resbig');const fit=()=>{const c=ov.querySelector('.ezr');if(!c||ovGen!==g1)return;['--bp','--rg','--fs','--fs2'].forEach(k=>c.style.removeProperty(k));
       const tp=ov.querySelector('.restap'),th=tp?tp.offsetHeight+14:0,ah=ov.clientHeight-th-20;
@@ -10262,7 +10334,7 @@ function resultScreen(cleared){btSpecEnd();
     const tap=e=>{if(ovGen!==g1){ov.removeEventListener('pointerup',tap);return;}if(performance.now()-t1<700)return;ov.removeEventListener('pointerup',tap);next();};
     ov.addEventListener('pointerup',tap);}
   if(inBt){const p=ov.querySelector('.ezr');if(p&&p.offsetHeight)stage.style.setProperty('--resH',p.offsetHeight+'px');}else stage.style.removeProperty('--resH'); /* v272: the page after the big card is short */
-  const nextKey=e=>{if(ovGen!==g1){removeEventListener('keydown',nextKey);return;}if(e.key==='Enter'&&performance.now()-t1>=500){e.preventDefault();next();}};
+  const nextKey=e=>{if(ovGen!==g1){removeEventListener('keydown',nextKey);return;}if(e.key==='Enter'&&performance.now()-t1>=500){e.preventDefault();if(inBt){const k=ov.querySelector('[data-act="btlobby"]');if(k)k.click();}else next();}};
   addEventListener('keydown',nextKey);
   if(floor>=1){if(askName)prepShare(cleared,en,acc,0,false);else post();}
 }
@@ -10471,7 +10543,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
   /* v368: a cold start already loads the new page (network first), and its service worker takes over a few seconds later. That used to
      reload the page once more and the intro played twice. Now the page compares its own version with the new worker's cache name and
      reloads only if it really is the old page (the app was left open): on the title or the splash at once, anywhere else at the next title */
-  const MY=(/v(\d+)/.exec("v407 | ")||[])[1];
+  const MY=(/v(\d+)/.exec("v408 | ")||[])[1];
   window.__swGo=()=>{window.__swReload=2;const o=document.getElementById("ov");try{if(o&&!o.classList.contains("black"))sessionStorage.setItem("ptr.swre",Date.now());}catch(e){}location.reload();};
   navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(!had||window.__swReload)return;
     let v=null;try{v=Math.max(...(await caches.keys()).map(k=>+(/^punch-tower-v(\d+)$/.exec(k)||[])[1]||0));}catch(e){}
