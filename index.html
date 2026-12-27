@@ -1056,6 +1056,7 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
 .btst .bg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 .btst .bp{position:absolute;transform:translateX(-50%);display:grid;justify-items:center}
 .btst .tg{position:relative;z-index:1;font-family:var(--f-display);font-size:14px;line-height:1;color:#fff;background:#0a0420;padding:4px 5px 3px;white-space:nowrap;box-shadow:0 0 0 2px var(--c)}.btst .wait .tg{color:#b8b0ff;font-size:12px}
+.btst .tap{cursor:pointer}.btst .tg em{font-style:normal;margin-left:5px}.btst .tg u{text-decoration:none;color:#ffd400}.btst .bx{position:relative;margin:-4px -5px -3px 6px;padding:4px 7px 3px;border:0;background:#c8343a;color:#fff;font:inherit;text-shadow:none;cursor:pointer}.btst .bx::after{content:'';position:absolute;inset:-10px -8px}
 .btst .vscv{display:block}.btst .q{font-family:var(--f-pixel);font-weight:400;line-height:1;color:#ff9a1a;text-shadow:4px 4px 0 #8a2a00;margin:10px 0 6px;animation:pushBlink 1.2s steps(1) infinite}
 .b1 .set{display:grid;gap:10px;padding:0 4px}.b1 .set p{margin:0!important;font-size:13px;line-height:1.3}
 .b1 .btmodes{gap:10px;margin:0!important}.b1 .btmodes button{font-size:16px;padding:9px 2px}
@@ -1072,6 +1073,7 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
 .my .r1{display:grid;grid-template-columns:82px minmax(0,1fr);gap:12px;align-items:center}.my .gr{display:grid;justify-items:center;gap:5px;font-family:var(--f-pixel)}.my .gr b{font-weight:400;font-size:44px;line-height:1;color:#ffd400;text-shadow:3px 3px 0 #a33f00}.my .gr small{font-size:12px;color:#ffe680}
 .my .kv{display:grid;grid-template-columns:1fr 1fr;gap:7px}.my .jd{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.my .kv div,.my .jd div{min-width:0;background:#0d0a1c;padding:7px 2px 6px;text-align:center;display:grid;gap:5px;font-family:var(--f-pixel)}.my .kv i,.my .jd i{font-style:normal;font-size:8px;color:#9a90d0;white-space:nowrap}.my .kv b{font-weight:400;font-size:14px;color:#fff}.my .jd b{font-weight:400;font-size:13px;color:#fff}
 .pod .bk1{width:calc(100% - 12px);max-width:none;margin:4px 0 6px}
+@media (max-width:380px),(max-height:720px){.btst .tg{font-size:12px;padding:3px 4px 2px}.btst .tg em{margin-left:3px}.btst .bx{margin:-3px -4px -2px 4px;padding:3px 5px 2px}.b1 .code .btcode small{font-size:11px;white-space:nowrap}.b1 .go2 .ezb.go{font-size:18px}}
 @media (max-height:720px){#ov .ezr.b1{gap:9px!important;padding:8px 10px 11px!important}.b1 .code{grid-template-columns:minmax(0,1fr) 72px}.b1 .code .btcode{min-height:62px;font-size:36px;gap:4px;padding:3px}.b1 .btqr:not(.zoom) canvas{width:72px;height:72px}.b1 .btmodes button{padding:7px 2px}.b1 .btmodes.two button{padding:9px 0}.b1 .darr{height:32px}.b1 .set{gap:7px}.b1 .go2 .ezb{padding:10px 2px 9px}
   .pod{gap:6px}.pod .my{gap:5px;padding:8px 9px}.my .kv,.my .jd{gap:5px}.my .kv div,.my .jd div{padding:4px 2px 3px;gap:3px}.my .gr b{font-size:32px}.my .gr{gap:3px}.pod .bk1 .ezb{padding:9px 4px 8px}}
 .vsrow{display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);align-items:stretch;gap:4px;margin:4px 0 2px}
@@ -5862,7 +5864,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v408 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v409 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -6435,7 +6437,7 @@ function pauseGame(){
   if(!(mode==='play'||mode==='super'||mode==='count'))return;
   pausedFrom=mode;pausedAt=now();mode='pause';
   holds.clear();bothT=0;hum(-1);kingGrowl(false);bgmStop();sfx.select();
-  if(bt&&bt.state==='run'&&!bt.meDead){const b=bt;showOverlay(`${pauseCard('배틀 중이에요 · 멈춰 있어도 상대는 계속 올라가요')}
+  if(bt&&bt.state==='run'&&!bt.meDead){const b=bt;showOverlay(`${pauseCard(btSolo(b)?'배틀 중이에요 · 컴퓨터도 같이 멈춰 있어요':'배틀 중이에요 · 멈춰 있어도 상대는 계속 올라가요')}
     <div class="ezbtns one"><button class="ezb go" type="button" id="go" data-act="resume">▶ 계속하기</button>
       <button class="ezb" type="button" data-act="give">기권하기</button></div>${CREDIT}`,
     {resume:resumeGame,give:()=>{const d=document.createElement('div');d.className='shconf';d.innerHTML=`<div class="shconfbox"><p class="q1">기권할까요?</p><p class="q2">배틀에서 지게 돼요</p><div class="ezbtns"><button class="ezb" type="button" data-x="no">취소</button><button class="ezb go" type="button" data-x="yes">기권</button></div></div>`;
@@ -9751,7 +9753,7 @@ const btOpp=(b,id)=>b.opps.find(o=>o.id===id);
 function btLeader(b){let m=null;for(const o of btAlive(b))if(!m||o.f>m.f)m=o;return m;}
 function btLast(b){let m=null;for(const o of btAlive(b))if(!m||o.f<m.f)m=o;return m;}
 function btMkOpp(p,i){return {id:p.id,name:String(p.name||'친구').slice(0,8),f:0,x:W/2,last:now(),look:p.look,st:btSt(p.st),col:BT_COLS[i%BT_COLS.length],pal:null};}
-function btRoster(b){if(!b.host)return;btSend('roster',{d:diffIdx,m:b.mode||'surv',ni:b.noItem?1:0,list:[{id:b.id,name:btName(),look:myLook(),st:myStats()}].concat(b.opps.map(o=>({id:o.id,name:o.name,look:o.look,st:o.st})))});}
+function btRoster(b){if(!b.host)return;btSend('roster',{d:diffIdx,m:b.mode||'surv',ni:b.noItem?1:0,list:[{id:b.id,name:btName(),look:myLook(),st:myStats()}].concat(b.opps.map(o=>({id:o.id,name:o.name,look:o.look,st:o.st,bot:o.bot})))});}
 function btIsWin(b){if(b.mode&&b.mode!=='surv'){const my=b.myF!=null?b.myF:pl.level;return !b.opps.some(o=>o.f>my);}return b.res==='win';}
 /* v206: the socket comes back by itself - a phone that went to the home screen (or lost signal) for a moment rejoins the same room */
 function btConnect(b){let ws;try{ws=new WebSocket(BT_WS);}catch(e){b.err='연결 실패';btRetry(b);return;}b.ws=ws;b.joined=false;
@@ -9770,7 +9772,7 @@ function btRetry(b){if(bt!==b)return;clearInterval(b.hb);clearTimeout(b.rt);
   if(b.state==='lobby'){b.err='다시 연결하는 중…';btLobby();}
   b.rt=setTimeout(()=>{if(bt===b&&!document.hidden)btConnect(b);},Math.min(4000,600*b.tries));}
 addEventListener('pagehide',()=>{const b=bt;if(!b||!b.ws||b.ws.readyState!==1)return;try{b.ws.send(JSON.stringify({topic:b.topic,event:'broadcast',payload:{type:'broadcast',event:'bye',payload:{id:b.id}},ref:'0'}));}catch(e){}}); /* v349: closing the app says goodbye at once */
-setInterval(()=>{const b=bt;if(!b||b.state!=='lobby'||!b.joined)return;btSend('ping'); /* v349: the lobby has a pulse too - a phone that vanished is dropped */
+setInterval(()=>{const b=bt;if(!b||b.state!=='lobby'||!b.joined)return;btSend('ping');if(b.host)for(const o of b.opps)if(o.bot!=null){o.last=now();btSend('ping',{id:o.id});} /* v349: the lobby has a pulse too - a phone that vanished is dropped */
   const t=now();let ch=false;for(const o of b.opps.slice()){if(t-o.last>(o.away?BT_AWAY:10)){if(b.host){b.opps=b.opps.filter(q=>q!==o);ch=true;}else if(o.id===b.hostId){b.opps=[];b.gotRoster=false;b.err='방장이 나갔어요';ch=true;}}}
   if(ch){if(b.host)btRoster(b);btLobby();}},3000);
 document.addEventListener('visibilitychange',()=>{const b=bt;if(!b)return;
@@ -9779,12 +9781,13 @@ document.addEventListener('visibilitychange',()=>{const b=bt;if(!b)return;
 function btOnMsg(b,ev,p){if(!p||p.id===b.id)return;
   if(ev==='hi'){if(!b.host)return;
     if(b.state!=='lobby'){if(!btOpp(b,p.id))btSend('full',{to:p.id,busy:1});return;}
-    let o=btOpp(b,p.id);if(!o){if(b.opps.length>=BT_MAX-1){btSend('full',{to:p.id});return;}o=btMkOpp(p,b.opps.length);b.opps.push(o);sfx.select();}
+    let o=btOpp(b,p.id);if(!o){if(b.opps.length>=BT_MAX-1){const i=b.opps.map(q=>q.bot!=null).lastIndexOf(true);if(i<0){btSend('full',{to:p.id});return;}b.opps.splice(i,1);} /* v409: a friend takes a bot's place */
+      o=btMkOpp(p,b.opps.length);b.opps.push(o);btRecol(b);sfx.select();}
     else{o.name=String(p.name||o.name).slice(0,8);o.look=p.look;o.pal=null;o.st=btSt(p.st);o.last=now();}
     btRoster(b);btLobby();return;}
   if(ev==='roster'){if(b.host||!Array.isArray(p.list))return;if(!p.list.some(x=>x&&x.id===b.id)){if(!b.gotRoster)return;}
     clearTimeout(b.findT);const first=!b.gotRoster;b.gotRoster=true;b.hostId=p.id;if(p.d!=null)b.hostD=p.d;if(p.m)b.mode=btModeOf(p.m).k;b.noItem=!!p.ni;
-    const old=b.opps;b.opps=p.list.filter(x=>x&&x.id&&x.id!==b.id).slice(0,BT_MAX-1).map((x,i)=>{const o=old.find(q=>q.id===x.id)||btMkOpp(x,i);o.name=String(x.name||o.name).slice(0,8);o.look=x.look;o.st=btSt(x.st);o.col=BT_COLS[i%BT_COLS.length];o.pal=null;o.last=now();return o;});
+    const old=b.opps;b.opps=p.list.filter(x=>x&&x.id&&x.id!==b.id).slice(0,BT_MAX-1).map((x,i)=>{const o=old.find(q=>q.id===x.id)||btMkOpp(x,i);o.name=String(x.name||o.name).slice(0,8);o.look=x.look;o.bot=x.bot!=null&&BOT_LV[x.bot|0]?x.bot|0:null;o.st=btSt(x.st);o.col=BT_COLS[i%BT_COLS.length];o.pal=null;o.last=now();return o;});
     if(first)sfx.select();if(b.state==='lobby')btLobby();return;}
   if(ev==='full'&&p.to===b.id){b.err=p.busy?'이미 대결 중인 방이에요':'방이 꽉 찼어요 (4명까지)';btLobby();return;}
   if(ev==='start'){if(b.host||p.id!==b.hostId)return;if(Array.isArray(p.ids)&&!p.ids.includes(b.id))return;
@@ -9795,7 +9798,7 @@ function btOnMsg(b,ev,p){if(!p||p.id===b.id)return;
   if(ev==='st'){o.away=false;o.f=p.f|0;o.x=+p.x||W/2;if(b.state==='done')podSync(b);return;}
   if(ev==='goal'){o.f=p.f|0;o.goal=true;btOppDead(b,o,false);btRaceOver(b);return;}
   if(ev==='dead'){o.f=p.f|0;o.far=!!p.far;btOppDead(b,o,false);return;}
-  if(ev==='bye'){if(b.state==='run'||b.state==='done')btOppDead(b,o,true);
+  if(ev==='bye'){if(b.state==='run'||b.state==='done'){btOppDead(b,o,true);if(!b.host&&p.id===b.hostId)for(const q of b.opps)if(q.bot!=null)btOppDead(b,q,true);}
     else{if(!b.host&&p.id===b.hostId){b.opps=[];b.gotRoster=false;b.err='방장이 나갔어요';}else{b.opps=b.opps.filter(q=>q!==o);if(b.host)btRoster(b);}btLobby();}}}
 function btOppDead(b,o,left){if(o.dead)return;o.dead=true;o.left=left;o.deadAt=now();
   podSync(b);
@@ -9829,7 +9832,7 @@ const makeSlabPlain=makeSlab;
 makeSlab=function(n){const sd=bt&&bt.state==='run'?bt.seed:daily&&!bt?daily.seed:null;if(sd==null)return makeSlabPlain(n);const save=Math.random;Math.random=btRng(sd^Math.imul(n+1,2654435761));try{const s=makeSlabPlain(n);if(s&&s.mon&&bt&&bt.state==='run'&&bt.mode==='goal'&&n<=BT_GOAL)s.mon=null;if(s&&btNoItem()){s.gem=null;if(s.dig&&s.dig.item)s.dig.item.k='coins';}return s;}finally{Math.random=save;}}; /* v348: the 100F race has no boss on the way */
 function btBegin(seed,d,m){const b=bt;if(!b)return;daily=null;b.mode=btModeOf(m||b.mode).k;b.raceT0=0;b.raceDone=false;b.goalMe=false;b.myF=null;b.seed=seed|0;b.state='run';b.res=null;b.rank=0;b.n=b.opps.length+1;b.meDead=false;b.oppDead=false;b.oppLeft=false;b.err=null;b.farT=0;b.leadT=0;b.tooFar=false;b.oppFar=false;b.farBeep=null;b.lavaRush=false;b.finished=false;b.farHits=0;b.rushOnce=false;
   for(const o of b.opps){o.f=0;o.last=now();o.dead=false;o.left=false;o.far=false;o.away=false;o.goal=false;}
-  if(d!=null&&DIFFS[d]){diffIdx=d;D=DIFFS[d];}
+  if(d!=null&&DIFFS[d]){diffIdx=d;D=DIFFS[d];}botBegin(b);
   clearInterval(b.tick);b.tick=setInterval(()=>{if(bt!==b)return;if(b.state==='run'&&!b.meDead)btSend('st',{f:pl.level,x:Math.round(pl.x)});
     if(b.state==='run'||b.state==='done')for(const o of btAlive(b))if(now()-o.last>(o.away?BT_AWAY:BT_LOST))btOppGone(b,o);
     if(b.state==='run'&&b.mode!=='surv'){ /* v348 race clock / goal */
@@ -9913,6 +9916,46 @@ function btMineHTML(time){const acc=accOf(),tot=jCount.reduce((a,b)=>a+b,0),kv=(
     <div class="jd">${[['PERFECT','#ffd400'],['COOOOL','#5a9aff'],['GOOD','#ff9a3a'],['MOVE!','#ff5a6a']].map(([k,c],i)=>`<div><i style="color:${c}">${k}</i><b>${num(jCount[i])}</b></div>`).join('')}</div></div>`;}
 /* v208 BATTLE LOBBY VS: each side sends its look (clothes, hair, gloves) and lifetime numbers with 'hi' */
 const HEXC=/^#[0-9a-f]{6}$/i;
+/* v409 COMPUTER PLAYERS: the host taps an empty spot in the room and a bot steps in (tap him: weaker / stronger, x: out). The host's phone runs the bots and
+   speaks for them (same st / dead / goal messages with the bot's id), so friends in the room see them as any other rival. Speeds come from the real ranking
+   records: the middle player climbs .7 floors a second, the best ones about 1 */
+const BOT_LV=[{ko:'약함',v:.45,die:28,c:'#9aff7a'},{ko:'보통',v:.7,die:80,c:'#ffd400'},{ko:'강함',v:1,die:170,c:'#ff7a8a'}],BOT_DF=[1.15,1,.75];
+const BOTS=[{n:'깡돌봇',L:{t:'tank',tc:'#e8344a',b:'baggy',bc:'#5a82c0',h:'bald',hc:'#2a1a14',g:'',sh:'sh_boots',shc:'#8a5830',bd:'bd_full',ht:'ht_none'}},
+ {n:'번개봇',L:{t:'hood',tc:'#ffd400',b:'skinny',bc:'#2a2a34',h:'punk',hc:'#3a8aff',g:'#2aa8ff,#1a6ab8',sh:'sh_hitop',shc:'#ffffff',bd:'bd_none',af:'af_shades',ht:'ht_none'}},
+ {n:'망치봇',L:{t:'varsity',tc:'#2e7d4a',b:'shorts',bc:'#2a2a34',h:'d',hc:'#7a4220',g:'#e3262e,#a8141e',sh:'sh_sneak',shc:'#f4efe8',bd:'bd_side',ht:'ht_cap',htc:'#2e7d4a'}},
+ {n:'하나봇',L:{t:'mtm',tc:'#ff8ad8',b:'dshorts',bc:'#4a72b0',h:'long',hc:'#2a1a14',g:'',sh:'sh_sneak',shc:'#ffffff',bd:'bd_none',af:'af_phone',ht:'ht_none'}},
+ {n:'불곰봇',L:{t:'rider',tc:'#6a3a2a',b:'skinny',bc:'#3a5a9a',h:'dread',hc:'#7a4220',g:'#ffc61a,#c8900a',sh:'sh_boots',shc:'#3a2a24',bd:'bd_full',ht:'ht_bandana',htc:'#e8344a'}}];
+const btSolo=b=>b.host&&b.opps.length>0&&b.opps.every(o=>o.bot!=null);
+const btRecol=b=>b.opps.forEach((o,i)=>{o.col=BT_COLS[i%BT_COLS.length];});
+function botAdd(b){if(!b.host||b.opps.length>=BT_MAX-1){sfx.same();return;}const free=BOTS.filter(x=>!b.opps.some(o=>o.name===x.n)),k=free[Math.random()*free.length|0],ls=b.opps.filter(o=>o.bot!=null).pop();
+  const o=btMkOpp({id:'bot_'+Math.random().toString(36).slice(2,8),name:k.n,look:k.L},b.opps.length);o.bot=ls?ls.bot:1;b.opps.push(o);btRoster(b);sfx.select();btLobby();}
+function botBind(b){const st=ov.querySelector('.btst');if(!st)return;st.querySelectorAll('.bp').forEach((e,i)=>{const o=b.opps[i-1];if(i&&!o){e.onclick=()=>botAdd(b);return;}if(!o||o.bot==null)return;
+    e.onclick=()=>{o.bot=(o.bot+1)%BOT_LV.length;btRoster(b);sfx.select();btLobby();};
+    const x=e.querySelector('.bx');if(x)x.onclick=ev=>{ev.stopPropagation();b.opps=b.opps.filter(q=>q!==o);btRecol(b);btRoster(b);sfx.select();btLobby();};});}
+function botBegin(b){b.botGo=false;b.botT=0;if(!b.host)return;const df=BOT_DF[diffIdx]||1,race=b.mode!=='surv';
+  for(const o of b.opps)if(o.bot!=null){const L=BOT_LV[o.bot],g=(Math.random()+Math.random()+Math.random()-1.5)/1.5;b.botT=now();
+    o.B={y:0,v:L.v*(.88+Math.random()*.24)*(df>1?1.08:df<1?.88:1),die:Math.max(7,Math.round(L.die*df*(race?1.7:1)*Math.exp(g*.8))),pace:1,pt:0,show:18+Math.random()*22,sh:0,hold:0,tx:W/2,far:0,sent:0};}}
+/* one step of every bot: base climb with good and bad moments, a SHOW TIME rush now and then, a stop for the boss, and his own floor where the lava gets him */
+function botTick(){const b=bt;if(!b||!b.host||!b.botT)return;const t=now(),raw=t-b.botT,dt=Math.min(1.5,raw);b.botT=t;
+  const bots=b.opps.filter(o=>o.bot!=null&&!o.dead);for(const o of bots)o.last=t;
+  if(!bots.length||b.raceDone||b.state==='lobby'&&!b.opps.some(o=>o.bot==null&&!o.dead)||b.mode==='min'&&b.raceT0&&t-b.raceT0>=BT_MIN_T){b.botT=0;return;}
+  const solo=btSolo(b);if(mode==='pause'&&solo){if(b.raceT0)b.raceT0+=raw;if(b.farT)b.farT+=raw;if(b.leadT)b.leadT+=raw;return;} /* only computers in the room: a pause stops them too */
+  if(!b.botGo){if(mode==='count'||mode==='pause'&&pausedFrom==='count')return;b.botGo=true;}
+  const top=Math.max(b.meDead?0:pl.level,...btAlive(b).map(o=>o.f));
+  for(const o of bots){if(o.dead||b.raceDone)continue;const B=o.B;if(!B)continue;
+    if((B.pt-=dt)<=0){B.pt=1+Math.random()*2.5;B.pace=.45+Math.random()*.9;}
+    if((B.show-=dt)<=0){B.sh=1.6+Math.random()*1.2;B.show=26+Math.random()*24;}
+    if(B.hold>0)B.hold-=dt;else{const f0=Math.floor(B.y);let y=B.y+dt*B.v*(B.sh>0?4.5:B.pace);B.sh-=dt;
+      const gate=(Math.floor(B.y/MON_EVERY)+1)*MON_EVERY-1;if(b.mode!=='goal'&&f0<gate&&y>=gate){y=gate;B.hold=6/B.v;B.sh=0;}
+      B.y=y;const f=Math.floor(y);if(f!==f0)B.tx=WALL+14+Math.random()*(W-WALL*2-28);o.f=f;}
+    const dx=B.tx-o.x;o.x+=Math.sign(dx)*Math.min(Math.abs(dx),dt*60);
+    B.far=b.mode==='surv'&&top-o.f>=BT_GAP?B.far+dt:0;
+    const say=(ev,q)=>{q.id=o.id;btSend(ev,q);btOnMsg(b,ev,q);};
+    if(b.mode==='goal'&&o.f>=BT_GOAL){say('goal',{f:BT_GOAL});continue;}
+    if(o.f>=B.die||B.far>=BT_GAP_T*2){say('dead',{f:o.f,far:B.far>=BT_GAP_T*2?1:0});continue;}
+    if(!solo&&t-B.sent>.4){B.sent=t;btSend('st',{id:o.id,f:o.f,x:Math.round(o.x)});}
+    if(b.state==='done')podSync(b);}}
+setInterval(botTick,100);
 const btSt=x=>x&&typeof x==='object'?{p:Math.max(0,x.p|0),s:Math.max(0,x.s|0),a:Math.min(100,x.a|0)}:null;
 function myLook(){const ch=skinOf('char'),hc=HAIR_COLS.find(x=>x.id===hcSel(ch.id)),T=skins.on.top,B=skins.on.bot,g=gloveOn();
   return {t:T,tc:colHex('top',T),b:B,bc:colHex('bot',B),h:ch.id,hc:hc?hc.c:'#2a1a14',g:g?g.r+','+g.q:'',sh:skins.on.shoe,shc:colHex('shoe',skins.on.shoe),bd:skins.on.beard,af:skins.on.af,an:skins.on.an,ak:skins.on.ak,ht:skins.on.hat,htc:colHex('hat',skins.on.hat)};}
@@ -9926,9 +9969,9 @@ function lookPal(L){const pal={k:'#2a1a14',r:'#e8344a',s:'#f2b68a',S:'#c88a60',e
 function lookCanvas(L){const sv=ctx,c=hiCanvas(20,21);ctx=c.getContext('2d');try{hiBody(0,6,4,lookPal(L),false,true);}finally{ctx=sv;}c.className='vscv';return c;}
 /* v408 THE ROOM ON ONE SCREEN (the owner picked C): everybody stands on one brick stage - 1st and 3rd in front, 2nd and 4th on the wall behind - no scrolling.
    btFit() sizes the card to the screen, the boxers to the stage and paints the stage */
-function stageHTML(b){const col=['#ffd400',...BT_COLS],P=[{n:btName(),w:'me'}].concat(b.opps.map((o,i)=>({n:o.name,w:i})));
-  const wait=b.joined?(b.host?'기다리는 중':'방 찾는 중'):'연결하는 중';if(b.host)while(P.length<BT_MAX)P.push(null);else if(P.length<2)P.push(null);
-  return `<div class="btst" style="--d:1"><canvas class="bg" aria-hidden="true"></canvas>${P.map((p,i)=>`<div class="bp${p?'':' wait'}" data-i="${i}" style="--c:${p?col[i]:'#5a4ab0'}"><div class="tg">${p?esc(p.n):wait}</div>${p?`<i class="vsslot" data-who="${p.w}"></i>`:'<b class="q">?</b>'}</div>`).join('')}</div>`;}
+function stageHTML(b){const col=['#ffd400',...BT_COLS],P=[{n:btName(),w:'me'}].concat(b.opps.map((o,i)=>({n:o.name,w:i,b:o.bot})));
+  const wait=b.host?'<u>+</u> 컴퓨터 넣기':b.joined?'방 찾는 중':'연결하는 중';if(b.host)while(P.length<BT_MAX)P.push(null);else if(P.length<2)P.push(null);
+  return `<div class="btst" style="--d:1"><canvas class="bg" aria-hidden="true"></canvas>${P.map((p,i)=>`<div class="bp${p?p.b!=null&&b.host?' tap':'':b.host?' wait tap':' wait'}" data-i="${i}" style="--c:${p?col[i]:'#5a4ab0'}"><div class="tg">${p?esc(p.n)+(p.b!=null?`<em style="color:${BOT_LV[p.b].c}">${BOT_LV[p.b].ko}</em>${b.host?'<button type="button" class="bx" aria-label="컴퓨터 빼기">✕</button>':''}`:''):wait}</div>${p?`<i class="vsslot" data-who="${p.w}"></i>`:'<b class="q">?</b>'}</div>`).join('')}</div>`;}
 function vsFill(b){const m=ov.querySelector('.vsslot[data-who="me"]');if(m)m.replaceWith(lookCanvas(myLook()));
   b.opps.forEach((o,i)=>{const e=ov.querySelector(`.vsslot[data-who="${i}"]`);if(e)e.replaceWith(lookCanvas(o.look));});btFit();const q=ov.querySelector('.btqr');if(q)q.onclick=()=>{q.classList.toggle('zoom');sfx.select();};}
 function btFit(){const c=ov.querySelector('.ezr.b1');if(!c||ov.hidden)return;const cs=getComputedStyle(ov);c.style.height=Math.floor(ov.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-8)+'px';
@@ -9960,19 +10003,19 @@ function btLobby(){if(mode==='play'||mode==='super'||mode==='count'||mode==='pau
     const inp=ov.querySelector('#btcode');if(inp)inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ov.querySelector('[data-act="join"]').click();}});return;}
   const err=b.err?`<p class="ddesc" style="--d:1;color:#ff7a8a">${esc(b.err)}</p>`:'';
   const dk=DIFFS[b.host?diffIdx:(b.hostD!=null&&DIFFS[b.hostD]?b.hostD:diffIdx)];
-  const full=b.opps.length>=BT_MAX-1,code=`<div class="code${b.host&&!full?'':' solo'}" style="--d:1"><div class="btcode"><small>${b.host?'방 코드 (친구에게 알려 주세요)':'방 코드'}</small>${b.code}</div>${b.host&&!full?'<div class="btqr" role="button" aria-label="방 입장 QR 코드, 누르면 크게"><canvas id="btqr"></canvas></div>':''}</div>`;
+  const full=b.opps.filter(o=>o.bot==null).length>=BT_MAX-1,code=`<div class="code${b.host&&!full?'':' solo'}" style="--d:1"><div class="btcode"><small>${b.host?'방 코드 (친구에게 알려 주세요)':'방 코드'}</small>${b.code}</div>${b.host&&!full?'<div class="btqr" role="button" aria-label="방 입장 QR 코드, 누르면 크게"><canvas id="btqr"></canvas></div>':''}</div>`;
   if(b.host)box(`${code}${stageHTML(b)}
       <div class="set" style="--d:2"><div class="btmodes" role="group" aria-label="게임 모드">${BT_MODES.map(x=>`<button type="button" class="${(b.mode||'surv')===x.k?'on':''}" data-act="mode_${x.k}">${x.ko}</button>`).join('')}</div>
-      ${err||`<p class="ddesc btmd">${btModeOf(b.mode).d}</p>`}</div>
+      ${err||`<p class="ddesc btmd">${b.opps.length?btModeOf(b.mode).d:'친구를 기다리거나, 빈자리를 눌러 컴퓨터와 대결해요'}</p>`}</div>
       <div class="row2" style="--d:2"><div class="btmodes two" role="group" aria-label="아이템"><button type="button" class="${b.noItem?'':'on'}" data-act="itemon">아이템</button><button type="button" class="${b.noItem?'on':''}" data-act="itemoff">노템전</button></div>
       <div class="dsel" role="group" aria-label="난이도"><button class="darr" type="button" data-act="dprev">◀</button><b id="dname" class="t-${dk.key}">${dk.ko}</b><button class="darr" type="button" data-act="dnext">▶</button></div></div>
-      <div class="ezbtns go2" style="--d:3"><button class="ezb" type="button" data-act="leave">나가기</button><button class="ezb go" type="button" id="go" data-act="start"${b.opps.length?'':' disabled'}>${b.opps.length?`대결 시작 (${b.opps.length+1}명)`:'친구 기다리는 중'}</button></div>`,
-      {start:()=>{if(!b.opps.length){sfx.same();return;}const seed=(Math.random()*2147483647)|0;btSend('start',{seed,d:diffIdx,m:b.mode||'surv',ni:b.noItem?1:0,ids:b.opps.map(o=>o.id)});btBegin(seed,diffIdx,b.mode||'surv');},
+      <div class="ezbtns go2" style="--d:3"><button class="ezb" type="button" data-act="leave">나가기</button><button class="ezb go" type="button" id="go" data-act="${b.opps.length?'start':'bot'}">${b.opps.length?`대결 시작 (${b.opps.length+1}명)`:'컴퓨터 넣기'}</button></div>`,
+      {bot:()=>botAdd(b),start:()=>{if(!b.opps.length){sfx.same();return;}const seed=(Math.random()*2147483647)|0;btSend('start',{seed,d:diffIdx,m:b.mode||'surv',ni:b.noItem?1:0,ids:b.opps.map(o=>o.id)});btBegin(seed,diffIdx,b.mode||'surv');},
        dprev:()=>{stepDiff(-1);btRoster(b);btLobby();},dnext:()=>{stepDiff(1);btRoster(b);btLobby();},
        itemon:()=>{b.noItem=false;btRoster(b);sfx.select();btLobby();},itemoff:()=>{b.noItem=true;btRoster(b);sfx.select();btLobby();},
        ...Object.fromEntries(BT_MODES.map(x=>['mode_'+x.k,()=>{b.mode=x.k;btRoster(b);sfx.select();btLobby();}])),
        leave:()=>{btClose();btLobby();}});
-  if(b.host){btQR(b.code);vsFill(b);}
+  if(b.host){btQR(b.code);vsFill(b);botBind(b);}
   else box(`${code}${stageHTML(b)}
       <div class="set" style="--d:2">${err||(b.opps.length?`<p class="ddesc">모드 <b style="color:#ffd400">${btModeOf(b.mode).ko}${b.noItem?' · 노템전':''}</b> · 난이도 <b class="t-${dk.key}">${dk.ko}</b></p><p class="ddesc btmd">${btModeOf(b.mode).d}</p><p class="ddesc">방장이 시작하면 바로 카운트다운!</p>`:'')}</div>
       <div class="ezbtns one" style="--d:3"><button class="ezb" type="button" data-act="leave">방 나가기</button></div>`,
@@ -10077,7 +10120,7 @@ function drawBattleHUD(){const b=bt;if(!b||b.state!=='run'||!b.opps||!b.opps.len
     const bw=46,rh=10,bx=W-bw-2,by=41,bh=rows.length*rh+3;
     ctx.globalAlpha=.85;R(bx,by,bw,bh,'#0d0a08');ctx.globalAlpha=1;R(bx,by,bw,1,'#7af0ff');R(bx,by+bh-1,bw,1,'#7af0ff');
     rows.forEach((r,i)=>{const y=by+2+i*rh;if(r.me){ctx.globalAlpha=.25;R(bx+1,y-1,bw-2,rh,'#ffd400');ctx.globalAlpha=1;}
-      text(String(i+1),bx+3,y+1,1,r.col,'l',K);btLabel(r.name.length>4&&!/^[A-Za-z0-9 ]*$/.test(r.name)?r.name.slice(0,3):r.name.slice(0,5),bx+19,y,r.col);
+      text(String(i+1),bx+3,y+1,1,r.col,'l',K);btLabel(r.name.length>3&&!/^[A-Za-z0-9 ]*$/.test(r.name)?r.name.slice(0,3):r.name.slice(0,5),bx+19,y,r.col);
       text(r.dead?'OUT':r.f+'F',bx+bw-2,y+1,1,r.col,'r',K);});
     if(BT_HUD==='both')btHudAlt(b,'bar');}
   const lead=btLeader(b);
@@ -10543,7 +10586,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
   /* v368: a cold start already loads the new page (network first), and its service worker takes over a few seconds later. That used to
      reload the page once more and the intro played twice. Now the page compares its own version with the new worker's cache name and
      reloads only if it really is the old page (the app was left open): on the title or the splash at once, anywhere else at the next title */
-  const MY=(/v(\d+)/.exec("v408 | ")||[])[1];
+  const MY=(/v(\d+)/.exec("v409 | ")||[])[1];
   window.__swGo=()=>{window.__swReload=2;const o=document.getElementById("ov");try{if(o&&!o.classList.contains("black"))sessionStorage.setItem("ptr.swre",Date.now());}catch(e){}location.reload();};
   navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(!had||window.__swReload)return;
     let v=null;try{v=Math.max(...(await caches.keys()).map(k=>+(/^punch-tower-v(\d+)$/.exec(k)||[])[1]||0));}catch(e){}
