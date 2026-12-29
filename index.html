@@ -148,7 +148,9 @@
 /* v355: every menu sign the same height; one back button; title never under it */
 .neo .ezhead.neoh{height:56px!important;min-height:0!important;padding:0 50px!important;box-sizing:border-box!important;display:flex!important;align-items:center;justify-content:center}.neo .ezhead.neoh .sht,.neo .ezhead.neoh .sht.one,.neo .ezhead.neoh .sht.ko,.neo .ezhead.neoh .sht.long{font-size:var(--hf,28px)!important;line-height:1!important;padding:0 0 3px!important;margin:0!important;white-space:nowrap;flex:0 1 auto;min-width:0;max-width:100%}.neo .ezhead.neoh .flm{height:40px!important}.neo .ezhead.neoh .shx.l,.shcolhd .shx.l{width:32px!important;height:28px!important;left:14px!important;top:50%}.shcolhd{padding-left:52px!important;padding-right:52px!important;min-height:56px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:center}
 .neo .ezhead.neoh .sht.ko{font-size:var(--hk,40px)!important}.neoh .shq{right:14px;width:32px;height:28px;font-size:14px;z-index:2}
-.ezr .shoptabs button[data-act="cat_etc"]+button.sell{grid-column:3/-1!important;height:auto!important;align-self:stretch}
+.jukeb{position:absolute;z-index:4;right:9px;top:8px;margin:0;padding:4px 4px 3px;border:0;cursor:pointer;display:grid;justify-items:center;gap:1px;line-height:1;background:linear-gradient(#ffe36a 0 50%,#ffc23a 50%);box-shadow:inset 0 2px 0 #fff6b0,inset 0 -3px 0 #c8780a,0 0 0 2px #0a0420,3px 4px 0 1px #0a0420}.jukeb img{display:block;width:33px;height:28px;image-rendering:pixelated}.jukeb b{font:400 10px/1 var(--f-display);letter-spacing:-.3px;white-space:nowrap;color:#3a1a04;text-shadow:none}.jukeb:active{transform:translate(2px,2px);box-shadow:inset 0 2px 0 #fff6b0,inset 0 -3px 0 #c8780a,0 0 0 2px #0a0420}
+.jukeb::after{content:"";position:absolute;inset:-8px -9px -6px -8px}.neoh:has(.jukeb) .flm{clip-path:inset(0 72px 0 0)}
+.ezr .shoptabs button[data-act="cat_etc"]+button.sell{grid-column:2/-1!important;height:auto!important;align-self:stretch}
 
 /* v412 LP: DJ booth + record shop shelves */
 .djb{padding:10px 10px 12px;margin-top:4px;scroll-margin-top:8px;font-family:var(--f-display);line-height:1;color:#fff;background:repeating-linear-gradient(0deg,#5a2a10 0 2px,transparent 2px 12px),#8a4a1e;box-shadow:inset 0 4px 0 #c27434,0 0 0 3px #0a0420}
@@ -5843,7 +5845,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v412 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v413 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -6454,6 +6456,7 @@ addEventListener('popstate',()=>{if(!backArmed)return;backArmed=false;
   if(mode==='play'||mode==='super'||mode==='count'){if(ov.hidden)pauseGame();return;}
   if(mode==='pause'){resumeGame();return;}
   const onTitle=!ov.hidden&&!!ov.querySelector('.logo');
+  if(!ov.hidden&&ov.querySelector('.ezr.jukep')){jukeBack();return;} /* v413: juke box -> shop */
   if(!onTitle){try{mode='title';showTitle();}catch(e){}return;}
   if(now()-backExitAt<2){history.back();return;} /* now() is in seconds */
   backExitAt=now();backToast('뒤로 가기를 한 번 더 누르면 종료돼요');});
@@ -10146,8 +10149,14 @@ function shopTabs(cats){return `<div class="shoptabs${cats.length>6?' many':''}"
 const neoHead=(words,act,label)=>`<div class="ezhead shophead neoh"><canvas class="flm" aria-hidden="true"></canvas><button class="shx l" type="button" data-act="${act}" aria-label="뒤로">${BACK_ICO}</button><span class="sht${words.length<2?' one':''}" aria-label="${label}">${words.map(w=>`<b>${w}</b>`).join('')}</span></div>`;
 /* v299 SKIN SHOP layout: A header (title, gold, back/close) - B one CHARACTER panel (big preview | short stats + outfit slots 1-3 + save)
    - C categories in a 4-column grid (sell = its own full row) - D items in 3 equal cards. Styles are under .ezr.shop.sx only */
-function shopHeadHTML(sets){return neoHead(['SKIN','SHOP'],'back','SKIN SHOP')+`
-    <div class="shuser"><span class="nm">${esc(playerName||'PLAYER')}</span><span class="gd">💰 ${num(goldBank)}</span></div>${testShop?`<div class="ezbtns tstrow tst2"><button class="ezb go" type="button" data-tstart="inf">▶ 무한 테스트</button><button class="ezb tboss" type="button" data-tstart="boss">▶ 보스 모드</button></div>`:''}
+/* v413 (the owner picked the yellow button): music left the tabs - a JUKE BOX button at the top right of the shop opens its own screen, back returns to the shop */
+let jukeFrom='top',jukeIc='';
+function jukeIcon(){if(!jukeIc){const c=document.createElement('canvas');c.width=26;c.height=22;const g=c.getContext('2d');lpDisc(g,0,0,22,'#7af0ff',.6);lpPix(g,13,1,'note',1);jukeIc=c.toDataURL();}return jukeIc;}
+const jukeAct=()=>({juke:()=>{jukeFrom=shopCat;shopCat='music';shopArm=null;shopTry=null;bgmPeek=null;sfx.select();showShop();}});
+const jukeBack=()=>{shopCat=jukeFrom;shopArm=null;shopTry=null;bgmPeek=null;sfx.select();showShop();};
+const userHTML=()=>`<div class="shuser"><span class="nm">${esc(playerName||'PLAYER')}</span><span class="gd">💰 ${num(goldBank)}</span></div>`;
+function shopHeadHTML(sets){return neoHead(['SKIN','SHOP'],'back','SKIN SHOP').replace(/<\/div>$/,`<button class="jukeb" type="button" data-act="juke" aria-label="주크박스"><img src="${jukeIcon()}" alt=""><b>주크박스</b></button></div>`)+`
+    ${userHTML()}${testShop?`<div class="ezbtns tstrow tst2"><button class="ezb go" type="button" data-tstart="inf">▶ 무한 테스트</button><button class="ezb tboss" type="button" data-tstart="boss">▶ 보스 모드</button></div>`:''}
     <div class="shoptop shpanel"><div class="shbox shme"><i id="shopme"></i></div><div class="shside"><div class="shstat">${statHTML()}</div>${sets?setsHTML():''}</div></div>`;}
 /* v205: lifetime numbers on this device - runs, time played, average board rank of the runs that were posted */
 let pstats=null;try{pstats=JSON.parse(localStorage.getItem('punchtower.stats')||'null');}catch(e){}
@@ -10159,7 +10168,7 @@ function statHTML(){const avg=pstats.rkN?Math.round(pstats.rkSum/pstats.rkN):0;
   return `<div><i>플레이</i><b>${num(pstats.plays)}<small>판</small></b></div><div><i>시간</i><b>${fmtPlay(pstats.secs)}</b></div><div><i>평균 랭킹</i><b>${avg?'#'+num(avg):'-'}</b></div>`;}
 /* v205: the shop re-draws in place (only the parts below the banner), so a tap doesn't feel like the whole menu reloading */
 function shopShow(html,acts,scr){const old=ov.querySelector(scr?`.ezr.neo[data-scr="${scr}"]`:'.ezr.shop.neo');
-  if(!old||ov.hidden){showOverlay(html,acts);return true;}
+  if(!old||ov.hidden||old.classList.contains('jukep')!==/class="ezr[^"]*\bjukep\b/.test(html)){showOverlay(html,acts);return true;} /* v413: shop <-> juke box have different signs */
   const st=ov.scrollTop,tmp=document.createElement('div');tmp.innerHTML=html;const nw=tmp.querySelector('.ezr'),head=old.querySelector('.neoh');
   for(const k of ['b1','gst'])old.classList.toggle(k,nw.classList.contains(k));if(!nw.classList.contains('b1'))old.style.height=''; /* v410: the frame stays, but no room -> room (and back) is another layout */
   [...old.children].forEach(ch=>{if(ch!==head)ch.remove();});[...nw.children].forEach(ch=>{if(!ch.classList.contains('neoh'))old.appendChild(ch);});
@@ -10238,7 +10247,7 @@ function gloveModal(st){let arm=null;const S0=SKINS.glove.find(x=>x.id===st)||SK
 /* v301 SELL: picking how many (− N + / 최대) only changes the numbers on screen; gold is paid only by a 팔기 button.
    The total line follows the picked counts live; 전부 팔기 asks first with the full list and the payout. */
 let sellQ={};
-function showSell(cats){cats=['top','bot','shoe','char','beard','hat','acc','fx','sell'];const keys=Object.keys(BAG_PRICE).filter(k=>bag[k]>0);
+function showSell(cats){const keys=Object.keys(BAG_PRICE).filter(k=>bag[k]>0);
   for(const k in sellQ)if(!keys.includes(k))delete sellQ[k];
   for(const k of keys)sellQ[k]=Math.max(0,Math.min(bag[k],sellQ[k]==null?1:sellQ[k]));
   const rows=keys.length?keys.map(k=>`<div class="sellrow" data-k="${k}"><div class="sr1"><i class="bicon" data-k="${k}"></i><span>${BAG_KO[k]} <b>×${bag[k]}</b></span><em>개당 💰${BAG_PRICE[k]}</em></div>
@@ -10248,7 +10257,7 @@ function showSell(cats){cats=['top','bot','shoe','char','beard','hat','acc','fx'
   const full=shopShow(`<div class="ezr setp shop neo sx">${shopHeadHTML(true)}
     ${shopTabs(cats)}<div class="selllist">${rows}</div>
     ${keys.length?`<div class="selltot"><span>선택 합계 <b class="stn">0개</b></span><em class="stg">💰 0</em></div><div class="ezbtns sellbtns"><button class="ezb go" type="button" data-act="sellpick">선택 판매</button><button class="ezb" type="button" data-act="sellall">전부 팔기</button></div>`:''}</div>`,
-    {...setActs(),back:()=>{shopArm=null;shopTry=null;showTitle();},
+    {...setActs(),...jukeAct(),back:()=>{shopArm=null;shopTry=null;showTitle();},
      ...Object.fromEntries(cats.map(c=>['cat_'+c,()=>{shopCat=c;shopArm=null;shopTry=null;bgmPeek=null;sfx.select();showShop();}])),
      ...Object.fromEntries(keys.map(k=>['s1_'+k,()=>{if(!sellQ[k]){sfx.same();shopShake('s1_'+k);return;}sell(k,sellQ[k]);}])),
      sellpick:()=>{const n=keys.reduce((a,k)=>a+sellQ[k],0);if(!n){sfx.same();shopShake('sellpick');return;}let g=0;for(const k of keys){const q=Math.min(sellQ[k],bag[k]||0);bag[k]-=q;g+=q*BAG_PRICE[k];}sold(g);},
@@ -10293,16 +10302,18 @@ function setActs(){const a={set_save:()=>{setArm=!setArm;sfx.select();showShop()
     for(const st in (L.hcOn||{}))if(hcOwn(st,L.hcOn[st]))skins.hcOn[st]=L.hcOn[st];
     skins.setOn=i;saveSkins();shopArm=null;shopTry=null;sfx.select();showShop();};
   return a;}
-function showShop(){menuMusic();const cats=['top','bot','shoe','char','beard','hat','acc','fx','music','etc','sell'];if(!SHELF[shopCat]&&shopCat!=='sell')shopCat='acc';if(shopCat==='sell'){showSell(cats);return;}
+function showShop(){menuMusic();const cats=['top','bot','shoe','char','beard','hat','acc','fx','etc','sell'];if(!SHELF[shopCat]&&shopCat!=='sell')shopCat='acc';if(shopCat==='sell'){showSell(cats);return;}
   const list=SHELF[shopCat](),key=(c,s)=>c+':'+s.id;
   const sl=shopCat,hcOn=sl==='top'||sl==='bot'||sl==='char'||sl==='shoe'||sl==='hat',st0=hcOn?skins.on[sl]:null,S0=hcOn?(SKINS[sl].find(x=>x.id===st0)||SKINS[sl][0]):null,cp=sl==='char'?HC_PRICE:CL_PRICE;
   const items=list.map(([c,s])=>{const own=skins.got[c].includes(s.id),on=skins.on[c]===s.id,pr=SKIN_PRICE[s.id]||0,ask=shopArm===key(c,s);
     const st=on?'<b class="sst on">장착중</b>':own?'<b class="sst">장착</b>':ask&&!(s.lv&&!testShop)?(goldBank<pr?'<b class="sst no2">금화 부족</b>':'<b class="sst buy">구입?</b>'):s.lv&&!testShop?`<b class="sst lvl">🔒 LV ${s.lv}</b>`:`<b class="sst pr${goldBank<pr?' no':''}">💰${num(pr)}</b>`;
     return `<button class="shopit${s.lv?' lim':''}${on?' on':own?' own':''}${ask?' try':''}" type="button" data-act="it_${c}_${s.id}">${on?'<em class="crown">👑</em>':''}${own&&((hcOn&&!s.nocol)||c==='glove')?'<em class="cpal">🎨</em>':''}<span class="shimg"><i class="sprev" data-c="${c}" data-id="${s.id}"></i></span><span class="shnm">${esc(s.ko)}</span>${st}</button>`;}).join('');
-  const full=shopShow(`<div class="ezr setp shop neo sx">${shopHeadHTML(true)}
+  const juke=sl==='music',full=shopShow(juke?`<div class="ezr setp shop neo sx jukep">${neoHead(['JUKE','BOX'],'back','JUKE BOX')}
+    ${userHTML()}
+    ${lpDecksHTML()+lpShelfHTML(list,shopArm&&shopArm.slice(3))}</div>`:`<div class="ezr setp shop neo sx">${shopHeadHTML(true)}
     ${shopTabs(cats)}
-    ${sl==='music'?lpDecksHTML()+lpShelfHTML(list,shopArm&&shopArm.slice(3)):`<div class="shopgrid">${items}</div>`}</div>`,
-    {back:()=>{shopArm=null;shopTry=null;bgmPeek=null;showTitle();},
+    <div class="shopgrid">${items}</div></div>`,
+    {...jukeAct(),back:juke?jukeBack:()=>{shopArm=null;shopTry=null;bgmPeek=null;showTitle();},
      ...Object.fromEntries(cats.map(c=>['cat_'+c,()=>{shopCat=c;shopArm=null;shopTry=null;bgmPeek=null;sfx.select();showShop();}])),
      ...Object.fromEntries(list.map(([c,s])=>['it_'+c+'_'+s.id,()=>{const own=skins.got[c].includes(s.id),pr=SKIN_PRICE[s.id]||0;if(c==='lp'){if(own){lpPut(s.id);return;}bgmPeek=s.id;setTimeout(()=>menuMusic(),0);}
        if(own){skins.on[c]=(TAKE_OFF[c]&&skins.on[c]===s.id)?TAKE_OFF[c]:s.id; /* accessories switch on and off */skins.setOn=null;saveSkins();shopArm=null;shopTry=null;sfx.select();showShop();if(hcOn&&c===sl&&!s.nocol)colModal(c,s.id);if(c==='glove')gloveModal(s.id);return;}
@@ -10566,7 +10577,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
   /* v368: a cold start already loads the new page (network first), and its service worker takes over a few seconds later. That used to
      reload the page once more and the intro played twice. Now the page compares its own version with the new worker's cache name and
      reloads only if it really is the old page (the app was left open): on the title or the splash at once, anywhere else at the next title */
-  const MY=(/v(\d+)/.exec("v412 | ")||[])[1];
+  const MY=(/v(\d+)/.exec("v413 | ")||[])[1];
   window.__swGo=()=>{window.__swReload=2;const o=document.getElementById("ov");try{if(o&&!o.classList.contains("black"))sessionStorage.setItem("ptr.swre",Date.now());}catch(e){}location.reload();};
   navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(!had||window.__swReload)return;
     let v=null;try{v=Math.max(...(await caches.keys()).map(k=>+(/^punch-tower-v(\d+)$/.exec(k)||[])[1]||0));}catch(e){}
