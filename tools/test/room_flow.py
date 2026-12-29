@@ -1,8 +1,8 @@
 # 배틀 방을 실제 버튼으로 드나들며 화면이 깨지지 않는지 검사 (먼저 sh tools/test/prep.sh)
 from playwright.sync_api import sync_playwright
 CHK="""(()=>{const c=ov.querySelector('.ezr'),r=c.getBoundingClientRect(),o=[];if(ov.scrollHeight>ov.clientHeight+1)o.push('scroll '+ov.scrollHeight+'/'+ov.clientHeight);
- const s=c.querySelector('.btst');if(s&&s.getBoundingClientRect().height<120)o.push('stage '+s.getBoundingClientRect().height);
- for(const e of c.querySelectorAll('button,p,.tg,.btcode,.btqr')){const k=e.getBoundingClientRect();if(k.width&&(k.left<r.left||k.right>r.right||k.bottom>r.bottom))o.push('out '+e.textContent.slice(0,12));}
+ const s=c.querySelector('.btst');if(s&&s.getBoundingClientRect().height<230)o.push('stage '+s.getBoundingClientRect().height);
+ for(const e of c.querySelectorAll('button,p,.tg,.rmcode,.rmqr,.mrow b')){const k=e.getBoundingClientRect();if(k.width&&(k.left<r.left||k.right>r.right||k.bottom>r.bottom))o.push('out '+e.textContent.slice(0,12));}
  return [c.className,o]})()"""
 bad=0
 with sync_playwright() as p:

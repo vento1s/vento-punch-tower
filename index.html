@@ -1044,25 +1044,25 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
 .specbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 64px);z-index:6;display:flex;align-items:center;gap:8px;padding:6px 8px;background:rgba(13,10,8,.78);color:#fff;font-family:PunchTowerKR,sans-serif;font-size:13px;white-space:nowrap;box-shadow:0 0 0 2px #7af0ff}
 .specbar small{font-size:10px;color:#b8b0ff}.specbar .spx{font:inherit;font-size:12px;padding:5px 8px;border:0;background:#ffd400;color:#2a1408;cursor:pointer}
 .specbar[hidden]{display:none}
-/* v408 the room on one screen */
-#ov .ezr.b1{width:calc(100% - 16px);max-width:460px;min-height:0!important;box-sizing:border-box;padding:10px 12px 14px!important;gap:12px!important;grid-template-rows:auto auto minmax(0,1fr) auto auto auto!important;align-content:stretch}
-#ov .ezr.b1.gst{grid-template-rows:auto auto minmax(0,1fr) auto auto!important}
-.b1 .code{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:12px;align-items:stretch;padding:0 4px}.b1 .code.solo{grid-template-columns:minmax(0,1fr)}
-.b1 .code .btcode{justify-self:stretch;min-width:0;min-height:80px;margin:0;padding:6px 4px;font-size:46px;display:grid;align-content:center;line-height:1;gap:6px;letter-spacing:.1em}
-.b1 .code .btcode small{font-family:var(--f-display);font-size:12px;color:#b8b0ff;letter-spacing:0;text-shadow:2px 2px 0 #0a0420}
-.b1 .btqr{margin:0;cursor:pointer}.b1 .btqr canvas{width:92px;height:92px;image-rendering:pixelated}
-.b1 .btqr.zoom{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:rgba(10,4,32,.86)}.b1 .btqr.zoom canvas{width:min(78vw,320px);height:min(78vw,320px)}
-.b1 .btst{position:relative;margin:0 4px;min-height:0;overflow:hidden;box-shadow:0 0 0 2px #0a0420,0 0 0 4px #7a8cff;background:#120a36}
-.btst .bg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
-.btst .bp{position:absolute;transform:translateX(-50%);display:grid;justify-items:center}
-.btst .tg{position:relative;z-index:1;font-family:var(--f-display);font-size:14px;line-height:1;color:#fff;background:#0a0420;padding:4px 5px 3px;white-space:nowrap;box-shadow:0 0 0 2px var(--c)}.btst .wait .tg{color:#b8b0ff;font-size:12px}
-.btst .tap{cursor:pointer}.btst .tg em{font-style:normal;margin-left:5px}.btst .tg u{text-decoration:none;color:#ffd400}.btst .bx{position:relative;margin:-4px -5px -3px 6px;padding:4px 7px 3px;border:0;background:#c8343a;color:#fff;font:inherit;text-shadow:none;cursor:pointer}.btst .bx::after{content:'';position:absolute;inset:-10px -8px}
-.btst .vscv{display:block}.btst .q{font-family:var(--f-pixel);font-weight:400;line-height:1;color:#ff9a1a;text-shadow:4px 4px 0 #8a2a00;margin:10px 0 6px;animation:pushBlink 1.2s steps(1) infinite}
-.b1 .set{display:grid;gap:10px;padding:0 4px}.b1 .set p{margin:0!important;font-size:13px;line-height:1.3}
-.b1 .btmodes{gap:10px;margin:0!important}.b1 .btmodes button{font-size:16px;padding:9px 2px}
-.b1 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 4px}.b1 .btmodes.two button{font-size:14px;padding:11px 0}
-.b1 .dsel{grid-template-columns:34px minmax(0,1fr) 34px;gap:4px;padding:0!important}.b1 .dsel b{font-size:16px}.b1 .darr{height:38px;min-height:0;padding:0;width:34px}
-.b1 .go2{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;padding:0 4px;width:auto;max-width:none;margin:0}.b1 .go2 .ezb{padding:14px 2px 12px;font-size:21px}.b1 .go2 .ezb:not(.go){font-size:16px}.b1 .go2 .ezb:disabled{font-size:17px}
+/* v411 the room is one scene */
+#ov .ezr.b1{width:calc(100% - 16px);max-width:460px;min-height:0!important;box-sizing:border-box;padding:10px 12px 14px!important;gap:8px!important;grid-template-rows:auto minmax(0,1fr)!important;align-content:stretch}
+.b1 .scn{position:relative;margin:0 4px;min-height:0;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr) auto;box-shadow:0 0 0 2px #0a0420;font-family:var(--f-display);line-height:1;color:#fff}
+.scn .bg{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}.b1 .btst{position:relative;min-height:0}
+.btst .rmqr{position:absolute;z-index:3;margin:0;padding:6px 6px 0;display:grid;justify-items:center;background:#fff;box-shadow:0 0 0 3px #0a0420,0 0 0 6px #ffd23a,0 0 0 9px #0a0420;cursor:pointer}
+.btst .rmqr canvas{display:block;width:99px;height:99px;image-rendering:pixelated}.btst .rmqr .rmcode{font-weight:400;font-family:var(--f-display);font-size:37px;line-height:1;letter-spacing:.02em;margin:3px -.02em 6px 0;color:#d83a1a;text-shadow:none}
+.btst .rmqr.zoom{position:fixed;inset:0;left:0!important;top:0!important;z-index:9;align-content:center;gap:10px;box-shadow:none;background:#fff}.btst .rmqr.zoom canvas{width:min(78vw,330px);height:min(78vw,330px)}.btst .rmqr.zoom .rmcode{font-size:min(29vw,122px)}
+.btst .btvs{position:absolute;left:0;right:0;text-align:center;font:400 30px/1 var(--f-pixel);color:#ff5a3a;text-shadow:3px 3px 0 #5a0a08}
+.btst .bp{position:absolute;z-index:1;transform:translateX(-50%);display:grid;justify-items:center}.btst .tap{cursor:pointer}
+.btst .tg{position:relative;z-index:1;display:flex;align-items:center;gap:4px;font-size:14px;line-height:1;margin-bottom:5px;white-space:nowrap;color:var(--c);text-shadow:2px 0 0 #0a0420,-2px 0 0 #0a0420,0 2px 0 #0a0420,0 -2px 0 #0a0420,2px 2px 0 #0a0420}
+.btst .tg em{font-style:normal;color:#fff}.btst .tg u{text-decoration:none;color:#ffd400}.btst .bx{position:relative;margin:0;padding:3px 4px 2px;border:0;background:#c8343a;color:#fff;font:inherit;font-size:11px;line-height:1;text-shadow:none;cursor:pointer}.btst .bx::after{content:'';position:absolute;inset:-12px -9px}
+.btst .vscv{display:block}.btst .q{font-family:var(--f-pixel);font-weight:400;line-height:1;color:#ff9a1a;text-shadow:4px 4px 0 #8a2a00;margin:10px 0 6px;animation:pushBlink 1.2s steps(1) infinite}.gst .btst .q{color:#5a4ab0;text-shadow:4px 4px 0 #1c1254;animation:none}
+.scn .mnu{position:relative;display:grid;padding:8px 14px 10px;justify-items:stretch}.mnu .mrow{display:grid;grid-template-columns:66px minmax(0,1fr);align-items:center;font-size:16px;color:#b8b0ff;text-shadow:2px 2px 0 #0a0420}
+.mnu .mrow div{display:flex;gap:4px}.mnu button{font-family:var(--f-display);line-height:1;border:0;background:none;box-shadow:none;margin:0;cursor:pointer;min-height:0;width:auto}
+.mnu .mrow button,.mnu .mrow b{position:relative;font-weight:400;font-size:18px;height:40px;padding:0 10px;display:grid;place-items:center;color:#8478d8;text-shadow:2px 2px 0 #0a0420;white-space:nowrap}
+.mnu .mrow b,.mnu .mrow .on{color:#ffd23a;text-shadow:2px 2px 0 #8a2a00}.mnu .mrow .on::after,.mnu .mrow b::after{content:'';position:absolute;left:9px;right:9px;bottom:4px;height:3px;background:#ffd23a}.mnu .mrow .arr{color:#ffd23a;width:46px}.mnu #dname{min-width:76px}
+.mnu .ddesc{margin:6px 0 0!important;text-align:center;font-size:13px;line-height:1.2;color:#ffe08a;text-shadow:2px 2px 0 #0a0420}
+.mnu .prs{justify-self:center;font-family:var(--f-display);font-size:26px;line-height:1;padding:14px 10px 12px;margin:0;color:#ffd23a;text-shadow:3px 3px 0 #8a2a00;white-space:nowrap}.mnu .prs i{font-style:normal;font-size:19px;margin:0 10px;animation:pushBlink 1s steps(1) infinite}.mnu .prs:active{transform:translateY(2px)}.mnu .prs.wt{font-size:18px;color:#7af0ff;text-shadow:2px 2px 0 #0a0420}
+.mnu .lve{justify-self:center;font-size:15px;padding:9px 26px;color:#fff;text-shadow:2px 2px 0 #0a0420}
 /* v408 battle result: towers */
 .pod{width:calc(100% - 8px);max-width:460px;display:grid;gap:9px;justify-items:center;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto}
 .pod .ttl{display:grid;justify-items:center;gap:8px;padding-top:4px}.pod h2.big{margin:0;white-space:nowrap}.pod h2.lose{color:#9ab0ff;text-shadow:4px 4px 0 #2a2a7a}.pod .sub{font-family:var(--f-display);font-size:14px;color:#ffd96a;text-shadow:2px 2px 0 #0a0420;margin:0;text-align:center}
@@ -1073,8 +1073,8 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
 .my .r1{display:grid;grid-template-columns:82px minmax(0,1fr);gap:12px;align-items:center}.my .gr{display:grid;justify-items:center;gap:5px;font-family:var(--f-pixel)}.my .gr b{font-weight:400;font-size:44px;line-height:1;color:#ffd400;text-shadow:3px 3px 0 #a33f00}.my .gr small{font-size:12px;color:#ffe680}
 .my .kv{display:grid;grid-template-columns:1fr 1fr;gap:7px}.my .jd{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.my .kv div,.my .jd div{min-width:0;background:#0d0a1c;padding:7px 2px 6px;text-align:center;display:grid;gap:5px;font-family:var(--f-pixel)}.my .kv i,.my .jd i{font-style:normal;font-size:8px;color:#9a90d0;white-space:nowrap}.my .kv b{font-weight:400;font-size:14px;color:#fff}.my .jd b{font-weight:400;font-size:13px;color:#fff}
 .pod .bk1{width:calc(100% - 12px);max-width:none;margin:4px 0 6px}
-@media (max-width:380px),(max-height:720px){.btst .tg{font-size:12px;padding:3px 4px 2px}.btst .tg em{margin-left:3px}.btst .bx{margin:-3px -4px -2px 4px;padding:3px 5px 2px}.b1 .code .btcode small{font-size:11px;white-space:nowrap}.b1 .go2 .ezb.go{font-size:18px}}
-@media (max-height:720px){#ov .ezr.b1{gap:9px!important;padding:8px 10px 11px!important}.b1 .code{grid-template-columns:minmax(0,1fr) 72px}.b1 .code .btcode{min-height:62px;font-size:36px;gap:4px;padding:3px}.b1 .btqr:not(.zoom) canvas{width:72px;height:72px}.b1 .btmodes button{padding:7px 2px}.b1 .btmodes.two button{padding:9px 0}.b1 .darr{height:32px}.b1 .set{gap:7px}.b1 .go2 .ezb{padding:10px 2px 9px}
+@media (max-width:380px){.scn .mnu{padding-left:8px;padding-right:8px}.mnu .mrow{grid-template-columns:58px minmax(0,1fr)}.mnu .mrow button,.mnu .mrow b{font-size:16px;padding:0 8px}.mnu .prs{font-size:23px}}
+@media (max-height:720px){#ov .ezr.b1{gap:6px!important;padding:8px 10px 11px!important}.mnu .mrow button,.mnu .mrow b{height:32px}.mnu .mrow .on::after,.mnu .mrow b::after{bottom:1px}.scn .mnu{padding-top:4px;padding-bottom:4px}.mnu .prs{padding:9px 10px 7px}.mnu .lve{padding:7px 26px}.btst .btvs{font-size:22px}
   .pod{gap:6px}.pod .my{gap:5px;padding:8px 9px}.my .kv,.my .jd{gap:5px}.my .kv div,.my .jd div{padding:4px 2px 3px;gap:3px}.my .gr b{font-size:32px}.my .gr{gap:3px}.pod .bk1 .ezb{padding:9px 4px 8px}}
 .vsrow{display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);align-items:stretch;gap:4px;margin:4px 0 2px}
 .vsmid{align-self:center;text-align:center;font-family:var(--f-pixel);font-size:15px;color:#ff5a6a;text-shadow:2px 2px 0 #3a0a10,0 0 10px rgba(255,90,106,.6);animation:pushBlink 1s steps(1) infinite}
@@ -1852,7 +1852,7 @@ let slabs,pl,mode='title',started,lavaY,combo,lastTap,lastSide,fever,camY,shake,
 let altStreak=0,superReady=false,sup=null,superCount=0,flashO=0,flashCol='#fff3c0';
 // a press punches at once; keep holding and the boxer walks that way while ki builds; release = ki punch
 const holds=new Map();let bothT=0,chargeOsc=null,chargeGain=null;
-const HOLD_T=.16,CHARGE_T=.9,MOVE_SPD=42;
+const HOLD_T=.16,CHARGE_T=.9,MOVE_SPD=48.3; /* v411: 42 + 15% (the owner: too slow) */
 let riseT=0,bolts=[],megaLv=-1; /* v108: DOUBLE PUNCH + MAX SHOW TIME - he tears upward: a long ice-blue afterimage, lightning striking down at him */
 const megaShow=()=>kingT>0&&mode==='play'&&kingShowLv>=6&&hasGem('red');
 function spawnBolt(feet){if(bolts.length>5)return;
@@ -5864,7 +5864,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v410 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v411 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -5905,7 +5905,7 @@ const TUT_ROOMS=[
  {lv:3,x0:256,x1:660,hx:630,step:3},
  {lv:4,x0:604,x1:716,hx:0,  step:4,tx:672},
 ];
-const TUT_HP=6,TUT_TOWER=8,TUT_WALK=34;
+const TUT_HP=6,TUT_TOWER=8,TUT_WALK=39;
 let tut=null;
 function startTutorial(done){
   newGame();holds.clear();ov.hidden=true;bgmStop();
@@ -9967,27 +9967,27 @@ function lookPal(L){const pal={k:'#2a1a14',r:'#e8344a',s:'#f2b68a',S:'#c88a60',e
   if(typeof L.g==='string'&&/^#[0-9a-f]{6},#[0-9a-f]{6}$/i.test(L.g))pal.__hand=L.g;
   const ok=(c,v)=>SKINS[c].some(x=>x.id===v)?v:null;pal.__af=ok('af',L.af);pal.__an=ok('an',L.an);pal.__ak=ok('ak',L.ak);return gearPal(pal,ok('shoe',L.sh),HEXC.test(L.shc)?L.shc:null,ok('beard',L.bd),ok('hat',L.ht),HEXC.test(L.htc)?L.htc:null);}
 function lookCanvas(L){const sv=ctx,c=hiCanvas(20,21);ctx=c.getContext('2d');try{hiBody(0,6,4,lookPal(L),false,true);}finally{ctx=sv;}c.className='vscv';return c;}
-/* v408 THE ROOM ON ONE SCREEN (the owner picked C): everybody stands on one brick stage - 1st and 3rd in front, 2nd and 4th on the wall behind - no scrolling.
-   btFit() sizes the card to the screen, the boxers to the stage and paints the stage */
-function stageHTML(b){const col=['#ffd400',...BT_COLS],P=[{n:btName(),w:'me'}].concat(b.opps.map((o,i)=>({n:o.name,w:i,b:o.bot})));
-  const wait=b.host?'<u>+</u> 컴퓨터 넣기':b.joined?'방 찾는 중':'연결하는 중';if(b.host)while(P.length<BT_MAX)P.push(null);else if(P.length<2)P.push(null);
-  return `<div class="btst" style="--d:1"><canvas class="bg" aria-hidden="true"></canvas>${P.map((p,i)=>`<div class="bp${p?p.b!=null&&b.host?' tap':'':b.host?' wait tap':' wait'}" data-i="${i}" style="--c:${p?col[i]:'#5a4ab0'}"><div class="tg">${p?esc(p.n)+(p.b!=null?`<em style="color:${BOT_LV[p.b].c}">${BOT_LV[p.b].ko}</em>${b.host?'<button type="button" class="bx" aria-label="컴퓨터 빼기">✕</button>':''}`:''):wait}</div>${p?`<i class="vsslot" data-who="${p.w}"></i>`:'<b class="q">?</b>'}</div>`).join('')}</div>`;}
+/* v411 THE ROOM IS ONE SCENE (the owner picked 4, a versus screen): no boxes inside - the QR with the room number under it in the middle, everybody on a lit
+   stand around it (me and my first rival below, face to face), the settings as an arcade text menu. btFit() lays it out for the screen and paints it */
+function stageHTML(b){const col=['#9aff7a',...BT_COLS],P=[{n:btName(),w:'me'}].concat(b.opps.map((o,i)=>({n:o.name,w:i,b:o.bot})));
+  const wait=b.host?'<u>+</u> 컴퓨터':b.joined?'빈자리':P.length<2?'찾는 중':'';while(P.length<BT_MAX)P.push(null);
+  return `<div class="btst"><div class="rmqr" role="button" aria-label="방 코드 ${b.code}, 입장 QR 코드, 누르면 크게"><canvas id="btqr"></canvas><b class="rmcode">${b.code}</b></div><i class="btvs" aria-hidden="true">VS</i>${P.map((p,i)=>`<div class="bp${p?p.b!=null&&b.host?' tap':'':b.host?' wait tap':' wait'}" data-i="${i}" data-c="${p?col[i]:''}" style="--c:${p?col[i]:'#a79cf0'}"><div class="tg">${p?`<span>${esc(p.n)}</span>`+(p.b!=null?`<em>${BOT_LV[p.b].ko}</em>${b.host?'<button type="button" class="bx" aria-label="컴퓨터 빼기">✕</button>':''}`:''):wait}</div>${p?`<i class="vsslot" data-who="${p.w}"></i>`:'<b class="q">?</b>'}</div>`).join('')}</div>`;}
 function vsFill(b){const m=ov.querySelector('.vsslot[data-who="me"]');if(m)m.replaceWith(lookCanvas(myLook()));
-  b.opps.forEach((o,i)=>{const e=ov.querySelector(`.vsslot[data-who="${i}"]`);if(e)e.replaceWith(lookCanvas(o.look));});btFit();const q=ov.querySelector('.btqr');if(q)q.onclick=()=>{q.classList.toggle('zoom');sfx.select();};}
+  b.opps.forEach((o,i)=>{const e=ov.querySelector(`.vsslot[data-who="${i}"]`);if(e)e.replaceWith(lookCanvas(o.look));});btFit();const q=ov.querySelector('.rmqr');if(q)q.onclick=()=>{q.classList.toggle('zoom');sfx.select();};}
 function btFit(){const c=ov.querySelector('.ezr.b1');if(!c||ov.hidden)return;const cs=getComputedStyle(ov);c.style.height=Math.floor(ov.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-8)+'px';
-  const st=c.querySelector('.btst'),bg=st&&st.querySelector('.bg');if(!bg)return;const w=st.clientWidth,h=st.clientHeight,tag=26,fr=Math.max(10,Math.round(h*.07)),n=st.querySelectorAll('.bp').length;
-  /* css px per boxer dot: two rows, each a boxer (17 dots) + his name tag; two in a row must fit side by side */
-  const two=n<=2,q=clamp(Math.floor(two?Math.min((h-tag-fr-12)/24,w*.46/16):Math.min((h-fr-tag*2-6)/33,w*.42/14)),3,11),row=two?Math.round(q*5):17*q+tag,X=two?[.29,.71]:[.2,.45,.62,.81];
-  if(!two){X[0]=.23;X[1]=.37;X[2]=.63;X[3]=.79;}
-  st.querySelectorAll('.bp').forEach((e,i)=>{const v=e.querySelector('.vscv'),bk=i%2;if(v){v.style.width=q*20+'px';v.style.height=q*21+'px';v.style.margin=`${-Math.round(q*2.4)}px 0 ${-Math.round(q*2.6)}px`;}
-    const k=e.querySelector('.q');if(k)k.style.fontSize=Math.round(q*10)+'px';
-    e.style.left=Math.round(w*X[i])+'px';e.style.bottom=(bk?fr+row:fr)+'px';e.style.zIndex=bk?1:2;const tg=e.querySelector('.tg');if(tg){tg.style.transform='';const a=st.getBoundingClientRect(),r=tg.getBoundingClientRect(),d=r.right>a.right-4?a.right-4-r.right:r.left<a.left+4?a.left+4-r.left:0;if(d)tg.style.transform=`translateX(${Math.round(d)}px)`;}});
-  const Q=5,W0=Math.ceil(w/Q),H0=Math.ceil(h/Q);bg.width=W0;bg.height=H0;const g=bg.getContext('2d'),P=(x,y,a,b,k)=>{g.fillStyle=k;g.fillRect(x,y,a,b);};
-  const f1=H0-Math.round((fr+row)/Q),f2=H0-Math.round(fr/Q);P(0,0,W0,H0,'#1a1050');P(0,0,W0,f1>>1,'#140b40');
-  for(let i=0;i<26;i++)P(hash(i,1)*W0|0,hash(i,2)*f1*.7|0,1,1,hash(i,3)>.6?'#ffffff':'#7a6ac0');
-  for(let x=0;x<W0;){const a=5+hash(x,3)*6|0,b=Math.min(f1-4,8+hash(x,5)*16|0);P(x,f1-b,a,b,'#251868');for(let y=f1-b+2;y<f1-2;y+=3)for(let k=x+1;k<x+a-1;k+=2)if(hash(k,y)>.65)P(k,y,1,1,'#ffd860');x+=a+1;}
-  const wall=(y0,y1,a,b,m,o)=>{P(0,y0,W0,y1-y0,a);for(let y=y0+4,j=0;y<y1+4;y+=4,j++){if(y<y1)P(0,y,W0,1,m);for(let x=(j%2)*4;x<W0;x+=8)P(x,y-3,1,Math.min(3,y1-y+3),m);}P(0,y0,W0,1,b);if(o)P(0,y0-1,W0,1,'#0a0420');};
-  wall(f1,f2,'#6a3420','#ffb060','#3a1a14',false);wall(f2,H0,'#8a4a2a','#ffc070','#4a2016',true);}
+  const sc=c.querySelector('.scn'),st=c.querySelector('.btst'),bg=sc&&sc.querySelector('.bg');if(!bg||!st)return;const w=st.clientWidth,h=st.clientHeight,pl8=st.querySelector('.rmqr'),zoom=pl8.classList.contains('zoom');if(zoom)pl8.classList.remove('zoom');
+  const pw=pl8.offsetWidth+18,ph=pl8.offsetHeight,qy=Math.round((h-ph)*.34);pl8.style.left=Math.round((w-pl8.offsetWidth)/2)+'px';pl8.style.top=qy+'px';if(zoom)pl8.classList.add('zoom');
+  /* q = css px per boxer dot (half steps): he and his name fit beside the QR */
+  const side=(w-pw)/2,q=clamp(Math.floor(Math.min(side*.9/14,(h/2-40)/17.5)*2)/2,3,9),X=[side/2+2,w-side/2-2,side/2+2,w-side/2-2],Y=[h-15,h-15,h/2-19,h/2-19],vs=st.querySelector('.btvs');
+  const vy=qy+ph+10;vs.hidden=h-vy<52;vs.style.top=Math.round(vy+(h-vy)/2-20)+'px';
+  const Q=3,W0=Math.ceil(sc.clientWidth/Q),H0=Math.ceil(sc.clientHeight/Q);bg.width=W0;bg.height=H0;const g=bg.getContext('2d'),P=(x,y,a,b,k)=>{g.fillStyle=k;g.fillRect(Math.round(x),Math.round(y),Math.round(a),Math.round(b));};
+  P(0,0,W0,H0,'#0e0730');for(let y=0;y<H0;y+=8)P(0,y,W0,4,y<h/Q?'#160d46':'#120a3a');
+  st.querySelectorAll('.bp').forEach((e,i)=>{const v=e.querySelector('.vscv');if(v){v.style.width=q*20+'px';v.style.height=q*21+'px';v.style.margin=`${-Math.round(q*2.4)}px 0 ${-Math.round(q*2.6)}px`;}
+    const k=e.querySelector('.q');if(k)k.style.fontSize=Math.round(q*10)+'px';e.style.left=Math.round(X[i])+'px';e.style.bottom=Math.round(h-Y[i])+'px';
+    const tg=e.querySelector('.tg');for(let f=14;tg&&f>=8;f--){tg.style.fontSize=f+'px';if(tg.offsetWidth<=side-4)break;}
+    const col=e.dataset.c||'#5a4ab0',x=X[i]/Q,y=Y[i]/Q,hw=Math.min(20,Math.floor(side/Q/2)-1),n=Math.round(q*17/Q)+8;
+    for(let j=0;j<n;j++){g.globalAlpha=(e.dataset.c?.1:.05)+(e.dataset.c?.17:.08)*j/n;P(x-hw*.35-j*hw*.55/n,y-n+j,hw*.7+j*hw*1.1/n,1,col);}g.globalAlpha=1;
+    P(x-hw,y,hw*2,3,col);P(x-hw+3,y+3,hw*2-6,2,'#2a1c70');});}
 addEventListener('resize',()=>{if(bt)try{btFit();}catch(e){}});
 /* the lobby: make a room / join one / wait */
 function btLobby(){if(mode==='play'||mode==='super'||mode==='count'||mode==='pause'||mode==='dead')return;menuMusic();const b=bt;
@@ -10003,28 +10003,29 @@ function btLobby(){if(mode==='play'||mode==='super'||mode==='count'||mode==='pau
     const inp=ov.querySelector('#btcode');if(inp)inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ov.querySelector('[data-act="join"]').click();}});return;}
   const err=b.err?`<p class="ddesc" style="--d:1;color:#ff7a8a">${esc(b.err)}</p>`:'';
   const dk=DIFFS[b.host?diffIdx:(b.hostD!=null&&DIFFS[b.hostD]?b.hostD:diffIdx)];
-  const full=b.opps.filter(o=>o.bot==null).length>=BT_MAX-1,code=`<div class="code${b.host&&!full?'':' solo'}" style="--d:1"><div class="btcode"><small>${b.host?'방 코드 (친구에게 알려 주세요)':'방 코드'}</small>${b.code}</div>${b.host&&!full?'<div class="btqr" role="button" aria-label="방 입장 QR 코드, 누르면 크게"><canvas id="btqr"></canvas></div>':''}</div>`;
-  if(b.host)box(`${code}${stageHTML(b)}
-      <div class="set" style="--d:2"><div class="btmodes" role="group" aria-label="게임 모드">${BT_MODES.map(x=>`<button type="button" class="${(b.mode||'surv')===x.k?'on':''}" data-act="mode_${x.k}">${x.ko}</button>`).join('')}</div>
-      ${err||`<p class="ddesc btmd">${b.opps.length?btModeOf(b.mode).d:'친구를 기다리거나, 빈자리를 눌러 컴퓨터와 대결해요'}</p>`}</div>
-      <div class="row2" style="--d:2"><div class="btmodes two" role="group" aria-label="아이템"><button type="button" class="${b.noItem?'':'on'}" data-act="itemon">아이템</button><button type="button" class="${b.noItem?'on':''}" data-act="itemoff">노템전</button></div>
-      <div class="dsel" role="group" aria-label="난이도"><button class="darr" type="button" data-act="dprev">◀</button><b id="dname" class="t-${dk.key}">${dk.ko}</b><button class="darr" type="button" data-act="dnext">▶</button></div></div>
-      <div class="ezbtns go2" style="--d:3"><button class="ezb" type="button" data-act="leave">나가기</button><button class="ezb go" type="button" id="go" data-act="${b.opps.length?'start':'bot'}">${b.opps.length?`대결 시작 (${b.opps.length+1}명)`:'컴퓨터 넣기'}</button></div>`,
+  const seg=(l,inner)=>`<div class="mrow"><span>${l}</span><div role="group" aria-label="${l}">${inner}</div></div>`,sb=(on,act,ko)=>`<button type="button" class="${on?'on':''}" aria-pressed="${!!on}" data-act="${act}">${ko}</button>`;
+  const scene=menu=>`<div class="scn" style="--d:1"><canvas class="bg" aria-hidden="true"></canvas>${stageHTML(b)}<div class="mnu">${menu}</div></div>`;
+  if(b.host)box(scene(`${seg('모드',BT_MODES.map(x=>sb((b.mode||'surv')===x.k,'mode_'+x.k,x.ko)).join(''))}
+      ${seg('아이템',sb(!b.noItem,'itemon','있음')+sb(b.noItem,'itemoff','노템전'))}
+      ${seg('난이도',`<button type="button" class="arr" aria-label="쉽게" data-act="dprev">◀</button><b id="dname">${dk.ko}</b><button type="button" class="arr" aria-label="어렵게" data-act="dnext">▶</button>`)}
+      ${err||`<p class="ddesc btmd">${b.opps.length?btModeOf(b.mode).d:'빈자리를 누르면 컴퓨터가 들어와요'}</p>`}
+      <button class="prs" type="button" id="go" data-act="${b.opps.length?'start':'bot'}"><i>▶</i>${b.opps.length?`대결 시작 (${b.opps.length+1}명)`:'컴퓨터 넣기'}<i>◀</i></button>
+      <button class="lve" type="button" data-act="leave">나가기</button>`),
       {bot:()=>botAdd(b),start:()=>{if(!b.opps.length){sfx.same();return;}const seed=(Math.random()*2147483647)|0;btSend('start',{seed,d:diffIdx,m:b.mode||'surv',ni:b.noItem?1:0,ids:b.opps.map(o=>o.id)});btBegin(seed,diffIdx,b.mode||'surv');},
        dprev:()=>{stepDiff(-1);btRoster(b);btLobby();},dnext:()=>{stepDiff(1);btRoster(b);btLobby();},
        itemon:()=>{b.noItem=false;btRoster(b);sfx.select();btLobby();},itemoff:()=>{b.noItem=true;btRoster(b);sfx.select();btLobby();},
        ...Object.fromEntries(BT_MODES.map(x=>['mode_'+x.k,()=>{b.mode=x.k;btRoster(b);sfx.select();btLobby();}])),
        leave:()=>{btClose();btLobby();}});
   if(b.host){btQR(b.code);vsFill(b);botBind(b);}
-  else box(`${code}${stageHTML(b)}
-      <div class="set" style="--d:2">${err||(b.opps.length?`<p class="ddesc">모드 <b style="color:#ffd400">${btModeOf(b.mode).ko}${b.noItem?' · 노템전':''}</b> · 난이도 <b class="t-${dk.key}">${dk.ko}</b></p><p class="ddesc btmd">${btModeOf(b.mode).d}</p><p class="ddesc">방장이 시작하면 바로 카운트다운!</p>`:'')}</div>
-      <div class="ezbtns one" style="--d:3"><button class="ezb" type="button" data-act="leave">방 나가기</button></div>`,
-      {leave:()=>{btClose();btLobby();}});vsFill(b);}
+  else{box(scene(`${b.opps.length?seg('모드',`<b>${btModeOf(b.mode).ko}</b>`)+seg('아이템',`<b>${b.noItem?'노템전':'있음'}</b>`)+seg('난이도',`<b>${dk.ko}</b>`):''}
+      ${err||(b.opps.length?`<p class="ddesc btmd">${btModeOf(b.mode).d}</p><p class="prs wt">방장이 시작하면 출발!</p>`:'')}
+      <button class="lve" type="button" data-act="leave">방 나가기</button>`),
+      {leave:()=>{btClose();btLobby();}});btQR(b.code);vsFill(b);}}
 /* v206: a QR code of the room link - a friend's camera opens the game straight into this room */
 const btLink=code=>location.origin+'/?room='+code;
-function btQR(code){const c=ov.querySelector('#btqr');if(!c)return;try{const q=QRGEN(0,'M');q.addData(btLink(code));q.make();const n=q.getModuleCount(),m=3,S=n+m*2;
+function btQR(code){const c=ov.querySelector('#btqr');if(!c)return;try{const q=QRGEN(0,'M');q.addData(btLink(code));q.make();const n=q.getModuleCount(),m=2,S=n+m*2;
   c.width=S;c.height=S;const g=c.getContext('2d');g.fillStyle='#ffffff';g.fillRect(0,0,S,S);g.fillStyle='#0d0a12';
-  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))g.fillRect(x+m,y+m,1,1);}catch(e){c.closest('.btqr').hidden=true;}}
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))g.fillRect(x+m,y+m,1,1);}catch(e){c.hidden=true;}}
 /* in the game: the other boxer as a see-through ghost on his floor (or an arrow at the edge), and a VS line under the gem slots */
 /* names can be Korean: the 3x5 pixel font has only A-Z/0-9, so anything else is drawn with the Korean web font */
 function btLabel(s,x,y,col){s=String(s);if(/^[A-Za-z0-9 !'+:.\-\/%]*$/.test(s)){text(s.toUpperCase(),x,y,1,col,'c','#0d0a08');return;}
@@ -10587,7 +10588,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
   /* v368: a cold start already loads the new page (network first), and its service worker takes over a few seconds later. That used to
      reload the page once more and the intro played twice. Now the page compares its own version with the new worker's cache name and
      reloads only if it really is the old page (the app was left open): on the title or the splash at once, anywhere else at the next title */
-  const MY=(/v(\d+)/.exec("v410 | ")||[])[1];
+  const MY=(/v(\d+)/.exec("v411 | ")||[])[1];
   window.__swGo=()=>{window.__swReload=2;const o=document.getElementById("ov");try{if(o&&!o.classList.contains("black"))sessionStorage.setItem("ptr.swre",Date.now());}catch(e){}location.reload();};
   navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(!had||window.__swReload)return;
     let v=null;try{v=Math.max(...(await caches.keys()).map(k=>+(/^punch-tower-v(\d+)$/.exec(k)||[])[1]||0));}catch(e){}
