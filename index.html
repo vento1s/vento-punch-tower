@@ -150,37 +150,26 @@
 .neo .ezhead.neoh .sht.ko{font-size:var(--hk,40px)!important}.neoh .shq{right:14px;width:32px;height:28px;font-size:14px;z-index:2}
 .ezr .shoptabs button[data-act="cat_etc"]+button.sell{grid-column:3/-1!important;height:auto!important;align-self:stretch}
 
-/* v358 LP player + LP store */
-.lph{display:grid;justify-items:center;gap:5px;margin:14px 0 8px}
-.lph b{display:flex;gap:8px;align-items:center;font:400 17px var(--f-display);color:#ffd84a;text-shadow:2px 2px 0 #05030a}
-.lph b canvas{width:32px;height:32px;image-rendering:pixelated}
-.lph small{font:400 12px var(--f-display);color:#d8d0ff;text-shadow:1px 1px 0 #05030a}
-.lpdecks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:2px}
-.lpdk{appearance:none;border:0;margin:0;min-width:0;cursor:pointer;display:grid;justify-items:center;gap:5px;padding:8px 3px 7px;background:#1a1040!important;box-shadow:inset 0 0 0 2px #5a4ac8,0 0 0 2px #0a0420!important}
-.lpdk:active{transform:translateY(2px)}
-.lpdk b{font:400 13px var(--f-display);color:#fff;text-shadow:1px 1px 0 #000}
-.lpdk canvas{width:100%;height:auto;image-rendering:pixelated;display:block}
-.lpdk span{font:400 10px var(--f-display);letter-spacing:-.4px;color:#ffd84a;white-space:nowrap}
-.ezr.shop.sx .shopit.lpc{position:relative}
-.ezr.shop.sx .shopit.lpc .shimg canvas{width:92%;height:auto;max-height:none;max-width:96px}
-.lpnew{position:absolute;left:3px;top:3px;z-index:2;font:400 10px var(--f-display);font-style:normal;padding:2px 4px;background:#ff4a3a;color:#fff;box-shadow:0 0 0 2px #0a0420}
+/* v412 LP: DJ booth + record shop shelves */
+.djb{padding:10px 10px 12px;margin-top:4px;scroll-margin-top:8px;font-family:var(--f-display);line-height:1;color:#fff;background:repeating-linear-gradient(0deg,#5a2a10 0 2px,transparent 2px 12px),#8a4a1e;box-shadow:inset 0 4px 0 #c27434,0 0 0 3px #0a0420}
+.djn{font-size:15px;text-align:center;color:#ff6ac8;text-shadow:2px 2px 0 #4a0a34;background:#120a36;padding:7px 0 6px;margin-bottom:10px;box-shadow:inset 0 0 0 2px #ff6ac8}
+.djg{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:9px 42px}
+.djt{appearance:none;border:0;margin:0;min-width:0;cursor:pointer;display:grid;justify-items:center;gap:6px;padding:9px 2px 8px;font-family:var(--f-display);line-height:1;background:#221a2c!important;box-shadow:0 0 0 3px #0a0420!important}
+.djt b{font-weight:400;font-size:17px;color:#fff;text-shadow:2px 2px 0 #0a0420}.djt canvas{width:85px;height:85px;image-rendering:pixelated;display:block}.djt span{font-size:12px;color:#ffd84a;white-space:nowrap;letter-spacing:-.3px;text-shadow:2px 2px 0 #0a0420}.djt .e{color:#a79cc8}
+.djt.sel{background:#4a3208!important;box-shadow:inset 0 0 0 3px #ffd23a,0 0 0 3px #0a0420!important}.djt.sel b{color:#ffd23a}.djt:active{transform:translateY(2px)}
+.djm{position:absolute;left:50%;top:0;bottom:0;width:30px;margin-left:-15px;background:#1a1424;box-shadow:0 0 0 3px #0a0420;display:grid;align-content:space-around;justify-items:center}.djm i{--y:18px;width:18px;height:46px;background:linear-gradient(#ff4a5a,#ff4a5a) 0 var(--y)/18px 9px no-repeat,linear-gradient(#5a5070,#5a5070) 50% 0/4px 100% no-repeat}
+.lpwall{margin-top:12px;padding:10px 10px 12px;font-family:var(--f-display);line-height:1;color:#fff;background:linear-gradient(#3a1a14 3px,transparent 3px) 0 0/100% 18px,linear-gradient(90deg,#3a1a14 3px,transparent 3px) 0 0/40px 36px,#5a2c1c;box-shadow:0 0 0 3px #0a0420}
+.lpwall p{margin:0;text-align:center;background:#0a0420}.lpt{font-size:15px;padding:10px 0 9px;margin-bottom:12px!important;text-shadow:none}.lpt b{font-weight:400;font-size:19px;color:#ffd23a}.lpt small{display:block;font-size:12px;color:#c8bcff;margin-top:7px}
+.lpwall .lpby{font-size:12px;color:#c8bcff;padding:8px 0 7px}
+.lpsh{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 6px;margin-bottom:11px;border-bottom:8px solid #c27434;box-shadow:0 4px 0 #1a0a04}
+.lpv{position:relative;appearance:none;border:0;margin:0;padding:0;min-width:0;cursor:pointer;display:grid;justify-items:center;background:none!important;box-shadow:none!important;font-family:var(--f-display);line-height:1;color:#fff}
+.lpv .lpcv{width:84px;max-width:96%;height:auto}.lpv.no .lpcv{filter:brightness(.5)}.lpv.try .lpcv{filter:none}
+.lpv b,.lpv small{width:100%;font-weight:400;font-size:11px;white-space:nowrap;letter-spacing:-.4px;background:#0a0420;text-shadow:none!important;text-align:center}.lpv b{padding:5px 0 2px}.lpv small{padding:3px 0 5px;color:#b8b0ff}
+.lpv.no small{color:#ffd84a}.lpv.try b,.lpv.try small{background:#1a7a3a;color:#fff}.lpv.on b,.lpv.on small{background:#ffd23a;color:#3a1a04}.lpv.on .lpcv{box-shadow:0 0 0 3px #ffd23a}.lpv:active{transform:translateY(2px)}
+.lpv em{position:absolute;left:0;top:3px;z-index:1;font-style:normal;font-size:10px;padding:3px 4px 2px;background:#7af0ff;color:#0a0420;text-shadow:none;box-shadow:0 0 0 2px #0a0420}
 .lpcv{image-rendering:pixelated;display:block}
-.shcolbox.lpbox{display:grid;justify-items:center;gap:10px}
-.lpbox .shcolhd{width:100%}
-.lpbox .lpcv{height:auto;margin:4px 0 0 0}
-.lpbox .lpnm{font:400 16px var(--f-display);color:#fff}
-.lpbox p{margin:0;font:400 13px var(--f-display);color:#d8d0ff}
-.lpbox .lpby{font-size:12px;color:#c8bcff}
 .lpdl{display:block;height:16px;margin:12px 4px 18px;background:#0e0830;box-shadow:0 0 0 2px #05030a,0 0 0 4px #6a5ad8}.lpdl i{display:block;height:100%;width:0;background:#ffd84a}
-.lpbox .lpnote{font-size:12px;color:#c8bcff}
-.lpslots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;width:100%;box-sizing:border-box;padding:2px}
-.lpslots button{appearance:none;border:0;cursor:pointer;height:50px;display:grid;place-content:center;justify-items:center;gap:3px;font:400 15px var(--f-display);background:#3a2a8a;color:#fff;box-shadow:inset 0 0 0 2px #9a8aff,0 0 0 2px #0a0420}
-.lpslots button.on{background:linear-gradient(#ffe36a,#ffb21a);color:#2a1200;box-shadow:inset 0 0 0 2px #fff6b0,0 0 0 2px #0a0420}
-.lpbox .lpslots button.on,.lpbox .lpslots button.on small{text-shadow:none!important;color:#2a1200!important}
-.lpslots small{font:400 11px var(--f-display)}
-.ezr.shop.sx .shopit.lpc .sst{padding:0 2px!important}
-.ezr.shop.sx .shopit.lpc .sst.on{background:linear-gradient(#ffe36a,#ffb21a)!important;color:#2a1200!important;box-shadow:inset 0 0 0 2px #fff6b0!important}
-@media (max-width:375px){.ezr.shop.sx .shopit.lpc .shnm{font-size:11px!important;letter-spacing:-.5px}.lpdk span{font-size:9px;letter-spacing:-.6px}}
+@media (max-width:375px){.lpv b,.lpv small{font-size:10px;letter-spacing:-.6px}.djg{gap:9px 38px}.djt canvas{width:68px;height:68px}}
 </style></head><body><title>상남자 김주먹: 펀치펀치 타워</title>
 <meta name="author" content="VENTO AI STUDIO">
 <meta property="og:type" content="website">
@@ -1600,7 +1589,7 @@ function maxStep(i,t,len){
    in the shop a tapped music card plays as a preview (bgmPeek) */
 const TRACKS={mu_classic:{fn:(...a)=>classicMenuStep(...a),bpm:136,div:4},mu_coin:{fn:(...a)=>menuStep(...a),bpm:128,div:4},
   gm_classic:{fn:(...a)=>classicGameStep(...a),bpm:148,div:2,up:.5,cap:40},gm_climb:{fn:(...a)=>gameStep(...a),bpm:150,div:4,up:.4,cap:36},
-  shop:{fn:(...a)=>shopStep(...a),bpm:108,div:4},max:{fn:(...a)=>maxStep(...a),bpm:118,div:2}};
+  shop:{fn:(...a)=>shopStep(...a),bpm:108,div:4},max:{fn:(...a)=>maxStep(...a),bpm:118,div:2},none:{fn:()=>{},bpm:60,div:1}}; /* v412 none = an empty turntable: silence */
 /* v365 RECORDED LPs (Pixabay): art/bgm/<id>.mp3 = the whole tune, <id>_p.mp3 = a 20 s taste for the shop. Nothing is fetched at start-up.
    Unowned LP in the shop -> only the taste ('<id>~p'). Buying fetches the whole tune first (lpGet), then takes the gold. The tune is kept in its own
    cache (LP_CACHE, sw.js leaves it alone) so game updates do not fetch it again; on a new phone it comes back the first time it is played.
@@ -1651,7 +1640,7 @@ function bgmStart(kind){
 }
 const inShop=()=>!ov.hidden&&!!ov.querySelector('.ezr.shop');
 const menuMusic=()=>bgmStart(inShop()?'shop':'menu');
-const gameTrack=()=>typeof kingLevel==='number'&&kingLevel>=6?'max':'game';
+const gameTrack=()=>typeof kingLevel==='number'&&kingLevel>=6&&skins.on.xbgm!=='none'?'max':'game'; /* v412: nothing on the MAX turntable = the game tune just goes on */
 const wantedTrack=()=>(mode==='play'||mode==='super')&&ov.hidden?gameTrack():(!ov.hidden&&!ov.classList.contains('black')?(inShop()?'shop':'menu'):null);
 function bgmStop(){if(!bgm)return;clearInterval(bgm.timer);const g=bgm.g,src=bgm.src;if(src){lpTick(bgm);LP_POS[bgm.id]=bgm.id.endsWith('~p')?0:bgm.pos;}bgm=null;
   try{g.gain.setTargetAtTime(0,AC.currentTime,.04);}catch(e){}setTimeout(()=>{try{if(src)src.stop();g.disconnect();}catch(e){}},500);}
@@ -5156,7 +5145,7 @@ const LP_ART={mu_classic:['#3aa0ff','#1a3a78','fist'],gm_classic:['#ff5a4a','#6a
 const lpArt=id=>LP_ART[id]||['#ff9ad0','#3a2040','coin'];
 function lpFix(){ /* old music items (menu coin / game climb) turn into LPs; also run after a restore */
   const g=skins.got,o=skins.on,all=['mu_classic','gm_classic','max','shop',...(g.lp||[]),...(g.mbgm||[]),...(g.gbgm||[])];g.lp=all.filter((v,i)=>all.indexOf(v)===i);
-  if(!g.lp.includes(o.mbgm))o.mbgm='mu_classic';if(!g.lp.includes(o.gbgm))o.gbgm='gm_classic';if(!g.lp.includes(o.sbgm))o.sbgm='shop';if(!g.lp.includes(o.xbgm))o.xbgm='max';}
+  for(const [k,v] of [['mbgm','mu_classic'],['gbgm','gm_classic'],['sbgm','shop'],['xbgm','max']])if(o[k]!=='none'&&!g.lp.includes(o[k]))o[k]=v;}
 lpFix();
 function lpPix(g,ox,oy,name,s){LP_PIX[name].forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.'){g.fillStyle=LP_PAL[ch];g.fillRect(ox+x*s,oy+y*s,s,s);}}));}
 function lpDisc(g,ox,oy,n,col,rot){const R=n/2,c=R-.5;
@@ -5171,26 +5160,26 @@ function lpCover(id,w){const [col,sl,mo]=lpArt(id),c=document.createElement('can
   lpDisc(g,15,1,32,col);g.fillStyle='#05030a';g.fillRect(0,0,34,34);g.fillStyle=sl;g.fillRect(1,1,32,32);
   g.fillStyle='rgba(255,255,255,.14)';for(let y=3;y<33;y+=4)g.fillRect(1,y,32,1);
   g.fillStyle=col;g.fillRect(1,1,32,2);g.fillRect(1,31,32,2);lpPix(g,5,5,mo,2);c.className='lpcv';if(w)c.style.width=w+'px';return c;}
-function lpDeck(c,id,rot){const g=c.getContext('2d');c.width=56;c.height=40;const b=(x,y,w,h,f)=>{g.fillStyle=f;g.fillRect(x,y,w,h);};
-  b(0,2,56,38,'#05030a');b(1,3,54,36,'#8a4a1e');b(1,3,54,2,'#c27434');b(1,36,54,3,'#5a2a10');b(3,6,50,29,'#221a2c');b(3,6,50,1,'#3a3048');
-  g.fillStyle='#0a0612';for(let y=0;y<28;y++)for(let x=0;x<30;x++)if(Math.hypot(x-14.5,y-13.5)<14.5)g.fillRect(6+x,7+y,1,1);
-  lpDisc(g,5,6,28,lpArt(id)[0],rot);
-  b(44,9,5,5,'#9a9ab0');b(45,10,3,3,'#d8d8e8');b(46,11,1,1,'#05030a');
-  for(let i=0;i<13;i++)b(46-Math.round(i*.9),14+i,2,1,'#c8c8d8');b(33,25,4,4,'#05030a');b(34,26,2,2,'#d8d8e8');
-  b(49,31,2,2,'#ff4a3a');b(44,31,4,2,'#3a3048');}
-function lpIcon(k){const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');
-  if(k==='rec'){g.fillStyle='#9a8aff';for(let y=0;y<16;y++)for(let x=0;x<16;x++)if(Math.hypot(x-7.5,y-7.5)<8)g.fillRect(x,y,1,1);
-    g.fillStyle='#16121c';for(let y=0;y<16;y++)for(let x=0;x<16;x++)if(Math.hypot(x-7.5,y-7.5)<7)g.fillRect(x,y,1,1);
-    g.fillStyle='#ffd84a';g.fillRect(5,6,6,4);g.fillRect(6,5,4,6);g.fillStyle='#05030a';g.fillRect(7,7,2,2);g.fillStyle='#c8bcff';g.fillRect(3,4,1,2);g.fillRect(4,3,2,1);}
-  else lpPix(g,2,2,'tag',1);return c;}
+function lpSpin(c,id,rot){c.width=c.height=34;const g=c.getContext('2d'); /* the record on a turntable, or the bare platter */
+  for(let y=0;y<34;y++)for(let x=0;x<34;x++){const d=Math.hypot(x-16.5,y-16.5);if(d<16.9){g.fillStyle=d>15.7?'#05030a':d>14.4?'#6a6088':d>13.4?'#3a3450':'#262032';g.fillRect(x,y,1,1);}}
+  if(id==='none'){g.fillStyle='#d8d8e8';g.fillRect(16,16,2,2);}else lpDisc(g,1,1,32,lpArt(id)[0],rot);}
 const lpName=id=>(SKINS.lp.find(s=>s.id===id)||SKINS.lp[0]).ko;
-const lpWhere=id=>LP_SLOTS.filter(([k])=>skins.on[k]===id).map(([k,n])=>n);
-const lpDecksHTML=()=>`<div class="lph"><b><i data-lpi="rec"></i>LP 플레이어</b><small>LP를 누르면 어디에 꽂을지 골라요</small></div>
-  <div class="lpdecks">${LP_SLOTS.map(([k,n])=>`<button class="lpdk" type="button" data-act="dk_${k}"><b>${n}</b><canvas data-dk="${k}"></canvas><span>${esc(lpName(skins.on[k]))}</span></button>`).join('')}</div>
-  <div class="lph"><b><i data-lpi="tag"></i>LP 가게</b><small>안 산 LP는 한 번 누르면 미리듣기</small></div>`;
+/* v412 (the owner: DJ booth + record shop shelves): tap one of the four turning turntables, then the LP to put on it; tap the LP on it again and it comes off */
+let lpSel='gbgm';
+const LP_NOTE={mbgm:'처음 화면과 메뉴에서 나와요',gbgm:'높이 올라갈수록 빨라져요',xbgm:'게이지가 MAX일 때 나와요',sbgm:'상점에서 나와요'},LP_NONE={mbgm:'메뉴 음악 없음',gbgm:'게임 음악 없음',xbgm:'게임 음악이 계속 나와요',sbgm:'상점 음악 없음'};
+const lpDecksHTML=()=>`<div class="djb"><div class="djn">DJ 김주먹</div><div class="djg">${LP_SLOTS.map(([k,n])=>{const id=skins.on[k];return `<button class="djt${k===lpSel?' sel':''}" type="button" data-act="dk_${k}" aria-pressed="${k===lpSel}"><b>${n}</b><canvas data-dk="${k}"></canvas><span class="${id==='none'?'e':''}">${id==='none'?'비어 있음':esc(lpName(id))}</span></button>`;}).join('')}<div class="djm" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div></div>`;
+function lpShelfHTML(list,ask){const cur=skins.on[lpSel],n=LP_SLOTS.find(s=>s[0]===lpSel)[1],by=LP_FILES[bgmPeek]||(!bgmPeek&&LP_FILES[cur]),rows=[];
+  const cell=([c,s])=>{const own=skins.got.lp.includes(s.id),on=cur===s.id,pr=SKIN_PRICE[s.id]||0,a=ask===s.id,w=LP_SLOTS.filter(([k])=>k!==lpSel&&skins.on[k]===s.id);
+    return `<button class="lpv${on?' on':own?'':' no'}${a?' try':''}" type="button" data-act="it_lp_${s.id}"><i class="sprev" data-c="lp" data-id="${s.id}"></i>${w.length?`<em>${w.map(x=>x[1]).join(' ')}</em>`:''}<b>${esc(s.ko)}</b><small>${on?'누르면 빼기':own?'꽂기':a?(goldBank<pr?'금화 부족':'구입?'):'💰'+num(pr)}</small></button>`;};
+  const L=list.filter(([c,s])=>skins.got.lp.includes(s.id)).concat(list.filter(([c,s])=>!skins.got.lp.includes(s.id)));
+  for(let i=0;i<L.length;i+=3)rows.push(`<div class="lpsh">${L.slice(i,i+3).map(cell).join('')}</div>`);
+  return `<div class="lpwall"><p class="lpt"><b>${n}</b>에 꽂을 LP를 골라요<small>${cur==='none'?LP_NONE[lpSel]:LP_NOTE[lpSel]}</small></p>${rows.join('')}<p class="lpby">${by?`음악 ${esc(by.by)} · Pixabay`:'어두운 LP는 한 번 누르면 미리듣기'}</p></div>`;}
+function lpPut(id){const k=lpSel,off=skins.on[k]===id;skins.on[k]=off?'none':id;saveSkins();shopArm=null;bgmPeek=skins.on[k];sfx.select();
+  if(AC)tone(AC.currentTime+.05,.09,off?90:180,off?180:90,'square',.07);showShop();}
 let lpTimer=0,lpRot=0;
-function lpDress(){ov.querySelectorAll('[data-lpi]').forEach(e=>e.replaceWith(lpIcon(e.dataset.lpi)));
-  const draw=()=>{const L=ov.querySelectorAll('canvas[data-dk]');if(!L.length||ov.hidden){clearInterval(lpTimer);lpTimer=0;return;}L.forEach(c=>lpDeck(c,skins.on[c.dataset.dk],lpRot));};
+function lpDress(){
+  const draw=()=>{const L=ov.querySelectorAll('canvas[data-dk]');if(!L.length||ov.hidden){clearInterval(lpTimer);lpTimer=0;return;}L.forEach(c=>lpSpin(c,skins.on[c.dataset.dk],lpRot));
+    ov.querySelectorAll('.djm i').forEach((e,i)=>{const on=skins.on[LP_SLOTS[i][0]]!=='none';e.style.setProperty('--y',(on?18+Math.round(Math.sin(lpRot+i*1.7)*3)*4:36)+'px');});};
   draw();if(!lpTimer)lpTimer=setInterval(()=>{if(document.hidden)return;lpRot=(lpRot+Math.PI/6)%(Math.PI*2);draw();},110);}
 /* v365: a recorded LP is on the phone BEFORE the gold goes; a failed or cancelled download costs nothing */
 function lpBuy(id,name,yes){if(!id){yes();return;}
@@ -5201,16 +5190,6 @@ function lpBuy(id,name,yes){if(!id){yes();return;}
       d.innerHTML='<div class="shconfbox"><p class="q1">다운로드 실패</p><p class="q2">인터넷 연결을 확인해 주세요.<br>금화는 그대로예요.</p><div class="ezbtns"><button class="ezb" type="button" data-x="no">닫기</button><button class="ezb go" type="button" data-x="re">다시 받기</button></div></div>';
       d.querySelector('[data-x="no"]').onclick=quit;d.querySelector('[data-x="re"]').onclick=go;});};
   go();}
-function lpModal(id){const d=document.createElement('div');d.className='shconf shcolm neo';ov.appendChild(d);bgmPeek=id;menuMusic();
-  const close=()=>{d.remove();bgmPeek=null;shopArm=null;sfx.select();showShop();};
-  const draw=()=>{d.innerHTML=`<div class="shcolbox lpbox"><div class="shcolhd">LP 꽂기<button class="shx l" type="button" data-x="close" aria-label="뒤로">${BACK_ICO}</button></div>
-      <i class="lpbig"></i><b class="lpnm">${esc(lpName(id))}</b>${LP_FILES[id]?`<p class="lpby">음악 ${esc(LP_FILES[id].by)} · Pixabay</p>`:''}<p class="lpq">어디에 꽂을까요?</p>
-      <div class="lpslots">${LP_SLOTS.map(([k,n])=>`<button type="button" class="${skins.on[k]===id?'on':''}" data-s="${k}">${n}${skins.on[k]===id?'<small>지금 꽂힘</small>':''}</button>`).join('')}</div>
-      <p class="lpnote">게임에 꽂은 곡은 높이 올라갈수록 빨라져요<br>각성은 게이지가 MAX일 때 나와요</p></div>`;
-    d.querySelector('.lpbig').replaceWith(lpCover(id,144));d.querySelector('[data-x="close"]').onclick=close;
-    d.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;if(skins.on[k]===id){sfx.same();return;}
-      skins.on[k]=id;saveSkins();sfx.select();if(AC)tone(AC.currentTime+.05,.09,180,90,'square',.07);draw();});};
-  d.addEventListener('click',e=>{if(e.target===d)close();});draw();}
 const skinOf=c=>SKINS[c].find(s=>s.id===skins.on[c])||SKINS[c][0];
 function applySkin(pal,fev){const ch=skinOf('char');pal.__af=skins.on.af;pal.__an=skins.on.an;pal.__ak=skins.on.ak;
   if(!fev){const T=skins.on.top,B=skins.on.bot,tc=colHex('top',T),bc=colHex('bot',B);pal.__ot={top:{st:T,c:tc,s:shadeOf(tc)},bot:{st:B,c:bc,s:shadeOf(bc)}};}
@@ -5864,7 +5843,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v411 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v412 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -10318,21 +10297,20 @@ function showShop(){menuMusic();const cats=['top','bot','shoe','char','beard','h
   const list=SHELF[shopCat](),key=(c,s)=>c+':'+s.id;
   const sl=shopCat,hcOn=sl==='top'||sl==='bot'||sl==='char'||sl==='shoe'||sl==='hat',st0=hcOn?skins.on[sl]:null,S0=hcOn?(SKINS[sl].find(x=>x.id===st0)||SKINS[sl][0]):null,cp=sl==='char'?HC_PRICE:CL_PRICE;
   const items=list.map(([c,s])=>{const own=skins.got[c].includes(s.id),on=skins.on[c]===s.id,pr=SKIN_PRICE[s.id]||0,ask=shopArm===key(c,s);
-    if(c==='lp'){const w=lpWhere(s.id);return `<button class="shopit lpc${own?' own':''}${ask?' try':''}" type="button" data-act="it_lp_${s.id}">${own?'':'<em class="lpnew">NEW</em>'}<span class="shimg"><i class="sprev" data-c="lp" data-id="${s.id}"></i></span><span class="shnm">${esc(s.ko)}</span>${w.length?`<b class="sst on">${w.length>2?'모두 꽂힘':w.length>1?w.join('·'):w[0]+' 꽂힘'}</b>`:own?'<b class="sst">꽂기</b>':ask?(goldBank<pr?'<b class="sst no2">금화 부족</b>':'<b class="sst buy">구입?</b>'):`<b class="sst pr${goldBank<pr?' no':''}">💰${num(pr)}</b>`}</button>`;}
     const st=on?'<b class="sst on">장착중</b>':own?'<b class="sst">장착</b>':ask&&!(s.lv&&!testShop)?(goldBank<pr?'<b class="sst no2">금화 부족</b>':'<b class="sst buy">구입?</b>'):s.lv&&!testShop?`<b class="sst lvl">🔒 LV ${s.lv}</b>`:`<b class="sst pr${goldBank<pr?' no':''}">💰${num(pr)}</b>`;
     return `<button class="shopit${s.lv?' lim':''}${on?' on':own?' own':''}${ask?' try':''}" type="button" data-act="it_${c}_${s.id}">${on?'<em class="crown">👑</em>':''}${own&&((hcOn&&!s.nocol)||c==='glove')?'<em class="cpal">🎨</em>':''}<span class="shimg"><i class="sprev" data-c="${c}" data-id="${s.id}"></i></span><span class="shnm">${esc(s.ko)}</span>${st}</button>`;}).join('');
   const full=shopShow(`<div class="ezr setp shop neo sx">${shopHeadHTML(true)}
     ${shopTabs(cats)}
-    ${sl==='music'?lpDecksHTML():''}<div class="shopgrid">${items}</div></div>`,
+    ${sl==='music'?lpDecksHTML()+lpShelfHTML(list,shopArm&&shopArm.slice(3)):`<div class="shopgrid">${items}</div>`}</div>`,
     {back:()=>{shopArm=null;shopTry=null;bgmPeek=null;showTitle();},
      ...Object.fromEntries(cats.map(c=>['cat_'+c,()=>{shopCat=c;shopArm=null;shopTry=null;bgmPeek=null;sfx.select();showShop();}])),
-     ...Object.fromEntries(list.map(([c,s])=>['it_'+c+'_'+s.id,()=>{const own=skins.got[c].includes(s.id),pr=SKIN_PRICE[s.id]||0;if(c==='lp'){if(own){shopArm=null;lpModal(s.id);return;}bgmPeek=s.id;setTimeout(()=>menuMusic(),0);}
+     ...Object.fromEntries(list.map(([c,s])=>['it_'+c+'_'+s.id,()=>{const own=skins.got[c].includes(s.id),pr=SKIN_PRICE[s.id]||0;if(c==='lp'){if(own){lpPut(s.id);return;}bgmPeek=s.id;setTimeout(()=>menuMusic(),0);}
        if(own){skins.on[c]=(TAKE_OFF[c]&&skins.on[c]===s.id)?TAKE_OFF[c]:s.id; /* accessories switch on and off */skins.setOn=null;saveSkins();shopArm=null;shopTry=null;sfx.select();showShop();if(hcOn&&c===sl&&!s.nocol)colModal(c,s.id);if(c==='glove')gloveModal(s.id);return;}
        if(shopArm!==key(c,s)){shopArm=key(c,s);shopTry=c==='lp'?null:{c,id:s.id};sfx.select();showShop();return;} /* first tap: try it on */
        if((s.lv&&!testShop)||goldBank<pr){sfx.same();shopShake(`it_${c}_${s.id}`);return;}                                /* second tap: not enough gold - no sale */
-       shopConfirm(s.ko,pr,()=>lpBuy(c==='lp'&&LP_FILES[s.id]?s.id:null,s.ko,()=>{if(goldBank<pr||skins.got[c].includes(s.id))return;goldBank-=pr;saveGold();skins.got[c].push(s.id);skins.on[c]=s.id;skins.setOn=null;saveSkins();shopArm=null;shopTry=null;sfx.coin();
-         if(AC){const a=AC.currentTime;[1047,1319,1568,2093].forEach((f,i)=>tone(a+i*.07,.14,f,f,'square',.07));}showShop();if(hcOn&&c===sl&&!s.nocol)colModal(c,s.id);if(c==='glove')gloveModal(s.id);if(c==='lp')lpModal(s.id);}));}])),
-     ...Object.fromEntries(LP_SLOTS.map(([k])=>['dk_'+k,()=>{shopArm=null;lpModal(skins.on[k]);}])),
+       shopConfirm(s.ko,pr,()=>lpBuy(c==='lp'&&LP_FILES[s.id]?s.id:null,s.ko,()=>{if(goldBank<pr||skins.got[c].includes(s.id))return;goldBank-=pr;saveGold();skins.got[c].push(s.id);if(c==='lp'){skins.on[lpSel]=s.id;bgmPeek=s.id;}else{skins.on[c]=s.id;skins.setOn=null;}saveSkins();shopArm=null;shopTry=null;sfx.coin(); /* v412: a new LP goes straight onto the chosen turntable */
+         if(AC){const a=AC.currentTime;[1047,1319,1568,2093].forEach((f,i)=>tone(a+i*.07,.14,f,f,'square',.07));}showShop();if(hcOn&&c===sl&&!s.nocol)colModal(c,s.id);if(c==='glove')gloveModal(s.id);}));}])),
+     ...Object.fromEntries(LP_SLOTS.map(([k])=>['dk_'+k,()=>{shopArm=null;lpSel=k;bgmPeek=skins.on[k];sfx.select();showShop();const d=ov.querySelector('.djb');if(d)d.scrollIntoView({block:'start',behavior:RM?'auto':'smooth'});}])),
      ...setActs()});
   ov.querySelectorAll('.sprev').forEach(el=>el.replaceWith(skinPreview(el.dataset.c,el.dataset.id,3)));if(sl==='music')lpDress();
   shopMe();if(full)shopDress();}
@@ -10588,7 +10566,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
   /* v368: a cold start already loads the new page (network first), and its service worker takes over a few seconds later. That used to
      reload the page once more and the intro played twice. Now the page compares its own version with the new worker's cache name and
      reloads only if it really is the old page (the app was left open): on the title or the splash at once, anywhere else at the next title */
-  const MY=(/v(\d+)/.exec("v411 | ")||[])[1];
+  const MY=(/v(\d+)/.exec("v412 | ")||[])[1];
   window.__swGo=()=>{window.__swReload=2;const o=document.getElementById("ov");try{if(o&&!o.classList.contains("black"))sessionStorage.setItem("ptr.swre",Date.now());}catch(e){}location.reload();};
   navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(!had||window.__swReload)return;
     let v=null;try{v=Math.max(...(await caches.keys()).map(k=>+(/^punch-tower-v(\d+)$/.exec(k)||[])[1]||0));}catch(e){}
