@@ -947,8 +947,7 @@ body.phone{padding:0;background:#000}body.phone #stage{box-shadow:none}body.appf
 .cab .arcbot{margin-top:auto;padding-top:14px;width:100%;max-width:340px;align-items:flex-end;font-size:11px}
 .acred{display:grid;justify-items:start;gap:7px;padding-bottom:6px;text-shadow:2px 2px 0 #000}
 @media (max-height:860px){.cab .lstage{padding-top:0}.cab .logo.ko{font-size:42px}.cab .menu{gap:9px}.cab .arcbot{padding-top:6px}.acred{gap:5px}.cab .daybtn{margin:4px 0 0}}.acred #credn{color:#fff}.acopy{font-size:7px;letter-spacing:.08em;color:var(--muted);margin-top:2px}
-.kofire{margin:0!important;line-height:0!important}.kofire img{display:block;image-rendering:pixelated}
-.lstage .fire{position:relative;z-index:2;display:block;image-rendering:pixelated;margin-top:2px}
+.kofire{margin:0!important;line-height:0!important}.kofire .ttl{display:block;image-rendering:pixelated}.cab .lstage{z-index:3}.cab .kofire{padding-bottom:9px}#stage:has(.ttl)::after{display:none}#stage:has(.ttl) .cabscr::after{background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px),repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.18) 2px 3px)}
 /* v395: thin one-line bars beside Kim (the owner's pick 3): the icon sticks out on the left, the number sits on the right */
 .bk{position:absolute;z-index:2;box-sizing:border-box;width:80px;display:flex;flex-direction:column;gap:9px;font-family:var(--f-pixel);pointer-events:none}
 .pl{position:relative;box-sizing:border-box;width:100%;height:20px;padding:0 6px 0 20px;display:flex;align-items:center;justify-content:flex-end;background:#1c1236;box-shadow:inset 0 2px #3a2a66,0 0 0 2px #000,2px 3px 0 2px rgba(0,0,0,.45)}
@@ -5845,7 +5844,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v413 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v414 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -6363,19 +6362,31 @@ const COIN_ICO=(()=>{const P={K:'#1a0a04',y:'#fff3a0',Y:'#ffd400',o:'#d87a10',W:
 /* v387: the coin slot stands on the stone ledge, clear of the lava (drawCabBg: lava line at 95.5% of the screen) */
 /* v389: title, flame lettering and menu move up together until Kim (drawCabBg: his head is 51 dots above the lava line) shows below the menu.
    Short screens: first the gaps close, then the lettering shrinks a step at a time */
-function titleFit(){const $=q=>ov.querySelector(q),b=$('.cabscr'),t=$('.arctop'),f=$('.fire'),m=$('.menu'),ic=$('.menu .icons'),st=$('.lstage'),ko=$('.kofire img');if(!b||!t||!f||!ko||!m||!ic||!st)return;
-  const r=b.getBoundingClientRect(),head=r.top+r.height*.955-r.width/144*51,over=()=>menuBot()+LVX_GAP+24-head;
-  const size=n=>{f.style.width=225*n+'px';f.style.height=28*n+'px';ko.style.width=201*n+'px';ko.style.height=136*n+'px';};
-  t.style.marginBottom=m.style.gap=f.style.marginTop='';let n=4/3;size(n);
+/* v414 TITLE LOGO (the owner's pick: slanted blocks, red-to-yellow dither, blue outline, big dots): art/title_crash.png is 116x74 dots.
+   One dot is always a whole number of screen pixels (TTL.d), every dot row gets its own scanline, a light runs over the letters and stars twinkle */
+const TTL={w:116,h:74,p:3,d:8,im:null,face:null,base:null,bd:0,T:4.5,FACE:['236,28,20','255,72,16','255,140,20','255,214,40','255,130,96'],SP:[[17,8,0,3],[103,7,.37,3],[4,39,.74,2],[111,40,.11,3],[56,54,.48,2]]};
+function ttlLoad(cb){if(TTL.im){if(TTL.im.complete&&TTL.im.naturalWidth)cb();else TTL.im.addEventListener('load',cb,{once:true});return;}
+  const m=TTL.im=new Image();m.addEventListener('load',cb,{once:true});m.addEventListener('error',()=>{TTL.im=null;},{once:true});m.src='art/title_crash.png?v=414';}
+function ttlPaint(c,t){const m=TTL.im;if(!m||!m.complete||!m.naturalWidth)return;const {w,h,p,d}=TTL,W2=(w+p*2)*d,H2=(h+p*2)*d,g=c.getContext('2d');if(c.width!==W2||c.height!==H2){c.width=W2;c.height=H2;}
+  g.globalCompositeOperation='source-over';g.imageSmoothingEnabled=false;g.clearRect(0,0,W2,H2);g.drawImage(m,p*d,p*d,w*d,h*d);
+  if(!TTL.face){const f=document.createElement('canvas');f.width=w;f.height=h;const q=f.getContext('2d',{willReadFrequently:true});q.drawImage(m,0,0);const a=q.getImageData(0,0,w,h).data;TTL.face=[];
+    for(let i=0;i<w*h;i++)if(a[i*4+3]&&TTL.FACE.includes(a[i*4]+','+a[i*4+1]+','+a[i*4+2]))TTL.face.push([i%w,i/w|0]);}
+  if(t!=null){const k=t/TTL.T%1;g.fillStyle='#ffffeb';const s=k*2*(w+h)-6;if(k<.55)for(const [x,y] of TTL.face){const e=x+y*.8-s;if((e>0&&e<3)||(e>4&&e<5.1))g.fillRect((x+p)*d,(y+p)*d,d,d);}
+    for(const [x,y,ph,big] of TTL.SP){const u=(t/TTL.T+ph)%1;if(u>.2)continue;const n=Math.round(big*Math.sin(u/.2*Math.PI));if(n<1)continue;
+      for(let i=-n;i<=n;i++){g.fillStyle=Math.abs(i)<n||n<2?'#fff':'#fff4aa';g.fillRect((x+p+i)*d,(y+p)*d,d,d);g.fillRect((x+p)*d,(y+p+i)*d,d,d);}}}
+  g.globalCompositeOperation='source-atop';g.fillStyle='rgba(0,0,0,.38)';const l=Math.max(1,Math.round(d/4));for(let y=0;y<h+p*2;y++)g.fillRect(0,(y+1)*d-l,W2,l);g.globalCompositeOperation='source-over';}
+function ttlStart(c){if(!c)return;const go=()=>{if(!c.isConnected)return;ttlPaint(c,RM?null:performance.now()/1000);if(!RM)setTimeout(()=>{if(document.hidden){const w=()=>{document.removeEventListener('visibilitychange',w);go();};document.addEventListener('visibilitychange',w);}else go();},66);};ttlLoad(go);}
+function titleFit(){const $=q=>ov.querySelector(q),b=$('.cabscr'),t=$('.arctop'),m=$('.menu'),ic=$('.menu .icons'),st=$('.lstage'),ko=$('.ttl');if(!b||!t||!ko||!m||!ic||!st)return;
+  const r=b.getBoundingClientRect(),head=r.top+r.height*.955-r.width/144*51,over=()=>menuBot()+LVX_GAP+24-head,q=window.devicePixelRatio||1;
+  const size=d=>{TTL.d=d;const n=d/q,p=TTL.p;ko.style.width=(TTL.w+p*2)*n+'px';ko.style.height=(TTL.h+p*2)*n+'px';ko.style.margin=-p*n+'px';};
+  t.style.marginBottom=m.style.gap=ko.parentElement.style.paddingBottom='';let d=Math.max(1,Math.floor(Math.min(8/3,(r.width-24)/TTL.w)*q+.01));const lo=Math.max(1,Math.ceil(1.1*q));size(d);
   const up=()=>{t.style.marginBottom='';const gap=st.getBoundingClientRect().top-t.getBoundingClientRect().bottom,room=gap-over();t.style.marginBottom=Math.max(2,Math.floor(Math.min(gap,room,Math.max(8,room*.1))))+'px';return over()<=1;}; /* v394: room to spare goes under the menu, not over the title */
-  if(up())return;m.style.gap='6px';if(up())return;f.style.marginTop='-6px';if(up())return;
-  while(n>1.05){size(n-=.05);if(up())return;}
-  while(n>.7){size(n-=.05);if(up())return;}}
+  const fit=()=>{if(up())return;m.style.gap='6px';ko.parentElement.style.paddingBottom='3px';if(up())return;while(d>lo){size(--d);if(up())return;}};fit();ttlPaint(ko,RM?null:performance.now()/1000);}
 function coinSlotLift(){titleFit();const c=ov.querySelector('.coinslot'),b=ov.querySelector('.cabscr'),m=ov.querySelector('.menu .icons'),v=ov.querySelector('.csl');if(!c||!b||!m||!v)return;c.style.bottom='0px';
   const r=b.getBoundingClientRect(),fl=r.top+r.height*.955-r.width/144*8,room=fl-m.getBoundingClientRect().bottom-5,q=window.devicePixelRatio||1,h=42*Math.max(1,Math.floor(Math.min(1.6,room/42)*q)/q); /* short screens: a smaller slot, so it never covers the menu */
   v.style.height=c.style.height=h+'px';v.style.width=c.style.width=h*23/42+'px';
   c.style.bottom=Math.max(0,Math.round(c.getBoundingClientRect().bottom-fl-Math.max(0,h-room)))+'px';bankPlace();}
-addEventListener('resize',coinSlotLift);
+addEventListener('resize',()=>{coinSlotLift();for(const k of [80,350])setTimeout(coinSlotLift,k);}); /* v414: the stage settles a moment after the event */
 /* v397 COIN SLOT (the owner's pick 5: a real coin, then an 8-bit chirp), built to be mashed: the coin smacks the slit the instant you hit,
    every coin lands with a clink and one note, the notes climb as you keep going, and when you stop the last coin plays the full ending
    (a long mash ends with a spill of coins). art/sfx/coin.mp3 holds the pieces at these times (tools/make_coin_sfx.py) */
@@ -7790,8 +7801,7 @@ window.__busy=()=>{try{return mode==='play'||mode==='super'||mode==='count'||mod
 function showTitle(){if(window.__swReload===1){window.__swGo();return;}endTest();daily=null;D=DIFFS.find(x=>x.key===DAILY_DIFF);menuMusic();showOverlay(`<div class="cab"><div class="cabscr"><canvas class="scrbg" aria-hidden="true"></canvas><div class="scrin">
   <div class="arctop"><div class="a1"></div><div class="ahi"><i>HI-SCORE</i><b id="archi">----</b></div><button class="gearb" type="button" data-act="settings" aria-label="설정">${pxIcon('set')}</button></div>
   <div class="lstage">
-  <h1 class="logo ko kofire"><img src="art/title_ko.png?v=394" width="201" height="136" alt="상남자 김주먹: 펀치펀치 타워" draggable="false"></h1>
-  <img class="fire" src="art/title_fire.png?v=390" width="225" height="28" alt="TOUGH GUY KIM JUMEOK" draggable="false"></div>
+  <h1 class="logo ko kofire" aria-label="상남자 김주먹: 펀치펀치 타워 TOUGH GUY KIM JUMEOK"><canvas class="ttl" aria-hidden="true"></canvas></h1></div>
   ${vsOn()?'<div class="vsban" id="vsban"></div>':''}
   <div class="menu">
     <button class="dgo" id="go" type="button" data-act="go"><b>시작</b><small id="dgosub">오늘의 탑</small></button>
@@ -7806,7 +7816,7 @@ function showTitle(){if(window.__swReload===1){window.__swGo();return;}endTest()
   <div class="arcbot"><div class="acred"><span id="credn">CREDIT ${String(credits).padStart(2,'0')}</span><span class="ic" id="credic">${credits>0?'PUSH START':'INSERT COIN ▶'}</span><small class="acopy">© 2026 VENTO AI STUDIO</small></div>
     <button class="coinslot" type="button" data-act="coin" aria-label="코인 넣기"><canvas class="csl" width="23" height="42"></canvas></button></div>
   </div></div></div>`,{shop:()=>{initAudio();sfx.select();showShop();},battle:()=>{initAudio();sfx.select();btLobby();},install:()=>doInstall(ov.querySelector('.instchip')),go:startDaily,att:()=>{sfx.select();attCard();},coin:()=>{if(performance.now()-coinDownAt>800)insertCoin();},cloudload:()=>{initAudio();cloudLoadModal();},rank:()=>showRanking(),howto:showHowto,settings:showSettings});
-  titleSync();drawCabBg(ov.querySelector('.scrbg'));coinSlotDraw(ov.querySelector('.csl'));ov.querySelector('.coinslot').addEventListener('pointerdown',coinTap);coinSlotLift();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(coinSlotLift);setTimeout(coinSlotLift,400);}
+  titleSync();ttlStart(ov.querySelector('.ttl'));drawCabBg(ov.querySelector('.scrbg'));coinSlotDraw(ov.querySelector('.csl'));ov.querySelector('.coinslot').addEventListener('pointerdown',coinTap);coinSlotLift();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(coinSlotLift);setTimeout(coinSlotLift,400);}
 /* v198: the cabinet screen shows the whole climb - lava at the bottom, a volcano and mountains, the sky, then space - animated at ~15fps while the title is up */
 /* v285: title backdrop = a brick wall with a fist-shaped hole punched through it at the top (night sky behind, stars, a shooting star),
    cracks running out from the hole, crumbs dropping off its lip, Kim at the foot of the wall over the lava. The v198 volcano scene is kept
@@ -10577,7 +10587,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
   /* v368: a cold start already loads the new page (network first), and its service worker takes over a few seconds later. That used to
      reload the page once more and the intro played twice. Now the page compares its own version with the new worker's cache name and
      reloads only if it really is the old page (the app was left open): on the title or the splash at once, anywhere else at the next title */
-  const MY=(/v(\d+)/.exec("v413 | ")||[])[1];
+  const MY=(/v(\d+)/.exec("v414 | ")||[])[1];
   window.__swGo=()=>{window.__swReload=2;const o=document.getElementById("ov");try{if(o&&!o.classList.contains("black"))sessionStorage.setItem("ptr.swre",Date.now());}catch(e){}location.reload();};
   navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(!had||window.__swReload)return;
     let v=null;try{v=Math.max(...(await caches.keys()).map(k=>+(/^punch-tower-v(\d+)$/.exec(k)||[])[1]||0));}catch(e){}
