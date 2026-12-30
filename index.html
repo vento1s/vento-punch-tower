@@ -1595,7 +1595,7 @@ const TRACKS={mu_classic:{fn:(...a)=>classicMenuStep(...a),bpm:136,div:4},mu_coi
    Unowned LP in the shop -> only the taste ('<id>~p'). Buying fetches the whole tune first (lpGet), then takes the gold. The tune is kept in its own
    cache (LP_CACHE, sw.js leaves it alone) so game updates do not fetch it again; on a new phone it comes back the first time it is played.
    If the file changes, give it a new id/name - the cache never looks again. Made with tools/make_bgm.sh */
-const LP_FILES={lp_lava:{size:1945906,by:'ArthurHale'},lp_pad:{size:604780,by:'ArthurHale'},lp_party:{size:1006282,by:'NoCopyrightSound633'},lp_arcade:{size:1423719,by:'NoCopyrightSound633'},lp_happy1:{size:895261,by:'NiKneT_Art'},lp_happy2:{size:1044682,by:'NiKneT_Art'}};
+const LP_FILES={lp_lava:{size:1945906,by:'ArthurHale'},lp_pad:{size:604780,by:'ArthurHale'},lp_party:{size:1006282,by:'NoCopyrightSound633'},lp_arcade:{size:1423719,by:'NoCopyrightSound633'},lp_happy1:{size:895261,by:'NiKneT_Art'},lp_happy2:{size:1044682,by:'NiKneT_Art'},lp_pixel:{size:1057743,by:'Suno',src:'AI',loop:[2.70565,104.72868]}}; /* v415 loop: the tune goes back to this second (same bar), the bit before it is only heard once */
 for(const k in LP_FILES)TRACKS[k]=TRACKS[k+'~p']={file:k};
 const LP_CACHE='punch-tower-music',lpBuf={},lpBad={};
 const lpUrl=id=>'art/bgm/'+(id.endsWith('~p')?id.slice(0,-2)+'_p':id)+'.mp3';
@@ -1616,7 +1616,7 @@ function lpLoad(id){ /* decoded and ready to play; only the last two stay in mem
     .catch(()=>{if(lpBuf[id]===e)delete lpBuf[id];lpBad[id]=now();return null;});return e.p;}
 const LP_GAIN=.38,LP_POS={}; /* where a tune was stopped, so a pause does not start it over */
 function lpPlay(b,id){lpLoad(id).then(buf=>{if(bgm!==b||!AC)return;if(!buf){const k=b.kind;bgmStop();bgmStart(k);return;} /* offline and not on the phone: the free tune instead */
-    const src=AC.createBufferSource();src.buffer=buf;src.loop=true;src.connect(b.g);b.src=src;b.pos=(LP_POS[id]||0)%buf.duration;b.at=AC.currentTime;b.rate=1;src.start(0,b.pos);});}
+    const src=AC.createBufferSource();src.buffer=buf;src.loop=true;src.connect(b.g);b.src=src;const lp=(LP_FILES[id]||{}).loop;if(lp){src.loopStart=lp[0];src.loopEnd=lp[1];}b.pos=LP_POS[id]||0;b.pos=lp?(b.pos<lp[1]?b.pos:lp[0]+(b.pos-lp[0])%(lp[1]-lp[0])):b.pos%buf.duration;b.at=AC.currentTime;b.rate=1;src.start(0,b.pos);});}
 function lpTick(b){if(!b.src)return;const t=AC.currentTime;b.pos+=(t-b.at)*b.rate;b.at=t; /* a recording speeds up with the floor too, but gently (the pitch goes with it) */
   const w=b.kind==='game'?1+Math.min(.12,(pl?pl.level:0)*.0012):1;if(Math.abs(w-b.rate)>.0005){b.rate=w;b.src.playbackRate.setTargetAtTime(w,t,.2);}}
 let bgmPeek=null;
@@ -5043,10 +5043,10 @@ const SKINS={
  beard:[{id:'bd_chin',ko:'턱수염'},{id:'bd_none',ko:'수염 없음'},{id:'bd_side',ko:'구레나룻'},{id:'bd_full',ko:'덥수룩 수염'}],
  hat:[{id:'ht_none',ko:'없음',nocol:1},{id:'ht_band',ko:'머리띠',dc:'#e8344a'},{id:'ht_long',ko:'긴 꼬리 머리띠',dc:'#e8344a'},{id:'ht_bandana',ko:'반다나',dc:'#e8344a'},{id:'ht_cap',ko:'야구모자',dc:'#3a8aff'},{id:'ht_beanie',ko:'비니',dc:'#2e7d4a'},{id:'ht_hard',ko:'안전모',dc:'#ffc61a',nocol:1,lv:10},{id:'ht_gold',ko:'챔피언 머리띠',dc:'#e8344a',nocol:1,lv:100}],
  lp:[{id:'mu_classic',ko:'클래식 메뉴'},{id:'gm_classic',ko:'클래식 게임'},{id:'max',ko:'MAX POWER'},{id:'shop',ko:'BARGAIN'},{id:'mu_coin',ko:'INSERT COIN'},{id:'gm_climb',ko:'CLIMB!'},
-  {id:'lp_lava',ko:'LAVA SONG'},{id:'lp_pad',ko:'VIDEO GAME'},{id:'lp_party',ko:'PARTY'},{id:'lp_arcade',ko:'ARCADE'},{id:'lp_happy1',ko:'HAPPY 1'},{id:'lp_happy2',ko:'HAPPY 2'}],
+  {id:'lp_lava',ko:'LAVA SONG'},{id:'lp_pad',ko:'VIDEO GAME'},{id:'lp_party',ko:'PARTY'},{id:'lp_arcade',ko:'ARCADE'},{id:'lp_happy1',ko:'HAPPY 1'},{id:'lp_happy2',ko:'HAPPY 2'},{id:'lp_pixel',ko:'PIXEL DASH'}],
  fx:[{id:'fx_fire',ko:'기본'},{id:'fx_bolt',ko:'번개'},{id:'fx_ice',ko:'얼음'},{id:'fx_star',ko:'별'},{id:'fx_brick',ko:'벽돌 파편'},{id:'fx_lava',ko:'용암 펀치',lv:80}]};
 /* v149 SKIN SHOP prices (gold from the earth's gold pouches) */
-const SKIN_PRICE={af_shades:500,af_patch:400,af_phone:800,an_muff:400,ak_cape:1200,ak_board:1000,lp_lava:800,lp_pad:800,lp_party:800,lp_arcade:800,lp_happy1:800,lp_happy2:800,mu_coin:800,gm_climb:800,sh_boots:500,sh_hitop:400,sh_bare:300,bd_none:0,bd_side:200,bd_full:400,ht_none:0,ht_band:200,ht_long:300,ht_bandana:400,ht_cap:600,ht_beanie:500,fx_bolt:1000,fx_ice:1000,fx_star:800,fx_brick:600,hood:400,tank:300,mtm:400,varsity:600,rider:800,skinny:400,baggy:400,shorts:300,dshorts:400,red:400,ice:600,cyber:800,gold:1200,para:500,bald:300,bob:400,long:400,backcut:500,punk:600,dread:800,saiyan:1200};
+const SKIN_PRICE={af_shades:500,af_patch:400,af_phone:800,an_muff:400,ak_cape:1200,ak_board:1000,lp_lava:800,lp_pad:800,lp_party:800,lp_arcade:800,lp_happy1:800,lp_happy2:800,lp_pixel:800,mu_coin:800,gm_climb:800,sh_boots:500,sh_hitop:400,sh_bare:300,bd_none:0,bd_side:200,bd_full:400,ht_none:0,ht_band:200,ht_long:300,ht_bandana:400,ht_cap:600,ht_beanie:500,fx_bolt:1000,fx_ice:1000,fx_star:800,fx_brick:600,hood:400,tank:300,mtm:400,varsity:600,rider:800,skinny:400,baggy:400,shorts:300,dshorts:400,red:400,ice:600,cyber:800,gold:1200,para:500,bald:300,bob:400,long:400,backcut:500,punk:600,dread:800,saiyan:1200};
 /* v176 HAIR: a style (shape) and a colour, bought separately; a colour once bought works on every style */
 const HAIR_COLS=[{id:'hc_black',ko:'검정',c:'#2a1a14'},{id:'hc_brown',ko:'갈색',c:'#7a4220'},{id:'hc_blond',ko:'금발',c:'#ffd84a'},{id:'hc_silver',ko:'은발',c:'#d8d8e8'},{id:'hc_red',ko:'빨강',c:'#e0401e'},
   {id:'hc_blue',ko:'파랑',c:'#3a6aff'},{id:'hc_green',ko:'초록',c:'#3ac85a'},{id:'hc_mint',ko:'민트',c:'#5af0c8'},{id:'hc_pink',ko:'분홍',c:'#ff7ab8'},{id:'hc_purple',ko:'보라',c:'#9a4aff'}];
@@ -5139,10 +5139,11 @@ star:[".....kk.....","....kYYk....","....kYYk....","kkkkYYYYkkkk","kYYYYWWYYYYk"
 coin:["....kkkk....","..kkYYYYkk..",".kYYyyyyYYk.",".kYyYkkYyYk.","kYYyYkYYyYYk","kYYyYYkkyYYk","kYYyyYYkyYYk","kYYyYkkYyYYk",".kYyyYkyyYk.",".kYYyyyyYYk.","..kkYYYYkk..","....kkkk...."],
 flame:[".....k......","....kOk.....","....kOOk..k.","...kOOOk.kOk","..kOOYOOkOOk",".kOOYYYOOOOk",".kOYYWYYOOk.","kOOYWWWYOOk.","kOYYWWWYYOk.","kOOYYWYYOOk.",".kOOYYYOOk..","..kkkkkkk..."],
 fist:["............","..kkkkkkkk..",".kSkSkSkSSk.",".kSkSkSkSSk.",".kSSSSSSSSk.","kSSSSSSkSSk.","kSSkkkkSSSk.","kSSSSSSSSk..",".kSSSSSSSk..","..kWWWWWk...","..kWWWWWk...","..kkkkkkk..."],
+dash:["............", "......kkk...", "kkk...kYYk..", "WWk...kYYYk.", "......kYYYYk", "kkkkk.kYYYYY", "WWWWk.kYYYYY", "......kYYYYk", "kkk...kYYYk.", "WWk...kYYk..", "......kkk...", "............"],
 brick:["kkkkkkkkkkkk","kRRRRkRRRRRk","kRrrRkRrrrRk","kkkkkkkkkkkk","kRRkRRRRRkRk","kRrkRrrrRkrk","kkkkkkkkkkkk","kRRRRkRRRRRk","kRrrRkRrrrRk","kkkkkkkkkkkk","kRRkRRRRRkRk","kkkkkkkkkkkk"],
 tag:["......kkkkkk",".....kWWWWWk","....kWWWkkWk","...kWWWWkkWk","..kWWRWWWWWk",".kWWWWRWWWWk","kWWRWWWRWWk.","kWWWRWWWWk..",".kWWWRWWk...","..kWWWWk....","...kWWk.....","....kk......"]};
 const LP_ART={mu_classic:['#3aa0ff','#1a3a78','fist'],gm_classic:['#ff5a4a','#6a1a20','brick'],shop:['#5ad870','#14502a','tag'],max:['#6ae0ff','#123a7a','fist'],mu_coin:['#ffd84a','#5a4008','coin'],gm_climb:['#c86aff','#3a1468','flame'],
-  lp_lava:['#ff7a2a','#4a1010','volcano'],lp_pad:['#9ab0c8','#2a3450','pad'],lp_party:['#ff6ac8','#5a1450','note'],lp_arcade:['#3ae0d8','#0e4450','stick'],lp_happy1:['#ffe05a','#2a6a9a','sun'],lp_happy2:['#a0f05a','#6a3a9a','star']};
+  lp_lava:['#ff7a2a','#4a1010','volcano'],lp_pad:['#9ab0c8','#2a3450','pad'],lp_party:['#ff6ac8','#5a1450','note'],lp_arcade:['#3ae0d8','#0e4450','stick'],lp_happy1:['#ffe05a','#2a6a9a','sun'],lp_happy2:['#a0f05a','#6a3a9a','star'],lp_pixel:['#ff5a3a','#123a7a','dash']};
 const lpArt=id=>LP_ART[id]||['#ff9ad0','#3a2040','coin'];
 function lpFix(){ /* old music items (menu coin / game climb) turn into LPs; also run after a restore */
   const g=skins.got,o=skins.on,all=['mu_classic','gm_classic','max','shop',...(g.lp||[]),...(g.mbgm||[]),...(g.gbgm||[])];g.lp=all.filter((v,i)=>all.indexOf(v)===i);
@@ -5174,7 +5175,7 @@ function lpShelfHTML(list,ask){const cur=skins.on[lpSel],n=LP_SLOTS.find(s=>s[0]
     return `<button class="lpv${on?' on':own?'':' no'}${a?' try':''}" type="button" data-act="it_lp_${s.id}"><i class="sprev" data-c="lp" data-id="${s.id}"></i>${w.length?`<em>${w.map(x=>x[1]).join(' ')}</em>`:''}<b>${esc(s.ko)}</b><small>${on?'누르면 빼기':own?'꽂기':a?(goldBank<pr?'금화 부족':'구입?'):'💰'+num(pr)}</small></button>`;};
   const L=list.filter(([c,s])=>skins.got.lp.includes(s.id)).concat(list.filter(([c,s])=>!skins.got.lp.includes(s.id)));
   for(let i=0;i<L.length;i+=3)rows.push(`<div class="lpsh">${L.slice(i,i+3).map(cell).join('')}</div>`);
-  return `<div class="lpwall"><p class="lpt"><b>${n}</b>에 꽂을 LP를 골라요<small>${cur==='none'?LP_NONE[lpSel]:LP_NOTE[lpSel]}</small></p>${rows.join('')}<p class="lpby">${by?`음악 ${esc(by.by)} · Pixabay`:'어두운 LP는 한 번 누르면 미리듣기'}</p></div>`;}
+  return `<div class="lpwall"><p class="lpt"><b>${n}</b>에 꽂을 LP를 골라요<small>${cur==='none'?LP_NONE[lpSel]:LP_NOTE[lpSel]}</small></p>${rows.join('')}<p class="lpby">${by?`음악 ${esc(by.by)} · ${by.src||'Pixabay'}`:'어두운 LP는 한 번 누르면 미리듣기'}</p></div>`;}
 function lpPut(id){const k=lpSel,off=skins.on[k]===id;skins.on[k]=off?'none':id;saveSkins();shopArm=null;bgmPeek=skins.on[k];sfx.select();
   if(AC)tone(AC.currentTime+.05,.09,off?90:180,off?180:90,'square',.07);showShop();}
 let lpTimer=0,lpRot=0;
@@ -5844,7 +5845,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v414 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v415 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -10587,7 +10588,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
   /* v368: a cold start already loads the new page (network first), and its service worker takes over a few seconds later. That used to
      reload the page once more and the intro played twice. Now the page compares its own version with the new worker's cache name and
      reloads only if it really is the old page (the app was left open): on the title or the splash at once, anywhere else at the next title */
-  const MY=(/v(\d+)/.exec("v414 | ")||[])[1];
+  const MY=(/v(\d+)/.exec("v415 | ")||[])[1];
   window.__swGo=()=>{window.__swReload=2;const o=document.getElementById("ov");try{if(o&&!o.classList.contains("black"))sessionStorage.setItem("ptr.swre",Date.now());}catch(e){}location.reload();};
   navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(!had||window.__swReload)return;
     let v=null;try{v=Math.max(...(await caches.keys()).map(k=>+(/^punch-tower-v(\d+)$/.exec(k)||[])[1]||0));}catch(e){}
