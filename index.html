@@ -5139,11 +5139,12 @@ star:[".....kk.....","....kYYk....","....kYYk....","kkkkYYYYkkkk","kYYYYWWYYYYk"
 coin:["....kkkk....","..kkYYYYkk..",".kYYyyyyYYk.",".kYyYkkYyYk.","kYYyYkYYyYYk","kYYyYYkkyYYk","kYYyyYYkyYYk","kYYyYkkYyYYk",".kYyyYkyyYk.",".kYYyyyyYYk.","..kkYYYYkk..","....kkkk...."],
 flame:[".....k......","....kOk.....","....kOOk..k.","...kOOOk.kOk","..kOOYOOkOOk",".kOOYYYOOOOk",".kOYYWYYOOk.","kOOYWWWYOOk.","kOYYWWWYYOk.","kOOYYWYYOOk.",".kOOYYYOOk..","..kkkkkkk..."],
 fist:["............","..kkkkkkkk..",".kSkSkSkSSk.",".kSkSkSkSSk.",".kSSSSSSSSk.","kSSSSSSkSSk.","kSSkkkkSSSk.","kSSSSSSSSk..",".kSSSSSSSk..","..kWWWWWk...","..kWWWWWk...","..kkkkkkk..."],
-dash:["............", "......kkk...", "kkk...kYYk..", "WWk...kYYYk.", "......kYYYYk", "kkkkk.kYYYYY", "WWWWk.kYYYYY", "......kYYYYk", "kkk...kYYYk.", "WWk...kYYk..", "......kkk...", "............"],
 brick:["kkkkkkkkkkkk","kRRRRkRRRRRk","kRrrRkRrrrRk","kkkkkkkkkkkk","kRRkRRRRRkRk","kRrkRrrrRkrk","kkkkkkkkkkkk","kRRRRkRRRRRk","kRrrRkRrrrRk","kkkkkkkkkkkk","kRRkRRRRRkRk","kkkkkkkkkkkk"],
 tag:["......kkkkkk",".....kWWWWWk","....kWWWkkWk","...kWWWWkkWk","..kWWRWWWWWk",".kWWWWRWWWWk","kWWRWWWRWWk.","kWWWRWWWWk..",".kWWWRWWk...","..kWWWWk....","...kWWk.....","....kk......"]};
 const LP_ART={mu_classic:['#3aa0ff','#1a3a78','fist'],gm_classic:['#ff5a4a','#6a1a20','brick'],shop:['#5ad870','#14502a','tag'],max:['#6ae0ff','#123a7a','fist'],mu_coin:['#ffd84a','#5a4008','coin'],gm_climb:['#c86aff','#3a1468','flame'],
-  lp_lava:['#ff7a2a','#4a1010','volcano'],lp_pad:['#9ab0c8','#2a3450','pad'],lp_party:['#ff6ac8','#5a1450','note'],lp_arcade:['#3ae0d8','#0e4450','stick'],lp_happy1:['#ffe05a','#2a6a9a','sun'],lp_happy2:['#a0f05a','#6a3a9a','star'],lp_pixel:['#ff5a3a','#123a7a','dash']};
+  lp_lava:['#ff7a2a','#4a1010','volcano'],lp_pad:['#9ab0c8','#2a3450','pad'],lp_party:['#ff6ac8','#5a1450','note'],lp_arcade:['#3ae0d8','#0e4450','stick'],lp_happy1:['#ffe05a','#2a6a9a','sun'],lp_happy2:['#a0f05a','#6a3a9a','star'],lp_pixel:['#ff5a3a','#0a0a0e','star']};
+/* v416 a whole 32x32 sleeve instead of a colour + icon (PIXEL DASH: the owner's album art in dots) */
+const LP_SLEEVE={lp_pixel:{pal:{"k":"#0a0a0e","M":"#a0f8e0","m":"#4aaa9c","P":"#ffb0de","p":"#ce5ca0","R":"#f02c24","r":"#96101c","O":"#ff843e"},px:["kkkkkkkmMMMMmPPPPPMMMMmkkkkPPPPP","kkkkkkmMMMMMMmMPMMMMMmkkkkkPPPPP","kkkkkmMMMMMMMmmmmMmmpppkkkkkPPPP","kkkkmMMMMMMMmmmmmmkpkkkpPPPPPPPP","kkkmMMMMMMMmmmmmkkpkkOkpPPPPPPPP","kkkmMMMMMMmmmkmkkpkkOkkpPPPPPPkk","kkkmMMMMMmmkkkkkpkkORkpPPPPPPkkk","kkkmmMMMMkkkkkkpkkORkkppPPPPPkkk","kkkmmMMmmkkkkkpkkOORkkkkpPPPkkkk","kkkmmMmmkkkkkpkkOOORRRrkpPPkkkkk","kkkmmmkkkkkkpkkOOORRRrkkpPkkkkkk","kkkmmmkkkkkpkkOOORRRrkkpPkkkkkkk","kkkmmkkkkkkpkOOORRRrkkpkkkkkkkkk","kkkkkkkkkkpkkOOORRrkkpppkkkkkkmm","mkkkkkkkkpkkOOOORRRrkkkkpkkkkmMM","mmkkkkkkpkkOOOOOORRRRRrkpkkkmMMP","PPmkkkkpkkOOOOOORRRRRrkkpkkmmMMP","PPPkkkkpkOOOOOORRRRRrkkpkkmmmkmP","PPPkkkkpkkkkkOOORRRrkkpkkmmmmkkk","PPPmkkkkpppkkOOORRrkkpkkmmMmkkkk","PPPPmkkkkkpkOOORRrkkpkkmMMMmmkkk","kPPPmmkkkpkkOOORrkkpkkkmMMmmkkkm","kkPPMmmkkpkOOORrkkpkkkmMMMmMkkmP","kkmMMMmkkpkOORrkkpkkkkmMMmmMkkPP","kkmMMMmkpkkOORkkpkkkkmMMmmkkkPPP","kkkmMMmmpkOORkkpkkkkmmmmmkkkmPPP","kkkmMMmpkkORkkpkkkmmmmmmkkkkPPPP","kkkkkmmpkORkkpkkkkmmmkkkkkkkPPPP","kkkkkmpkkOkkpkkkkkmmkmmkkkkkPPPP","kkkkkkpkOkkpkkkkkkkkkmmmkkmPPPPP","kkkkkkpkkkpPPkkkkkkkkmPPMPPPPPPP","kkkkkkkpppPPPPmkkkkkmPPPPPPPPPPP"]}};
 const lpArt=id=>LP_ART[id]||['#ff9ad0','#3a2040','coin'];
 function lpFix(){ /* old music items (menu coin / game climb) turn into LPs; also run after a restore */
   const g=skins.got,o=skins.on,all=['mu_classic','gm_classic','max','shop',...(g.lp||[]),...(g.mbgm||[]),...(g.gbgm||[])];g.lp=all.filter((v,i)=>all.indexOf(v)===i);
@@ -5159,7 +5160,8 @@ function lpDisc(g,ox,oy,n,col,rot){const R=n/2,c=R-.5;
     g.fillStyle=f;g.fillRect(ox+x,oy+y,1,1);}
   if(rot!=null)for(const [r,w] of [[R*.72,2],[R*.24,1]]){g.fillStyle=w>1?'#4a4258':'#fff6d8';g.fillRect(Math.round(ox+c+Math.cos(rot)*r),Math.round(oy+c+Math.sin(rot)*r),w,w);}} /* these marks go round */
 function lpCover(id,w){const [col,sl,mo]=lpArt(id),c=document.createElement('canvas');c.width=48;c.height=34;const g=c.getContext('2d');
-  lpDisc(g,15,1,32,col);g.fillStyle='#05030a';g.fillRect(0,0,34,34);g.fillStyle=sl;g.fillRect(1,1,32,32);
+  lpDisc(g,15,1,32,col);g.fillStyle='#05030a';g.fillRect(0,0,34,34);const sv=LP_SLEEVE[id];if(sv){sv.px.forEach((r,y)=>[...r].forEach((k,x)=>{g.fillStyle=sv.pal[k];g.fillRect(1+x,1+y,1,1);}));c.className='lpcv';if(w)c.style.width=w+'px';return c;}
+  g.fillStyle=sl;g.fillRect(1,1,32,32);
   g.fillStyle='rgba(255,255,255,.14)';for(let y=3;y<33;y+=4)g.fillRect(1,y,32,1);
   g.fillStyle=col;g.fillRect(1,1,32,2);g.fillRect(1,31,32,2);lpPix(g,5,5,mo,2);c.className='lpcv';if(w)c.style.width=w+'px';return c;}
 function lpSpin(c,id,rot){c.width=c.height=34;const g=c.getContext('2d'); /* the record on a turntable, or the bare platter */
@@ -5845,7 +5847,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v415 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v416 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -10588,7 +10590,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
   /* v368: a cold start already loads the new page (network first), and its service worker takes over a few seconds later. That used to
      reload the page once more and the intro played twice. Now the page compares its own version with the new worker's cache name and
      reloads only if it really is the old page (the app was left open): on the title or the splash at once, anywhere else at the next title */
-  const MY=(/v(\d+)/.exec("v415 | ")||[])[1];
+  const MY=(/v(\d+)/.exec("v416 | ")||[])[1];
   window.__swGo=()=>{window.__swReload=2;const o=document.getElementById("ov");try{if(o&&!o.classList.contains("black"))sessionStorage.setItem("ptr.swre",Date.now());}catch(e){}location.reload();};
   navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(!had||window.__swReload)return;
     let v=null;try{v=Math.max(...(await caches.keys()).map(k=>+(/^punch-tower-v(\d+)$/.exec(k)||[])[1]||0));}catch(e){}
