@@ -3085,7 +3085,7 @@ function drawFxSpr(){if(!fxSpr.length)return;const K='#0d0a08';
 function fire(x,y,n,spread,vy,vx){for(let i=0;i<n;i++){const l=.22+Math.random()*.35;
   parts.push({x:x+(Math.random()-.5)*spread,y:y+(Math.random()-.5)*4,vx:(vx||0)+(Math.random()-.5)*36,vy:vy+(Math.random()-.5)*24,life:l,max:l,s:Math.random()<.45?2:1,g:-70,fire:true});}}
 function weakFX(x,y,dmg){
-  pl.weakX=x;
+  pl.weakY=y;
   impactK=Math.pow(clamp((weakStreak-1)/19,0,1),1.3); /* v78: grows slowly with every weak hit in a row - full screen only around the 20th */
   impact=RM?0:.1;impactX=x;impactY=y;zoom=RM?0:.03+.06*impactK;
   rings.push({x,y,life:.28,max:.28,big:true});rings.push({x,y,life:.18,max:.18,big:false});
@@ -4561,7 +4561,15 @@ function hiBody(kind,x,y,pal,mirror,arms){
 const hiKind=rows=>rows===BODY?0:rows===BODY_B1?1:rows===BODY_B2?2:-1;
 /* a small canvas at 2x so the shop / previews get the fine dots too */
 function hiCanvas(w,h){const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const g=c.getContext('2d');g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false;g.__hi=1;return c;}
-const BIGFIST=["..sssss..",".sssssss.","sSsSsSsSs","sssssssss","sssssssss",".sssssss.","..ggggg..","..ggggg.."];
+/* v417 POP FIST (the owner: his fist can't be seen when it lands - picked the clean one, 1.2x): on a weak-point hit his real fist swells to 11 dots for that instant,
+   black outline, drawn over the rings and sparks. Before, a blank 9-dot skin blob floated next to his small fist. Half dots, thumb side in like KF */
+const POPFIST=['..LLLLLLLLLLLLLLLLLL..','.LLLLLLLLLLLLLLLLLLLS.','LLLLssLLLLssLLLLssLLSS','LLLLssLLLLssLLLLssssSS','ssssddssssddssssddssSS','ssssddssssddssssddssSS','ssssddssssddssssddssSS','ssssddssssddssssddssSS','ssssddssssddssssddssSS','ssssddssssddssssddssSS','ssssddssssddssssddssSS','ddddddddddddddddddssSS','ddddddddddddddddddssSS','LLLLLLssssssssssddssSS','LLLLLLssssssssssddssSS','LLLLssssssssssssddSSSS','LLssssssssssssSSSSSSSS','LLssssssssssssSSSSSSSS','.sssssssssssssSSSSSSS.','..ssssssssssSSSSSSSS..'];
+function drawPopFist(){if(!(pl.weakT>0)||mode!=='play'||pl.jt>.5||(pl.jt<0&&!(pl.punchT>0))||drillHeld())return;
+  const sd=pl.side,px=Math.round(pl.x)-4,top=pl.topY,ax=sd?px+8:px-3,y0=pl.jt>=0?top-12:Math.round(pl.weakY-camY)-4, /* breaking the floor: it rides his rising hand */
+    gl=gloveOn(),bf=kingLevel>=6,C=kfCol(bf?'#8ac8ff':gl?gl.r:'#f2b68a',bf?'#2a6ad8':gl?gl.q:'#c88a60'),K='#140a10',x0=(sd?ax+1.5:ax+1.5)-5.5,h=top+6-y0-8;
+  if(h>0){R(ax-1,y0+8,5,h+1,K);R(ax,y0+8,3,h,'#f2b68a');R(ax+2,y0+8,1,h,'#c88a60');}
+  ctx.fillStyle=K;ctx.fillRect(x0,y0-1,11,12);ctx.fillRect(x0-1,y0,13,10);ctx.fillRect(x0-.5,y0-.5,12,11);
+  for(let j=0;j<20;j++)for(let i=0;i<22;i++){const c=POPFIST[j][sd?i:21-i];if(c==='.')continue;ctx.fillStyle=C[c];ctx.fillRect(x0+i/2,y0+j/2,.5,.5);}}
 const FIREPAL=k=>k>.82?'#ffffff':k>.64?'#fff1a0':k>.44?'#ffd04a':k>.24?'#ff7a1a':'#c8341a';
 function sprite(rows,x,y,pal,mirror){if(ctx.__hi&&!HI_BOY&&HYB_BOY){const hk=hiKind(rows);if(hk>=0){hybBody(hk,rows,x,y,pal,mirror,false);return;}}
   if(ctx.__hi&&HI_BOY){const hk=hiKind(rows);if(hk>=0){hiBody(hk,x,y,pal,mirror);return;}}const sp=ctx.__hi&&(rows===CROUCH||rows===RISE),spx=rows===RISE&&mirror?x+rows[0].length-8:x,spy=rows===RISE?y+3:y;if(sp)accBack(spx,spy,pal,mirror,rows===CROUCH?25:26);const I=(pal.__ot&&pal.__ot.top)?bodyInfo(rows):null;
@@ -4638,7 +4646,7 @@ function drawPlayer(){
   if(mode==='count'||landing()){drawDrop();return;} // the START drop, see drawDrop
   const hop=pl.punchT>0?3*(pl.punchT/PUNCH):0;
   let feet=pl.feet-digLift();if(pl.jt>=0&&!drillHeld())feet-=Math.sin(Math.PI*pl.jt)*10; /* v243: the jackhammer pushes him up steadily - no hop arc */
-  const px=Math.round(pl.x)-4,top=Math.round(feet-14-hop-camY+pl.sink);
+  const px=Math.round(pl.x)-4,top=pl.topY=Math.round(feet-14-hop-camY+pl.sink);
   const fev=fever>0;
   const pal={k:'#2a1a14',r:'#e8344a',s:'#f2b68a',S:'#c88a60',e:'#1a1020',g:fev?'#ff9af4':'#f4efe8',G:fev?'#ffffff':'#c4bccd',b:'#1e1a24',d:'#3a2a24',u:'#e8344a'};applySkin(pal,fev);
   if(mode==='dead'){const c=endT<.1?'#fff1a0':endT<.25?'#ff6a3a':'#1c1412';for(const k in pal)pal[k]=c;if(endT>=.25){pal.e='#ffffff';pal.k='#0a0606';}} /* white-hot, then burnt black (only the eyes left) */
@@ -4712,11 +4720,7 @@ function drawPlayer(){
     if(dig1){const fy=Math.round(-ds.n*FH-camY+10-digDepth(ds)),ax=pl.side?AXR:AXL;              /* v126: a rubbery arm up into the hole he's digging */
       R(ax,top+4,2,4,slv);for(let y=fy+3;y<top-2;y+=2)R(ax,y,2,1,((y>>1)&1)?pal.s:pal.S);kfUp(ax,pl.side,fy*2-2,FC,FG);}
     else if(pl.reach>0)upLong(pl.side);else up(pl.side);guard(pl.side^1);
-    if(pl.weakT>0){ // impact-frame big fist planted on the weak point
-      const fx=Math.round(pl.weakX)-4,fy=pl.reach>0?reachTop-4:top-16;
-      for(let y=0;y<BIGFIST.length;y++)for(let x=0;x<9;x++){const ch=BIGFIST[y][x];if(ch!=='.')R(fx+x,fy+y,1,1,ch==='s'?fs:ch==='S'?fS:pal[ch]);}
-      if(bf)for(let i=0;i<3;i++)flame(fx+2+i*2,fy);
-    }else{ctx.globalAlpha=.5;const sx=pl.side?px+8:px-1;R(sx-2,top-12,5,1,'#fff');R(sx-1,top-13,3,1,'#fff');ctx.globalAlpha=1;}}
+    if(!(pl.weakT>0)){ctx.globalAlpha=.5;const sx=pl.side?px+8:px-1;R(sx-2,top-12,5,1,'#fff');R(sx-1,top-13,3,1,'#fff');ctx.globalAlpha=1;}}
   else{guard(0);guard(1);}
   // ki gathering in a held fist: soft cyan glow that grows with the charge
   if(mode==='play')for(const h of holds.values()){if(h.used||h.t<HOLD_T)continue;
@@ -5803,7 +5807,7 @@ function render(){
     if(p.ki){const k=p.life/p.max;ctx.globalAlpha=.4+.6*(1-k);R(p.x,p.y-camY,1,1,k<.4?'#e6fdff':'#7af0ff');continue;}
     ctx.globalAlpha=Math.min(1,p.life*3);R(p.x,p.y-camY,p.s,p.s,p.col);}ctx.globalAlpha=1;
   drawFxSpr();drawLv6Vignette();
-  drawRings();drawBlast();drawShocks();
+  drawRings();drawBlast();drawShocks();drawPopFist();
   drawLava();if(camX){ctx.save();ctx.beginPath();const lx=camX<0?-EDGE_W:W;ctx.rect(lx,0,EDGE_W,H);ctx.clip();ctx.translate(camX<0?-EDGE_W:EDGE_W,0);drawLava();ctx.restore();} /* v257: lava fills the wall column too */
   drawBossLoot();drawComboFX();drawJudge();drawBreakFX();tickShowCnt();
   for(const p of pops){ctx.globalAlpha=Math.min(1,p.life*3);text(p.t,p.x,p.y-camY,p.sc,p.col,'c');}ctx.globalAlpha=1;
@@ -5847,7 +5851,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v416 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v417 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -10590,7 +10594,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
   /* v368: a cold start already loads the new page (network first), and its service worker takes over a few seconds later. That used to
      reload the page once more and the intro played twice. Now the page compares its own version with the new worker's cache name and
      reloads only if it really is the old page (the app was left open): on the title or the splash at once, anywhere else at the next title */
-  const MY=(/v(\d+)/.exec("v416 | ")||[])[1];
+  const MY=(/v(\d+)/.exec("v417 | ")||[])[1];
   window.__swGo=()=>{window.__swReload=2;const o=document.getElementById("ov");try{if(o&&!o.classList.contains("black"))sessionStorage.setItem("ptr.swre",Date.now());}catch(e){}location.reload();};
   navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(!had||window.__swReload)return;
     let v=null;try{v=Math.max(...(await caches.keys()).map(k=>+(/^punch-tower-v(\d+)$/.exec(k)||[])[1]||0));}catch(e){}
