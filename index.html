@@ -1308,7 +1308,7 @@ function mediaChannel(on){
     else if(silentEl)silentEl.pause();}catch(e){}}
 /* v267 RECORDED SOUNDS: short clips in art/sfx (the extinguisher spray is from a free sound-effect track the owner picked:
    the spray part cut out, the fire roar under it taken away - spectral subtraction + a 350Hz high-pass, 1.7 s with a long fade) */
-const SFX_FILES={spray:'art/sfx/extinguisher.mp3',breaker:'art/sfx/breaker.mp3',boss:'art/sfx/boss_down.mp3',coin:'art/sfx/coin.mp3'}, /* v343: the owner's shout when a boss goes down (0.8 s cut, noise taken out) */sfxBuf={}; /* v268: the owner's breaker recording (cut, room noise taken out); v269: the dynamite recording dropped for the synth 'D' */
+const SFX_FILES={spray:'art/sfx/extinguisher.mp3',breaker:'art/sfx/breaker.mp3',boss:'art/sfx/boss_down.mp3',coin:'art/sfx/coin.mp3',gem:'art/sfx/gem.mp3'}, /* v343: the owner's shout when a boss goes down (0.8 s cut, noise taken out) */sfxBuf={}; /* v268: the owner's breaker recording (cut, room noise taken out); v269: the dynamite recording dropped for the synth 'D' */
 function loadSfx(){for(const k in SFX_FILES){if(sfxBuf[k])continue;sfxBuf[k]='…';
   fetch(SFX_FILES[k]).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(buf=>{sfxBuf[k]=buf;}).catch(()=>{sfxBuf[k]=null;});}}
 function playSfx(k,vol,stopAt){const b=sfxBuf[k];if(!AC||!b||b==='…')return false;try{const src=AC.createBufferSource(),g=AC.createGain();src.buffer=b;g.gain.value=vol;src.connect(g);g.connect(master);src.start();
@@ -2646,7 +2646,7 @@ function redKeep(){if(mode!=='play'||pl.level===redLv)return;const up=pl.level>r
   if(++redRun>=3){const top=Math.max(n0+2,Math.floor((14-camY)/FH)+1); /* first wall above the top of the screen */if(gemAgain('red',top,top+1))redRun=0;}}
 function gainGem(g,wx,wy){if(btNoItem())return;const I=GEM_INFO[g];dexSee('g_'+g);dexSee('a_gemdig');bagAdd('gem_'+g);
     if(g){gems[g]=GEM_AMMO[g];gemsEver[g]=1;lastGemAt=pl.level;gemGotK=g;gemSlotT=1.5;
-      if(bannerOnce(g))gemBanner={k:g,t0:now()};else pop(W/2,pl.feet-58,I.en+'!',g==='black'?'#c8c8e0':I.c,1);flashO=.45; /* v149: a big card says what the gem just gave him (drawGemBanner) */flashCol=g==='black'?'#000000':I.c;vibe([30,20,60]);shake=Math.max(shake,g==='black'?8:3);
+      if(bannerOnce(g))gemBanner={k:g,t0:now()+(INV_LAYOUT==='hud'&&!RM?gxOn().h+FLY_T:0)}; /* v425: the card waits for the gem's show */else pop(W/2,pl.feet-58,I.en+'!',g==='black'?'#c8c8e0':I.c,1);flashO=.45; /* v149: a big card says what the gem just gave him (drawGemBanner) */flashCol=g==='black'?'#000000':I.c;vibe([30,20,60]);shake=Math.max(shake,g==='black'?8:3);
       for(let i=0;i<24;i++){const a=Math.random()*Math.PI*2,sp=40+Math.random()*90;parts.push({x:wx,y:wy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.7,col:i%2?I.c:'#ffffff',s:2,g:80});}
       if(AC){const a=AC.currentTime;(g==='black'?[262,330,392,523,659,784,1047]:[1047,1319,1568,2093]).forEach((f,i)=>tone(a+i*.07,.16,f,f,g==='black'?'sawtooth':'triangle',.08));}
       if(g!=='black'&&GEM_ORDER.slice(0,3).every(k=>gemsEver[k])&&!gemsEver.black)setTimeout(()=>{if(mode==='play')pop(W/2,pl.feet-70,'BLACK GEM AWAKENS...','#c8c8e0',1);},900);}}
@@ -2667,8 +2667,8 @@ function placeGem(){if(mode!=='play'||btNoItem())return; /* v186: gems keep comi
 function gemChip(s){const G=s.gem,I=GEM_INFO[G.g],y=-s.n*FH+9;G.hp--;G.hitT=now();
   for(let i=0;i<7;i++){const a=-Math.PI/2+(Math.random()-.5)*2.6,sp=50+Math.random()*80;parts.push({x:G.x+(Math.random()-.5)*6,y,vx:Math.cos(a)*sp,vy:-Math.abs(Math.sin(a)*sp)*.3+40,life:.45,col:i%3?'#8a7a6a':'#c8b8a0',s:i%2?2:1,g:300});}
   for(let i=0;i<3;i++)parts.push({x:G.x,y:y+2,vx:(Math.random()-.5)*60,vy:-20-Math.random()*40,life:.35,col:G.g==='black'?'#c8c8e0':I.c,s:1,g:120});
-  if(AC){const a=AC.currentTime;tone(a,.07,1800+(G.max-G.hp)*260,1400,'square',.05);noise(a,.05,2600,1,.12,'highpass');}
-  if(G.hp<=0){G.got=true;pop(G.x,y+14,'POP!','#ffffff',1);gainGem(G.g,G.x,y);}}
+  if(!gxHit(G.max-G.hp-1)&&AC){const a=AC.currentTime;tone(a,.07,1800+(G.max-G.hp)*260,1400,'square',.05);noise(a,.05,2600,1,.12,'highpass');} /* v425: glass */
+  if(G.hp<=0){G.got=true;gxSnd(gxOn().v,'brk',.5);pop(G.x,y+14,'POP!','#ffffff',1);gainGem(G.g,G.x,y);}}
 /* v176 DYNAMITE: thumb slid a long way UP from the lower half = throw it. It flies up, and every wall on the screen goes */
 /* v240: throw another while one is still in the air and they go off together: 2 sticks = 3x the floors, 3 = 5x ... */
 const dynMult=k=>1+2*(k-1);
@@ -4243,6 +4243,44 @@ setInterval(()=>{if(mhEl&&now()-mhSeen>.25)mhEl.style.display='none';},250);
    Quick (about .4 s), small, no shake - it only shows where the thing went. A slot that was empty stays empty until it lands */
 const sv=(i,on)=>on&&!slotHide[i];
 const FLY_T=.42;
+/* v425 GEM EFFECTS (skins.on.gx, sold next to the punch effects): each = a glass voice for the blows and a little show the gem puts on
+   above its block - it pops out, turns, sparkles - before it flies to its slot. Its power is on from the moment it is taken; this is only the picture */
+const GX={gx_spin:{v:1,h:.62},gx_big:{v:2,h:.66},gx_flip:{v:3,h:.62},gx_loop:{v:4,h:.68},gx_twin:{v:5,h:.72}};
+const gxOn=()=>GX[skins.on.gx]||GX.gx_spin;
+const GX_NOTE=[1,9/8,5/4,3/2,5/3,2];let gxOff=null,gxHitAt=-9,gxDuck=null;
+/* art/sfx/gem.mp3 (tools/make_gem_sfx.py): voice v starts at .1+(v-1)*2.2 - the blow, +.62 the shatter, +1.02 the spin and sparkle */
+function gxSnd(v,k,vol,rate,when){const b=sfxBuf.gem;if(!AC||!soundOn||!b||b==='…')return false;
+  if(gxOff===null){const d=b.getChannelData(0);let i=0;while(i<d.length&&Math.abs(d[i])<.05)i++;gxOff=Math.max(-.06,Math.min(.08,i/b.sampleRate-.1));} /* some phones keep the mp3's silent start */
+  const c=k==='hit'?[0,.58]:k==='brk'?[.62,.36]:[1.02,1.12];
+  try{const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.playbackRate.value=rate||1;g.gain.value=vol;s.connect(g);g.connect(master);s.start(AC.currentTime+(when||0),Math.max(0,.1+(v-1)*2.2+c[0]+gxOff-.002),c[1]);return true;}catch(e){return false;}}
+function gxHit(n){gxHitAt=performance.now();return gxSnd(gxOn().v,'hit',.62,GX_NOTE[Math.max(0,Math.min(5,n))]);}
+{const h=sfx.hit;sfx.hit=function(){ /* the block's own thud steps back so the glass rings through */
+  if(!AC||!master||performance.now()-gxHitAt>40)return h.apply(sfx,arguments);
+  if(!gxDuck||gxDuck.context!==AC||gxDuck.__m!==master){gxDuck=AC.createGain();gxDuck.gain.value=.35;gxDuck.connect(master);gxDuck.__m=master;}
+  const m=master;master=gxDuck;try{return h.apply(sfx,arguments);}finally{master=m;}};}
+function gemSpin(k,cx,cy,sq,ang,s,fl){const P=NEO_PAL[k],r=Math.ceil(6*s)+1,c=Math.cos(ang),n=Math.sin(ang),w=Math.max(.16,Math.abs(sq)),m=sq<0?-1:1;
+  for(let Y=-r;Y<=r;Y++)for(let X=-r;X<=r;X++){const u=(X*c+Y*n)/s/w*m,v=(-X*n+Y*c)/s,i=Math.round(u)+5,j=Math.round(v)+5;if(i<0||j<0||i>10||j>10)continue;const q=NEO_GEM[j][i];if(q==='.')continue;
+    R(Math.round(cx)+X,Math.round(cy)+Y,1,1,q==='k'?'#0d0a08':fl?(q==='N'?P.N:'#ffffff'):w<.3?(q==='d'?P.N:q==='W'?'#ffffff':P[q]||P.N):P[q]||'#ffffff');}}
+function gemStar(x,y,L){x=Math.round(x);y=Math.round(y);L=Math.round(L);if(L<1)return;R(x-L,y,L*2+1,1,'#ffffff');R(x,y-L,1,L*2+1,'#ffffff');if(L>2)R(x-1,y-1,3,3,'#ffffff');}
+/* draws the show at age a: gem k, block at (x,b), dir = which way it tumbles, f keeps the trail. Gives back where the gem is, so the flight starts there */
+function gemShow(v,k,x,b,a,dir,f){const eo=t=>1-Math.pow(1-Math.min(1,Math.max(0,t)),3),P=NEO_PAL[k];let cx=x,cy=b,sq=1,an=0,s=1,st=0,fl=false;
+  if(v===1){cy=b-21*eo(a/.16);sq=Math.cos(Math.PI*2*Math.min(1,Math.max(0,(a-.1)/.36)));st=a>.46?1-Math.abs((a-.53)/.08):0;fl=a>.46&&a<.5;}
+  if(v===2){cy=b-23*eo(a/.18);const q=Math.min(1,Math.max(0,(a-.1)/.4));sq=Math.cos(Math.PI*2*q);s=1+.9*Math.sin(Math.PI*Math.min(1,a/.6));st=a>.4?1.6*(1-Math.abs((a-.51)/.11)):0;fl=a>.48&&a<.52;}
+  if(v===3){const q=Math.min(1,a/.5);cy=b-20*q-20*Math.sin(Math.PI*q);an=Math.PI*2*Math.round(q*12)/12*dir;st=a>.48?1-Math.abs((a-.55)/.07):0;fl=a>.48&&a<.52;}
+  if(v===4){const q=Math.min(1,Math.max(0,(a-.08)/.46)),e=q*q*(3-2*q),t=Math.PI/2+Math.PI*2*e;cx=x+Math.cos(t)*12;cy=b-22+Math.sin(t)*12;if(a<.08)cy=b-10*(a/.08);f.o=f.o||[];f.o.push([cx,cy]);if(f.o.length>9)f.o.shift();
+    f.o.forEach(([X,Y],j)=>{ctx.globalAlpha=.15+j*.08;R(Math.round(X)-1,Math.round(Y)-1,3,3,j%2?P.N:'#ffffff');});ctx.globalAlpha=1;st=a>.54?1-Math.abs((a-.61)/.07):0;fl=a>.54&&a<.58;}
+  if(v===5){cy=b-23*eo(a/.13);const q=Math.min(1,Math.max(0,(a-.04)/.42));sq=Math.cos(Math.PI*4*(1-Math.pow(1-q,2)));s=1.35;}
+  gemSpin(k,cx,cy,sq,an,s,fl);
+  if(v===5&&a>.46){const X=Math.round(-9+(a-.46)/.12*18);for(let y=-6;y<=6;y++){const lx=Math.round(cx)+X-Math.round(y/2);if(Math.abs(lx-cx)+Math.abs(y)*.6<7)R(lx,Math.round(cy)+y,2,1,'#ffffff');}
+    if(a>.54){gemStar(cx+6,cy-6,5*(1-Math.abs((a-.6)/.08)));gemStar(cx-6,cy+4,3*(1-Math.abs((a-.64)/.07)));}}
+  if(st>0)gemStar(cx+(v===2?5:3),cy-(v===2?6:4),6*st);
+  return [cx,cy];}
+/* the shop cards play the show over and over (each on its own little canvas) */
+function gxCard(cvs,a){const v=GX[cvs.__gx],sv=ctx,g=cvs.getContext('2d');g.clearRect(0,0,36,44);ctx=g;try{R(0,38,36,6,'#7a4a2a');R(0,38,36,1,'#a86a3a');for(let i=2;i<36;i+=7)R(i,40,2,1,'#5a3420');
+  const k=['red','yellow','purple','red','yellow'][v.v-1];if(a<v.h+.35)gemShow(v.v,k,18,37,Math.min(a,v.h),1,cvs);else{cvs.o=null;gemSpin(k,18,35,1,0,1);R(0,38,36,1,'#a86a3a');R(0,39,36,5,'#7a4a2a');}}finally{ctx=sv;}}
+let gxT=0;function gxCards(){if(gxT)return;const t0=performance.now();gxT=setInterval(()=>{const L=ov.querySelectorAll('canvas.gxc');if(!L.length||ov.hidden){clearInterval(gxT);gxT=0;return;}
+  const a=(performance.now()-t0)/1000;L.forEach(c=>gxCard(c,(a+GX[c.__gx].v*.23)%1.5));},50);}
+function gxDemo(id){const v=GX[id];if(!v)return;for(let i=0;i<5;i++)gxSnd(v.v,'hit',.5,GX_NOTE[i],i*.15);gxSnd(v.v,'brk',.45,1,.62);gxSnd(v.v,'spin',.5,1,.62);} /* what it sounds like, on the first tap in the shop */
 function slotCounts(){return [...GEM_ORDER.map(k=>hasGem(k)?gems[k]:0),shoesOn?1:0,glassN,shieldN,dynN,drillN*10+fuelN,luckyN];}
 function slotOrigin(i){return {x:Math.round((W-14*10)/2)+i*14,y:20};}
 function slotIcon(i,x,y){const K='#0d0a08';
@@ -4252,7 +4290,8 @@ function slotIcon(i,x,y){const K='#0d0a08';
   else pixArt(CHEST_OPEN,x+1,y+1,1,{K,G:'#ffd400',g:'#fff3a0',o:'#c88a00',w:'#8a5428',d:'#5a3418',i:'#4a4a56',Y:'#ffd400'});}
 function pickFly(before,wx,wy){if(INV_LAYOUT!=='hud'||mode!=='play'||wx==null||wy==null)return;const after=slotCounts();
   for(let i=0;i<after.length;i++){if(after[i]<=before[i])continue;const hide=before[i]<=0;if(hide)slotHide[i]++;
-    flyers.push({i,sx:wx-edgeCam(),sy:wy-camY,at:now()+flyers.length*.06,hide,tr:[]});}}
+    const gx=i<4&&!RM?gxOn():null;if(gx)gxSnd(gx.v,'spin',.52);
+    flyers.push({i,gx,t0:now(),wx,wy,sx:wx-edgeCam(),sy:wy-camY,at:now()+flyers.length*.06+(gx?gx.h:0),hide,tr:[]});}}
 function flyWrap(fn){return function(a,wx,wy){if(flyDepth)return fn.apply(this,arguments);flyDepth++;const b=slotCounts();
   try{return fn.apply(this,arguments);}finally{flyDepth--;try{pickFly(b,wx,wy);}catch(e){}}};}
 giveLoot=flyWrap(giveLoot);gainGem=flyWrap(gainGem);
@@ -4262,7 +4301,7 @@ function drawFlyers(){const t=now(),K='#0d0a08';
     ctx.globalAlpha=Math.min(1,a);R(o.x-1,o.y-3,14,1,'#ffffff');R(o.x-1,o.y+10,14,1,'#ffffff');R(o.x-1,o.y-3,1,14,'#ffffff');R(o.x+12,o.y-3,1,14,'#ffffff');
     const d=Math.round((1-a)*5);R(o.x-2-d,o.y+3,2,1,'#fff3a0');R(o.x+13+d,o.y+3,2,1,'#fff3a0');R(o.x+5,o.y-4-d,1,2,'#fff3a0');ctx.globalAlpha=1;}
   if(!flyers.length)return;
-  flyers=flyers.filter(f=>{const u=(t-f.at)/FLY_T;if(u<0)return true;
+  flyers=flyers.filter(f=>{const u=(t-f.at)/FLY_T;if(u<0){if(f.gx)[f.sx,f.sy]=gemShow(f.gx.v,GEM_ORDER[f.i],f.wx-edgeCam(),Math.min(f.wy-camY,H-60),t-f.t0,f.sx<W/2?1:-1,f);return true;}
     const o=slotOrigin(f.i),x0=f.sx-6,y0=f.sy-5,e=u>=1?1:u*u*(3-2*u)*.35+u*u*.65, /* a soft start, then it zips in */
       cx=x0+(o.x-x0)*.15,cy=Math.min(y0,o.y)-26,
       x=Math.round((1-e)*(1-e)*x0+2*(1-e)*e*cx+e*e*o.x),y=Math.round((1-e)*(1-e)*y0+2*(1-e)*e*cy+e*e*o.y);
@@ -5072,9 +5111,10 @@ const SKINS={
  hat:[{id:'ht_none',ko:'없음',nocol:1},{id:'ht_band',ko:'머리띠',dc:'#e8344a'},{id:'ht_long',ko:'긴 꼬리 머리띠',dc:'#e8344a'},{id:'ht_bandana',ko:'반다나',dc:'#e8344a'},{id:'ht_cap',ko:'야구모자',dc:'#3a8aff'},{id:'ht_beanie',ko:'비니',dc:'#2e7d4a'},{id:'ht_hard',ko:'안전모',dc:'#ffc61a',nocol:1,lv:10},{id:'ht_gold',ko:'챔피언 머리띠',dc:'#e8344a',nocol:1,lv:100}],
  lp:[{id:'mu_classic',ko:'클래식 메뉴'},{id:'gm_classic',ko:'클래식 게임'},{id:'max',ko:'MAX POWER'},{id:'shop',ko:'BARGAIN'},{id:'mu_coin',ko:'INSERT COIN'},{id:'gm_climb',ko:'CLIMB!'},
   {id:'lp_lava',ko:'LAVA SONG'},{id:'lp_pad',ko:'VIDEO GAME'},{id:'lp_party',ko:'PARTY'},{id:'lp_arcade',ko:'ARCADE'},{id:'lp_happy1',ko:'HAPPY 1'},{id:'lp_happy2',ko:'HAPPY 2'},{id:'lp_pixel',ko:'PIXEL DASH'}],
- fx:[{id:'fx_fire',ko:'기본'},{id:'fx_bolt',ko:'번개'},{id:'fx_ice',ko:'얼음'},{id:'fx_star',ko:'별'},{id:'fx_brick',ko:'벽돌 파편'},{id:'fx_king',ko:'왕주먹'},{id:'fx_lava',ko:'용암 펀치',lv:80}]};
+ fx:[{id:'fx_fire',ko:'기본'},{id:'fx_bolt',ko:'번개'},{id:'fx_ice',ko:'얼음'},{id:'fx_star',ko:'별'},{id:'fx_brick',ko:'벽돌 파편'},{id:'fx_king',ko:'왕주먹'},{id:'fx_lava',ko:'용암 펀치',lv:80}],
+ gx:[{id:'gx_spin',ko:'보석 한 바퀴'},{id:'gx_big',ko:'왕보석'},{id:'gx_flip',ko:'보석 공중제비'},{id:'gx_loop',ko:'보석 동그라미'},{id:'gx_twin',ko:'보석 두 바퀴'}]}; /* v425 */
 /* v149 SKIN SHOP prices (gold from the earth's gold pouches) */
-const SKIN_PRICE={af_shades:500,af_patch:400,af_phone:800,an_muff:400,ak_cape:1200,ak_board:1000,lp_lava:800,lp_pad:800,lp_party:800,lp_arcade:800,lp_happy1:800,lp_happy2:800,lp_pixel:800,mu_coin:800,gm_climb:800,sh_boots:500,sh_hitop:400,sh_bare:300,bd_none:0,bd_side:200,bd_full:400,ht_none:0,ht_band:200,ht_long:300,ht_bandana:400,ht_cap:600,ht_beanie:500,fx_bolt:1000,fx_ice:1000,fx_star:800,fx_brick:600,fx_king:1200,hood:400,tank:300,mtm:400,varsity:600,rider:800,skinny:400,baggy:400,shorts:300,dshorts:400,red:400,ice:600,cyber:800,gold:1200,para:500,bald:300,bob:400,long:400,backcut:500,punk:600,dread:800,saiyan:1200};
+const SKIN_PRICE={af_shades:500,af_patch:400,af_phone:800,an_muff:400,ak_cape:1200,ak_board:1000,lp_lava:800,lp_pad:800,lp_party:800,lp_arcade:800,lp_happy1:800,lp_happy2:800,lp_pixel:800,mu_coin:800,gm_climb:800,sh_boots:500,sh_hitop:400,sh_bare:300,bd_none:0,bd_side:200,bd_full:400,ht_none:0,ht_band:200,ht_long:300,ht_bandana:400,ht_cap:600,ht_beanie:500,fx_bolt:1000,fx_ice:1000,fx_star:800,fx_brick:600,fx_king:1200,gx_big:600,gx_flip:600,gx_loop:600,gx_twin:800,hood:400,tank:300,mtm:400,varsity:600,rider:800,skinny:400,baggy:400,shorts:300,dshorts:400,red:400,ice:600,cyber:800,gold:1200,para:500,bald:300,bob:400,long:400,backcut:500,punk:600,dread:800,saiyan:1200};
 /* v176 HAIR: a style (shape) and a colour, bought separately; a colour once bought works on every style */
 const HAIR_COLS=[{id:'hc_black',ko:'검정',c:'#2a1a14'},{id:'hc_brown',ko:'갈색',c:'#7a4220'},{id:'hc_blond',ko:'금발',c:'#ffd84a'},{id:'hc_silver',ko:'은발',c:'#d8d8e8'},{id:'hc_red',ko:'빨강',c:'#e0401e'},
   {id:'hc_blue',ko:'파랑',c:'#3a6aff'},{id:'hc_green',ko:'초록',c:'#3ac85a'},{id:'hc_mint',ko:'민트',c:'#5af0c8'},{id:'hc_pink',ko:'분홍',c:'#ff7ab8'},{id:'hc_purple',ko:'보라',c:'#9a4aff'}];
@@ -5120,9 +5160,9 @@ function headAt(rows){let v=_headAt.get(rows);if(v!==undefined)return v;v=null; 
 function drawHair(rows,x,y,pal,mirror){const sh=HAIR_SHAPE[pal.__hs==='flame'&&((accT()*7)|0)%2?'flame2':pal.__hs];if(!sh)return;const hd=headAt(rows);if(!hd)return;const w=rows[0].length;
   const P={h:pal.k,H:pal.__hH||pal.k,s:pal.s,W:'#ffe8d8'};if(pal.s!==pal.r){P.O='#ff8a1a';P.Y='#ffe060';P.X='#d8301a';}else P.O=P.Y=P.X=pal.k;
   for(let j=0;j<sh.length;j++){const row=sh[j];for(let i=0;i<row.length;i++){const ch=row[i];if(ch==='.')continue;const cc=hd.c+i-2;R(x+(mirror?w-1-cc:cc),y+hd.r+j-3,1,1,P[ch]);}}}
-const SKIN_KO={top:'상의',bot:'하의',outfit:'옷',char:'헤어',acc:'장갑',glove:'글러브',para:'낙하산',etc:'액세서리',af:'액세서리',an:'액세서리',ak:'액세서리',shoe:'신발',beard:'수염',hat:'머리',fx:'이펙트',music:'음악',lp:'LP'};
+const SKIN_KO={top:'상의',bot:'하의',outfit:'옷',char:'헤어',acc:'장갑',glove:'글러브',para:'낙하산',etc:'액세서리',af:'액세서리',an:'액세서리',ak:'액세서리',shoe:'신발',beard:'수염',hat:'머리',fx:'이펙트',gx:'보석 이펙트',music:'음악',lp:'LP'};
 /* v171 the shop has three shelves: 옷 / 헤어스타일 / 액세서리 (gloves + the parachute). Each item still belongs to its own slot */
-const SHELF={shoe:()=>SKINS.shoe.map(s=>['shoe',s]),beard:()=>SKINS.beard.map(s=>['beard',s]),hat:()=>SKINS.hat.map(s=>['hat',s]),fx:()=>SKINS.fx.map(s=>['fx',s]),top:()=>SKINS.top.map(s=>['top',s]),bot:()=>SKINS.bot.map(s=>['bot',s]),char:()=>SKINS.char.map(s=>['char',s]),acc:()=>SKINS.glove.map(s=>['glove',s]),etc:()=>[...['af','an','ak'].flatMap(k=>SKINS[k].slice(1).map(s=>[k,s])),['para',SKINS.para[1]]] /* v369: accessories - the parachute moved here from the gloves */,music:()=>SKINS.lp.map(s=>['lp',s])};
+const SHELF={shoe:()=>SKINS.shoe.map(s=>['shoe',s]),beard:()=>SKINS.beard.map(s=>['beard',s]),hat:()=>SKINS.hat.map(s=>['hat',s]),fx:()=>[...SKINS.fx.map(s=>['fx',s]),...SKINS.gx.map(s=>['gx',s])],top:()=>SKINS.top.map(s=>['top',s]),bot:()=>SKINS.bot.map(s=>['bot',s]),char:()=>SKINS.char.map(s=>['char',s]),acc:()=>SKINS.glove.map(s=>['glove',s]),etc:()=>[...['af','an','ak'].flatMap(k=>SKINS[k].slice(1).map(s=>[k,s])),['para',SKINS.para[1]]] /* v369: accessories - the parachute moved here from the gloves */,music:()=>SKINS.lp.map(s=>['lp',s])};
 const TAKE_OFF={para:'nopara',af:'af_none',an:'an_none',ak:'ak_none'}; /* tapping one of these again takes it off */
 const accFix=()=>{for(const k of ['af','an','ak']){const d=k+'_none';if(!skins.got[k])skins.got[k]=[d];if(!SKINS[k].some(s=>s.id===skins.on[k]))skins.on[k]=d;}};
 let skins={got:{top:['gi'],bot:['gi'],char:['d'],glove:['n']},on:{top:'gi',bot:'gi',char:'d',glove:'n'}};
@@ -5132,7 +5172,7 @@ if(!skins.got.para)skins.got.para=['nopara'];if(!skins.on.para)skins.on.para='no
 {let old=false;try{old=!!(localStorage.getItem('punchtower.skins')||localStorage.getItem('punchtower.stats'));}catch(e){}
   if(!skins.got.hat&&old){skins.got.hat=['ht_none','ht_band'];if(!skins.on.hat)skins.on.hat='ht_band';}if(skins.got.hat&&!skins.got.hat.includes('ht_none'))skins.got.hat.unshift('ht_none');}
 /* v234: the new slots start on what he has always worn (sneakers, chin beard, headband, the plain hit) - 'no beard' is free */
-for(const [k,d,more] of [['shoe','sh_sneak',[]],['beard','bd_chin',['bd_none']],['hat','ht_none',[]],['fx','fx_fire',[]],['lp','mu_classic',[]]]){if(!skins.got[k])skins.got[k]=[d,...more];if(!skins.on[k])skins.on[k]=d;}
+for(const [k,d,more] of [['shoe','sh_sneak',[]],['beard','bd_chin',['bd_none']],['hat','ht_none',[]],['fx','fx_fire',[]],['gx','gx_spin',[]],['lp','mu_classic',[]]]){if(!skins.got[k])skins.got[k]=[d,...more];if(!skins.on[k])skins.on[k]=d;}
 accFix();
 if(!Array.isArray(skins.sets))skins.sets=[null,null,null];
 if(!skins.got.top){skins.got.top=['gi'];skins.got.bot=['gi'];skins.on.top='gi';skins.on.bot='gi';skins.cGot=skins.cGot||[];skins.cOn=skins.cOn||{}; /* v179: the coloured gis become gi colours */
@@ -5875,7 +5915,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v424 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v425 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -10088,7 +10128,7 @@ function gemDescDOM(txt,lx,ly,lw,alpha,rx,cx){if(!gemDescEl){gemDescEl=document.
   let fs=12*Math.max(1,Math.floor(9*sc/12));gemDescEl.style.fontSize=fs+'px';
   while(fs>12&&gemDescEl.offsetWidth>lw*sc){fs-=12;gemDescEl.style.fontSize=fs+'px';}
   gemDescEl.style.left=Math.round(r.left+window.scrollX+(cx!=null?cx*sc-gemDescEl.offsetWidth/2:rx!=null?rx*sc-gemDescEl.offsetWidth:lx*sc))+'px';gemDescEl.style.top=Math.round(r.top+window.scrollY+ly*sc)+'px';gemDescEl.style.opacity=alpha;}
-function drawGemBanner(){if(!gemBanner){if(gemDescEl&&gemDescEl.style.display!=='none')gemDescDOM(null);return;}const age=now()-gemBanner.t0;if(age>GEM_BAN_T||mode!=='play'&&mode!=='super'||kingT>0||mode==='super'){gemBanner=null;gemDescDOM(null);return;}
+function drawGemBanner(){if(!gemBanner){if(gemDescEl&&gemDescEl.style.display!=='none')gemDescDOM(null);return;}const age=now()-gemBanner.t0;if(age<0)return;if(age>GEM_BAN_T||mode!=='play'&&mode!=='super'||kingT>0||mode==='super'){gemBanner=null;gemDescDOM(null);return;}
   const k=gemBanner.k,I=k==='shoes'?{c:'#3a8aff',d:'#1a3a9a',en:'SPEED SHOES',fx:'SPEED UP!'}:GEM_INFO[k],K='#0d0a08',blk=k==='black',edge=blk?'#c8c8e0':I.c;
   const inK=Math.min(1,age/.18),outK=age>GEM_BAN_T-.35?(GEM_BAN_T-age)/.35:1,ease=1-Math.pow(1-inK,3);
   const bw=W-12,bh=72,bx=6+Math.round((1-ease)*-W),by=Math.round(H*.26);
@@ -10155,6 +10195,7 @@ function drawBattleHUD(){const b=bt;if(!b||b.state!=='run'||!b.opps||!b.opps.len
 let shopCat='top',shopArm=null,shopTry=null; /* v182: shopTry = the thing being tried on (not bought) */
 function skinPreview(c,id,scale){ /* a little canvas: the boxer in that outfit/look, or the glove as a fist */
   if(c==='lp')return lpCover(id);
+  if(c==='gx'){const q=hiCanvas(36,44);q.className='gxc';q.__gx=id;gxCard(q,RM?.3:0);q.style.cssText='width:52px;height:64px;image-rendering:pixelated;image-rendering:crisp-edges';if(!RM)setTimeout(gxCards,0);return q;}
   let cvs=document.createElement('canvas');const S=scale||4;
   if(c==='para'){const s=SKINS.para.find(x=>x.id===id)||SKINS.para[0],sv=ctx;cvs=hiCanvas(26,30);cvs.__lw=26;cvs.__lh=30;ctx=cvs.getContext('2d');
     try{if(s.pc){drawCanopy(13,1,s.pc,0);for(const [x0,x1] of [[3,9],[23,17],[9,10],[17,16]])for(let i=0;i<=12;i++)R(Math.round(x0+(x1-x0)*i/12),7+i,1,1,'#e8e0d0');sprite(bodyRows(),9,17,skinPal(DROP_ROOT,'drop'),false);}
@@ -10328,7 +10369,7 @@ function shopMe0(me){const sv=ctx,pc0=paraOn(),lw=pc0?28:20,lh=pc0?32:21,cvs=hiC
   }finally{ctx=sv;}me.replaceWith(cvs);}
 /* v234 OUTFIT SLOTS (like a fighting game's costume slots): three saved looks; tap one to put it on, '저장' then a slot to keep what he wears now.
    A saved look only puts on what he still owns. */
-const SET_KEYS=['top','bot','shoe','char','beard','hat','glove','fx','af','an','ak'];
+const SET_KEYS=['top','bot','shoe','char','beard','hat','glove','fx','gx','af','an','ak'];
 let setArm=false;
 function setsHTML(){const S=skins.sets||[];return `<div class="shsets">${[0,1,2].map(i=>`<button type="button" data-act="set_${i}" class="${skins.setOn===i?'on':''}${S[i]?'':' emp'}">${S[i]?(skins.setOn===i?'★ ':'')+'의상 '+(i+1):'의상 '+(i+1)+'<small> · 빈칸</small>'}</button>`).join('')}<button type="button" data-act="set_save" class="sv${setArm?' arm':''}">${setArm?'칸 선택':'저장'}</button></div>`;}
 function setActs(){const a={set_save:()=>{setArm=!setArm;sfx.select();showShop();}};
@@ -10353,8 +10394,8 @@ function showShop(){menuMusic();const cats=['top','bot','shoe','char','beard','h
     {...jukeAct(),back:juke?jukeBack:()=>{shopArm=null;shopTry=null;bgmPeek=null;showTitle();},
      ...Object.fromEntries(cats.map(c=>['cat_'+c,()=>{shopCat=c;shopArm=null;shopTry=null;bgmPeek=null;sfx.select();showShop();}])),
      ...Object.fromEntries(list.map(([c,s])=>['it_'+c+'_'+s.id,()=>{const own=skins.got[c].includes(s.id),pr=SKIN_PRICE[s.id]||0;if(c==='lp'){if(own){lpPut(s.id);return;}bgmPeek=s.id;setTimeout(()=>menuMusic(),0);}
-       if(own){skins.on[c]=(TAKE_OFF[c]&&skins.on[c]===s.id)?TAKE_OFF[c]:s.id; /* accessories switch on and off */skins.setOn=null;saveSkins();shopArm=null;shopTry=null;sfx.select();showShop();if(hcOn&&c===sl&&!s.nocol)colModal(c,s.id);if(c==='glove')gloveModal(s.id);return;}
-       if(shopArm!==key(c,s)){shopArm=key(c,s);shopTry=c==='lp'?null:{c,id:s.id};sfx.select();showShop();return;} /* first tap: try it on */
+       if(own){skins.on[c]=(TAKE_OFF[c]&&skins.on[c]===s.id)?TAKE_OFF[c]:s.id; /* accessories switch on and off */skins.setOn=null;saveSkins();shopArm=null;shopTry=null;sfx.select();if(c==='gx')gxDemo(s.id);showShop();if(hcOn&&c===sl&&!s.nocol)colModal(c,s.id);if(c==='glove')gloveModal(s.id);return;}
+       if(shopArm!==key(c,s)){shopArm=key(c,s);shopTry=c==='lp'?null:{c,id:s.id};sfx.select();if(c==='gx')gxDemo(s.id);showShop();return;} /* first tap: try it on */
        if((s.lv&&!testShop)||goldBank<pr){sfx.same();shopShake(`it_${c}_${s.id}`);return;}                                /* second tap: not enough gold - no sale */
        shopConfirm(s.ko,pr,()=>lpBuy(c==='lp'&&LP_FILES[s.id]?s.id:null,s.ko,()=>{if(goldBank<pr||skins.got[c].includes(s.id))return;goldBank-=pr;saveGold();skins.got[c].push(s.id);if(c==='lp'){skins.on[lpSel]=s.id;bgmPeek=s.id;}else{skins.on[c]=s.id;skins.setOn=null;}saveSkins();shopArm=null;shopTry=null;sfx.coin(); /* v412: a new LP goes straight onto the chosen turntable */
          if(AC){const a=AC.currentTime;[1047,1319,1568,2093].forEach((f,i)=>tone(a+i*.07,.14,f,f,'square',.07));}showShop();if(hcOn&&c===sl&&!s.nocol)colModal(c,s.id);if(c==='glove')gloveModal(s.id);}));}])),
@@ -10614,7 +10655,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
   /* v368: a cold start already loads the new page (network first), and its service worker takes over a few seconds later. That used to
      reload the page once more and the intro played twice. Now the page compares its own version with the new worker's cache name and
      reloads only if it really is the old page (the app was left open): on the title or the splash at once, anywhere else at the next title */
-  const MY=(/v(\d+)/.exec("v424 | ")||[])[1];
+  const MY=(/v(\d+)/.exec("v425 | ")||[])[1];
   window.__swGo=()=>{window.__swReload=2;const o=document.getElementById("ov");try{if(o&&!o.classList.contains("black"))sessionStorage.setItem("ptr.swre",Date.now());}catch(e){}location.reload();};
   navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(!had||window.__swReload)return;
     let v=null;try{v=Math.max(...(await caches.keys()).map(k=>+(/^punch-tower-v(\d+)$/.exec(k)||[])[1]||0));}catch(e){}
