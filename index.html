@@ -4572,8 +4572,11 @@ const POPF={a:['...KKKKKKK....','.KKKLLdLLKKK..','KLLdLLdLLdLLK.','KLLdssdssdssK
     ['..............................','..............................','..............................','..............................','..............................','..............................','..............................','......................Y.......','.....Y...W...........Y........','....................y.........','.......Y......................','.......................WW.....','....y..................W......','.....y........................','..............................','..............................','Y.......................Y.....','........................Y.....','..............................','..............................','.....Y........................','....YY........................','..............................','......................YY......','......WW......................','......WW................Y.....','..............................','..............................','..............................','..............................'],
     ['..............................','..............................','..............................','..............................','..............................','..............................','......................W.......','.....................W........','....................WW........','....................W..WW.....','......................WW......','......................W.......','..............................','..............................','..............................','..............................','..............................','..............................','..............................','..............................','..............................','..............................','..............................','..............................','..............................','..............................','..............................','..............................','..............................','..............................']]};
 const POPT=[.02,.056,.09,.112,.128]; /* seconds after the hit when effect sheet 0..4 gives way to the next, the bare fist after that (0.14s in all) */
-function popFist(n,x0,y0,u,flip,C){const big=n===1||n===2,F=big?POPF.b:POPF.a,ox=big?7:8,oy=big?7:10,W=F[0].length, /* x0,y0 = the 30x30 sheet's corner, u = dots per cell */
-    P=(i,j,c)=>{ctx.fillStyle=c;ctx.fillRect(x0+(flip?29-i:i)*u,y0+j*u,u,u);},E={W:'#ffffff',Y:'#ffd400',y:'#fff096'},gl=C.gl,wr=F.length-(big?3:3);
+/* v420: the big skin was one cell = one dot, twice the fist - bigger than his body, the owner: out of balance. Now the same half dots with four finger columns and rows doubled = 9 dots, was 14 */
+const POPK=[[[9,12,15,19],[12,14,19,23]],[[9,13,17,20],[10,12,17,21]]];
+function popFist(n,x0,y0,u,flip,C,king){const big=n===1||n===2,F=big?POPF.b:POPF.a,ox=big?7:8,oy=big?7:10,W=F[0].length, /* x0,y0 = the 30x30 sheet's corner, u = dots per cell */
+    K=king?POPK[big?1:0]:null,at=(L,v)=>v+(L[0]<v)+(L[1]<v)+(L[2]<v)+(L[3]<v),
+    P=(i,j,c)=>{let w=1,h=1;if(K){w+=K[0].includes(i);h+=K[1].includes(j);i=at(K[0],i);j=at(K[1],j);}ctx.fillStyle=c;ctx.fillRect(x0+(flip?(king?34:30)-w-i:i)*u,y0+j*u,w*u,h*u);},E={W:'#ffffff',Y:'#ffd400',y:'#fff096'},gl=C.gl,wr=F.length-(big?3:3);
   if(n<5)POPF.fx[n].forEach((r,j)=>{for(let i=0;i<30;i++)if(r[i]!=='.')P(i,j,E[r[i]]);});
   F.forEach((r,j)=>{for(let i=0;i<W;i++){let c=r[i];if(c==='.')continue;
     if(gl&&c!=='K'){if(j>=wr)c=c==='S'||c==='d'?'G':'w';else if(c==='d'&&j<8)c='s';} /* gloves: no finger lines, a white velcro strap at the wrist */
@@ -4581,10 +4584,8 @@ function popFist(n,x0,y0,u,flip,C){const big=n===1||n===2,F=big?POPF.b:POPF.a,ox
 function drawPopFist(){if(!(pl.weakT>0)||mode!=='play'||pl.jt>.5||(pl.jt<0&&!(pl.punchT>0))||drillHeld())return;
   const sd=pl.side,px=Math.round(pl.x)-4,top=pl.topY,gl=gloveOn(),bf=kingLevel>=6,C=Object.assign({gl:!!gl&&!bf},kfCol(bf?'#8ac8ff':gl?gl.r:'#f2b68a',bf?'#2a6ad8':gl?gl.q:'#c88a60')),
     e=.14-pl.weakT;let n=POPT.findIndex(v=>e<v);if(n<0)n=5;if(RM&&n<5)n=5;
-  if(skins.on.fx==='fx_king'){const ax=sd?px+9:px-4,y=(pl.jt>=0?top-13:Math.round(pl.weakY-camY)-5)-7,h=top+6-(y+22); /* the big skin: one cell = one dot. Breaking the floor it rides his rising hand */
-    if(h>0){R(ax-1,y+22,5,h+1,'#140a10');R(ax,y+22,3,h,'#f2b68a');R(ax+2,y+22,1,h,'#c88a60');}
-    popFist(n,ax+1.5-15,y,1,!!sd,C);return;}
-  popFist(n,(sd?px+8:px-2)+1-7.5,top-11-5,.5,!!sd,C);}
+  const kg=skins.on.fx==='fx_king';
+  popFist(n,(sd?px+8:px-2)+1-(kg?8.5:7.5),top-11-5,.5,!!sd,C,kg);}
 const FIREPAL=k=>k>.82?'#ffffff':k>.64?'#fff1a0':k>.44?'#ffd04a':k>.24?'#ff7a1a':'#c8341a';
 function sprite(rows,x,y,pal,mirror){if(ctx.__hi&&!HI_BOY&&HYB_BOY){const hk=hiKind(rows);if(hk>=0){hybBody(hk,rows,x,y,pal,mirror,false);return;}}
   if(ctx.__hi&&HI_BOY){const hk=hiKind(rows);if(hk>=0){hiBody(hk,x,y,pal,mirror);return;}}const sp=ctx.__hi&&(rows===CROUCH||rows===RISE),spx=rows===RISE&&mirror?x+rows[0].length-8:x,spy=rows===RISE?y+3:y;if(sp)accBack(spx,spy,pal,mirror,rows===CROUCH?25:26);const I=(pal.__ot&&pal.__ot.top)?bodyInfo(rows):null;
@@ -5866,7 +5867,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v419 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v420 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -10159,11 +10160,11 @@ function skinPreview(c,id,scale){ /* a little canvas: the boxer in that outfit/l
   else if(c==='glove'){const a=ARM_PAL;cvs.width=12;cvs.height=12;const g=cvs.getContext('2d');
     const F=['..kkkkkk..','.kHHnHHnk.','kHsssssssk','kssLsLsssk','ksssssssDk','kLsssssDDk','.kDDDDDDk.','..kssssk..','..kssssk..','..kkkkkk..'];
     F.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.'){g.fillStyle=a[ch]||a.s;g.fillRect(x+1,y+1,1,1);}}));}
-  else if(c==='fx'){const sv=ctx,kg=id==='fx_king',cw=kg?20:18,ch=kg?26:22;cvs=hiCanvas(cw,ch);cvs.__lw=cw;cvs.__lh=ch;ctx=cvs.getContext('2d');
-    try{const pal=applySkin({k:'#2a1a14',r:'#e8344a',s:'#f2b68a',S:'#c88a60',e:'#1a1020',g:'#f4efe8',G:'#c4bccd',b:'#1e1a24',d:'#3a2a24',u:'#e8344a'},false),x=4,y=kg?12:8,slv=pal.__ot?pal.__ot.top.c:pal.g;
+  else if(c==='fx'){const sv=ctx,kg=id==='fx_king',cw=18,ch=22;cvs=hiCanvas(cw,ch);cvs.__lw=cw;cvs.__lh=ch;ctx=cvs.getContext('2d');
+    try{const pal=applySkin({k:'#2a1a14',r:'#e8344a',s:'#f2b68a',S:'#c88a60',e:'#1a1020',g:'#f4efe8',G:'#c4bccd',b:'#1e1a24',d:'#3a2a24',u:'#e8344a'},false),x=4,y=8,slv=pal.__ot?pal.__ot.top.c:pal.g;
       R(0,0,cw,2,'#7a4a2a');R(0,0,cw,1,'#a86a3a');for(let k=1;k<cw;k+=5)R(k,1,1,1,'#5a3420');
       hiBody(0,x,y,pal,false,false);ctx.save();ctx.translate(0,-LEG);R(x-2,y+7,2,3,slv);R(x-1,y+7,1,3,shadeOf(slv));{const g=gloveOn(),C=g?kfCol(g.r,g.q):kfCol(pal.s,pal.S);kfDn(x-2,0,y*2+19,C,!!g);ctx.restore();
-      R(x+8,y+4,2,4,slv);R(x+8,y-4,2,8,pal.s);R(x+8,y-4,1,8,pal.S);if(kg)popFist(5,-2,-8,1,true,Object.assign({gl:!!g},C));else kfUp(x+8,1,(y-7)*2,C,!!g);}
+      R(x+8,y+4,2,4,slv);R(x+8,y-4,2,8,pal.s);R(x+8,y-4,1,8,pal.S);if(kg)popFist(5,4.5,-3,.5,true,Object.assign({gl:!!g},C),true);else kfUp(x+8,1,(y-7)*2,C,!!g);}
       const fx=x+9,fy=1,P=(a,b,c2)=>R(fx+a,fy+b,1,1,c2),rnd=(()=>{let q=7;return()=>(q=(q*16807)%2147483647)/2147483647;})();
       if(kg);else if(id==='fx_fire')for(let i=0;i<14;i++){const a=rnd()*3.14,r=rnd()*3.5;P(Math.round(Math.cos(a)*r),Math.round(Math.sin(a)*r*.8)+1,FIREPAL(1-r/4.5));}
       else if(id==='fx_bolt')[[0,1],[1,2],[0,3],[-2,2],[-3,3],[-2,4],[3,1],[4,2],[5,2],[2,4]].forEach(([a,b],i)=>P(a,b,i%3?'#ffe060':'#ffffff'));
@@ -10609,7 +10610,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
   /* v368: a cold start already loads the new page (network first), and its service worker takes over a few seconds later. That used to
      reload the page once more and the intro played twice. Now the page compares its own version with the new worker's cache name and
      reloads only if it really is the old page (the app was left open): on the title or the splash at once, anywhere else at the next title */
-  const MY=(/v(\d+)/.exec("v419 | ")||[])[1];
+  const MY=(/v(\d+)/.exec("v420 | ")||[])[1];
   window.__swGo=()=>{window.__swReload=2;const o=document.getElementById("ov");try{if(o&&!o.classList.contains("black"))sessionStorage.setItem("ptr.swre",Date.now());}catch(e){}location.reload();};
   navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(!had||window.__swReload)return;
     let v=null;try{v=Math.max(...(await caches.keys()).map(k=>+(/^punch-tower-v(\d+)$/.exec(k)||[])[1]||0));}catch(e){}
