@@ -1,7 +1,7 @@
 # 상남자 김주먹: 펀치펀치 타워: 개발 인수인계 (Claude용)
 
 이 파일은 새 대화에서 이 프로젝트를 이어서 개발할 때 Claude가 가장 먼저 읽는 안내서야.
-**v426 (2026-12-31, 정식 `main` = v426, 시험 `gem-test` = v349)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
+**v427 (2026-12-31, 정식 `main` = v427, 시험 `gem-test` = v349)** 기준. 버전을 올릴 때마다 아래 "최근 변경"과 "남은 일"도 같이 고쳐줘.
 
 ---
 
@@ -60,7 +60,7 @@
 - 보석 색 고르기 `nextGem`(v255부터 `gemsWaiting`으로 앞에 박힌 보석 색도 피함). 다이너마이트 폭발은 `blastScreen`이 대기열만 만들고 `blastTick`이 고리 따라 깨고 마지막에 점프(v255)
 - 흙벽 아이템 `DIG_ITEMS` (king, glass=소화기, coins, shoes, fire=다이너마이트, shield=연고). 다이너마이트 `useDyn`/`blastScreen(bx,mult)`(날아가는 중 또 던지면 `dynFly.k++`, `dynMult`), 소화기 `useGlass`.
 - v235: 두 주먹 사이에 다이너마이트(왼쪽, 위로 끌기)와 소화기(오른쪽, 아래로 끌기)가 같이 놓임. 위치 `handleXs()`, 터치는 `dynTouch`에 `{y,which:'d'|'g'}`. 하나만 있으면 가운데. 오른쪽 벽 아이템 칸 `drawInv`는 `render()`에서 벽 바로 뒤에 그림(판정·힌트가 그 위에 덮음).
-- v237 양손 동작: `pairSwipe`(두 엄지 모두 `PAIR_UP=.08`·`PAIR_DN=.06` 화면 높이만큼 움직이면), 한 손 쓸기(소화기·다이너마이트)는 다른 손도 누르고 있으면 막음(`pairOn`). 로켓 `useRocket`/`rocketTick`(단계 `fly`→`lock`→`go`)/`rocketLaunch`/`rocketSmash`/`drawRocketFX`(`ROCKET_FLOORS=10`), 럭키 박스 `luckyGain`(콤보 `LUCKY_EVERY=100`)/`useLucky`/`boxTick`/`boxChip`(v270 밑에서 치기)/`openBox`(`LUCKY_POOL`), 낙하산 `CHUTE_PIX`. 아이템 주기는 `digItem`에서 떼어낸 `giveLoot(it,wx,wy)`. 그림 `drawRocket`/`drawCrate`(`pixArt`)
+- v237 양손 동작: `pairSwipe`(두 엄지 모두 `PAIR_UP=.08`·`PAIR_DN=.06` 화면 높이만큼 움직이면), 한 손 쓸기(소화기·다이너마이트)는 다른 손도 누르고 있으면 막음(`pairOn`). 로켓 `useRocket`/`rocketTick`(단계 `fly`→`lock`→`go`)/`rocketLaunch`/`rocketSmash`/`drawRocketFX`(`ROCKET_FLOORS=10`), 럭키 박스 `luckyGain`(콤보 `LUCKY_EVERY=100`, v427부터 `luckyTick`이 저절로 떨어뜨림, 양손 아래는 로봇 `useRobo`)/`useLucky`/`boxTick`/`boxChip`(v270 밑에서 치기)/`openBox`(`LUCKY_POOL`), 낙하산 `CHUTE_PIX`. 아이템 주기는 `digItem`에서 떼어낸 `giveLoot(it,wx,wy)`. 그림 `drawRocket`/`drawCrate`(`pixArt`)
 - v308 기름통 → **v317 규칙**: 착암기는 한 판에 한 번 얻고 계속 가짐(`DRILL_MAX=1`, `hasDrill()`), 얻을 때 기름 1통. 쓸 때마다 기름 1통(`fuelN`, 최대 `FUEL_MAX=3`)으로 10층, 기름이 없으면 `NO FUEL!`. `itemFix(k)`가 착암기 있으면 drill→fuel, 없으면 fuel→drill로 바꿈(흙벽 `pickDigItem`·럭키 박스 `openBox`·줍는 순간 `giveLoot`·흙 속 그림). 아이콘: 흙 속 큰 그림 `DRILL_ICON`(양쪽 D 손잡이), 작은 그림 `DRILL_MINI`, 들고 있는 그림 `art/drill_up.png`(v317에 왼쪽 손잡이 추가, 21칸 너비, `drawHeldDrill` dx=px-6)
 - v242 착암기: `useDrill`/`drillTick`(단계 `toss`→`catch`→`go`)/`drawDrillFX`(날아올 때만)/`drawHeldDrill`(들고 있을 때, `drawPlayer` 안), `DRILL_MAX=2`·`DRILL_FLOORS=10`·`DRILL_STEP=.07`, 그림 `DR_UP`/`DR_SPIN`, 작은 아이콘 `DRILL_MINI`, 소리 `airHammer`/`airThud`/`airRelease`. 양손 위로는 `upN()`(봉인 스위치 `ROCKET_ON`에 따라 로켓/착암기)
 - v273 충격파(보라 보석): `hit()` 안 `hasGem('purple')` 줄 - 위층에 절반 데미지(`up.shk`에 쌓임, 보라 금 `drawSlab`), 물결 `shocks`/`shockTick`/`drawShocks`(v274부터 보라 점 4개씩 2번이 위로 올라감 `SHOCK_V=230`, `SHOCK_UP=.11`초에 위층 도착. v275부터 점이 위층 밑면으로 파고들어 7도트 깊이까지 구멍 자국을 남기며 사라지고, 도착할 때 위층이 번쩍·들썩·부스러기·톡 소리), 보라 숫자, `SHOCK_EVERY=10`번째마다 위층을 **충전**(v282부터 `up.chg=true`, 보라 금 가득·깜빡, `CHARGED!`)만 하고, 아래 블럭이 `breakSlab`으로 깨지는 순간 충전된 위층을 `shockBreak`로 이어서 터뜨림(연쇄, 2층 한 번에). `breakSlab`은 위에 이미 깨진 층이 있으면 그만큼 더 올라감
@@ -369,6 +369,7 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 | v424 | **VENTO AI STUDIO 로고의 `클라스` 목소리를 주인 새 녹음으로**(주인: 길다, 호흡을 짧게. 영상으로 들어보고 확정): 녹음 2.9초에서 소리 나는 0.6초만 자르고 크기를 예전 목소리에 맞춤(`VENTO_VOICE`, 파일 안에 넣은 mp3), 마지막 `딩~`과 같은 순간에 나옴. 로고 화면 2.45초 → 1.2초 |
 | v425 | **보석 이펙트 5종**(주인: 칠 때 카랑카랑한 유리 소리, 먹으면 블럭에서 나와 한 바퀴 돌고 반짝한 뒤 아이템 칸으로. 시안 5개를 다 이펙트로 넣기로 함): 새 스킨 칸 `skins.on.gx`(펀치 이펙트 `fx`와 따로 낌, 상점 `이펙트` 탭에 같이), `SKINS.gx`·`GX`(소리 번호 v, 보여주는 시간 h). `gx_spin` 한 바퀴 무료·기본 / `gx_big` 왕보석·`gx_flip` 공중제비·`gx_loop` 동그라미 💰600 / `gx_twin` 두 바퀴 💰800. 그림 `gemShow`, 소리 `gxSnd`(한 파일 `art/sfx/gem.mp3` 0.13MB, `tools/make_gem_sfx.py`): 5번 치는 동안 음이 올라감, 보석을 치는 동안 벽 소리는 0.35배(`gxDuck`). 보석 능력은 먹자마자 켜지고 칸에는 0.6~0.7초 늦게 들어감, 처음 얻은 보석 카드는 다 날아간 뒤에 뜸. 상점 카드는 움직임이 반복되고(`gxCards`) 누르면 소리가 나옴(`gxDemo`). `동작 줄이기`면 예전처럼 바로 날아감 |
 | v426 | **타는 로봇 5종**(주인 아이디어, 시안 4번 끝에 `다 넣자, 샵에서 살 수 있게`): 흙벽(`DIG_ITEMS` 'robo' 12)·럭키 박스(10)에서 나오면 하늘에서 떨어져 바로 타고 `ROBO_T=10`초. **모양만 다르고 힘은 같음**: 전기 기사 `rb_volt`(무료·기본), 공사장 `rb_site`·스케이트 `rb_skate`·권투 챔피언 `rb_champ` 💰1,500, 용암 기사 `rb_lava` 💰2,000. 새 스킨 칸 `skins.on.robo`, 상점 `로봇` 탭. 규칙: 벽 하나 = 약점 3방(`ROBO_WEAK`)·빗맞아도 5방(`ROBO_OFF`), 흙 3배(`ROBO_DIG`), 보스 2배, 빗나감 페널티 없음, 용암 한 번 대신 맞고 부서짐(`lavaBurn`), 타는 동안 착암기 못 씀, SHOW TIME·보스 장면 중엔 시간이 안 줄어듦. 아래 큰 주먹도 로봇 주먹(`RB.big`), 발밑 노란 줄 = 남은 시간. 코드: `RB`(그림. 부품을 반 칸 도트로 한 번만 그려 `PX`에 두고 화면용 `CV`만 `sprFlush` 때 다시), `roboGet`/`roboTick`/`roboEnd`/`roboPunch`/`drawRobo`. 새 로봇은 `D`+`ROBO_ID`+`SKINS.robo`+`SKIN_PRICE`. **주먹은 블럭 밑면에 닿게**(뚫고 위로 나오면 안 됨, 주인 지적), 네모만 쌓은 그림·끊긴 관절 싫어함. **메탈슬러그 그림은 그대로 쓰지 않기**. 소리는 착암기 소리 재활용. 오늘의 탑은 하루 중간에 맵이 안 바뀌게 `ROBO_DAY`(2027-01-01)부터 나옴. 테스트 모드 파란 로봇 단추 `#robobtn`. 시험 `tools/test/robo.py` |
+| v427 | **로봇 소환 + 럭키 박스 저절로**(주인 요청): ① 로봇은 주우면 바로 타지 않고 아이템 칸(예전 럭키 박스 자리)에 쌓임(`roboN`, 최대 `ROBO_MAX=2`). **양손 아래로 쭉**(PC E) = `useRobo` → 낙하산(`drawChute`, 로봇 색)을 타고 내려와 **두 칸 위 블럭**에 착지(`callFloor`: 흙벽 속·보스 너머는 피해서 3~5칸 위나 1칸 위, 보스 바로 밑이면 내 층), 머리 위 `RIDE!` 화살표, 그 층에 올라가면 로봇이 걸어와서 탑승(`roboBoard`, 10초는 이때부터). 지나쳐 올라가면 따라옴. 상태 `callR`·`callTick`·`drawCall` ② **럭키 박스는 100콤보마다 하늘에서 저절로 툭**(`luckyTick`, 손동작 없음. 쇼타임·착암기·보스 밑이면 끝나고 떨어짐). 조심: `botTick`은 배틀 컴퓨터 함수라 같은 이름 쓰지 않기(한 파일이라 새 함수 이름은 먼저 검색) |
 
 ---
 
@@ -379,7 +380,7 @@ cd /tmp/t && python3 fz3.py 7 3            # 자동 플레이(시드 7, 3판): �
 | 진행 중 | **카카오·구글 로그인**(2026-12-21 시작): 카카오 앱 ID 1703755(REST 키 `4ec4df471a39c96edac01e6ac87c5462`, 로그인 ON, Redirect = Supabase 콜백, 동의항목 닉네임 필수·사진 선택) 끝. 회원·결제 표 RLS 확인 끝(2026-12-24, 직원만 읽고 씀 → 게임 가입자는 못 봄). 구글 프로젝트 `vento-punch-tower`(이름 Tough Guy Kim Jumeok), 웹 클라이언트 ID `445045716029-mfpuljlpmrmdp78n91obd7silasu5vvu.apps.googleusercontent.com`. 남은 것: 구글 Secret 확인(못 보관했으면 재발급) → 개인정보처리방침 `/privacy.html` → 구글 브랜딩 채우고 앱 게시 → Supabase에 키 → 게임 로그인 버튼·계정 저장(DB적용) |
 | 다음 | **매일 오게 만들기 2단계**(v403 반응 보고): 게임 중 바로 위 라이벌 표시(`철수 37층까지 3층!`), 카톡 자랑(`오늘의 탑 42층, 이겨 봐`). 어려움 하나라 처음 하는 사람이 너무 빨리 죽는지도 기록으로 확인 |
 | 시안 중 | **MAX 새 연출**(2026-12-25): 얼음 주먹(💰1,500)·파란불(💰1,200)은 상점 스킨으로 빼고, MAX는 불꽃만 조금 크게 + 주먹 군데군데 짧은 노란 전기 + 파직 소리, 검은 배경은 유지. 전기 양 1·2·3 중 주인이 고르면 적용(파란색·주먹을 가로지르는 전기·주먹 전체 번쩍임은 `너무 과하다`고 함) |
-| 확인 | **로봇**(v426): 나오는 횟수·10초·가격이 맞는지, 전용 소리(쇠주먹 쾅·김 빠지는 소리·발소리)를 새로 만들지(영상으로 먼저 들려주기) |
+| 확인 | **로봇**(v426~427): 나오는 횟수·10초·가격이 맞는지, 전용 소리(쇠주먹 쾅·김 빠지는 소리·발소리)를 새로 만들지(영상으로 먼저 들려주기) |
 | 중간 | 배틀에 크레딧 차감 여부. 크레딧은 v351부터 타이틀 동전 투입구로 무료 충전(광고·구매 충전은 나중에) |
 | 출시 전 | **수노 무료 곡 `PIXEL DASH` 빼기(또는 유료로 새로 만든 곡으로)**, DIAG 진단 패널 제거, 실기기 배틀 시험, TWA(안드로이드 앱) 포장 |
 | 보류 | **고무고무펀치**(STRETCH PUNCH, v291 `STRETCH_ON=false`로 끔) |
