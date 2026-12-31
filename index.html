@@ -4578,7 +4578,7 @@ function popFist(n,x0,y0,u,flip,C,king){const big=n===1||n===2,F=big?POPF.b:POPF
     K=king?POPK[big?1:0]:null,at=(L,v)=>v+(L[0]<v)+(L[1]<v)+(L[2]<v)+(L[3]<v),
     P=(i,j,c)=>{let w=1,h=1;if(K){w+=K[0].includes(i);h+=K[1].includes(j);i=at(K[0],i);j=at(K[1],j);}ctx.fillStyle=c;ctx.fillRect(x0+(flip?(king?34:30)-w-i:i)*u,y0+j*u,w*u,h*u);},E={W:'#ffffff',Y:'#ffd400',y:'#fff096'},gl=C.gl,wr=F.length-(big?3:3);
   if(n<5)POPF.fx[n].forEach((r,j)=>{for(let i=0;i<30;i++)if(r[i]!=='.')P(i,j,E[r[i]]);});
-  F.forEach((r,j)=>{for(let i=0;i<W;i++){let c=r[i];if(c==='.')continue;
+  F.forEach((r,j)=>{for(let i=0;i<W;i++){let c=r[i];if(c==='.'||(C.bare&&c==='K'&&[-1,0,1].some(v=>[-1,0,1].some(h=>((F[j+v]||(v<0?'':r))[i+h]||'.')==='.'))))continue; /* v422 bare: no outer outline */
     if(gl&&c!=='K'){if(j>=wr)c=c==='S'||c==='d'?'G':'w';else if(c==='d'&&j<8)c='s';} /* gloves: no finger lines, a white velcro strap at the wrist */
     else if(C.tape&&c!=='K'&&j>=wr)c=j===wr+1?'G':'w';
     P(ox+i,oy+j,c==='K'?'#140a10':C[c]);}});}
@@ -4587,12 +4587,12 @@ function drawPopFist(){if(!(pl.weakT>0)||mode!=='play'||pl.jt>.5||(pl.jt<0&&!(pl
     e=.14-pl.weakT;let n=POPT.findIndex(v=>e<v);if(n<0)n=5;if(RM&&n<5)n=5;
   const kg=skins.on.fx==='fx_king';
   popFist(n,(sd?px+8:px-2)+1-(kg?8.5:7.5),top-11-5,.5,!!sd,C,kg);}
-/* v421: the long arm up into the hole he digs (the owner: it looked like a dotted line). One unbroken arm in half dots, the old stripes kept as folds, black outline,
-   the outlined fist and white tape right under it (his bandage color, none if he took it off) */
+/* v421: the long arm up into the hole he digs (the owner: it looked like a dotted line). One unbroken arm in half dots, the old stripes kept as folds (v422: no black outline, arm or fist),
+   the fist and white tape right under it (his bandage color, none if he took it off) */
 function digArm(ax,sd,fy,top,pal,slv,slvS){const H=(x,y,w,c)=>{ctx.fillStyle=c;ctx.fillRect(x/2,y/2,w/2,.5);},X=ax*2,y0=(fy+4)*2,n=(top+8)*2-y0,gl=gloveOn(),bf=kingLevel>=6,bd=BAND_COLS.find(v=>v.id===bdSel())||BAND_COLS[0],tape=!gl&&!bf&&!!bd.c,
-    C=Object.assign({gl:!!gl&&!bf,tape},kfCol(bf?'#8ac8ff':gl?gl.r:'#f2b68a',bf?'#2a6ad8':gl?gl.q:'#c88a60'));
+    C=Object.assign({gl:!!gl&&!bf,tape,bare:true},kfCol(bf?'#8ac8ff':gl?gl.r:'#f2b68a',bf?'#2a6ad8':gl?gl.q:'#c88a60'));
   if(tape){C.w=bd.id==='bd_def'?'#f4efe8':bd.c;C.G=bd.id==='bd_def'?'#b4aebc':shadeOf(bd.c);}
-  for(let j=0;j<n;j++){const sl=j>=n-8;H(X-1,y0+j,6,'#140a10');H(X,y0+j,4,sl?slv:pal.s);H(sd?X:X+3,y0+j,1,sl?slvS:pal.S);if(!sl&&j%4>1)H(X,y0+j,4,pal.S);}
+  for(let j=0;j<n;j++){const sl=j>=n-8;H(X,y0+j,4,sl?slv:pal.s);H(sd?X:X+3,y0+j,1,sl?slvS:pal.S);if(!sl&&j%4>1)H(X,y0+j,4,pal.S);}
   popFist(5,ax-6.5,fy-6,.5,!!sd,C,false);}
 const FIREPAL=k=>k>.82?'#ffffff':k>.64?'#fff1a0':k>.44?'#ffd04a':k>.24?'#ff7a1a':'#c8341a';
 function sprite(rows,x,y,pal,mirror){if(ctx.__hi&&!HI_BOY&&HYB_BOY){const hk=hiKind(rows);if(hk>=0){hybBody(hk,rows,x,y,pal,mirror,false);return;}}
@@ -5875,7 +5875,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v421 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v422 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -10618,7 +10618,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
   /* v368: a cold start already loads the new page (network first), and its service worker takes over a few seconds later. That used to
      reload the page once more and the intro played twice. Now the page compares its own version with the new worker's cache name and
      reloads only if it really is the old page (the app was left open): on the title or the splash at once, anywhere else at the next title */
-  const MY=(/v(\d+)/.exec("v421 | ")||[])[1];
+  const MY=(/v(\d+)/.exec("v422 | ")||[])[1];
   window.__swGo=()=>{window.__swReload=2;const o=document.getElementById("ov");try{if(o&&!o.classList.contains("black"))sessionStorage.setItem("ptr.swre",Date.now());}catch(e){}location.reload();};
   navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(!had||window.__swReload)return;
     let v=null;try{v=Math.max(...(await caches.keys()).map(k=>+(/^punch-tower-v(\d+)$/.exec(k)||[])[1]||0));}catch(e){}
