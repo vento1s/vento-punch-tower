@@ -17,7 +17,7 @@ with sync_playwright() as p:
         if E("!callR||callR.lt>=0"):break
         W(50)
     W(120);S('land');W(600);S('wait')
-    E("window.__n=0;window.__iv=setInterval(()=>{const s=tgt();if(!s||pl.jt>=0)return;if(s.wT>=1&&s.type!=='thick')pl.x=pl.tx=s.wx;hit(window.__n++%2)},90)")
+    E("window.__n=0;window.__iv=setInterval(()=>{const s=tgt();if(!s||pl.jt>=0)return;if(callR&&callR.lt>=0&&callR.n===pl.level){pl.tx+=Math.sign(callR.x-pl.x)*3;return}if(s.wT>=1&&s.type!=='thick')pl.x=pl.tx=s.wx;hit(window.__n++%2)},90)")
     for i in range(120):
         if E("!!robo"):break
         W(30)
