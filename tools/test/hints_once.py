@@ -19,7 +19,7 @@ with sync_playwright() as p:
             for it in('robo','glass','fire','drill','fuel','shield'):
                 a=[]
                 for i in(1,2):
-                    E(f"pops=[];kingT=0;if(i2)0".replace('if(i2)0','0')+f";shieldN=0;drillN='{it}'==='fuel'?1:0;fuelN=0;giveLoot({{k:'{it}'}},72,pl.feet-30)");a.append(E(T));W(50)
+                    E(f"pops=[];kingT=0;if(i2)0".replace('if(i2)0','0')+f";shieldN=0;drillN='{it}'==='batt'?1:0;battN=0;gasN=0;giveLoot({{k:'{it}'}},72,pl.feet-30)");a.append(E(T));W(50)
                 print(it,a)
             print('저장',E("JSON.stringify(JSON.parse(localStorage.getItem('punchtower.learned')).told)"))
             E("window.__t=[];const o=btToast;btToast=function(h){window.__t.push(h)};ensureSlabs(106);hopTo(99)");W(900)

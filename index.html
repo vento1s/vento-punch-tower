@@ -1265,7 +1265,7 @@ function saveBest(b){bests[D.key]=b;try{localStorage.setItem('punchtower.best3',
 /* ---------- pixel font 3x5 ---------- */
 const F={'0':'111101101101111','1':'010110010010111','2':'111001111100111','3':'111001111001111','4':'101101111001001','5':'111100111001111','6':'111100111101111','7':'111001010010010','8':'111101111101111','9':'111101111001111',
 A:'111101111101101',B:'110101110101110',C:'011100100100011',D:'110101101101110',E:'111100110100111',F:'111100110100100',G:'011100101101011',H:'101101111101101',I:'111010010010111',J:'001001001101010',K:'101101110101101',L:'100100100100111',M:'101111111101101',N:'110101101101101',O:'010101101101010',P:'110101110100100',Q:'010101101110011',R:'110101110101101',S:'011100010001110',T:'111010010010010',U:'101101101101111',V:'101101101101010',W:'101101111111101',X:'101101010101101',Y:'101101010010010',Z:'111001010100111',
-'!':'010010010000010','s':'000011010001110','%':'100001010100001',"'":'010010000000000','/':'001001010100100','+':'000010111010000',':':'000010000010000','.':'000000000000010','-':'000000111000000',' ':'000000000000000','x':'000101010101000'};
+'!':'010010010000010','s':'000011010001110','%':'100001010100001',"'":'010010000000000','/':'001001010100100','+':'000010111010000',':':'000010000010000','.':'000000000000010','-':'000000111000000','=':'000111000111000',' ':'000000000000000','x':'000101010101000'};
 function tw(s,sc){return s.length*4*sc-sc;}
 /* v135: pixel text is drawn once per string/size/colour into a little canvas and stamped after that - thousands of fillRects
    a frame were too many for Safari on iPhone */
@@ -1975,7 +1975,8 @@ const TIPS=[
   {t:'c',b:'양손 위로 쭉!',p:'착암기로 여러 층을 한 번에 뚫어요',l:'L',r:'R',m:'up',i:1},
   {t:'h',b:'약점을 25번!',p:'5초 동안 데미지 2배, FEVER!',l:{txt:'x2',col:'#ff7af0'},r:{txt:'x2',col:'#ff7af0'}},
   {t:'c',b:'양쪽 같이 꾹!',p:'게이지가 차면 꾹, 그다음 연타!',l:'L',r:'R',m:'hold',need:'king'},
-  {t:'h',b:'기름을 모아요!',p:'기름 3통이면 한 번에 40층을 뚫어요',l:{item:'drill'},r:{item:'fuel'},i:1},
+  {t:'h',b:'배터리를 모아요!',p:'배터리 3개면 착암기로 40층을 뚫어요',l:{item:'drill'},r:{item:'batt'},i:1},
+  {t:'h',b:'기름통을 모아요!',p:'1통에 로봇을 5초 더 타요',l:{item:'robo'},r:{item:'fuel'},i:1},
   {t:'c',b:'양손 아래로 쭉!',p:'로봇이 낙하산 타고 내려와요',l:'L',r:'R',m:'dn',i:1},
   {t:'h',b:'100콤보 선물!',p:'콤보 100마다 럭키 박스가 떨어져요',l:{item:'lucky'},r:{item:'lucky'},i:1},
   {t:'h',b:'약점만 통해요!',p:'비브라늄은 약점으로만 깨져요',l:{block:'vibranium'},r:{block:'vibranium'}},
@@ -2215,7 +2216,7 @@ function bossLootStart(s){const m=s.mon,bx=Math.round(m.x),back=testMode&&testBo
   const bags=4,gold=back||testMode?0:60+s.n*2,list=[];
   for(let i=0;i<bags;i++)list.push({k:'coins',gold:Math.floor(gold/bags)+(i<gold%bags?1:0)});
   if(!btNoItem()){const pool=LUCKY_POOL.filter(p=>p[0]!=='coins');let r=Math.random()*pool.reduce((a,b)=>a+b[1],0),k=pool[0][0];for(const [kk,w] of pool){if((r-=w)<0){k=kk;break;}}
-    list.splice(1+((Math.random()*3)|0),0,{k:k==='drill'||k==='fuel'?itemFix(k):k});}
+    list.splice(1+((Math.random()*3)|0),0,{k:itemFix(k)});}
   const lo=XMIN+4,hi=XMAX-4;list.forEach((it,i)=>{let x=lo+(hi-lo)*i/Math.max(1,list.length-1);if(Math.abs(x-pl.x)<15)x=clamp(x+(x<pl.x||pl.x>hi-20?-16:16),lo,hi);it.x=Math.round(x);it.sx=bx;it.sy=-s.n*FH+8;it.d=i*.07;});
   bossLoot={s,list,t:0,end:0,mon:back?m:null};s.mon=null;s.hp=1;s.loot=true;dashT=0;pl.tx=clamp(pl.x,XMIN,XMAX);
   if(tellOnce('loot'))btToast('좌우로 걸어가서 주워!','gold',true);}
@@ -2493,17 +2494,18 @@ function makeSlab(n){
    A tunnel bores up into it and the boxer climbs in after it, until he breaks through the top. No weak point, no misses. */
 /* v137: what an earth wall holds (skin 4%, then by weight): power-ups and KING still lead; the six new finds share the rest */
 const ROCKET_ON=false,DRILL_MAX=1,DRILL_FLOORS=10,DRILL_STEP=.07;
-/* v308 FUEL CAN: only turns up in the earth once he has a jackhammer. Each can (up to FUEL_MAX) makes the NEXT jackhammer
-   climb FUEL_FLOORS more floors; using the hammer burns all the fuel carried */
-const FUEL_MAX=3,FUEL_FLOORS=5;let fuelN=0;
+/* v434 (owner): the jackhammer runs on BATTERY packs (they were fuel cans until v433), the robot runs on FUEL CANS */
+/* v308 BATTERY (was the fuel can): only turns up in the earth once he has a jackhammer. Each can (up to BATT_MAX) makes the NEXT jackhammer
+   climb BATT_FLOORS more floors; using the hammer burns all the fuel carried */
+const BATT_MAX=3,BATT_FLOORS=5;let battN=0;const BATT_PIX=['..SSkkSS.','.KKKKKKK.','KkkkkkkkK','KvVkvVkvK','KvVkvVkvK','KkkkkkkkK','KyyykyyoK','KyykkyyoK','KyykyyyoK','KKKKKKKKK'],GAS_MAX=3,GAS_T=5,GAS_DAY='2027-01-02';let gasN=0; /* gas: fuel cans for the robot - each one GAS_T more seconds; the daily tower gets them from the next tower on */
 /* v338: the jackhammer burns ALL the fuel it carries: 1 can 10F, 2 cans 25F, 3 cans 40F (each extra can = 10F + a 5F bonus) */
-const drillFloors=n=>DRILL_FLOORS*n+FUEL_FLOORS*(n-1);
+const drillFloors=n=>DRILL_FLOORS*n+BATT_FLOORS*(n-1);
 const FUEL_PIX=['..KKK..KK','..K.K.KYK','KKKKKKKKK','KrWrrrrRK','KrWrKrKRK','KrrrrKrRK','KrrrKrKRK','KrrrrrrRK','KRRRRRRRK','KKKKKKKKK'],
   FUEL_PAL={K:'#0d0a08',r:'#e8344a',R:'#a01c30',W:'#ff9aa8',Y:'#ffc828'};
 const PICK_ITEM=false; /* v279: the pickaxe is on hold - true brings it back (loot, test mode, dex) */
 const ROBO_MINI=['.122223.','.1yk2yk.','.122223.','yo1223yo','yy1ss3yy','..1..3..','.sS..sS.']; /* v427 the slot icon */
 const ROBO_DAY='2027-01-01'; /* v426: the daily tower gets the robot from the next tower on, so nobody's map changed in the middle of a day */
-const DIG_ITEMS=[['robo',12],['king',18],['glass',14],['coins',16],['shoes',10],['fire',24],['shield',10],[ROCKET_ON?'rocket':'drill',12],...(ROCKET_ON?[]:[['fuel',16]]),...(PICK_ITEM?[['pick',14]]:[])]; /* v276: + pickaxe */ /* v237: + rocket punch */
+const DIG_ITEMS=[['robo',12],['king',18],['glass',14],['coins',16],['shoes',10],['fire',24],['shield',10],[ROCKET_ON?'rocket':'drill',12],...(ROCKET_ON?[]:[['batt',16]]),...(PICK_ITEM?[['pick',14]]:[]),['fuel',12]]; /* v276: + pickaxe */ /* v237: + rocket punch */
 /* v237 TWO-THUMB MOVES: press both thumbs and push UP = ROCKET PUNCH (an item, from earth or a lucky box);
    press both and pull DOWN = LUCKY BOX (a skill: one charge for every 100 combo) */
 let rocketN=0,rocketFly=null,luckyN=0,box=null,rocketHintT=0,luckyHintT=0,drillN=0,drillFly=null,robo=null,roboN=0,callR=null,luckyWait=0;
@@ -2511,12 +2513,12 @@ let pickN=0;const PICK_WALLS=2,PICK_DIG=3,PICK_ON=()=>pickN>0||window.__pickPrev
 const PICK_MINI=['......LL.','....MMMM.','...MD..ML','..wMD....','..wD.....','.w.......','w........','.........'],PICK_PAL={L:'#e4e9ef',M:'#9aa2ae',D:'#22232c',w:'#8a5428'};
 /* v242: the ROCKET PUNCH is sealed (kept whole - set ROCKET_ON=true to bring it back); both thumbs UP now calls the JACKHAMMER */
 const ROCKET_MAX=2,ROCKET_FLOORS=10,LUCKY_MAX=3,LUCKY_EVERY=100,PAIR_UP=.08,PAIR_DN=.06;
-const LUCKY_POOL=[['robo',10],['fire',20],['glass',18],[ROCKET_ON?'rocket':'drill',18],...(ROCKET_ON?[]:[['fuel',10]]),['shield',12],['coins',16],['king',10],['shoes',6],...(PICK_ITEM?[['pick',12]]:[])]; /* v190: no magnet; dynamite much more often */ /* GEM TEST: no power-ups; gems are placed on their own (placeGem) */
+const LUCKY_POOL=[['robo',10],['fire',20],['glass',18],[ROCKET_ON?'rocket':'drill',18],...(ROCKET_ON?[]:[['batt',10]]),['fuel',8],['shield',12],['coins',16],['king',10],['shoes',6],...(PICK_ITEM?[['pick',12]]:[])]; /* v190: no magnet; dynamite much more often */ /* GEM TEST: no power-ups; gems are placed on their own (placeGem) */
 /* v317: the JACKHAMMER is found once a run and kept; after that the earth and lucky boxes give FUEL in its place (fuel runs it).
    Fuel never turns up before the jackhammer */
 const hasDrill=()=>drillN>0||!!drillFly;
-function itemFix(k){if(k==='drill'&&hasDrill())return 'fuel';if(k==='fuel'&&!hasDrill())return 'drill';return k;}
-function pickDigItem(){if(Math.random()<.04)return 'skin';const L=daily&&!bt&&daily.day<ROBO_DAY?DIG_ITEMS.filter(x=>x[0]!=='robo'):DIG_ITEMS;
+function itemFix(k){if(k==='drill'&&hasDrill())return 'batt';if(k==='batt'&&!hasDrill())return 'drill';return k;}
+function pickDigItem(){if(Math.random()<.04)return 'skin';const L=daily&&!bt&&daily.day<GAS_DAY?DIG_ITEMS.filter(x=>x[0]!=='fuel'&&(x[0]!=='robo'||daily.day>=ROBO_DAY)):DIG_ITEMS;
   let r=Math.random()*L.reduce((a,b)=>a+b[1],0);for(const [k,w] of L){if((r-=w)<0)return itemFix(k);}return 'king';}
 /* v132: power-ups come steadily - an earth wall with one is forced if none came for a while (sooner with no power at all) */
 let lastPowN=0;const powGap=()=>powerLv===0?9:powerLv<3?16:30;
@@ -2586,7 +2588,7 @@ function drawEgg(){if(!egg)return;const K='#0d0a08',cx=W/2,cy=Math.round(H*.4),b
 function digItem(s){const it=s.dig&&s.dig.item;if(!it||it.got||s.digX==null)return;
   const dep=s.hp<=0?digH(s):digDepth(s);if(dep<it.dy-3||(it.k!=='gem'&&Math.abs(s.digX-it.x)>9))return; /* v154: a GEM is always his once he digs that deep, wherever he digs (other items still need digging right under them) */
   it.got=true;giveLoot(it,it.x,-s.n*FH+10-it.dy);}
-function giveLoot(it,wx,wy){if(btNoItem()&&it&&it.k!=='coins')return;if(it&&(it.k==='drill'||it.k==='fuel'))it={...it,k:itemFix(it.k)}; /* v317: decided when picked up - the wall may have been made before he had one */lootFX.push({k:it.k,g:it.g,at:now()}); /* v190: what he got, big in the middle */
+function giveLoot(it,wx,wy){if(btNoItem()&&it&&it.k!=='coins')return;if(it&&(it.k==='drill'||it.k==='batt'))it={...it,k:itemFix(it.k)}; /* v317: decided when picked up - the wall may have been made before he had one */lootFX.push({k:it.k,g:it.g,at:now()}); /* v190: what he got, big in the middle */
   if(it.k!=='gem')bagAdd(it.k);dexSee('i_'+it.k); /* v151: a copy goes in the bag - sell it in the shop for gold (the item still works in the game) */
   for(let i=0;i<22;i++){const a=Math.random()*Math.PI*2,sp=40+Math.random()*90;parts.push({x:wx,y:wy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.4+Math.random()*.4,col:i%3?'#ffd400':'#ffffff',s:i%4?1:2,g:120});}
   rings.push({x:wx,y:wy,life:.4,max:.4,big:true,col:'#ffd400'});
@@ -2619,10 +2621,15 @@ function giveLoot(it,wx,wy){if(btNoItem()&&it&&it.k!=='coins')return;if(it&&(it.
   else if(it.k==='pick'){const px=clamp(wx,WALL+44,W-WALL-44);if(pickN<PICK_WALLS){pickN=PICK_WALLS;pop(px,wy-12,'PICKAXE!','#c8ccd4',2);tellPop('pick',px,wy+4,'DIGS EARTH x'+PICK_DIG,'#ffffff');}
     else{runGold+=15;goldBank+=15;saveGold();pop(px,wy-12,'+15 GOLD','#ffd400',1);}
     if(AC){const a=AC.currentTime;tone(a,.06,1800,1800,'square',.05);tone(a+.07,.12,2400,2400,'square',.05);}}
-  else if(it.k==='fuel'){const px=clamp(wx,WALL+44,W-WALL-44);if(fuelN<FUEL_MAX){fuelN++;dexSee('i_fuel');pop(px,wy-12,'FUEL x'+fuelN,'#ff6a50',2);if(tellPop('fuel',px,wy+4,'JACKHAMMER READY','#ffffff'))rocketHintT=3;}
+  else if(it.k==='fuel'){const px=clamp(wx,WALL+44,W-WALL-44);dexSee('i_fuel'); /* v434: riding = straight into the tank, else kept for the next ride */
+    if(robo&&robo.t<ROBO_T+GAS_T*GAS_MAX-.5){robo.t=Math.min(ROBO_T+GAS_T*GAS_MAX,robo.t+GAS_T);robo.max=Math.max(robo.max,robo.t);robo.beep=9;pop(px,wy-12,'ROBOT +'+GAS_T+' SEC','#ff6a50',2);}
+    else if(gasN<GAS_MAX){gasN++;pop(px,wy-12,'FUEL x'+gasN,'#ff6a50',2);tellPop('gas',px,wy+4,'ROBOT RUNS LONGER','#ffffff');}
     else{runGold+=15;goldBank+=15;saveGold();pop(px,wy-12,'+15 GOLD','#ffd400',1);}
     if(AC){const a=AC.currentTime;tone(a,.05,300,260,'square',.05);noise(a+.04,.18,700,1,.18,'bandpass',300);}} /* a slosh */
-  else if(it.k==='drill'){const px=clamp(wx,WALL+44,W-WALL-44);if(drillN<DRILL_MAX){drillN=1;fuelN=Math.max(fuelN,1);dexSee('i_fuel');pop(px,wy-12,'JACKHAMMER!','#ffc828',2);if(tellPop('drill',px,wy+4,'FULL TANK - BOTH THUMBS UP!','#ffffff'))rocketHintT=4;}
+  else if(it.k==='batt'){const px=clamp(wx,WALL+44,W-WALL-44);if(battN<BATT_MAX){battN++;dexSee('i_batt');pop(px,wy-12,'BATTERY x'+battN,'#8aff6a',2);if(tellPop('batt',px,wy+4,'JACKHAMMER GOES HIGHER','#ffffff'))rocketHintT=3;}
+    else{runGold+=15;goldBank+=15;saveGold();pop(px,wy-12,'+15 GOLD','#ffd400',1);}
+    if(AC){const a=AC.currentTime;noise(a,.03,2600,1.5,.2,'bandpass',1800);[660,880,1320].forEach((f,i)=>tone(a+.04+i*.05,.05,f,f,'square',.05));}} /* click-in and three charge beeps */
+  else if(it.k==='drill'){const px=clamp(wx,WALL+44,W-WALL-44);if(drillN<DRILL_MAX){drillN=1;battN=Math.max(battN,1);dexSee('i_batt');pop(px,wy-12,'JACKHAMMER!','#ffc828',2);if(tellPop('drill',px,wy+4,'BATTERY IN - BOTH THUMBS UP!','#ffffff'))rocketHintT=4;}
     else{runGold+=20;goldBank+=20;saveGold();pop(px,wy-12,'+20 GOLD','#ffd400',1);}
     if(AC){const a=AC.currentTime;for(let i=0;i<5;i++)noise(a+i*.05,.04,900,1,.25,'bandpass',400);}}
   else if(it.k==='rocket'){const px=clamp(wx,WALL+44,W-WALL-44);if(rocketN<ROCKET_MAX){rocketN++;pop(px,wy-12,'ROCKET PUNCH x'+rocketN,'#ff9a3a',2);if(tellPop('rocket',px,wy+4,'BOTH THUMBS UP!','#ffffff'))rocketHintT=4;}
@@ -2843,8 +2850,8 @@ function airThud(t,vol){tone(t,.16,120,38,'sine',vol);noise(t,.05,300,1.2,vol*.7
 function airRelease(t){noise(t,.4,3200,.7,.07,'highpass',1600);}
 function useDrill(){if(drillN<=0||bossEnd||bossLoot||mode!=='play'||timeUp||drillFly||rocketFly)return false;
   if(robo){pop(W/2,pl.feet-50,'ROBOT FIRST!','#ffd400',1);sfx.same();return false;} /* v426: his hands are busy */
-  if(fuelN<=0){pop(W/2,pl.feet-50,'NO FUEL!','#ff6a50',2);sfx.same();return false;} /* v317: the jackhammer stays; each run burns one can */
-  const fu=fuelN;fuelN=0;dexSee('i_drill');const max=drillFloors(fu);
+  if(battN<=0){pop(W/2,pl.feet-50,'NO BATTERY!','#8aff6a',2);sfx.same();return false;} /* v317: the jackhammer stays; each run burns one can */
+  const fu=battN;battN=0;dexSee('i_drill');const max=drillFloors(fu);
   drillFly={ph:'toss',t:0,x:-16,y:pl.feet-20,sx:-16,sy:pl.feet-20,done:0,st:0,max,fu};lavaHold=Math.max(lavaHold,DR_TOSS+DR_CATCH+max*DRILL_STEP+.6);
   drCnt={n:0,max,at:0,end:0};if(AC){const a=AC.currentTime;airHammer(a,DR_TOSS-.02,7,21,.32,.3);airThud(a+DR_TOSS,.42);}return true;} /* o-do-do-do-do-DONG as it flies in */
 function drillTick(dt){if(!drillFly)return;const f=drillFly;f.t+=dt;
@@ -2854,7 +2861,7 @@ function drillTick(dt){if(!drillFly)return;const f=drillFly;f.t+=dt;
       pop(clamp(pl.x+30,WALL+24,W-WALL-24),pl.feet-30,'CATCH!','#ffc828',1);
       if(AC){const a=AC.currentTime;tone(a,.08,1500,1450,'square',.07);noise(a,.06,3000,1,.3,'highpass');}}
     return;}
-  if(f.ph==='catch'){if(f.t>=DR_CATCH){f.ph='go';f.t=0;f.st=DRILL_STEP;if(f.fu)pop(W/2,pl.feet-44,'FUEL x'+f.fu+' = '+f.max+' FLOORS','#ff6a50',1);
+  if(f.ph==='catch'){if(f.t>=DR_CATCH){f.ph='go';f.t=0;f.st=DRILL_STEP;if(f.fu)pop(W/2,pl.feet-44,'BATTERY x'+f.fu+' = '+f.max+' FLOORS','#8aff6a',1);
     if(AC){const a=AC.currentTime,d=f.max*(f.step||DRILL_STEP)+.1;if(playSfx('breaker',.9,d+.15))airRelease(a+d+.1);else{airHammer(a,d,22,22,.4,.08);airHammer(a+d,.3,20,7,.3,.2);airRelease(a+d);}}}return;} /* v268: the recorded breaker while it drills */
   const stp=f.step||DRILL_STEP;f.st+=dt;if(f.st<stp||pl.jt>=0)return;f.st=0;
   if(f.done>=(f.max||DRILL_FLOORS)){drillFly=null;shake=Math.max(shake,6);
@@ -2986,11 +2993,11 @@ function endTest(){testBossMode=false;if(testShop){testMode=false;testGold=null;
 /* v290: test mode buff switch - Z (ㅋ) or the BUFF button under the score row, top right. OFF = every item, gem and the speed shoes
    are emptied and stop refilling, and SHOW TIME fills at the normal speed (the lava still can't kill you in test mode) */
 let testBuff=true;
-function testBuffSet(on){testBuff=on;if(!on){dynN=0;glassN=0;drillN=0;fuelN=0;rocketN=0;luckyN=0;roboN=0;shieldN=0;pickN=0;shoesOn=false;for(const k of GEM_ORDER)gems[k]=0;}
+function testBuffSet(on){testBuff=on;if(!on){dynN=0;glassN=0;drillN=0;battN=0;gasN=0;rocketN=0;luckyN=0;roboN=0;shieldN=0;pickN=0;shoesOn=false;for(const k of GEM_ORDER)gems[k]=0;}
   pop(W/2,pl.feet-40,on?'BUFF ON':'BUFF OFF',on?'#7aff8a':'#ff5a5a',2,true);if(AC){const a=AC.currentTime;tone(a,.09,on?660:440,on?990:220,'square',.05);}syncBuffBtn();}
 /* v310 BOSS TEST (test mode): one tap = a jackhammer that rattles him straight up to the floor under the next boss */
 function bossTest(){if(!testMode||mode!=='play'||drillFly||rocketFly||timeUp)return;const nx=(Math.floor(tgtN()/MON_EVERY)+1)*MON_EVERY,need=nx-1-pl.level;if(need<1){return;}
-  robo=null;callR=null;drillN=1;fuelN=Math.max(1,fuelN);if(!useDrill())return;drillFly.max=need;drillFly.step=.03;lavaHold=Math.max(lavaHold,DR_TOSS+DR_CATCH+need*.03+.8);pop(W/2,pl.feet-70,'BOSS TEST → '+nx+'F','#ff3a5a',1,true);}
+  robo=null;callR=null;drillN=1;battN=Math.max(1,battN);if(!useDrill())return;drillFly.max=need;drillFly.step=.03;lavaHold=Math.max(lavaHold,DR_TOSS+DR_CATCH+need*.03+.8);pop(W/2,pl.feet-70,'BOSS TEST → '+nx+'F','#ff3a5a',1,true);}
 function drawBossBtn(c){const x=c.getContext('2d'),sv=ctx;ctx=x;x.clearRect(0,0,c.width,c.height);R(0,0,18,11,'#0d0a08');R(1,1,16,9,'#a01c30');R(1,1,16,1,'#ff5a6a');R(1,9,16,1,'#5a0a14');text('BOSS',9,3,1,'#ffffff','c');ctx=sv;}
 function syncBuffBtn(){const show=testMode&&ov.hidden&&(mode==='play'||mode==='super'||mode==='count');if(buffBtn.hidden===show)buffBtn.hidden=!show;
   if(roboBtn.hidden===show)roboBtn.hidden=!show;if(!roboBtn._d){roboBtn._d=1;const g=roboBtn.querySelector('canvas').getContext('2d'),sv=ctx;g.fillStyle='#0d0a08';g.fillRect(0,0,18,13);g.fillStyle='#3a58b0';g.fillRect(1,1,16,11);ctx=g;try{pixArt(DIG_ART.robo,4,1,1,DIG_PAL);}finally{ctx=sv;}}
@@ -3011,7 +3018,7 @@ function drawBuffSwitch(c,on){const g=c.getContext('2d'),P=(x,y,w,h,col)=>{g.fil
     rows.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]==='#')P(x+i,y+j,1,1,on?'#cff6ff':'#8aa0a8');});};
   glyph(BUFF_GLYPH,2,20);glyph(PEU_GLYPH,10,20);}
 function testFill(){if(!testMode||mode!=='play'||!testBuff)return;
-  dynN=DYN_MAX;glassN=GLASS_MAX;if(PICK_ITEM)pickN=PICK_WALLS;if(ROCKET_ON)rocketN=ROCKET_MAX;else{drillN=1;if(!drillFly)fuelN=FUEL_MAX;}roboN=robo||callR?0:ROBO_MAX;shieldN=1;shoesOn=true;
+  dynN=DYN_MAX;glassN=GLASS_MAX;if(PICK_ITEM)pickN=PICK_WALLS;if(ROCKET_ON)rocketN=ROCKET_MAX;else{drillN=1;if(!drillFly)battN=BATT_MAX;}gasN=GAS_MAX;roboN=robo||callR?0:ROBO_MAX;shieldN=1;shoesOn=true;
   for(const k of GEM_ORDER){gems[k]=GEM_AMMO[k];gemsEver[k]=true;}
 }
 
@@ -3024,7 +3031,7 @@ function newGame(){
   pl={level:0,reach:0,feet:0,from:0,to:0,jt:-1,jd:.15,punchT:0,side:0,sink:0,x:W/2,tx:W/2,weakT:0};
   started=false;endShown=false;lavaY=70;lavaOff=null;lavaSurged=false;combo=0;maxCombo=0;lastTap=-9;lastSide=-1;fever=0;camY=-190-HX;shake=0;hitstop=0;hsLag=0;
   parts=[];pops=[];rings=[];tStart=0;tNow=0;warnT=0;endT=0;tapFX=[0,0];impact=0;impactK=0;zoom=0;weakCount=0;weakStreak=0;
-  altStreak=0;bannerSeen={};shocks=[];shockN=0;bossK=0;flyReset();fxSpr=[];monDying=[];bossEnd=null;bossLoot=null;drCnt=null;rush=null;bossHold=showBoss=null;pen=penNew();monShots=[];monStun=0;pickN=0;fuelN=0;superReady=false;kingLevel=0;maxHits=0;lootFX=[];coolT=0;sprayT=0;egg=null;eggTaps=0;eggDone=false;dynN=0;dynFly=null;blast=null;rocketN=0;rocketFly=null;drillN=0;drillFly=null;robo=null;roboN=0;callR=null;luckyWait=0;luckyN=0;box=null;rocketHintT=0;luckyHintT=0;gemBands=new Set();redRun=0;redLv=0;orbs=[];sup=null;hint=null;sameSide=0;offHits=0;superCount=0;flashO=0;holds.clear();bothT=0;comboFX={dx:12,at:-9};hum(-1);ghosts=[];riseT=0;bolts=[];megaLv=-1;dashCD=0;dashT=0;powerLv=0;powAmmo=0;lastPowN=0;gems={};gemsEver={};lastGemAt=0;gemSeen=false;shoesOn=false;gemBanner=null;gemSlotT=0;gemGotK=null;magT=0;shieldN=0;gemPts=0;runGold=0;runBag=0;glassN=0;echoFX=[0,0];kingSlowT=0;timeScale=1;timeLeft=TIME_START;hudSc=0;vsBeat=false;hudScT=0;judge=null;jCount=[0,0,0,0];kingT=0;showIntro=0;confs=[];crowdK=0;tGains=[];gainSum=0;gainT=0;chill=0;timeUp=false;lavaHold=0;burns=0;burnT=0;cloth=[];timeFlash=0;timeBeep=0;lastZone=null;
+  altStreak=0;bannerSeen={};shocks=[];shockN=0;bossK=0;flyReset();fxSpr=[];monDying=[];bossEnd=null;bossLoot=null;drCnt=null;rush=null;bossHold=showBoss=null;pen=penNew();monShots=[];monStun=0;pickN=0;battN=0;gasN=0;superReady=false;kingLevel=0;maxHits=0;lootFX=[];coolT=0;sprayT=0;egg=null;eggTaps=0;eggDone=false;dynN=0;dynFly=null;blast=null;rocketN=0;rocketFly=null;drillN=0;drillFly=null;robo=null;roboN=0;callR=null;luckyWait=0;luckyN=0;box=null;rocketHintT=0;luckyHintT=0;gemBands=new Set();redRun=0;redLv=0;orbs=[];sup=null;hint=null;sameSide=0;offHits=0;superCount=0;flashO=0;holds.clear();bothT=0;comboFX={dx:12,at:-9};hum(-1);ghosts=[];riseT=0;bolts=[];megaLv=-1;dashCD=0;dashT=0;powerLv=0;powAmmo=0;lastPowN=0;gems={};gemsEver={};lastGemAt=0;gemSeen=false;shoesOn=false;gemBanner=null;gemSlotT=0;gemGotK=null;magT=0;shieldN=0;gemPts=0;runGold=0;runBag=0;glassN=0;echoFX=[0,0];kingSlowT=0;timeScale=1;timeLeft=TIME_START;hudSc=0;vsBeat=false;hudScT=0;judge=null;jCount=[0,0,0,0];kingT=0;showIntro=0;confs=[];crowdK=0;tGains=[];gainSum=0;gainT=0;chill=0;timeUp=false;lavaHold=0;burns=0;burnT=0;cloth=[];timeFlash=0;timeBeep=0;lastZone=null;
 }
 newGame();
 
@@ -4109,7 +4116,7 @@ function drawThick(s,sy){
     for(const [dx,c] of [[-3,'#3aa8c8'],[2,'#7af0ff']]){const fx=ox+dx;
       R(fx-3,oy-3,6,6,'#0d0a08');R(fx-2,oy-2,4,5,c);R(fx-2,oy-2,4,1,'#e8fbff');R(fx-2,oy,1,1,'#0d0a08');R(fx,oy,1,1,'#0d0a08');}
     if(((gt*4+s.n)|0)%5===0){R(ox+6,oy-5,1,1,'#ffffff');R(ox-7,oy+3,1,1,'#bff6ff');}}
-  else if(it&&!it.got){drawDigItemBig(it.k==='drill'||it.k==='fuel'?{...it,k:itemFix(it.k)}:it,it.x,bot-clamp(it.dy,11,Math.max(11,Hh-11)),s.n);} /* v137 / v359: stays inside the wall */
+  else if(it&&!it.got){drawDigItemBig(it.k==='drill'||it.k==='batt'?{...it,k:itemFix(it.k)}:it,it.x,bot-clamp(it.dy,11,Math.max(11,Hh-11)),s.n);} /* v137 / v359: stays inside the wall */
   if(s.holes&&!s.broken)for(const o of s.holes){if(o.x===s.digX)continue;const dd=Math.round((1-o.hp/s.max)*(Hh-2));if(dd>0){R(o.x-8,bot-dd,16,dd,th.t1);R(o.x-7,bot-dd+1,14,dd,th.t2);R(o.x-7,bot-dd,14,1,th.ld);}}  /* v127: holes he left half-dug */
   const d=s.broken?Hh:Math.round(digDepth(s)),cx=digColX(s);
   if(d>0&&cx!=null){const x=cx,w=14,ty=bot-d;
@@ -4124,7 +4131,7 @@ function drawThick(s,sy){
     R(x0,bot,IN,3,'#0d0a08');R(x0,bot+1,cut,1,r>.5?'#ffb060':r>.25?'#ffd400':'#ff3a5a');} /* HP: a thin strip under the wall */
   if(typeof kingT==='number'&&kingT>0)weakMarquee(s,sy);}
 /* v137: the six new finds, as small pixel icons glowing through the earth */
-const ITEM_GLOW={robo:'#ffd400',drill:'#ffc828',rocket:'#ff9a3a',shoes:'#3a8aff',shield:'#9aff7a',gem:null,coins:'#ffd400',glass:'#7af0ff',magnet:'#ff5a6a',fire:'#ff7af0',};
+const ITEM_GLOW={robo:'#ffd400',batt:'#8aff6a',fuel:'#ff6a50',drill:'#ffc828',rocket:'#ff9a3a',shoes:'#3a8aff',shield:'#9aff7a',gem:null,coins:'#ffd400',glass:'#7af0ff',magnet:'#ff5a6a',fire:'#ff7af0',};
 /* v151: a winged blue sneaker, s = pixel size */
 /* v166 SPEED SHOES: tall black boxing boots, white laces, a pair of little wings at the calf */
 const SNEAKER=['w.w..kkkk....','wwww.kbbk....','.wwwwkbxk....','ggwwwkxbk....','..ggwkbxk....','.....kxbkkk..','.....kbxbbbkk','....kbbbbbbbk','....kwwwwwwwk','....kkkkkkkkk'],
@@ -4141,8 +4148,8 @@ function digOutline(g){const im=g.getImageData(0,0,40,40),d=im.data,on=i=>d[i*4+
     for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>39||Y>39)continue;const j=Y*40+X;if(on(j)&&!dark(j)){add.push(i);break;}}}
   for(const i of add){d[i*4]=13;d[i*4+1]=10;d[i*4+2]=8;d[i*4+3]=255;}g.putImageData(im,0,0);}
 /* v359 ONE STYLE for everything buried in the earth, after the dynamite: a 10x10 drawing, one black line round it, light from the left (light / base / dark), every dot 1.5 game dots, nothing behind it */
-const DIG_PAL={'1':'#5a9cff','2':'#1f55d8','3':'#12307f',K:'#0d0a08',l:'#fff3a0',y:'#ffd400',o:'#d8860c',C:'#7a3a08',w:'#ffffff',W:'#c4cce0',g:'#a4b4d8',p:'#ff7a7a',r:'#e0283c',d:'#981428',D:'#4a0814',s:'#e4e6f2',S:'#9a9cb4',m:'#5c5870',k:'#322e3e',t:'#e8a050',b:'#b06a2c',n:'#6e3a16',e:'#f0d090'};
-const DIG_ART={"robo":["....y.....",".12222223.",".1kyykyy3.",".1kyykyy3.",".12222223.","yo122223yo","yy1ssss3yy","yo122223yo","..13..13..",".sSS..sSS."],"king":["..ssssSS..",".sSSSSSSm.",".12222223.",".1l2y2y23.",".1lyyyo23.",".1ooooo23.",".prrrrrrd.",".prrrrrrd.",".12222233.","..SSSSmm.."],"glass":["...sSS....","..kkkkkkk.","...sSS..k.",".pprrrd.k.",".pprrrd.k.",".wwwwwW.k.",".wwwwwW.S.",".pprrrd.S.",".pprrrd...",".prrddd..."],"coins":[".lyylyylo.",".ylyylyyo.",".tbbbbbbn.",".eeeeeeee.",".tbbbebbn.","tbbbbebbbn","tbbbbbbbbn","tbbbbbbbbn","tbbbbbbbnn","bnnnnnnnnn"],"fire":["...o.l....","....e.....","....e.....",".prkprkpr.",".prkprkpr.",".kkkkkkkk.",".prkprkpr.",".prkprkpr.",".rdkrdkrd."],"shield":["..mkkkkk..","..m....k..","pppppppppr","prrrwwrrrd","prrrwwrrrd","prwwwwwwrd","prwwwwwwrd","prrrwwrrrd","prrrwwrrrd","rddddddddd"],"drill":["mk......mk","mkssSSSSmk","mk.lyyo.mk","..llyyoo..","..kkkkkk..","..llyyoo..","..llyyoo..","....sS....","....sS....","....sS...."],"fuel":[".mkkk..lyo",".m..k..yoo","pppppppppr","prDrrrrDrd","prrDrrDrrd","prrrDDrrrd","prrrDDrrrd","prrDrrDrrd","prDrrrrDrd","rddddddddd"],"skin":["tttttttttt","tybbbbbbyn","tybbbbbbyn","llllyyyyyo","nnnnwynnnn","tybbyobbyn","tybbbbbbyn","tybbbbbbyn","tybbbbbbyn","nonnnnnnon"]};
+const DIG_PAL={'1':'#5a9cff','2':'#1f55d8','3':'#12307f',K:'#0d0a08',l:'#fff3a0',y:'#ffd400',o:'#d8860c',C:'#7a3a08',w:'#ffffff',W:'#c4cce0',g:'#a4b4d8',p:'#ff7a7a',r:'#e0283c',d:'#981428',D:'#4a0814',s:'#e4e6f2',S:'#9a9cb4',m:'#5c5870',k:'#322e3e',v:'#8aff6a',V:'#2fa83a',t:'#e8a050',b:'#b06a2c',n:'#6e3a16',e:'#f0d090'};
+const DIG_ART={"batt":["..SSkkSS..","..SSkkSS..","kkkkkkkkkk","kvVkvVkvVk","kvVkvVkvVk","kkkkkkkkkk","lyyyykyyyo","yyyykkyyyo","yyyykyyyyo","oooooooooo"],"robo":["....y.....",".12222223.",".1kyykyy3.",".1kyykyy3.",".12222223.","yo122223yo","yy1ssss3yy","yo122223yo","..13..13..",".sSS..sSS."],"king":["..ssssSS..",".sSSSSSSm.",".12222223.",".1l2y2y23.",".1lyyyo23.",".1ooooo23.",".prrrrrrd.",".prrrrrrd.",".12222233.","..SSSSmm.."],"glass":["...sSS....","..kkkkkkk.","...sSS..k.",".pprrrd.k.",".pprrrd.k.",".wwwwwW.k.",".wwwwwW.S.",".pprrrd.S.",".pprrrd...",".prrddd..."],"coins":[".lyylyylo.",".ylyylyyo.",".tbbbbbbn.",".eeeeeeee.",".tbbbebbn.","tbbbbebbbn","tbbbbbbbbn","tbbbbbbbbn","tbbbbbbbnn","bnnnnnnnnn"],"fire":["...o.l....","....e.....","....e.....",".prkprkpr.",".prkprkpr.",".kkkkkkkk.",".prkprkpr.",".prkprkpr.",".rdkrdkrd."],"shield":["..mkkkkk..","..m....k..","pppppppppr","prrrwwrrrd","prrrwwrrrd","prwwwwwwrd","prwwwwwwrd","prrrwwrrrd","prrrwwrrrd","rddddddddd"],"drill":["mk......mk","mkssSSSSmk","mk.lyyo.mk","..llyyoo..","..kkkkkk..","..llyyoo..","..llyyoo..","....sS....","....sS....","....sS...."],"fuel":[".mkkk..lyo",".m..k..yoo","pppppppppr","prDrrrrDrd","prrDrrDrrd","prrrDDrrrd","prrrDDrrrd","prrDrrDrrd","prDrrrrDrd","rddddddddd"],"skin":["tttttttttt","tybbbbbbyn","tybbbbbbyn","llllyyyyyo","nnnnwynnnn","tybbyobbyn","tybbbbbbyn","tybbbbbbyn","tybbbbbbyn","nonnnnnnon"]};
 const DIG_SHOE={k:'#0d0a08',b:'#2a2632',x:'#ffffff',w:'#ffffff',g:'#aabedc'};
 function drawDigArt(k,ox,oy,sn){const shoe=k==='shoes',A=shoe?SNEAKER:DIG_ART[k],P=shoe?DIG_SHOE:DIG_PAL,q=1,/* v372: 1.5 -> 1, about a quarter smaller (the owner) */h=A.length,w=A[0].length,x0=Math.round((ox-w*q/2)*2)/2,y0=Math.round((oy-h*q/2)*2)/2;
   const each=f=>A.forEach((r,y)=>[...r].forEach((c,x)=>{if(c!=='.')f(c,x0+x*q,y0+y*q);}));
@@ -4186,6 +4193,7 @@ function drawDigItem(it,ox,oy,sn,bare){if(it.k==='king'){drawKingCan(ox,oy);retu
   else if(it.k==='rocket'){drawRocket(ox-4,oy-5,1);}
   else if(it.k==='drill'){if(bare)pixArt(DRILL_ICON,ox-4,oy-5,1,DRILL_PAL);else pixArt(DRILL_MINI,ox-3,oy-4,1,DRILL_PAL);}
   else if(it.k==='fuel'){pixArt(FUEL_PIX,ox-4,oy-5,1,FUEL_PAL);}
+  else if(it.k==='batt'){pixArt(BATT_PIX,ox-4,oy-5,1,DIG_PAL);}
   else if(it.k==='pick'){pixArt(PICK_MINI,ox-4,oy-4,1,PICK_PAL);}
   else if(it.k==='lucky'){drawCrate(ox-4,oy-4);}
   else if(it.k==='shield'){drawOintment(ox-4,oy-3);} /* v152 ointment tube */
@@ -4225,9 +4233,10 @@ function drawInv(){const K='#0d0a08';gemSlotT=Math.max(0,gemSlotT-1/60);
   beltSlot(x,y,12,sv(6,shieldN>0));if(sv(6,shieldN>0))drawOintment(x+2,y+1);else R(x+5,y+4,2,1,'#2a2040');step(1);
   beltSlot(x,y,12,sv(7,dynN>0));if(sv(7,dynN>0)){drawDyn(x+2,y,false);text(String(dynN),x+9,y+2,1,'#ff6a50','l',K);}else R(x+5,y+4,2,1,'#2a2040');step(1);
   if(ROCKET_ON){beltSlot(x,y,12,rocketN>0);if(rocketN>0){pixArt(ROCKET_PIX.slice(0,8),x+2,y,1,{K,s:'#f0b48a',S:'#c07a50',T:'#ffd8b8',g:'#a8a8b8',G:'#e8e8f0'});text(String(rocketN),x+9,y+2,1,'#ff9a3a','l',K);}else R(x+5,y+4,2,1,'#2a2040');}
-  else{beltSlot(x,y,12,sv(8,drillN>0));if(sv(8,drillN>0)){pixArt(DRILL_MINI,x+1,y,1,DRILL_PAL);text(String(fuelN),x+9,y+2,1,fuelN?'#ffc828':'#ff5a5a','l',K);}else R(x+5,y+4,2,1,'#2a2040');
-    for(let i=0;i<fuelN;i++){R(x+1+i*3,y-2,3,2,K);R(x+1+i*3,y-2,2,1,'#e8344a');}}step(1); /* v308: one red pip per fuel can carried */
-  beltSlot(x,y,12,sv(9,roboN>0));if(sv(9,roboN>0)){pixArt(ROBO_MINI,x,y,1,DIG_PAL);text(String(roboN),x+10,y+2,1,'#ffd400','l',K);}else R(x+5,y+4,2,1,'#2a2040');ctx.restore();
+  else{beltSlot(x,y,12,sv(8,drillN>0));if(sv(8,drillN>0)){pixArt(DRILL_MINI,x+1,y,1,DRILL_PAL);text(String(battN),x+9,y+2,1,battN?'#ffc828':'#ff5a5a','l',K);}else R(x+5,y+4,2,1,'#2a2040');
+    for(let i=0;i<battN;i++){R(x+1+i*3,y-2,3,2,K);R(x+1+i*3,y-2,2,1,'#6af04a');}}step(1); /* one green pip per battery carried */
+  beltSlot(x,y,12,sv(9,roboN>0));if(sv(9,roboN>0)){pixArt(ROBO_MINI,x,y,1,DIG_PAL);text(String(roboN),x+10,y+2,1,'#ffd400','l',K);}else if(gasN>0){ctx.globalAlpha=.4;pixArt(ROBO_MINI,x,y,1,DIG_PAL);ctx.globalAlpha=1;}else R(x+5,y+4,2,1,'#2a2040');
+  for(let i=0;i<gasN;i++){R(x+i*3,y-2,3,2,K);R(x+i*3,y-2,2,1,'#e8344a');}ctx.restore(); /* v434: one red pip per fuel can kept for the robot */
   if(dynN>0&&dynHintT>0){dynHintT=Math.max(0,dynHintT-1/60);if(((gt*3)|0)%2)text('SWIPE UP',W/2,H-60,1,'#ff6a50','c',K);}
   if(glassN>0&&glassHintT>0){glassHintT=Math.max(0,glassHintT-1/60);if(((gt*3)|0)%2)text('PULL DOWN',W/2,H-60,1,'#7af0ff','c',K);}
   if(upN()>0&&rocketHintT>0){rocketHintT=Math.max(0,rocketHintT-1/60);if(((gt*3)|0)%2)text('BOTH THUMBS UP',W/2,H-70,1,'#ff9a3a','c',K);}
@@ -4305,7 +4314,7 @@ function gxCard(cvs,a){const v=GX[cvs.__gx],sv=ctx,g=cvs.getContext('2d');g.clea
 let gxT=0;function gxCards(){if(gxT)return;const t0=performance.now();gxT=setInterval(()=>{const L=ov.querySelectorAll('canvas.gxc');if(!L.length||ov.hidden){clearInterval(gxT);gxT=0;return;}
   const a=(performance.now()-t0)/1000;L.forEach(c=>gxCard(c,(a+GX[c.__gx].v*.23)%1.5));},50);}
 function gxDemo(id){const v=GX[id];if(!v)return;for(let i=0;i<5;i++)gxSnd(v.v,'hit',.5,GX_NOTE[i],i*.15);gxSnd(v.v,'brk',.45,1,.62);gxSnd(v.v,'spin',.5,1,.62);} /* what it sounds like, on the first tap in the shop */
-function slotCounts(){return [...GEM_ORDER.map(k=>hasGem(k)?gems[k]:0),shoesOn?1:0,glassN,shieldN,dynN,drillN*10+fuelN,roboN];}
+function slotCounts(){return [...GEM_ORDER.map(k=>hasGem(k)?gems[k]:0),shoesOn?1:0,glassN,shieldN,dynN,drillN*10+battN,roboN*10+gasN];}
 function slotOrigin(i){return {x:Math.round((W-14*10)/2)+i*14,y:20};}
 function slotIcon(i,x,y){const K='#0d0a08';
   if(i<4){const k=GEM_ORDER[i];drawNeoGem(k,x,y-3);return;}
@@ -4869,8 +4878,8 @@ function callTick(dt){if(!callR)return;if(mode!=='play'){return;}const b=callR;b
     return;}
   b.lt+=dt;if(Math.abs(b.y-ly)>.5)b.y+=(ly-b.y)*Math.min(1,dt*12);else b.y=ly;
   if(free&&pl.level===b.n&&b.lt>.15&&b.y===ly&&Math.abs(pl.x-b.x)<=RIDE_R){pl.x=pl.tx=b.x;roboBoard();}} /* v433 (owner): it stands still and waits - HE walks over to it and gets in */
-function roboBoard(){callR=null;robo={t:ROBO_T,in:ROBO_IN,f:0,hit:-9,side:0,walk:0,beep:9,st:0};shake=Math.max(shake,5);hitstop=Math.max(hitstop,.06);vibe([30,20,40]);flashO=Math.max(flashO,.25);flashCol='#ffd400';lavaHold=Math.max(lavaHold,.6);
-  if(AC&&sfxOk()){const a=AC.currentTime;airThud(a,.45);airRelease(a+.08);}pop(W/2,pl.feet-58,'ROBOT!',"#ffd400",3);}
+function roboBoard(){const gu=gasN,T=ROBO_T+GAS_T*gu;gasN=0;callR=null;robo={t:T,max:T,in:ROBO_IN,f:0,hit:-9,side:0,walk:0,beep:9,st:0};shake=Math.max(shake,5);hitstop=Math.max(hitstop,.06);vibe([30,20,40]);flashO=Math.max(flashO,.25);flashCol='#ffd400';lavaHold=Math.max(lavaHold,.6);
+  if(AC&&sfxOk()){const a=AC.currentTime;airThud(a,.45);airRelease(a+.08);}pop(W/2,pl.feet-58,'ROBOT!',"#ffd400",3);if(gu)pop(W/2,pl.feet-44,'FUEL x'+gu+' = '+T+' SEC','#ff6a50',1);}
 function drawChute(cx,y,C,sw){const K='#0d0a08',w=[12,20,26,30,34,36,36],line=(x0,y0,x1,y1)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1);for(let i=0;i<=n;i++)R(Math.round(x0+(x1-x0)*i/n),Math.round(y0+(y1-y0)*i/n),1,1,'#e8e0d0');};
   for(const [a,b] of [[-16,-9],[-6,-5],[6,5],[16,9]])line(cx+sw+a,y+8,cx+b,y+17);
   w.forEach((q,j)=>{const x0=Math.round(cx+sw-q/2);R(x0-1,y+j,q+2,1,K);for(let i=0;i<q;i++){const u=Math.floor((i-q/2)/(q/6)+3);R(x0+i,y+j,1,1,j===0?'#ffffff':u%2?C[0]:'#f4efe8');}});
@@ -4897,7 +4906,7 @@ function drawRobo(){const hop=pl.jt>=0,r=robo;let feet=pl.feet-digLift();if(hop)
   const wall=Math.round(-tgtN()*FH-camY+10-(dig?digDepth(s):0)),OT=pal.__ot&&pal.__ot.top;
   const jk=r.jp&&!hop?clamp(r.jp.t/RJ_T,0,1):-1,jl=jk>=0?Math.round(Math.sin(Math.PI*Math.min(1,jk*1.02))*RJ_UP*2)/2:0,la=r.jcd>0&&!hop?RJ_CD-r.jcd:9,sq=la<.06?3:la<.12?2:la<.18?1:0;
   RB.draw(roboId(),cx,fy,{t:r.f,jl,sq,ph:hop?0:ph,side:r.side,wall,air:hop,walk:r.walk>0&&!hop,pal:{ot:burns>=2?pal.s:OT?OT.c:pal.g,s:pal.s,S:pal.S},kid:(x,y)=>{ctx.save();ctx.translate(x-Math.round(x),y-Math.round(y));sprite(bodyRows(),Math.round(x),Math.round(y),pal,false);ctx.restore();}});
-  if(kingT<=0&&!bossEnd&&!bossLoot){const k=clamp(r.t/ROBO_T,0,1),lo=r.t<3,c=lo&&((gt*8)|0)%2?'#ffffff':lo?'#ff3a5a':'#ffd400';R(cx-11,fy+3,22,3,'#0d0a08');R(cx-10,fy+4,Math.ceil(20*k),1,c);}}
+  if(kingT<=0&&!bossEnd&&!bossLoot){const k=clamp(r.t/(r.max||ROBO_T),0,1),lo=r.t<3,c=lo&&((gt*8)|0)%2?'#ffffff':lo?'#ff3a5a':'#ffd400';R(cx-11,fy+3,22,3,'#0d0a08');R(cx-10,fy+4,Math.ceil(20*k),1,c);}}
 function drawCall(){if(!callR||mode!=='play')return;const b=callR,cx=Math.round(b.x),fy=Math.round(b.y-camY),id=roboId(),C=RB.col(id);
   if(b.lt<0)drawChute(cx,fy-44,C,Math.round(Math.sin(b.t*5+1)*3));
   else if(b.lt<.6){ctx.globalAlpha=1-b.lt/.6;drawChute(cx+Math.round(b.lt*50),fy-44-Math.round(b.lt*24),C,2);ctx.globalAlpha=1;} /* the wind takes the chute */
@@ -6119,7 +6128,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v433 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v434 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -8318,7 +8327,7 @@ const DEX=[
  {c:'item',k:'i_glass',nm:'소화기',d:'최대 3개 보관. 아래로 쓸어서 써요.',ic:{item:'glass'}},
  {c:'item',k:'i_fire',nm:'다이너마이트',d:'흙벽에서 얻어요. 화면을 아래에서 위로 길게 쓸어 올리면 던져서 화면에 보이는 블록을 전부 날려요. 날아가는 중에 하나 더 던지면 3배!',ic:{item:'fire'}},
  ...(PICK_ITEM?[{c:'item',k:'i_pick',nm:'곡괭이',d:'흙벽이나 럭키 박스에서 얻어요. 등에 메고 있다가 흙벽 밑에 서면 꺼내 들고, 한 번 찍을 때마다 흙을 3번 친 만큼 파요. 흙벽 2개를 파면 부러져요.',ic:{item:'pick'}}]:[]),
-   {c:'item',k:'i_robo',nm:'로봇',d:'흙벽이나 럭키 박스에서 얻어요(최대 2개). 양손 엄지를 같이 누르고 아래로 쭉 내리면 낙하산을 타고 두 칸 위에 내려와서 기다려요. 올라가서 로봇 앞까지 걸어가면 타요. 타면 10초 동안 벽을 쾅쾅 부숴요. 주먹 힘이 3배(약점은 2배)가 되지만 무거워서 걷기는 느려져요. 대시 대신 쿵 점프하고, 착지하면 잠깐 쉬었다가 또 뛰어요. 용암에 닿으면 로봇이 대신 부서져요. 타는 동안 착암기는 못 써요. 모양은 상점 로봇 칸에서 바꿔요.',ic:{item:'robo'}},...(ROCKET_ON?[]:[{c:'item',k:'i_drill',nm:'착암기',d:'흙벽이나 럭키 박스에서 한 판에 한 번 얻고 계속 가지고 다녀요(기름 가득). 양손 엄지를 같이 누르고 위로 쭉 밀면 가진 기름을 전부 써서 다다닥 뚫고 올라가요. 1통 10층, 2통 25층, 3통 40층.',ic:{item:'drill'}},{c:'item',k:'i_fuel',nm:'기름통',d:'착암기를 얻은 뒤부터 흙벽이나 럭키 박스에서 착암기 대신 나와요(최대 3통). 모아서 한 번에 쓰면 더 높이 올라가요(1통 10층, 2통 25층, 3통 40층).',ic:{item:'fuel'}}]),
+   {c:'item',k:'i_robo',nm:'로봇',d:'흙벽이나 럭키 박스에서 얻어요(최대 2개). 양손 엄지를 같이 누르고 아래로 쭉 내리면 낙하산을 타고 두 칸 위에 내려와서 기다려요. 올라가서 로봇 앞까지 걸어가면 타요. 타면 10초 동안 벽을 쾅쾅 부숴요(기름통을 모으면 더 오래). 주먹 힘이 3배(약점은 2배)가 되지만 무거워서 걷기는 느려져요. 대시 대신 쿵 점프하고, 착지하면 잠깐 쉬었다가 또 뛰어요. 용암에 닿으면 로봇이 대신 부서져요. 타는 동안 착암기는 못 써요. 모양은 상점 로봇 칸에서 바꿔요.',ic:{item:'robo'}},...(ROCKET_ON?[]:[{c:'item',k:'i_drill',nm:'착암기',d:'흙벽이나 럭키 박스에서 한 판에 한 번 얻고 계속 가지고 다녀요(배터리 1개 포함). 양손 엄지를 같이 누르고 위로 쭉 밀면 가진 배터리를 전부 써서 다다닥 뚫고 올라가요. 1개 10층, 2개 25층, 3개 40층.',ic:{item:'drill'}},{c:'item',k:'i_batt',nm:'배터리',d:'착암기를 얻은 뒤부터 흙벽이나 럭키 박스에서 착암기 대신 나와요(최대 3개). 모아서 한 번에 쓰면 더 오래 뚫고 올라가요(1개 10층, 2개 25층, 3개 40층).',ic:{item:'batt'}}]),{c:'item',k:'i_fuel',nm:'기름통',d:'로봇이 쓰는 기름이에요. 1통마다 로봇을 5초 더 타요. 모아 두면(최대 3통) 다음에 탈 때 한꺼번에 들어가고, 타고 있을 때 먹으면 바로 늘어나요. 가장 길게 25초.',ic:{item:'fuel'}},
  ...(!ROCKET_ON?[]:[{c:'item',k:'i_rocket',nm:'로켓 펀치',d:'흙벽이나 럭키 박스에서 얻어요(최대 2개). 양손 엄지를 같이 누르고 위로 쭉 밀면 로봇 주먹이 날아와 끼워지고 10층을 한 번에 뚫고 올라가요.',ic:{item:'rocket'}}]),
  {c:'item',k:'i_lucky',nm:'럭키 박스',d:'콤보 100마다 하늘에서 저절로 떨어져 천장에 박혀요. 밑에서 쳐서 꺼내면 아이템이 랜덤으로 나와요.',ic:{item:'lucky'}},
  {c:'item',k:'i_king',nm:'KING 드링크',d:'시원하게 한 캔! KING 게이지가 한 칸 올라가요.',ic:{king:1}},
@@ -10866,7 +10875,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
   /* v368: a cold start already loads the new page (network first), and its service worker takes over a few seconds later. That used to
      reload the page once more and the intro played twice. Now the page compares its own version with the new worker's cache name and
      reloads only if it really is the old page (the app was left open): on the title or the splash at once, anywhere else at the next title */
-  const MY=(/v(\d+)/.exec("v433 | ")||[])[1];
+  const MY=(/v(\d+)/.exec("v434 | ")||[])[1];
   window.__swGo=()=>{window.__swReload=2;const o=document.getElementById("ov");try{if(o&&!o.classList.contains("black"))sessionStorage.setItem("ptr.swre",Date.now());}catch(e){}location.reload();};
   navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(!had||window.__swReload)return;
     let v=null;try{v=Math.max(...(await caches.keys()).map(k=>+(/^punch-tower-v(\d+)$/.exec(k)||[])[1]||0));}catch(e){}
