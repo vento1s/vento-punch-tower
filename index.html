@@ -3175,7 +3175,7 @@ function hit(side,power,echo){
   // 3 with a ki punch or during KING TIME (big blocks higher up take more anyway)
   {const minHits=kingT>0?2:charged?3:weak?5:6; /* SHOW TIME hits twice as hard, so 2 punches a block */dmg=Math.min(dmg,Math.max(1,Math.floor(s.max/minHits)));}
   if(kingLevel>=KL_NEED.length&&kingT<=0&&dmg>0)dmg*=2; /* v173: gauge at MAXIMUM = every punch hits double, until he spends it */
-  const rbt=roboOn()&&kingT<=0;if(rbt&&!s.mon)dmg=Math.max(dmg,Math.ceil(s.max/(weak?ROBO_WEAK:ROBO_OFF))); /* v426: a robot needs 3 blows a wall, 5 off the weak point - at any height */
+  const rbt=roboOn()&&kingT<=0;if(rbt&&!s.mon)dmg*=weak?ROBO_WEAK:ROBO_OFF; /* v428: a robot = the bare fist x3, x2 on the weak point (v426-427: always 3 / 5 blows a wall) */
   /* the last blow has to land on the weak point: mashing anywhere else wears a block down to 1, never through it */
   if(!onWeak&&kingT<=0&&!rbt&&s.wT>=1&&s.hp-dmg<=0){dmg=Math.max(0,s.hp-1);
     s.lockAt=t;} /* at 1 HP the miss just 'tings' off (WEAK ONLY), see below */
@@ -4820,7 +4820,7 @@ const big=(id,s)=>piece(id+'B'+s,()=>{const d=D[id],F=[d.F.A,d.F.a,d.F.b],l=L(),
  return l;});
 return {draw,flush:()=>CV.clear(),big:(id,s,cx,y0)=>put(big(id,s),cx,y0+47),col:id=>[D[id].A[1],D[id].A[2],D[id].F.a,D[id].B[1]],
   warm:id=>{const d=D[id];for(const v of [0,2,4,7])back(id,d,v);legs(id,d);for(const s of [0,1]){fistUp(id,d,s);fistDn(id,d,s);shoulder(id,d,s,false);shoulder(id,d,s,true);big(id,s);}}};})();
-const ROBO_ID={rb_volt:1,rb_site:2,rb_lava:3,rb_skate:4,rb_champ:5},ROBO_T=10,ROBO_IN=.3,ROBO_WEAK=3,ROBO_OFF=5,ROBO_DIG=3; /* seconds; how many blows a wall takes on / off the weak point; earth per blow */
+const ROBO_ID={rb_volt:1,rb_site:2,rb_lava:3,rb_skate:4,rb_champ:5},ROBO_T=10,ROBO_IN=.3,ROBO_WEAK=2,ROBO_OFF=3,ROBO_DIG=3; /* seconds; damage against the bare fist on / off the weak point; earth per blow */
 const roboId=()=>ROBO_ID[skins.on.robo]||1;
 const roboOn=()=>!!robo&&robo.in>=ROBO_IN&&!drillFly&&!rocketFly&&mode==='play';
 const ROBO_MAX=2,CALL_VY=135,CALL_UP=[2,3,4,5,1];
@@ -6092,7 +6092,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v427 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v428 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -8288,7 +8288,7 @@ const DEX=[
  {c:'item',k:'i_glass',nm:'소화기',d:'최대 3개 보관. 아래로 쓸어서 써요.',ic:{item:'glass'}},
  {c:'item',k:'i_fire',nm:'다이너마이트',d:'흙벽에서 얻어요. 화면을 아래에서 위로 길게 쓸어 올리면 던져서 화면에 보이는 블록을 전부 날려요. 날아가는 중에 하나 더 던지면 3배!',ic:{item:'fire'}},
  ...(PICK_ITEM?[{c:'item',k:'i_pick',nm:'곡괭이',d:'흙벽이나 럭키 박스에서 얻어요. 등에 메고 있다가 흙벽 밑에 서면 꺼내 들고, 한 번 찍을 때마다 흙을 3번 친 만큼 파요. 흙벽 2개를 파면 부러져요.',ic:{item:'pick'}}]:[]),
-   {c:'item',k:'i_robo',nm:'로봇',d:'흙벽이나 럭키 박스에서 얻어요(최대 2개). 양손 엄지를 같이 누르고 아래로 쭉 내리면 낙하산을 타고 두 칸 위에 내려와요. 올라가서 타면 10초 동안 벽을 쾅쾅 부숴요. 약점이 아니어도 잘 부서지고, 용암에 닿으면 로봇이 대신 부서져요. 타는 동안 착암기는 못 써요. 모양은 상점 로봇 칸에서 바꿔요.',ic:{item:'robo'}},...(ROCKET_ON?[]:[{c:'item',k:'i_drill',nm:'착암기',d:'흙벽이나 럭키 박스에서 한 판에 한 번 얻고 계속 가지고 다녀요(기름 가득). 양손 엄지를 같이 누르고 위로 쭉 밀면 가진 기름을 전부 써서 다다닥 뚫고 올라가요. 1통 10층, 2통 25층, 3통 40층.',ic:{item:'drill'}},{c:'item',k:'i_fuel',nm:'기름통',d:'착암기를 얻은 뒤부터 흙벽이나 럭키 박스에서 착암기 대신 나와요(최대 3통). 모아서 한 번에 쓰면 더 높이 올라가요(1통 10층, 2통 25층, 3통 40층).',ic:{item:'fuel'}}]),
+   {c:'item',k:'i_robo',nm:'로봇',d:'흙벽이나 럭키 박스에서 얻어요(최대 2개). 양손 엄지를 같이 누르고 아래로 쭉 내리면 낙하산을 타고 두 칸 위에 내려와요. 올라가서 타면 10초 동안 벽을 쾅쾅 부숴요. 주먹 힘이 3배(약점은 2배)가 되고, 용암에 닿으면 로봇이 대신 부서져요. 타는 동안 착암기는 못 써요. 모양은 상점 로봇 칸에서 바꿔요.',ic:{item:'robo'}},...(ROCKET_ON?[]:[{c:'item',k:'i_drill',nm:'착암기',d:'흙벽이나 럭키 박스에서 한 판에 한 번 얻고 계속 가지고 다녀요(기름 가득). 양손 엄지를 같이 누르고 위로 쭉 밀면 가진 기름을 전부 써서 다다닥 뚫고 올라가요. 1통 10층, 2통 25층, 3통 40층.',ic:{item:'drill'}},{c:'item',k:'i_fuel',nm:'기름통',d:'착암기를 얻은 뒤부터 흙벽이나 럭키 박스에서 착암기 대신 나와요(최대 3통). 모아서 한 번에 쓰면 더 높이 올라가요(1통 10층, 2통 25층, 3통 40층).',ic:{item:'fuel'}}]),
  ...(!ROCKET_ON?[]:[{c:'item',k:'i_rocket',nm:'로켓 펀치',d:'흙벽이나 럭키 박스에서 얻어요(최대 2개). 양손 엄지를 같이 누르고 위로 쭉 밀면 로봇 주먹이 날아와 끼워지고 10층을 한 번에 뚫고 올라가요.',ic:{item:'rocket'}}]),
  {c:'item',k:'i_lucky',nm:'럭키 박스',d:'콤보 100마다 하늘에서 저절로 떨어져 천장에 박혀요. 밑에서 쳐서 꺼내면 아이템이 랜덤으로 나와요.',ic:{item:'lucky'}},
  {c:'item',k:'i_king',nm:'KING 드링크',d:'시원하게 한 캔! KING 게이지가 한 칸 올라가요.',ic:{king:1}},
@@ -10835,7 +10835,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
   /* v368: a cold start already loads the new page (network first), and its service worker takes over a few seconds later. That used to
      reload the page once more and the intro played twice. Now the page compares its own version with the new worker's cache name and
      reloads only if it really is the old page (the app was left open): on the title or the splash at once, anywhere else at the next title */
-  const MY=(/v(\d+)/.exec("v427 | ")||[])[1];
+  const MY=(/v(\d+)/.exec("v428 | ")||[])[1];
   window.__swGo=()=>{window.__swReload=2;const o=document.getElementById("ov");try{if(o&&!o.classList.contains("black"))sessionStorage.setItem("ptr.swre",Date.now());}catch(e){}location.reload();};
   navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(!had||window.__swReload)return;
     let v=null;try{v=Math.max(...(await caches.keys()).map(k=>+(/^punch-tower-v(\d+)$/.exec(k)||[])[1]||0));}catch(e){}
