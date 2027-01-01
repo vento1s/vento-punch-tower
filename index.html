@@ -3506,6 +3506,7 @@ const NUDGE=2.5; // px per punch toward the punching hand (alternate to stay put
 const DASH=16,DASH_CD=.22,DASH_T=.12;
 function dash(dirSide){if(bossEnd)return;dexSee('dash');dash0(dirSide);}
 function dash0(dirSide){
+  if(roboOn()){roboJump(dirSide);return;} /* v431 */
   if(dashCD>0)return;learn('dash');gotSkill('dash');
   dashCD=DASH_CD;dashT=DASH_T;const d=dirSide?1:-1;
   pl.tx=clamp(pl.x+d*DASH*(shoesOn?1.4:1),XMIN,XMAX);
@@ -3687,6 +3688,7 @@ function update(dt){
     if(a>TILT_DEAD)pl.tx+=Math.sign(d)*Math.min(1,(a-TILT_DEAD)/TILT_FULL)*MOVE_SPD*1.4*walkMul()*mdt;}
   pl.tx=clamp(pl.tx,XMIN,XMAX);
   {const s=tgt();if(s&&s.type==='thick'&&!s.broken&&mode==='play'){const cx=digColX(s);if(cx!=null&&sameDig(s,slabs[s.n-1])&&slabs[s.n-1].broken&&digColX(slabs[s.n-1])!=null)pl.tx=clamp(pl.tx,cx-3,cx+3);}} /* v71: inside the shaft he can't walk off into the earth */
+  if(mode==='play')roboJumpTick(mdt);
   if(mode!=='dead')pl.x+=(pl.tx-pl.x)*Math.min(1,mdt*(dashT>0?36:shoesOn&&!robo?24:16));
   // the hop up to the next floor never waits for hit-stop: chained weak hits would otherwise freeze the boxer
   // on the floor below while the floors above him get smashed
@@ -4796,18 +4798,19 @@ const fistUp=(id,d,s)=>piece(id+'u'+s,()=>{const l=L(),g=s?1:-1,q=a=>a.map(([x,y
 const fistDn=(id,d,s)=>piece(id+'d'+s,()=>{const l=L(),g=s?1:-1,q=a=>a.map(([x,y])=>[g*x,y]);l.p(q([[18,-22],[25,-22],[27,-14],[17,-14]]),d.A);l.r(s?20:-25,-19,5,1,d.A[2]).r(s?18:-26,-17,8,2,d.B[1]).dots([[s?19:-20,-21]],'#fff');l.pix(FIST.slice().reverse(),s?14:-31,-16,d.F,!!s);return l.lava();});
 const shoulder=(id,d,s,elbow)=>piece(id+'s'+s+(elbow?1:0),()=>{const l=L();d.sh(l,s);if(elbow)l.e((s?1:-1)*20,-25,3.6,3.2,st,1).r(s?19:-21,-26,2,2,'#4a5162');return l.lava();});
 /* o: side, ph (0 rest, 1 hit, 2 hold, 3 back), wall (screen y of the face he hits), walk, lean, kid(x,y) draws him */
-function draw(id,cx,fy,o){const d=D[id],f=((o.t||0)*12)|0,v=RM?0:VAR[(((o.t||0)*6)|0)%VAR.length],ph=o.ph||0,sd=o.side||0,st4=((o.t*8)|0)%4,wk=o.walk&&!RM,
-    bob=ph?[0,2.5,2,1][ph]:wk?(st4%2?.5:0):f%6<3?0:.5,tw=ph===1||ph===2?(sd?-.5:.5):0,bx=cx+tw,by=fy+bob;
-  if(!o.air&&!o.fly){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(cx-10,fy,20,1);ctx.fillRect(cx-8,fy+1,16,.5);}
+function draw(id,cx,fy,o){const d=D[id],f=((o.t||0)*12)|0,v=RM?0:VAR[(((o.t||0)*6)|0)%VAR.length],ph=o.ph||0,sd=o.side||0,st4=((o.t*8)|0)%4,wk=o.walk&&!RM&&!o.jl&&!o.sq,
+    bob=ph?[0,2.5,2,1][ph]:wk?(st4%2?.5:0):f%6<3?0:.5,tw=ph===1||ph===2?(sd?-.5:.5):0,jl=o.jl||0,bx=cx+tw,by=fy+(jl?-.5:bob)+(o.sq||0);
+  if(!o.air&&!o.fly){const q=jl*.6;ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(cx-10+q,fy,20-q*2,1);ctx.fillRect(cx-8+q,fy+1,16-q*2,.5);}
+  if(jl>1&&!RM)for(const g of [-6,6])for(let i=0;i<3;i++){ctx.fillStyle=['#fff3a0','#ffb020','#ff6a1a'][i];ctx.fillRect(cx+g-1.5+i*.5,fy-jl+1+i*1.5,3-i,1.5+((f+i)%2)*.5);} /* boot jets */
   put(back(id,d,v),bx,by);
   if(o.kid){o.kid(bx-4,by-25);if(ph===1||ph===2){ctx.fillStyle='#4a0c14';ctx.fillRect(bx-1,by-19.5,2,1);ctx.fillStyle='#fff';ctx.fillRect(bx-1,by-19.5,2,.5);}}
-  const lg=legs(id,d);if(wk&&id!==4){const a=st4===0?1.5:0,b=st4===2?1.5:0;ctx.drawImage(lg,0,0,OX,GH,cx-OX/2,fy-FL/2-a,OX/2,GH/2);ctx.drawImage(lg,OX,0,GW-OX,GH,cx,fy-FL/2-b,(GW-OX)/2,GH/2);}else put(lg,cx,fy);
+  const lg=legs(id,d);if(wk&&id!==4){const a=st4===0?1.5:0,b=st4===2?1.5:0;ctx.drawImage(lg,0,0,OX,GH,cx-OX/2,fy-FL/2-a,OX/2,GH/2);ctx.drawImage(lg,OX,0,GW-OX,GH,cx,fy-FL/2-b,(GW-OX)/2,GH/2);}else put(lg,cx,fy-jl);
   const p=o.pal||{ot:'',s:'',S:''};put(body(id,d,v,p.ot,p.s,p.S),bx,by);
   for(const s of [0,1]){const g=s?1:-1,me=sd===s,up=o.air||me&&(ph===1||ph===2);
     if(up){const lift=o.air?0:clamp(o.wall==null?0:fy-26-o.wall,-3,60)+(ph===1?.5:0);
       if(lift>2)for(let y=fy-19-lift;y<fy-17;y+=.5){const i=Math.round(y*2)&3;ctx.fillStyle='#0f0b14';ctx.fillRect(cx+g*9.75-1.5,y,3,.5);ctx.fillStyle=i===0?'#4a5162':'#aab6c6';ctx.fillRect(cx+g*9.75-1,y,2,.5);} /* a deep hole: the arm runs out on its piston */
       put(fistUp(id,d,s),cx,fy-lift);put(shoulder(id,d,s,false),cx,by-1);}
-    else{put(fistDn(id,d,s),bx,by+(me&&ph===3?-3:0)-(bob>1?bob-1:0));put(shoulder(id,d,s,true),bx,by);}
+    else{put(fistDn(id,d,s),bx,by+(me&&ph===3?-3:0)-(bob>1?bob-1:0)-jl*.6);put(shoulder(id,d,s,true),bx,by);}
     if(me&&ph===1&&o.wall!=null&&!RM){const x=cx+g*9.75,y=o.wall-.5;ctx.fillStyle='#fff';for(const [a,b,w,h] of [[-7.5,0,3,.5],[4.5,0,3,.5],[g*8,3,2,2],[g*9,-3,2,1]])ctx.fillRect(x+a,y+b,w,h);ctx.fillStyle='#ffd84a';ctx.fillRect(x+g*7,y+1,1.5,1.5);ctx.fillRect(x+g*11,y+5,1.5,1.5);}
     if(me&&ph&&!RM){const k=ph-1,x=cx+g*(14+k*2.5),y=fy-18-k*2.5;puff(x,y,4-k,'#e8e4ee');puff(x+g*3,y-2,3-k,'#b8b0c4');}}
   if(id===3&&!RM)for(let i=0;i<5;i++){const k=(f*1.1+i*5)%22;ctx.fillStyle=k<10?'#ffd84a':'#ff7a1a';const q=k<14?1:.5;ctx.fillRect(cx+[-13,11,-5,14,-15][i]+Math.sin(k*.5+i),fy-8-k,q,q);}
@@ -4825,7 +4828,26 @@ return {draw,flush:()=>CV.clear(),big:(id,s,cx,y0)=>put(big(id,s),cx,y0+47),col:
   warm:id=>{const d=D[id];for(const v of [0,2,4,7])back(id,d,v);legs(id,d);for(const s of [0,1]){fistUp(id,d,s);fistDn(id,d,s);shoulder(id,d,s,false);shoulder(id,d,s,true);big(id,s);}}};})();
 const ROBO_ID={rb_volt:1,rb_site:2,rb_lava:3,rb_skate:4,rb_champ:5},ROBO_T=10,ROBO_IN=.3,ROBO_WEAK=2,ROBO_OFF=3,ROBO_DIG=3; /* seconds; damage against the bare fist on / off the weak point; earth per blow */
 const roboId=()=>ROBO_ID[skins.on.robo]||1;
-const ROBO_WALK=.75,walkMul=()=>robo?ROBO_WALK:shoesOn?GEM_SPD:1; /* v430 (owner): the robot is strong but heavy - 25% slower than his bare walk, speed shoes don't help it. The dash is unchanged */
+const ROBO_WALK=.75,walkMul=()=>robo?ROBO_WALK:shoesOn?GEM_SPD:1; /* v430 (owner): the robot is strong but heavy - 25% slower than his bare walk, speed shoes don't help it. The dash is a jump, see roboJump */
+/* v431 (owner): in the robot the dash is a heavy JUMP - farther than the dash, then a landing and a wait before the next one. A tap a little early is kept and goes off when it's ready.
+   The ceiling is right over its head, so the legs tuck up under the body instead of the whole robot rising into the block */
+const RJ_X=30,RJ_T=.34,RJ_CD=.35,RJ_STUN=.12,RJ_KEEP=.2,RJ_UP=6;
+function roboJump(side){const r=robo;if(r.jp||r.jcd>0){if(r.jp||r.jcd<=RJ_KEEP)r.jq={side,at:now()};return;}
+  learn('dash');gotSkill('dash');const d=side?1:-1;r.jq=null;r.jp={t:0,x0:pl.x,x1:clamp(pl.x+d*RJ_X,XMIN,XMAX),d};
+  if(AC&&sfxOk()){const a=AC.currentTime;airRelease(a);tone(a,.2,130,260,'square',.05);}vibe(12);
+  for(let i=0;i<10;i++)parts.push({x:pl.x+(i%2?6:-6),y:pl.feet-1,vx:-d*(20+Math.random()*50),vy:-Math.random()*25,life:.35,col:i%3?'#b89878':'#d8c0a0',s:2,g:60});}
+function roboJumpTick(dt){const r=robo;if(!r)return;
+  if(r.jp){const j=r.jp;j.t+=dt;const k=Math.min(1,j.t/RJ_T);pl.tx=j.x0+(j.x1-j.x0)*k;pl.x=pl.tx;
+    if(k>=1){r.jp=null;r.jcd=RJ_CD;if(pl.jt<0){shake=Math.max(shake,5);vibe([25,15,30]);if(AC&&sfxOk())airThud(AC.currentTime,.42);
+      for(let i=0;i<14;i++){const d=i%2?1:-1;parts.push({x:pl.x+d*(6+Math.random()*6),y:pl.feet-1,vx:d*(30+Math.random()*60),vy:-Math.random()*30,life:.4,col:i%3?'#b89878':'#d8c0a0',s:2,g:60});}}}
+    return;}
+  if(r.jcd>0){r.jcd-=dt;if(RJ_CD-r.jcd<RJ_STUN)pl.tx=pl.x; /* the landing holds it still for a moment */}
+  if(!(r.jcd>0)&&r.jq){const q=r.jq;r.jq=null;if(now()-q.at<RJ_T+RJ_CD+.1&&[...holds.values()].some(h=>!h.used&&h.side===q.side)&&!bossEnd)roboJump(q.side);}}
+/* the button: a fat arrow hopping the way he'll go; grey and filling up again while it can't jump yet */
+function drawJumpBtn(cx,cy,right){const r=robo,d=right?1:-1,k=r.jp?0:r.jcd>0?clamp(1-r.jcd/RJ_CD,0,1):1,ok=k>=1,bob=ok?((gt*6)|0)%2*2:0,K='#0d0a08',s=2,y0=Math.round(cy-16-bob),x0=Math.round(cx-9*s);
+  const A=['........KK........','.......KwwK.......','......KwwwwK......','.....KwwwwwwK.....','....KwwwwwwwwK....','...KwwwwwwwwwwK...','..KKKKKwwwwKKKKK..','......KwwwwK......','......KwwwwK......','......KwwwwK......','......KKKKKK......'];
+  A.forEach((row,j)=>{const sh=Math.round((5-j)*.6)*d*s,on=(A.length-1-j)/(A.length-1)<=k;for(let i=0;i<18;i++){const c=row[i];if(c!=='.')R(x0+i*s+sh,y0+j*s,s,s,c==='K'?K:on?(ok?(j<3?'#fff3a0':'#ffd400'):'#b89a30'):'#4a4458');}});
+  text('JUMP',cx,y0+26,1,ok?'#ffffff':'#8a8498','c',K);}
 const roboOn=()=>!!robo&&robo.in>=ROBO_IN&&!drillFly&&!rocketFly&&mode==='play';
 const ROBO_MAX=2,CALL_VY=135,CALL_UP=[2,3,4,5,1];
 /* v427 SUMMON (the owner): both thumbs DOWN = it floats down on a parachute, stands two floors up and waits; he climbs up and gets in.
@@ -4858,7 +4880,7 @@ function roboTick(dt){if(!robo)return;if(mode!=='play')return;const r=robo;if(dr
       if(AC&&sfxOk()){const a=AC.currentTime;airThud(a,.5);airRelease(a+.08);}pop(W/2,pl.feet-58,'ROBOT!',"#ffd400",3);
       for(let i=0;i<18;i++){const d=i%2?1:-1;parts.push({x:pl.x+d*(6+Math.random()*8),y:pl.feet-1,vx:d*(30+Math.random()*80),vy:-Math.random()*40,life:.45,col:i%3?'#b89878':'#d8c0a0',s:2,g:60});}}
     return;}
-  const go=Math.abs(pl.tx-pl.x)>1.2;r.walk=go?.12:Math.max(0,r.walk-dt);
+  const go=!r.jp&&Math.abs(pl.tx-pl.x)>1.2;r.walk=go?.12:Math.max(0,r.walk-dt);
   if(r.walk>0){const k=((r.f*4)|0);if(k!==r.st){r.st=k;if(AC&&sfxOk())airThud(AC.currentTime,.09);}}
   if(kingT>0||bossEnd||bossLoot)return; /* SHOW TIME and the boss scenes don't use up his seconds */
   r.t-=dt;const n=Math.ceil(r.t);if(n<=3&&n>0&&n!==r.beep){r.beep=n;if(AC&&sfxOk())tone(AC.currentTime,.08,880,880,'square',.06);}
@@ -4873,7 +4895,8 @@ function drawRobo(){const hop=pl.jt>=0,r=robo;let feet=pl.feet-digLift();if(hop)
   const cx=Math.round(pl.x),fy=Math.round(feet-camY+pl.sink),pal={k:'#2a1a14',r:'#e8344a',s:'#f2b68a',S:'#c88a60',e:'#1a1020',g:'#f4efe8',G:'#c4bccd',b:'#1e1a24',d:'#3a2a24',u:'#e8344a'};applySkin(pal,false);
   pl.topY=fy-14;const a=now()-r.hit,ph=a<.05?1:a<.1?2:a<.16?3:0,s=tgt(),dig=s&&s.type==='thick'&&!s.broken&&s.digX!=null;
   const wall=Math.round(-tgtN()*FH-camY+10-(dig?digDepth(s):0)),OT=pal.__ot&&pal.__ot.top;
-  RB.draw(roboId(),cx,fy,{t:r.f,ph:hop?0:ph,side:r.side,wall,air:hop,walk:r.walk>0&&!hop,pal:{ot:burns>=2?pal.s:OT?OT.c:pal.g,s:pal.s,S:pal.S},kid:(x,y)=>{ctx.save();ctx.translate(x-Math.round(x),y-Math.round(y));sprite(bodyRows(),Math.round(x),Math.round(y),pal,false);ctx.restore();}});
+  const jk=r.jp&&!hop?clamp(r.jp.t/RJ_T,0,1):-1,jl=jk>=0?Math.round(Math.sin(Math.PI*Math.min(1,jk*1.02))*RJ_UP*2)/2:0,la=r.jcd>0&&!hop?RJ_CD-r.jcd:9,sq=la<.06?3:la<.12?2:la<.18?1:0;
+  RB.draw(roboId(),cx,fy,{t:r.f,jl,sq,ph:hop?0:ph,side:r.side,wall,air:hop,walk:r.walk>0&&!hop,pal:{ot:burns>=2?pal.s:OT?OT.c:pal.g,s:pal.s,S:pal.S},kid:(x,y)=>{ctx.save();ctx.translate(x-Math.round(x),y-Math.round(y));sprite(bodyRows(),Math.round(x),Math.round(y),pal,false);ctx.restore();}});
   if(kingT<=0&&!bossEnd&&!bossLoot){const k=clamp(r.t/ROBO_T,0,1),lo=r.t<3,c=lo&&((gt*8)|0)%2?'#ffffff':lo?'#ff3a5a':'#ffd400';R(cx-11,fy+3,22,3,'#0d0a08');R(cx-10,fy+4,Math.ceil(20*k),1,c);}}
 function drawCall(){if(!callR||mode!=='play')return;const b=callR,cx=Math.round(b.x),fy=Math.round(b.y-camY),id=roboId(),C=RB.col(id);
   if(b.lt<0)drawChute(cx,fy-44,C,Math.round(Math.sin(b.t*5+1)*3));
@@ -5608,7 +5631,7 @@ function drawClassicFists(){
   const iceMax=((kingT>0&&mode==='play')?kingShowLv:kingLevel)>=6&&mode==='play'; /* v249 */
   for(const sd of [0,1]){const SP=iceMax?ICE_SP[sd]:fistSP(sd),w=SP[0].length;
     let held=false,charge=0;for(const h of holds.values())if(h.side===sd&&!h.used){held=true;charge=Math.max(charge,h.c);}
-    if(walkSide>=0&&sd!==walkSide&&!held&&(skillOn('dash')||mode==='tut')){drawShoe(sd?W-FIST_CX:FIST_CX,H-26-GAUGE_ROW,walkSide===1,dashT>0);continue;}
+    if(walkSide>=0&&sd!==walkSide&&!held&&(skillOn('dash')||mode==='tut')){if(roboOn())drawJumpBtn(sd?W-FIST_CX:FIST_CX,H-26-GAUGE_ROW,walkSide===1);else drawShoe(sd?W-FIST_CX:FIST_CX,H-26-GAUGE_ROW,walkSide===1,dashT>0);continue;}
     const hit=tapFX[sd]>.45, up=hit?7:held?3:0;          // a punch jabs the arm upward
     const x0=Math.round((sd?W-FIST_CX:FIST_CX)-w*sc/2), y0=H-46-GAUGE_ROW-up+fistRise();   // raised one layer: the big KING gauge runs along the bottom
     if(roboOn()){RB.big(roboId(),sd,sd?W-FIST_CX:FIST_CX,y0);continue;} /* v426 */
@@ -6096,7 +6119,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v430 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v431 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -8292,7 +8315,7 @@ const DEX=[
  {c:'item',k:'i_glass',nm:'소화기',d:'최대 3개 보관. 아래로 쓸어서 써요.',ic:{item:'glass'}},
  {c:'item',k:'i_fire',nm:'다이너마이트',d:'흙벽에서 얻어요. 화면을 아래에서 위로 길게 쓸어 올리면 던져서 화면에 보이는 블록을 전부 날려요. 날아가는 중에 하나 더 던지면 3배!',ic:{item:'fire'}},
  ...(PICK_ITEM?[{c:'item',k:'i_pick',nm:'곡괭이',d:'흙벽이나 럭키 박스에서 얻어요. 등에 메고 있다가 흙벽 밑에 서면 꺼내 들고, 한 번 찍을 때마다 흙을 3번 친 만큼 파요. 흙벽 2개를 파면 부러져요.',ic:{item:'pick'}}]:[]),
-   {c:'item',k:'i_robo',nm:'로봇',d:'흙벽이나 럭키 박스에서 얻어요(최대 2개). 양손 엄지를 같이 누르고 아래로 쭉 내리면 낙하산을 타고 두 칸 위에 내려와요. 올라가서 타면 10초 동안 벽을 쾅쾅 부숴요. 주먹 힘이 3배(약점은 2배)가 되지만 무거워서 걷기는 느려져요. 용암에 닿으면 로봇이 대신 부서져요. 타는 동안 착암기는 못 써요. 모양은 상점 로봇 칸에서 바꿔요.',ic:{item:'robo'}},...(ROCKET_ON?[]:[{c:'item',k:'i_drill',nm:'착암기',d:'흙벽이나 럭키 박스에서 한 판에 한 번 얻고 계속 가지고 다녀요(기름 가득). 양손 엄지를 같이 누르고 위로 쭉 밀면 가진 기름을 전부 써서 다다닥 뚫고 올라가요. 1통 10층, 2통 25층, 3통 40층.',ic:{item:'drill'}},{c:'item',k:'i_fuel',nm:'기름통',d:'착암기를 얻은 뒤부터 흙벽이나 럭키 박스에서 착암기 대신 나와요(최대 3통). 모아서 한 번에 쓰면 더 높이 올라가요(1통 10층, 2통 25층, 3통 40층).',ic:{item:'fuel'}}]),
+   {c:'item',k:'i_robo',nm:'로봇',d:'흙벽이나 럭키 박스에서 얻어요(최대 2개). 양손 엄지를 같이 누르고 아래로 쭉 내리면 낙하산을 타고 두 칸 위에 내려와요. 올라가서 타면 10초 동안 벽을 쾅쾅 부숴요. 주먹 힘이 3배(약점은 2배)가 되지만 무거워서 걷기는 느려져요. 대시 대신 쿵 점프하고, 착지하면 잠깐 쉬었다가 또 뛰어요. 용암에 닿으면 로봇이 대신 부서져요. 타는 동안 착암기는 못 써요. 모양은 상점 로봇 칸에서 바꿔요.',ic:{item:'robo'}},...(ROCKET_ON?[]:[{c:'item',k:'i_drill',nm:'착암기',d:'흙벽이나 럭키 박스에서 한 판에 한 번 얻고 계속 가지고 다녀요(기름 가득). 양손 엄지를 같이 누르고 위로 쭉 밀면 가진 기름을 전부 써서 다다닥 뚫고 올라가요. 1통 10층, 2통 25층, 3통 40층.',ic:{item:'drill'}},{c:'item',k:'i_fuel',nm:'기름통',d:'착암기를 얻은 뒤부터 흙벽이나 럭키 박스에서 착암기 대신 나와요(최대 3통). 모아서 한 번에 쓰면 더 높이 올라가요(1통 10층, 2통 25층, 3통 40층).',ic:{item:'fuel'}}]),
  ...(!ROCKET_ON?[]:[{c:'item',k:'i_rocket',nm:'로켓 펀치',d:'흙벽이나 럭키 박스에서 얻어요(최대 2개). 양손 엄지를 같이 누르고 위로 쭉 밀면 로봇 주먹이 날아와 끼워지고 10층을 한 번에 뚫고 올라가요.',ic:{item:'rocket'}}]),
  {c:'item',k:'i_lucky',nm:'럭키 박스',d:'콤보 100마다 하늘에서 저절로 떨어져 천장에 박혀요. 밑에서 쳐서 꺼내면 아이템이 랜덤으로 나와요.',ic:{item:'lucky'}},
  {c:'item',k:'i_king',nm:'KING 드링크',d:'시원하게 한 캔! KING 게이지가 한 칸 올라가요.',ic:{king:1}},
@@ -10840,7 +10863,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
   /* v368: a cold start already loads the new page (network first), and its service worker takes over a few seconds later. That used to
      reload the page once more and the intro played twice. Now the page compares its own version with the new worker's cache name and
      reloads only if it really is the old page (the app was left open): on the title or the splash at once, anywhere else at the next title */
-  const MY=(/v(\d+)/.exec("v430 | ")||[])[1];
+  const MY=(/v(\d+)/.exec("v431 | ")||[])[1];
   window.__swGo=()=>{window.__swReload=2;const o=document.getElementById("ov");try{if(o&&!o.classList.contains("black"))sessionStorage.setItem("ptr.swre",Date.now());}catch(e){}location.reload();};
   navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(!had||window.__swReload)return;
     let v=null;try{v=Math.max(...(await caches.keys()).map(k=>+(/^punch-tower-v(\d+)$/.exec(k)||[])[1]||0));}catch(e){}
