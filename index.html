@@ -1597,7 +1597,9 @@ const TRACKS={mu_classic:{fn:(...a)=>classicMenuStep(...a),bpm:136,div:4},mu_coi
    Unowned LP in the shop -> only the taste ('<id>~p'). Buying fetches the whole tune first (lpGet), then takes the gold. The tune is kept in its own
    cache (LP_CACHE, sw.js leaves it alone) so game updates do not fetch it again; on a new phone it comes back the first time it is played.
    If the file changes, give it a new id/name - the cache never looks again. Made with tools/make_bgm.sh */
-const LP_FILES={lp_lava:{size:1945906,by:'ArthurHale'},lp_pad:{size:604780,by:'ArthurHale'},lp_party:{size:1006282,by:'NoCopyrightSound633'},lp_arcade:{size:1423719,by:'NoCopyrightSound633'},lp_happy1:{size:895261,by:'NiKneT_Art'},lp_happy2:{size:1044682,by:'NiKneT_Art'},lp_pixel:{size:1057743,by:'Suno',src:'AI',loop:[2.70565,104.72868]}}; /* v415 loop: the tune goes back to this second (same bar), the bit before it is only heard once */
+const LP_FILES={lp_lava:{size:1945906,by:'ArthurHale'},lp_pad:{size:604780,by:'ArthurHale'},lp_party:{size:1006282,by:'NoCopyrightSound633'},lp_arcade:{size:1423719,by:'NoCopyrightSound633'},lp_happy1:{size:895261,by:'NiKneT_Art'},lp_happy2:{size:1044682,by:'NiKneT_Art'},lp_pixel:{size:1057743,by:'Suno',src:'AI',loop:[2.70565,104.72868]},
+  lp_awake:{size:682467,by:'VENTO AI STUDIO',src:'AI',loop:[.3,56.113946],in:.3,from:17.0442}}; /* v436 BRICK BREAKER: free, the default on the awakening turntable. in = where it starts, from = where it starts when the gauge hits MAX (bar 12: the tune is already going). Made with tools/music/hybrid.py */
+/* v415 loop: the tune goes back to this second (same bar), the bit before it is only heard once */
 for(const k in LP_FILES)TRACKS[k]=TRACKS[k+'~p']={file:k};
 const LP_CACHE='punch-tower-music',lpBuf={},lpBad={};
 const lpUrl=id=>'art/bgm/'+(id.endsWith('~p')?id.slice(0,-2)+'_p':id)+'.mp3';
@@ -1618,12 +1620,13 @@ function lpLoad(id){ /* decoded and ready to play; only the last two stay in mem
     .catch(()=>{if(lpBuf[id]===e)delete lpBuf[id];lpBad[id]=now();return null;});return e.p;}
 const LP_GAIN=.38,LP_POS={}; /* where a tune was stopped, so a pause does not start it over */
 function lpPlay(b,id){lpLoad(id).then(buf=>{if(bgm!==b||!AC)return;if(!buf){const k=b.kind;bgmStop();bgmStart(k);return;} /* offline and not on the phone: the free tune instead */
-    const src=AC.createBufferSource();src.buffer=buf;src.loop=true;src.connect(b.g);b.src=src;const lp=(LP_FILES[id]||{}).loop;if(lp){src.loopStart=lp[0];src.loopEnd=lp[1];}b.pos=LP_POS[id]||0;b.pos=lp?(b.pos<lp[1]?b.pos:lp[0]+(b.pos-lp[0])%(lp[1]-lp[0])):b.pos%buf.duration;b.at=AC.currentTime;b.rate=1;src.start(0,b.pos);});}
+    const src=AC.createBufferSource();src.buffer=buf;src.loop=true;src.connect(b.g);b.src=src;const lp=(LP_FILES[id]||{}).loop;if(lp){src.loopStart=lp[0];src.loopEnd=lp[1];}b.pos=LP_POS[id]??(LP_FILES[id]?(b.kind==='max'&&LP_FILES[id].from||LP_FILES[id].in||0):0);b.pos=lp?(b.pos<lp[1]?b.pos:lp[0]+(b.pos-lp[0])%(lp[1]-lp[0])):b.pos%buf.duration;b.at=AC.currentTime;b.rate=1;src.start(0,b.pos);});}
 function lpTick(b){if(!b.src)return;const t=AC.currentTime;b.pos+=(t-b.at)*b.rate;b.at=t; /* a recording speeds up with the floor too, but gently (the pitch goes with it) */
   const w=b.kind==='game'?1+Math.min(.12,(pl?pl.level:0)*.0012):1;if(Math.abs(w-b.rate)>.0005){b.rate=w;b.src.playbackRate.setTargetAtTime(w,t,.2);}}
 let bgmPeek=null;
 function trackFor(kind){let on={};try{on=skins.on||{};}catch(e){}
   const id=kind==='menu'?on.mbgm:kind==='game'?on.gbgm:kind==='shop'?(bgmPeek?(LP_FILES[bgmPeek]&&!skins.got.lp.includes(bgmPeek)?bgmPeek+'~p':bgmPeek):on.sbgm):kind==='max'?on.xbgm:kind;
+  if(kind==='max'&&LP_FILES[id]&&!(lpBuf[id]&&lpBuf[id].buf)){if(!(lpBad[id]&&now()-lpBad[id]<20))lpLoad(id);return 'max';} /* v436: still on its way - the built-in tune, never silence */
   return TRACKS[id]&&!(lpBad[id]&&now()-lpBad[id]<20)?id:kind==='game'?'gm_classic':kind==='max'?'max':kind==='shop'?'shop':'mu_classic';}
 function bgmStart(kind){
   kind=kind||'game';
@@ -1641,6 +1644,7 @@ function bgmStart(kind){
     if(bgm.next<AC.currentTime-.05)bgm.next=AC.currentTime+.02;     // came back from a background tab
     while(bgm.next<AC.currentTime+.15){T.fn(bgm.step,bgm.next,len);bgm.next+=len;bgm.step++;}},30);
 }
+function lpWarm(){const id=skins.on.xbgm;if(AC&&bgmOn&&soundOn&&LP_FILES[id]&&!(lpBad[id]&&now()-lpBad[id]<20)){delete LP_POS[id];lpLoad(id);}} /* v436: fetched and decoded while he is falling in, ready for the first MAX */
 const inShop=()=>!ov.hidden&&!!ov.querySelector('.ezr.shop');
 const menuMusic=()=>bgmStart(inShop()?'shop':'menu');
 const gameTrack=()=>typeof kingLevel==='number'&&kingLevel>=6&&skins.on.xbgm!=='none'?'max':'game'; /* v412: nothing on the MAX turntable = the game tune just goes on */
@@ -3704,7 +3708,7 @@ function update(dt){
   // on the floor below while the floors above him get smashed
   if(pl.jt>=0){pl.jt+=dt/pl.jd;if(pl.jt>=1){pl.jt=-1;pl.feet=pl.to;chip(pl.x-4,pl.feet,'rgba(220,210,230,.6)',3,40);chip(pl.x+4,pl.feet,'rgba(220,210,230,.6)',3,40);}
     else pl.feet=pl.from+(pl.to-pl.from)*pl.jt;}
-  if(bgm&&(bgm.kind==='game'||bgm.kind==='max')&&bgm.kind!==gameTrack())bgmStart(gameTrack()); // MAX reached / spent: swap the music
+  if(bgm&&(bgm.kind==='game'||bgm.kind==='max')&&bgm.kind!==gameTrack()){const was=bgm.kind,o=bgm.id;bgmStart(gameTrack());if(was==='max')delete LP_POS[o];} /* each awakening starts at the good part */ // MAX reached / spent: swap the music
   if(showIntro>0&&mode==='play')showIntro=Math.max(0,showIntro-dt);
   if(kingT<=0||!rushOn())rush=null;
   if(kingT>0&&mode==='play'&&!bossLoot){if(!(rushOn()&&rushTick(dt)))kingT=Math.max(0,kingT-dt); // ticks even through hit-stop, so KING TIME is real seconds
@@ -5350,7 +5354,7 @@ const SKINS={
  shoe:[{id:'sh_sneak',ko:'운동화',dc:'#d83a44'},{id:'sh_boots',ko:'워커',dc:'#8a5830'},{id:'sh_hitop',ko:'하이탑',dc:'#e8344a'},{id:'sh_bare',ko:'맨발',nocol:1},{id:'sh_lava',ko:'용암 운동화',dc:'#ff7a1a',nocol:1,lv:60},{id:'sh_gold',ko:'황금 운동화',dc:'#ffc61a',nocol:1,lv:100}],
  beard:[{id:'bd_chin',ko:'턱수염'},{id:'bd_none',ko:'수염 없음'},{id:'bd_side',ko:'구레나룻'},{id:'bd_full',ko:'덥수룩 수염'}],
  hat:[{id:'ht_none',ko:'없음',nocol:1},{id:'ht_band',ko:'머리띠',dc:'#e8344a'},{id:'ht_long',ko:'긴 꼬리 머리띠',dc:'#e8344a'},{id:'ht_bandana',ko:'반다나',dc:'#e8344a'},{id:'ht_cap',ko:'야구모자',dc:'#3a8aff'},{id:'ht_beanie',ko:'비니',dc:'#2e7d4a'},{id:'ht_hard',ko:'안전모',dc:'#ffc61a',nocol:1,lv:10},{id:'ht_gold',ko:'챔피언 머리띠',dc:'#e8344a',nocol:1,lv:100}],
- lp:[{id:'mu_classic',ko:'클래식 메뉴'},{id:'gm_classic',ko:'클래식 게임'},{id:'max',ko:'MAX POWER'},{id:'shop',ko:'BARGAIN'},{id:'mu_coin',ko:'INSERT COIN'},{id:'gm_climb',ko:'CLIMB!'},
+ lp:[{id:'mu_classic',ko:'클래식 메뉴'},{id:'gm_classic',ko:'클래식 게임'},{id:'max',ko:'MAX POWER'},{id:'lp_awake',ko:'BRICK BREAKER'},{id:'shop',ko:'BARGAIN'},{id:'mu_coin',ko:'INSERT COIN'},{id:'gm_climb',ko:'CLIMB!'},
   {id:'lp_lava',ko:'LAVA SONG'},{id:'lp_pad',ko:'VIDEO GAME'},{id:'lp_party',ko:'PARTY'},{id:'lp_arcade',ko:'ARCADE'},{id:'lp_happy1',ko:'HAPPY 1'},{id:'lp_happy2',ko:'HAPPY 2'},{id:'lp_pixel',ko:'PIXEL DASH'}],
  fx:[{id:'fx_fire',ko:'기본'},{id:'fx_bolt',ko:'번개'},{id:'fx_ice',ko:'얼음'},{id:'fx_star',ko:'별'},{id:'fx_brick',ko:'벽돌 파편'},{id:'fx_king',ko:'왕주먹'},{id:'fx_lava',ko:'용암 펀치',lv:80}],
  gx:[{id:'gx_spin',ko:'보석 한 바퀴'},{id:'gx_big',ko:'왕보석'},{id:'gx_flip',ko:'보석 공중제비'},{id:'gx_loop',ko:'보석 동그라미'},{id:'gx_twin',ko:'보석 두 바퀴'}]}; /* v425 */
@@ -5451,13 +5455,14 @@ fist:["............","..kkkkkkkk..",".kSkSkSkSSk.",".kSkSkSkSSk.",".kSSSSSSSSk."
 brick:["kkkkkkkkkkkk","kRRRRkRRRRRk","kRrrRkRrrrRk","kkkkkkkkkkkk","kRRkRRRRRkRk","kRrkRrrrRkrk","kkkkkkkkkkkk","kRRRRkRRRRRk","kRrrRkRrrrRk","kkkkkkkkkkkk","kRRkRRRRRkRk","kkkkkkkkkkkk"],
 tag:["......kkkkkk",".....kWWWWWk","....kWWWkkWk","...kWWWWkkWk","..kWWRWWWWWk",".kWWWWRWWWWk","kWWRWWWRWWk.","kWWWRWWWWk..",".kWWWRWWk...","..kWWWWk....","...kWWk.....","....kk......"]};
 const LP_ART={mu_classic:['#3aa0ff','#1a3a78','fist'],gm_classic:['#ff5a4a','#6a1a20','brick'],shop:['#5ad870','#14502a','tag'],max:['#6ae0ff','#123a7a','fist'],mu_coin:['#ffd84a','#5a4008','coin'],gm_climb:['#c86aff','#3a1468','flame'],
-  lp_lava:['#ff7a2a','#4a1010','volcano'],lp_pad:['#9ab0c8','#2a3450','pad'],lp_party:['#ff6ac8','#5a1450','note'],lp_arcade:['#3ae0d8','#0e4450','stick'],lp_happy1:['#ffe05a','#2a6a9a','sun'],lp_happy2:['#a0f05a','#6a3a9a','star'],lp_pixel:['#ff5a3a','#0a0a0e','star']};
+  lp_lava:['#ff7a2a','#4a1010','volcano'],lp_pad:['#9ab0c8','#2a3450','pad'],lp_awake:['#ffd400','#8a1420','fist'],lp_party:['#ff6ac8','#5a1450','note'],lp_arcade:['#3ae0d8','#0e4450','stick'],lp_happy1:['#ffe05a','#2a6a9a','sun'],lp_happy2:['#a0f05a','#6a3a9a','star'],lp_pixel:['#ff5a3a','#0a0a0e','star']};
 /* v416 a whole 32x32 sleeve instead of a colour + icon (PIXEL DASH: the owner's album art in dots) */
 const LP_SLEEVE={lp_pixel:{pal:{"k":"#0a0a0e","M":"#a0f8e0","m":"#4aaa9c","P":"#ffb0de","p":"#ce5ca0","R":"#f02c24","r":"#96101c","O":"#ff843e"},px:["kkkkkkkmMMMMmPPPPPMMMMmkkkkPPPPP","kkkkkkmMMMMMMmMPMMMMMmkkkkkPPPPP","kkkkkmMMMMMMMmmmmMmmpppkkkkkPPPP","kkkkmMMMMMMMmmmmmmkpkkkpPPPPPPPP","kkkmMMMMMMMmmmmmkkpkkOkpPPPPPPPP","kkkmMMMMMMmmmkmkkpkkOkkpPPPPPPkk","kkkmMMMMMmmkkkkkpkkORkpPPPPPPkkk","kkkmmMMMMkkkkkkpkkORkkppPPPPPkkk","kkkmmMMmmkkkkkpkkOORkkkkpPPPkkkk","kkkmmMmmkkkkkpkkOOORRRrkpPPkkkkk","kkkmmmkkkkkkpkkOOORRRrkkpPkkkkkk","kkkmmmkkkkkpkkOOORRRrkkpPkkkkkkk","kkkmmkkkkkkpkOOORRRrkkpkkkkkkkkk","kkkkkkkkkkpkkOOORRrkkpppkkkkkkmm","mkkkkkkkkpkkOOOORRRrkkkkpkkkkmMM","mmkkkkkkpkkOOOOOORRRRRrkpkkkmMMP","PPmkkkkpkkOOOOOORRRRRrkkpkkmmMMP","PPPkkkkpkOOOOOORRRRRrkkpkkmmmkmP","PPPkkkkpkkkkkOOORRRrkkpkkmmmmkkk","PPPmkkkkpppkkOOORRrkkpkkmmMmkkkk","PPPPmkkkkkpkOOORRrkkpkkmMMMmmkkk","kPPPmmkkkpkkOOORrkkpkkkmMMmmkkkm","kkPPMmmkkpkOOORrkkpkkkmMMMmMkkmP","kkmMMMmkkpkOORrkkpkkkkmMMmmMkkPP","kkmMMMmkpkkOORkkpkkkkmMMmmkkkPPP","kkkmMMmmpkOORkkpkkkkmmmmmkkkmPPP","kkkmMMmpkkORkkpkkkmmmmmmkkkkPPPP","kkkkkmmpkORkkpkkkkmmmkkkkkkkPPPP","kkkkkmpkkOkkpkkkkkmmkmmkkkkkPPPP","kkkkkkpkOkkpkkkkkkkkkmmmkkmPPPPP","kkkkkkpkkkpPPkkkkkkkkmPPMPPPPPPP","kkkkkkkpppPPPPmkkkkkmPPPPPPPPPPP"]}};
 const lpArt=id=>LP_ART[id]||['#ff9ad0','#3a2040','coin'];
 function lpFix(){ /* old music items (menu coin / game climb) turn into LPs; also run after a restore */
-  const g=skins.got,o=skins.on,all=['mu_classic','gm_classic','max','shop',...(g.lp||[]),...(g.mbgm||[]),...(g.gbgm||[])];g.lp=all.filter((v,i)=>all.indexOf(v)===i);
-  for(const [k,v] of [['mbgm','mu_classic'],['gbgm','gm_classic'],['sbgm','shop'],['xbgm','max']])if(o[k]!=='none'&&!g.lp.includes(o[k]))o[k]=v;}
+  const g=skins.got,o=skins.on,all=['mu_classic','gm_classic','max','lp_awake','shop',...(g.lp||[]),...(g.mbgm||[]),...(g.gbgm||[])];g.lp=all.filter((v,i)=>all.indexOf(v)===i);
+  for(const [k,v] of [['mbgm','mu_classic'],['gbgm','gm_classic'],['sbgm','shop'],['xbgm','lp_awake']])if(o[k]!=='none'&&!g.lp.includes(o[k]))o[k]=v;
+  if(!skins.awk){skins.awk=1;if(o.xbgm==='max')o.xbgm='lp_awake';}} /* v436 (owner): the new default for the awakening - only for those still on the old one */
 lpFix();
 function lpPix(g,ox,oy,name,s){LP_PIX[name].forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.'){g.fillStyle=LP_PAL[ch];g.fillRect(ox+x*s,oy+y*s,s,s);}}));}
 function lpDisc(g,ox,oy,n,col,rot){const R=n/2,c=R-.5;
@@ -6157,7 +6162,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v435 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v436 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -6793,7 +6798,7 @@ let countT=0,countShown=0;
 const LEAF_T=2.4,DROP_AT=.85,LEAF_BEEPS=[1.25,1.6,1.95]; /* the lava pours down first; as it nearly reaches the floor he drops in on a fast 3-2-1 and lands on GO */
 const LETS_T=LEAF_T;
 let leafBeeps=0,leafLand=null;
-function beginCountdown(){setTimeout(()=>{try{RB.warm(roboId());}catch(e){}},250); /* v426: the robot's parts are drawn during the drop, not at the moment he finds it */tipOn=false;tipEl.hidden=true;newGame();startRunToken(D.key);gcrack=null;landQ=[];landEnd=false;offStreak=0;offShow=OFF_BREAK;comboBreak=null;for(const v of BURN_VOICES)clipDecode(v);mode='count';countT=LETS_T;countShown=0;leafBeeps=0;bgmStop();delete LP_POS[skins.on.gbgm];if(LP_FILES[skins.on.gbgm]&&AC&&bgmOn&&soundOn)lpLoad(skins.on.gbgm); {const x=skins.on.xbgm;delete LP_POS[x];if(LP_FILES[x]&&AC&&bgmOn&&soundOn)lpLoad(x);} /* v365: a new run starts the tune from the top, loaded during the drop (v405: the MAX tune too) */holds.clear();}
+function beginCountdown(){setTimeout(()=>{try{RB.warm(roboId());}catch(e){}},250); /* v426: the robot's parts are drawn during the drop, not at the moment he finds it */tipOn=false;tipEl.hidden=true;newGame();startRunToken(D.key);gcrack=null;landQ=[];landEnd=false;offStreak=0;offShow=OFF_BREAK;comboBreak=null;for(const v of BURN_VOICES)clipDecode(v);mode='count';countT=LETS_T;countShown=0;leafBeeps=0;bgmStop();lpWarm();delete LP_POS[skins.on.gbgm];if(LP_FILES[skins.on.gbgm]&&AC&&bgmOn&&soundOn)lpLoad(skins.on.gbgm); {const x=skins.on.xbgm;delete LP_POS[x];if(LP_FILES[x]&&AC&&bgmOn&&soundOn)lpLoad(x);} /* v365: a new run starts the tune from the top, loaded during the drop (v405: the MAX tune too) */holds.clear();}
 function updateCountdown(dt){
   countT-=dt;const el=LEAF_T-countT;
   while(leafBeeps<LEAF_BEEPS.length&&el>=LEAF_BEEPS[leafBeeps]){leafBeeps++;sfx.count(false);vibe(8);} // ti... ti... ti...
@@ -10904,7 +10909,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
   /* v368: a cold start already loads the new page (network first), and its service worker takes over a few seconds later. That used to
      reload the page once more and the intro played twice. Now the page compares its own version with the new worker's cache name and
      reloads only if it really is the old page (the app was left open): on the title or the splash at once, anywhere else at the next title */
-  const MY=(/v(\d+)/.exec("v435 | ")||[])[1];
+  const MY=(/v(\d+)/.exec("v436 | ")||[])[1];
   window.__swGo=()=>{window.__swReload=2;const o=document.getElementById("ov");try{if(o&&!o.classList.contains("black"))sessionStorage.setItem("ptr.swre",Date.now());}catch(e){}location.reload();};
   navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(!had||window.__swReload)return;
     let v=null;try{v=Math.max(...(await caches.keys()).map(k=>+(/^punch-tower-v(\d+)$/.exec(k)||[])[1]||0));}catch(e){}
