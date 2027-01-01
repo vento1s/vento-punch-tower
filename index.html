@@ -2849,7 +2849,7 @@ function airHammer(t,dur,r0,r1,vol,jit){if(!AC||!sfxOk())return;
 function airThud(t,vol){tone(t,.16,120,38,'sine',vol);noise(t,.05,300,1.2,vol*.7,'bandpass');}
 function airRelease(t){noise(t,.4,3200,.7,.07,'highpass',1600);}
 function useDrill(){if(drillN<=0||bossEnd||bossLoot||mode!=='play'||timeUp||drillFly||rocketFly)return false;
-  if(robo){pop(W/2,pl.feet-50,'ROBOT FIRST!','#ffd400',1);sfx.same();return false;} /* v426: his hands are busy */
+  if(robo||callR&&callR.bd){pop(W/2,pl.feet-50,'ROBOT FIRST!','#ffd400',1);sfx.same();return false;} /* v426: his hands are busy */
   if(battN<=0){pop(W/2,pl.feet-50,'NO BATTERY!','#8aff6a',2);sfx.same();return false;} /* v317: the jackhammer stays; each run burns one can */
   const fu=battN;battN=0;dexSee('i_drill');const max=drillFloors(fu);
   drillFly={ph:'toss',t:0,x:-16,y:pl.feet-20,sx:-16,sy:pl.feet-20,done:0,st:0,max,fu};lavaHold=Math.max(lavaHold,DR_TOSS+DR_CATCH+max*DRILL_STEP+.6);
@@ -3126,6 +3126,7 @@ const WEAK_SCALE_EXP=.8;function weakScale(n){return Math.max(1,Math.pow(D.hp*(1
 function hit(side,power,echo){
   if(mode!=='play'||kingSlowT>0||bossEnd)return;if(!echo)lastHitT=now();
   if(bossLoot){if(!echo&&!(power>0))pl.tx=clamp(pl.tx+(side?NUDGE:-NUDGE)*2,XMIN,XMAX);return;} /* v384: picking up - a tap is a step */
+  if(callR&&callR.bd&&!echo)return; /* v435: climbing into the robot */
   if(monStun>0&&!echo)return; /* v288: stunned by a boss */
   power=power||0;const charged=power>0;
   if(!echo&&s0ok())gemSpend();
@@ -4278,7 +4279,18 @@ const sv=(i,on)=>on&&!slotHide[i];
 const FLY_T=.42;
 /* v425 GEM EFFECTS (skins.on.gx, sold next to the punch effects): each = a glass voice for the blows and a little show the gem puts on
    above its block - it pops out, turns, sparkles - before it flies to its slot. Its power is on from the moment it is taken; this is only the picture */
-const GX={gx_spin:{v:1,h:.62},gx_big:{v:2,h:.66},gx_flip:{v:3,h:.62},gx_loop:{v:4,h:.68},gx_twin:{v:5,h:.72}};
+const GX={gx_spin:{v:1,h:.72},gx_big:{v:2,h:.76},gx_flip:{v:3,h:.72},gx_loop:{v:4,h:.78},gx_twin:{v:5,h:.82}};
+/* v435 GEM FLASH (owner picked 2 of 3): a camera flash goes off behind the gem right before it leaves for its slot, and it keeps shining on the way up. Dots only: solid discs with a dithered rim, no rays */
+const GF_AT=.14,GF_T=.3; /* seconds before take-off / how long it lasts */
+function dotDisc(cx,cy,r,col,rim){cx=Math.round(cx);cy=Math.round(cy);r=Math.round(r);if(r<1)return;const q=Math.max(0,r-(rim||0));
+  for(let y=-r;y<=r;y++){const w=Math.floor(Math.sqrt(r*r+r*.8-y*y)),i=Math.abs(y)<=q?Math.floor(Math.sqrt(q*q+q*.8-y*y)):-1;if(!(w>=0))continue;if(i>=0)R(cx-i,cy+y,i*2+1,1,col);
+    for(let x=i+1;x<=w;x++)if((x+y)&1){R(cx+x,cy+y,1,1,col);if(x)R(cx-x,cy+y,1,1,col);}}}
+function dotRing(cx,cy,r,col,th){cx=Math.round(cx);cy=Math.round(cy);r=Math.round(r);for(let y=-r;y<=r;y++){const w=Math.floor(Math.sqrt(r*r+r*.8-y*y)),n=r-th,i=Math.abs(y)<=n?Math.floor(Math.sqrt(n*n+n*.8-y*y)):-1;if(w>i){R(cx+i+1,cy+y,w-i,1,col);R(cx-w,cy+y,w-i,1,col);}}}
+function gemFlash(k,cx,cy,t){if(t<0||t>GF_T)return;const P=NEO_PAL[k],u=t/GF_T,o=1-Math.pow(1-Math.min(1,t/.09),2),g=ctx.globalAlpha,f=u<.35?1:1-(u-.35)/.65;
+  ctx.globalAlpha=g*f*.85;dotDisc(cx,cy,9+12*o,P.N,4+6*u);ctx.globalAlpha=g*f;dotDisc(cx,cy,(6+7*o)*(1-u*.4),'#ffffff',2);if(u>.12)dotRing(cx,cy,14+26*u,u<.6?'#ffffff':P.N,u<.45?2:1);
+  ctx.globalAlpha=g;}
+function gemPop(w){if(!AC||!soundOn)return;const a=AC.currentTime+Math.max(0,w);tone(a,.13,150,60,'sine',.2);noise(a,.07,900,.8,.16,'bandpass',300);noise(a,.22,5200,.7,.045,'highpass');[2093,2637,3136].forEach(f=>tone(a+.01,.3,f,f,'sine',.014));} /* the pop */
+function gemGlow(k,cx,cy,u){const P=NEO_PAL[k],g=ctx.globalAlpha,f=1-Math.max(0,u-.55)/.45;if(f<=0)return;ctx.globalAlpha=g*.55*f;dotDisc(cx,cy,11,P.N,3);ctx.globalAlpha=g*.7*f;dotDisc(cx,cy,7,'#ffffff',2);ctx.globalAlpha=g;}
 const gxOn=()=>GX[skins.on.gx]||GX.gx_spin;
 const GX_NOTE=[1,9/8,5/4,3/2,5/3,2];let gxOff=null,gxHitAt=-9,gxDuck=null;
 /* art/sfx/gem.mp3 (tools/make_gem_sfx.py): voice v starts at .1+(v-1)*2.2 - the blow, +.62 the shatter, +1.02 the spin and sparkle */
@@ -4303,6 +4315,7 @@ function gemShow(v,k,x,b,a,dir,f){const eo=t=>1-Math.pow(1-Math.min(1,Math.max(0
   if(v===4){const q=Math.min(1,Math.max(0,(a-.08)/.46)),e=q*q*(3-2*q),t=Math.PI/2+Math.PI*2*e;cx=x+Math.cos(t)*12;cy=b-22+Math.sin(t)*12;if(a<.08)cy=b-10*(a/.08);f.o=f.o||[];f.o.push([cx,cy]);if(f.o.length>9)f.o.shift();
     f.o.forEach(([X,Y],j)=>{ctx.globalAlpha=.15+j*.08;R(Math.round(X)-1,Math.round(Y)-1,3,3,j%2?P.N:'#ffffff');});ctx.globalAlpha=1;st=a>.54?1-Math.abs((a-.61)/.07):0;fl=a>.54&&a<.58;}
   if(v===5){cy=b-23*eo(a/.13);const q=Math.min(1,Math.max(0,(a-.04)/.42));sq=Math.cos(Math.PI*4*(1-Math.pow(1-q,2)));s=1.35;}
+  {const fa=a-(Object.values(GX).find(q=>q.v===v).h-GF_AT);if(fa>=0){if(fa>.05)gemGlow(k,cx,cy,0);gemFlash(k,cx,cy,fa);if(fa<.05)fl=true;}}
   gemSpin(k,cx,cy,sq,an,s,fl);
   if(v===5&&a>.46){const X=Math.round(-9+(a-.46)/.12*18);for(let y=-6;y<=6;y++){const lx=Math.round(cx)+X-Math.round(y/2);if(Math.abs(lx-cx)+Math.abs(y)*.6<7)R(lx,Math.round(cy)+y,2,1,'#ffffff');}
     if(a>.54){gemStar(cx+6,cy-6,5*(1-Math.abs((a-.6)/.08)));gemStar(cx-6,cy+4,3*(1-Math.abs((a-.64)/.07)));}}
@@ -4310,10 +4323,10 @@ function gemShow(v,k,x,b,a,dir,f){const eo=t=>1-Math.pow(1-Math.min(1,Math.max(0
   return [cx,cy];}
 /* the shop cards play the show over and over (each on its own little canvas) */
 function gxCard(cvs,a){const v=GX[cvs.__gx],sv=ctx,g=cvs.getContext('2d');g.clearRect(0,0,36,44);ctx=g;try{R(0,38,36,6,'#7a4a2a');R(0,38,36,1,'#a86a3a');for(let i=2;i<36;i+=7)R(i,40,2,1,'#5a3420');
-  const k=['red','yellow','purple','red','yellow'][v.v-1];if(a<v.h+.35)gemShow(v.v,k,18,37,Math.min(a,v.h),1,cvs);else{cvs.o=null;gemSpin(k,18,35,1,0,1);R(0,38,36,1,'#a86a3a');R(0,39,36,5,'#7a4a2a');}}finally{ctx=sv;}}
+  const k=['red','yellow','purple','red','yellow'][v.v-1];if(a<v.h+.35)gemShow(v.v,k,18,37,a,1,cvs);else{cvs.o=null;gemSpin(k,18,35,1,0,1);R(0,38,36,1,'#a86a3a');R(0,39,36,5,'#7a4a2a');}}finally{ctx=sv;}}
 let gxT=0;function gxCards(){if(gxT)return;const t0=performance.now();gxT=setInterval(()=>{const L=ov.querySelectorAll('canvas.gxc');if(!L.length||ov.hidden){clearInterval(gxT);gxT=0;return;}
   const a=(performance.now()-t0)/1000;L.forEach(c=>gxCard(c,(a+GX[c.__gx].v*.23)%1.5));},50);}
-function gxDemo(id){const v=GX[id];if(!v)return;for(let i=0;i<5;i++)gxSnd(v.v,'hit',.5,GX_NOTE[i],i*.15);gxSnd(v.v,'brk',.45,1,.62);gxSnd(v.v,'spin',.5,1,.62);} /* what it sounds like, on the first tap in the shop */
+function gxDemo(id){const v=GX[id];if(!v)return;for(let i=0;i<5;i++)gxSnd(v.v,'hit',.5,GX_NOTE[i],i*.15);gxSnd(v.v,'brk',.45,1,.62);gxSnd(v.v,'spin',.5,1,.62);gemPop(.62+v.h-GF_AT);} /* what it sounds like, on the first tap in the shop */
 function slotCounts(){return [...GEM_ORDER.map(k=>hasGem(k)?gems[k]:0),shoesOn?1:0,glassN,shieldN,dynN,drillN*10+battN,roboN*10+gasN];}
 function slotOrigin(i){return {x:Math.round((W-14*10)/2)+i*14,y:20};}
 function slotIcon(i,x,y){const K='#0d0a08';
@@ -4323,7 +4336,7 @@ function slotIcon(i,x,y){const K='#0d0a08';
   else pixArt(ROBO_MINI,x,y,1,DIG_PAL);}
 function pickFly(before,wx,wy){if(INV_LAYOUT!=='hud'||mode!=='play'||wx==null||wy==null)return;const after=slotCounts();
   for(let i=0;i<after.length;i++){if(after[i]<=before[i])continue;const hide=before[i]<=0;if(hide)slotHide[i]++;
-    const gx=i<4&&!RM?gxOn():null;if(gx)gxSnd(gx.v,'spin',.52);
+    const gx=i<4&&!RM?gxOn():null;if(gx){gxSnd(gx.v,'spin',.52);gemPop(gx.h-GF_AT);}
     flyers.push({i,gx,t0:now(),wx,wy,sx:wx-edgeCam(),sy:wy-camY,at:now()+flyers.length*.06+(gx?gx.h:0),hide,tr:[]});}}
 function flyWrap(fn){return function(a,wx,wy){if(flyDepth)return fn.apply(this,arguments);flyDepth++;const b=slotCounts();
   try{return fn.apply(this,arguments);}finally{flyDepth--;try{pickFly(b,wx,wy);}catch(e){}}};}
@@ -4340,6 +4353,7 @@ function drawFlyers(){const t=now(),K='#0d0a08';
       x=Math.round((1-e)*(1-e)*x0+2*(1-e)*e*cx+e*e*o.x),y=Math.round((1-e)*(1-e)*y0+2*(1-e)*e*cy+e*e*o.y);
     if(u>=1){if(f.hide)slotHide[f.i]=Math.max(0,slotHide[f.i]-1);slotHit[f.i]=.3;
       if(AC&&soundOn){const a=AC.currentTime;tone(a,.04,1760,1760,'square',.035);tone(a+.035,.05,2349,2349,'square',.03);}return false;}
+    if(f.gx){const k=GEM_ORDER[f.i];gemFlash(k,f.sx,f.sy,GF_AT+t-f.at);gemGlow(k,x+5.5,y+2.5,u);}
     f.tr.push([x,y]);if(f.tr.length>4)f.tr.shift();
     f.tr.forEach(([tx,ty],j)=>{ctx.globalAlpha=.18+j*.12;R(tx+5,ty+4,2,2,j%2?'#ffffff':'#ffd400');});ctx.globalAlpha=1;
     slotIcon(f.i,x,y);return true;});}
@@ -4821,7 +4835,7 @@ function draw(id,cx,fy,o){const d=D[id],f=((o.t||0)*12)|0,v=RM?0:VAR[(((o.t||0)*
     if(up){const lift=o.air?0:clamp(o.wall==null?0:fy-26-o.wall,-3,60)+(ph===1?.5:0);
       if(lift>2)for(let y=fy-19-lift;y<fy-17;y+=.5){const i=Math.round(y*2)&3;ctx.fillStyle='#0f0b14';ctx.fillRect(cx+g*9.75-1.5,y,3,.5);ctx.fillStyle=i===0?'#4a5162':'#aab6c6';ctx.fillRect(cx+g*9.75-1,y,2,.5);} /* a deep hole: the arm runs out on its piston */
       put(fistUp(id,d,s),cx,fy-lift);put(shoulder(id,d,s,false),cx,by-1);}
-    else{put(fistDn(id,d,s),bx,by+(me&&ph===3?-3:0)-(bob>1?bob-1:0)-jl*.6);put(shoulder(id,d,s,true),bx,by);}
+    else{put(fistDn(id,d,s),bx,by+(me&&ph===3?-3:0)-(bob>1?bob-1:0)-jl*.6-(o.kn||0));put(shoulder(id,d,s,true),bx,by);}
     if(me&&ph===1&&o.wall!=null&&!RM){const x=cx+g*9.75,y=o.wall-.5;ctx.fillStyle='#fff';for(const [a,b,w,h] of [[-7.5,0,3,.5],[4.5,0,3,.5],[g*8,3,2,2],[g*9,-3,2,1]])ctx.fillRect(x+a,y+b,w,h);ctx.fillStyle='#ffd84a';ctx.fillRect(x+g*7,y+1,1.5,1.5);ctx.fillRect(x+g*11,y+5,1.5,1.5);}
     if(me&&ph&&!RM){const k=ph-1,x=cx+g*(14+k*2.5),y=fy-18-k*2.5;puff(x,y,4-k,'#e8e4ee');puff(x+g*3,y-2,3-k,'#b8b0c4');}}
   if(id===3&&!RM)for(let i=0;i<5;i++){const k=(f*1.1+i*5)%22;ctx.fillStyle=k<10?'#ffd84a':'#ff7a1a';const q=k<14?1:.5;ctx.fillRect(cx+[-13,11,-5,14,-15][i]+Math.sin(k*.5+i),fy-8-k,q,q);}
@@ -4877,7 +4891,20 @@ function callTick(dt){if(!callR)return;if(mode!=='play'){return;}const b=callR;b
       for(let i=0;i<16;i++){const d=i%2?1:-1;parts.push({x:b.x+d*(6+Math.random()*8),y:ly-1,vx:d*(30+Math.random()*70),vy:-Math.random()*35,life:.4,col:i%3?'#b89878':'#d8c0a0',s:2,g:60});}}
     return;}
   b.lt+=dt;if(Math.abs(b.y-ly)>.5)b.y+=(ly-b.y)*Math.min(1,dt*12);else b.y=ly;
-  if(free&&pl.level===b.n&&b.lt>.15&&b.y===ly&&Math.abs(pl.x-b.x)<=RIDE_R){pl.x=pl.tx=b.x;roboBoard();}} /* v433 (owner): it stands still and waits - HE walks over to it and gets in */
+  if(b.bd){if(free&&pl.level===b.n){bdTick(b,dt);return;}b.bd=null;}
+  if(free&&pl.level===b.n&&b.lt>.15&&b.y===ly&&Math.abs(pl.x-b.x)<=RIDE_R){if(RM){pl.x=pl.tx=b.x;roboBoard();}else{b.bd={t:0,x:pl.x,g:pl.x<b.x?-1:1};bdTick(b,0);}}}
+/* v435 BOARDING (owner picked 2 of 3): he slips behind it, boing, one somersault, and drops into the seat. Lava waits and his taps do nothing for BD_T seconds */
+const BD_T=.7,BD_UP=.16,bdE=(a,t0,t1)=>clamp((a-t0)/(t1-t0),0,1);
+function bdTick(b,dt){const d=b.bd,o=d.t;d.t+=dt;lavaHold=Math.max(lavaHold,.3);pl.x=pl.tx=b.x;
+  if(o<BD_UP&&d.t>=BD_UP){const x=b.x+d.g*13;vibe(15);if(AC&&sfxOk())tone(AC.currentTime,.16,240,760,'sine',.16);for(let i=0;i<8;i++){const q=i%2?1:-1;parts.push({x:x+q*3,y:pl.feet-1,vx:q*(25+Math.random()*45),vy:-Math.random()*20,life:.3,col:i%3?'#d8c0a0':'#ffffff',s:1,g:60});}}
+  if(d.t>=BD_T){roboBoard();robo.jcd=RJ_CD;}}
+function bdKid(x,cy,q){const pal={k:'#2a1a14',r:'#e8344a',s:'#f2b68a',S:'#c88a60',e:'#1a1020',g:'#f4efe8',G:'#c4bccd',b:'#1e1a24',d:'#3a2a24',u:'#e8344a'};applySkin(pal,false);const g=gloveOn(),C=g?kfCol(g.r,g.q):kfCol(pal.s,pal.S);
+  ctx.save();ctx.translate(Math.round(x*2)/2,Math.round(cy*2)/2);if(q)ctx.rotate(q*Math.PI/2);sprite(bodyRows(),-4,-7,pal,false);for(const sd of [0,1]){const ax=sd?4:-6;R(ax,0,2,3,pal.g);R(ax+(sd?0:1),0,1,3,pal.G);kfDn(ax,sd,5,C,!!g);}ctx.restore();}
+function drawBoard(b,cx,fy,id){const d=b.bd,a=d.t,g=d.g,o={t:b.f,ph:0},ease=u=>u*u*(3-2*u);
+  const q=4*(ease(bdE(a,.04,.16))-ease(bdE(a,.56,.68)));o.sq=q;o.kn=q*.9;const u=bdE(a,.16,.52),x=a<.16?d.x+(b.x+g*13-d.x)*ease(bdE(a,0,.13)):b.x+g*13*(1-u),cy=-7+(-11+q)*u-Math.sin(Math.PI*u)*8+(a>.12&&a<.16?1.5:0),rot=u>0&&u<1?-g*Math.min(4,Math.floor(u*5)):0;
+    if(u<.55){bdKid(x,fy+cy,rot);RB.draw(id,cx,fy,o);}else{o.kid=()=>bdKid(x,fy+cy,rot);RB.draw(id,cx,fy,o);}
+    if(a>.16&&a<.32)bdBoing(cx+g*13,fy-1,(a-.16)/.16);}
+function bdBoing(x,y,u){const w=Math.round(4+10*u);ctx.globalAlpha=1-u;R(x-w,y,w*2+1,1,'#ffffff');R(x-w+2,y-1,2,1,'#fff3a0');R(x+w-3,y-1,2,1,'#fff3a0');ctx.globalAlpha=1;} /* v433 (owner): it stands still and waits - HE walks over to it and gets in */
 function roboBoard(){const gu=gasN,T=ROBO_T+GAS_T*gu;gasN=0;callR=null;robo={t:T,max:T,in:ROBO_IN,f:0,hit:-9,side:0,walk:0,beep:9,st:0};shake=Math.max(shake,5);hitstop=Math.max(hitstop,.06);vibe([30,20,40]);flashO=Math.max(flashO,.25);flashCol='#ffd400';lavaHold=Math.max(lavaHold,.6);
   if(AC&&sfxOk()){const a=AC.currentTime;airThud(a,.45);airRelease(a+.08);}pop(W/2,pl.feet-58,'ROBOT!',"#ffd400",3);if(gu)pop(W/2,pl.feet-44,'FUEL x'+gu+' = '+T+' SEC','#ff6a50',1);}
 function drawChute(cx,y,C,sw){const K='#0d0a08',w=[12,20,26,30,34,36,36],line=(x0,y0,x1,y1)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1);for(let i=0;i<=n;i++)R(Math.round(x0+(x1-x0)*i/n),Math.round(y0+(y1-y0)*i/n),1,1,'#e8e0d0');};
@@ -4910,6 +4937,7 @@ function drawRobo(){const hop=pl.jt>=0,r=robo;let feet=pl.feet-digLift();if(hop)
 function drawCall(){if(!callR||mode!=='play')return;const b=callR,cx=Math.round(b.x),fy=Math.round(b.y-camY),id=roboId(),C=RB.col(id);
   if(b.lt<0)drawChute(cx,fy-44,C,Math.round(Math.sin(b.t*5+1)*3));
   else if(b.lt<.6){ctx.globalAlpha=1-b.lt/.6;drawChute(cx+Math.round(b.lt*50),fy-44-Math.round(b.lt*24),C,2);ctx.globalAlpha=1;} /* the wind takes the chute */
+  if(b.bd){drawBoard(b,cx,fy,id);return;}
   RB.draw(id,cx,fy,{t:b.f,ph:0,fly:b.lt<0,walk:b.walk>0});
   if(b.lt>=0&&pl.level<=b.n){const y=fy-37+(((gt*4)|0)%2),c=((gt*4)|0)%2?'#ffffff':'#ffd400';text('RIDE!',cx,y-7,1,c,'c','#0d0a08');R(cx-3,y,7,1,c);R(cx-2,y+1,5,1,c);R(cx-1,y+2,3,1,c);R(cx,y+3,1,1,c);}}
 function roboCanvas(id,w,h){const c=hiCanvas(w,h),sv=ctx;ctx=c.getContext('2d');try{const pal={k:'#2a1a14',r:'#e8344a',s:'#f2b68a',S:'#c88a60',e:'#1a1020',g:'#f4efe8',G:'#c4bccd',b:'#1e1a24',d:'#3a2a24',u:'#e8344a'};applySkin(pal,false);const OT=pal.__ot&&pal.__ot.top;
@@ -4918,6 +4946,7 @@ function drawPlayer(){
   if(mode==='super'&&sup){drawSuperPlayer();return;}
   if(mode==='count'||landing()){drawDrop();return;} // the START drop, see drawDrop
   if(roboOn()){drawRobo();return;} /* v426 */
+  if(callR&&callR.bd){pl.topY=Math.round(pl.feet-14-camY);return;}
   const hop=pl.punchT>0?3*(pl.punchT/PUNCH):0;
   let feet=pl.feet-digLift();if(pl.jt>=0&&!drillHeld())feet-=Math.sin(Math.PI*pl.jt)*10; /* v243: the jackhammer pushes him up steadily - no hop arc */
   const px=Math.round(pl.x)-4,top=pl.topY=Math.round(feet-14-hop-camY+pl.sink);
@@ -6128,7 +6157,7 @@ let frzT=[],frzSig='',frzSince=0,frzLast=0,rafAt=performance.now();
 function frzTap(){const t=now();frzT.push(t);if(frzT.length>12)frzT.shift();}
 function frzState(){const s=typeof tgt==='function'?tgt():null;return 'm='+mode+' F'+pl.level+' ft'+Math.round(pl.feet)+' gt'+(+gt).toFixed(1)+' T'+(+timeLeft).toFixed(1)+' ts'+(+timeScale).toFixed(2)+' hs'+(+hitstop).toFixed(2)+' kT'+(+kingT).toFixed(1)+' ks'+(+kingSlowT).toFixed(2)+' both'+(+bothT).toFixed(2)+' H'+holds.size+'['+[...holds.values()].map(h=>h.side+(h.used?'u':'')+(h.pend?'p':'')+(h.drag?'d':'')+(+h.t).toFixed(1)).join(',')+'] card'+(newCard?newCard.k:'-')+' ov'+(ov.hidden?0:1)+' jt'+(+pl.jt).toFixed(2)+' sup'+(sup?sup.next+'/'+sup.dest:'-')+' land'+(landing()?1:0)+' tg'+(s?s.n+s.type+(s.broken?'B':'')+(s.dig?'D':'')+' hp'+s.hp:'-')+' fev'+(+fever||0).toFixed(1)+' gem'+Object.keys(gems).join('')+' aim'+(aimG?(+aimG.slow).toFixed(1):'-')+' fb'+fbN+(fbOn?'on':'')+' raf'+Math.round(performance.now()-rafReal);}
 function frzShow(why){let el=document.getElementById('frzbox');if(!el){el=document.createElement('div');el.id='frzbox';el.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#ff6a6a;font:11px monospace;padding:4px 6px;word-break:break-all;pointer-events:none';document.body.appendChild(el);}
-  el.textContent='FREEZE '+why+' v434 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
+  el.textContent='FREEZE '+why+' v435 | '+frzState();el.hidden=false;try{localStorage.setItem('punchtower.lastfrz',el.textContent);}catch(e){}clearTimeout(frzShow.h);frzShow.h=setTimeout(()=>{el.hidden=true;},20000);}
 function frzWatch(){if(!(mode==='play'||mode==='super')||!started||!ov.hidden){frzSig='';return;}
   const s=tgt();const sig=pl.level+'|'+Math.round(pl.feet/4)+'|'+(s?s.n+':'+s.hp+':'+(s.broken?1:0):'-');const t=now();
   if(sig!==frzSig){frzSig=sig;frzSince=t;return;}
@@ -10875,7 +10904,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
   /* v368: a cold start already loads the new page (network first), and its service worker takes over a few seconds later. That used to
      reload the page once more and the intro played twice. Now the page compares its own version with the new worker's cache name and
      reloads only if it really is the old page (the app was left open): on the title or the splash at once, anywhere else at the next title */
-  const MY=(/v(\d+)/.exec("v434 | ")||[])[1];
+  const MY=(/v(\d+)/.exec("v435 | ")||[])[1];
   window.__swGo=()=>{window.__swReload=2;const o=document.getElementById("ov");try{if(o&&!o.classList.contains("black"))sessionStorage.setItem("ptr.swre",Date.now());}catch(e){}location.reload();};
   navigator.serviceWorker.addEventListener("controllerchange",async()=>{if(!had||window.__swReload)return;
     let v=null;try{v=Math.max(...(await caches.keys()).map(k=>+(/^punch-tower-v(\d+)$/.exec(k)||[])[1]||0));}catch(e){}

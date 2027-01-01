@@ -8,7 +8,7 @@ with sync_playwright() as p:
     G=lambda k:(E(f"pops=[];giveLoot({{k:'{k}'}},72,pl.feet-30)"),print(k,E(st)))
     for k in('batt','batt','batt','batt','fuel','fuel','fuel','fuel','robo'):G(k)
     W(900);pg.screenshot(path='/tmp/bg_hud.png')
-    E("pops=[];useRobo();callR.y=-callR.n*FH;");W(300);E("lavaHold=30;hopTo(callR.n);pl.x=pl.tx=callR.x");W(900);print('탑승',E(st));pg.screenshot(path='/tmp/bg_ride.png')
+    E("pops=[];useRobo();callR.y=-callR.n*FH;");W(300);E("lavaHold=30;hopTo(callR.n);pl.x=pl.tx=callR.x");W(2600);print('탑승',E(st));pg.screenshot(path='/tmp/bg_ride.png')
     E("robo.t=8");G('fuel');E("robo.t=24");G('fuel');E("robo.t=25");G('fuel')
     E("roboEnd(false);lavaHold=20;gasN=0;callR=null");f=E("pl.level");E("for(let k=1;k<60;k++){ensureSlabs(pl.level+k+2);const s=slabs[pl.level+k];s.mon=null}useDrill()");W(7000);print('착암기 3개로 오른 층',E("pl.level")-f,E(st))
     E("useDrill()");print('빈 배터리',E("pops.slice(-1)[0].t"))

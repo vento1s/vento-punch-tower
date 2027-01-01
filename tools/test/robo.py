@@ -31,7 +31,7 @@ with sync_playwright() as p:
     # 흙벽·보스 밑
     E("(()=>{for(let k=0;k<80;k++){const n=tgtN()+k;ensureSlabs(n+4);if(slabs[n+2]&&slabs[n+2].type==='thick'){hopTo(n);return}}})()");W(600)
     E("roboN=1;useRobo()");print('흙벽 위',E("JSON.stringify([pl.level,callR.n,slabs[callR.n].type])"));E("callR=null")
-    E("ensureSlabs(102);hopTo(98)");W(700);E("roboN=1;useRobo()");print('보스 두 칸 밑',E("JSON.stringify([pl.level,callR.n,!!slabs[100].mon])"));W(2500);E("robo=null;callR=null;hopTo(99)");W(700);E("roboN=1;useRobo()");print('보스 밑',E("JSON.stringify([pl.level,callR.n])"));W(2600);print('보스 밑 탑승',E("!!robo"));S('boss')
+    E("ensureSlabs(102);hopTo(98)");W(700);E("roboN=1;useRobo()");print('보스 두 칸 밑',E("JSON.stringify([pl.level,callR.n,!!slabs[100].mon])"));W(2500);E("robo=null;callR=null;hopTo(99)");W(700);E("roboN=1;useRobo()");print('보스 밑',E("JSON.stringify([pl.level,callR.n])"));W(2600);W(1800);print('보스 밑 탑승',E("!!robo"));S('boss')
     L=E("pl.level");E("lavaBurn()");print('용암',E("JSON.stringify([robo,burns,mode,pl.level])"),L)
     E("testMode=false;robo=null;mode='title';goldBank=9000;shopCat='robo';showShop()");W(700);S('shop')
     pg.click('[data-act="it_robo_rb_lava"]');W(300);pg.click('[data-act="it_robo_rb_lava"]');W(200);pg.click('.shconf [data-x="yes"]');W(500)
